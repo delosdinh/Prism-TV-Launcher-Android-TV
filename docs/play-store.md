@@ -127,6 +127,11 @@ installs beside the GitHub one (it's a separate app, `com.prismtv.launcher.play`
     and its coordinates to Open-Meteo for the forecast. Optional (Weather can be turned off).
   - Everything is sent **encrypted in transit** (HTTPS). Users can't request deletion because nothing
     is stored off the TV: answer that no data is retained.
+  - **Media servers** (optional, Settings › Home Screen › Media Servers): signing in to the user's own
+    Plex account or Jellyfin/Emby server sends the TV's model name and a random device id there (their
+    device lists show it), and the sign-in token is kept on the TV, encrypted. It goes only to the
+    service the user chose, at their request, so it isn't collected or shared by Prism TV. plex.tv is
+    HTTPS; a server at home may be plain http on the local network. Check this answer before submitting.
   - Purchases go through Google Play, which Google covers; Prism TV doesn't see payment details.
   - Dictation uses Android's own speech recogniser (Google's service), and the TV's photos, notifications
     and app usage are read only on the TV. None of these leave it from Prism TV.
