@@ -301,6 +301,8 @@ class MainActivity : ComponentActivity() {
             writer.println("$prefix  ${com.prismtv.launcher.ui.glass.GlassPerf.report()}")
         }
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
+        // `… MainActivity net`: Control Centre › Wi-Fi's network details, internet check and last speed test.
+        if (args?.any { it == "net" } == true) runCatching { vm.connection.dumpLines() }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }

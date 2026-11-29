@@ -116,6 +116,12 @@ launcher counterpart to the Prism TV skin for Kodi.
   Playing** shows what another app is playing (artwork, title, previous / play-pause / next; hold
   OK to go to the app; the remote's play/pause key works anywhere in Control Centre). It needs
   Notification access, like the notifications.
+- **Connection check and speed test** (Control Centre › Wi-Fi; hold OK on Wi-Fi for the TV's network
+  settings): the network's signal, band and Wi-Fi standard, link speed, IP address, router and DNS,
+  whether the internet answers (and if not, whether it's the sign-in page, DNS or the internet
+  itself), and a download speed test with ping and jitter that says what the speed is good for
+  (4K HDR, HD…). The test uses Cloudflare's free speed test server and downloads 50 MB at most,
+  less on connections under about 50 Mbit/s; it runs only when you ask and stops if you leave.
 - **Aerial screensaver**: Apple TV aerial videos streamed from Apple's own tvOS manifest (the
   same source as the Kodi Aerial add-on), 4K on 4K TVs with HEVC, with a dip to black between
   shots and the location shown at the start of each. Falls back to slowly drifting Prism scenes
