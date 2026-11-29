@@ -18,6 +18,7 @@ testRunner = "1.6.2"
 junit = "4.13.2"
 robolectric = "4.14.1"
 testCore = "1.6.1"
+zxing = "3.5.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -49,6 +50,8 @@ robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "
 robolectric-android14 = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
 robolectric-android15 = { group = "org.robolectric", name = "android-all-instrumented", version = "15-robolectric-12650502-i7" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "testCore" }
+# Phone Companion's QR code (encoder only; R8 drops the rest).
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

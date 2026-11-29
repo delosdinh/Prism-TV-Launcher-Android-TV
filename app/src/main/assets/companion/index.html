@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Prism TV">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/app.css">
+<title>Prism TV</title>
+<script src="/nacl.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="i-keyboard" viewBox="0 0 28 28"><rect x="2.5" y="7" width="23" height="14" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><g fill="currentColor"><rect x="6" y="10.4" width="2.2" height="2.2" rx=".6"/><rect x="10" y="10.4" width="2.2" height="2.2" rx=".6"/><rect x="14" y="10.4" width="2.2" height="2.2" rx=".6"/><rect x="18" y="10.4" width="2.2" height="2.2" rx=".6"/><rect x="8" y="14" width="2.2" height="2.2" rx=".6"/><rect x="12" y="14" width="2.2" height="2.2" rx=".6"/><rect x="16" y="14" width="2.2" height="2.2" rx=".6"/><rect x="9" y="17.4" width="10" height="1.8" rx=".9"/></g></symbol>
+  <symbol id="i-photo" viewBox="0 0 28 28"><rect x="3" y="5.5" width="22" height="17" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.6" cy="11" r="2" fill="currentColor"/><path d="M4.2 20.2l5.8-6.1a1.4 1.4 0 012 0l3.4 3.5 2.2-2.2a1.4 1.4 0 012 0l4.2 4.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-backup" viewBox="0 0 28 28"><path d="M14 4.5a9.5 9.5 0 11-8.9 6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 5.6l1.1 5.1 5-1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 9.2v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 28 28"><rect x="2.5" y="4.5" width="23" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 23.5h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 28 28"><path d="M6.5 14.6l4.8 4.8 10.2-10.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 28 28"><rect x="6" y="12" width="16" height="12" rx="3" fill="currentColor"/><path d="M9.6 12V9.2a4.4 4.4 0 018.8 0V12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 28 28"><path d="M2.8 14S7 6.8 14 6.8 25.2 14 25.2 14 21 21.2 14 21.2 2.8 14 2.8 14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="14" r="3.4" fill="currentColor"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 28 28"><path d="M2.8 14S7 6.8 14 6.8 25.2 14 25.2 14 21 21.2 14 21.2 2.8 14 2.8 14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="14" r="3.4" fill="currentColor"/><path d="M5 4.5l18 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 12 20"><path d="M2.5 2.5L9.5 10l-7 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 28 28"><path d="M14 3.8v13.4M9.4 8.3L14 3.8l4.6 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11.5H8.2a2.2 2.2 0 00-2.2 2.2v8.1a2.2 2.2 0 002.2 2.2h11.6a2.2 2.2 0 002.2-2.2v-8.1a2.2 2.2 0 00-2.2-2.2H18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 28 28"><path d="M14 6v16M6 14h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-xmark" viewBox="0 0 28 28"><path d="M8.5 8.5l11 11m0-11l-11 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="app" class="booting">
+  <!-- The bar that takes over from the large title as the page scrolls, as in iOS. -->
+  <header class="navbar" id="navbar"><span class="navbar-title" id="navbar-title">Keyboard</span></header>
+
+  <div id="banner" class="conn-banner" hidden><span class="spinner small"></span><span id="banner-text">Reconnecting…</span></div>
+
+  <main id="tabs">
+    <!-- Keyboard -->
+    <section class="tab" id="tab-keyboard" data-title="Keyboard">
+      <h1 class="large-title">Keyboard</h1>
+      <div class="tv-line"><svg class="ico"><use href="#i-tv"/></svg><span id="tv-name">Prism TV</span><span class="dot" id="tv-dot"></span></div>
+
+      <div id="a2hs" class="card hint" hidden>
+        <img src="/icon.png" alt="" class="hint-icon">
+        <div class="hint-text"><strong>Add to Home Screen</strong><span>Tap <svg class="ico inline"><use href="#i-share"/></svg> then <em>Add to Home Screen</em> to type on your TV in one tap.</span></div>
+        <button class="hint-close" id="a2hs-close" aria-label="Close"><svg class="ico"><use href="#i-xmark"/></svg></button>
+      </div>
+
+      <div id="field-on" hidden>
+        <div class="section-header" id="field-app">On your TV</div>
+        <form class="card field" id="field-form" autocomplete="on">
+          <label class="field-label" id="field-label" for="text">Text</label>
+          <div class="field-row">
+            <input id="text" class="text" type="text" autocomplete="off" autocapitalize="sentences" spellcheck="true" enterkeyhint="done">
+            <textarea id="text-multi" class="text multi" rows="3" hidden></textarea>
+            <button type="button" class="icon-btn" id="clear" aria-label="Clear" hidden><svg class="ico" viewBox="0 0 28 28"><circle class="c" cx="14" cy="14" r="9"/><path class="x" d="M10.6 10.6l6.8 6.8m0-6.8l-6.8 6.8"/></svg></button>
+            <button type="button" class="icon-btn" id="reveal" aria-label="Show" hidden><svg class="ico"><use href="#i-eye"/></svg></button>
+          </div>
+        </form>
+        <div class="section-footer" id="field-note">Appears on the TV as you type.</div>
+        <button class="btn filled" id="send">Done</button>
+      </div>
+
+      <div id="field-off" class="empty">
+        <div class="empty-art" aria-hidden="true">
+          <svg class="empty-tv"><use href="#i-tv"/></svg>
+          <svg class="empty-kb"><use href="#i-keyboard"/></svg>
+        </div>
+        <h2>Select a Text Box on Your TV</h2>
+        <p>When a keyboard appears on the TV, type here instead. Passwords too.</p>
+      </div>
+    </section>
+
+    <!-- Photos -->
+    <section class="tab" id="tab-photos" data-title="Photos" hidden>
+      <h1 class="large-title">Photos</h1>
+      <div id="photos-locked" class="card locked" hidden>
+        <div class="locked-badge"><svg class="ico"><use href="#i-lock"/></svg></div>
+        <h2 id="locked-title">Send Photos with Prism Pro</h2>
+        <p id="locked-text">Unlock Prism Pro on your TV in Settings › Prism Pro to send photos from your phone.</p>
+      </div>
+      <div id="photos-on">
+        <div class="grid" id="grid"></div>
+        <label class="btn tinted" id="choose">
+          <svg class="ico"><use href="#i-plus"/></svg><span id="choose-text">Choose Photos</span>
+          <input type="file" id="files" accept="image/*" multiple hidden>
+        </label>
+        <div class="section-header">Use On TV As</div>
+        <div class="card list">
+          <label class="row">
+            <span class="row-text">Home Screen Wallpaper</span>
+            <span class="switch"><input type="checkbox" id="to-wallpaper" checked><span class="knob"></span></span>
+          </label>
+          <label class="row">
+            <span class="row-text">Screensaver</span>
+            <span class="switch"><input type="checkbox" id="to-screensaver" checked><span class="knob"></span></span>
+          </label>
+        </div>
+        <div class="section-footer" id="photos-note">The first photo becomes the wallpaper. All of them join the screensaver.</div>
+        <button class="btn filled" id="send-photos" disabled>Send to TV</button>
+        <div class="progress" id="photo-progress" hidden><div class="bar" id="photo-bar"></div></div>
+        <div class="section-footer center" id="photo-status"></div>
+      </div>
+    </section>
+
+    <!-- Backup -->
+    <section class="tab" id="tab-backup" data-title="Backup" hidden>
+      <h1 class="large-title">Backup</h1>
+      <div id="backup-locked" class="card locked" hidden>
+        <div class="locked-badge"><svg class="ico"><use href="#i-lock"/></svg></div>
+        <h2>Settings Are Locked</h2>
+        <p>Switch to a profile without restrictions on your TV to back up or restore.</p>
+      </div>
+      <div id="backup-on">
+        <div class="section-header">Back Up</div>
+        <div class="card list">
+          <button class="row action" id="backup-now"><span class="row-text">Back Up to This Phone</span><span class="spinner small" id="backup-spin" hidden></span></button>
+        </div>
+        <div class="section-footer">Saves Prism TV’s settings, Home Screen layout and folders, and the words the keyboard has learned, as a file on your phone.</div>
+        <div class="section-header">Restore</div>
+        <div class="card list">
+          <label class="row action" id="restore-row"><span class="row-text">Restore from a File…</span><input type="file" id="restore-file" accept=".json,application/json" hidden></label>
+        </div>
+        <div class="section-footer">Your TV asks before anything is replaced.</div>
+      </div>
+      <div class="section-header">This Phone</div>
+      <div class="card list">
+        <div class="row"><span class="row-text">Connected To</span><span class="row-value" id="about-tv">Prism TV</span></div>
+        <button class="row action destructive" id="forget"><span class="row-text">Forget This TV</span></button>
+      </div>
+      <div class="section-footer">Everything between your phone and TV is encrypted and stays on your home network.</div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tabbar-item selected" data-tab="keyboard"><svg class="ico"><use href="#i-keyboard"/></svg><span>Keyboard</span></button>
+    <button class="tabbar-item" data-tab="photos"><svg class="ico"><use href="#i-photo"/></svg><span>Photos</span></button>
+    <button class="tabbar-item" data-tab="backup"><svg class="ico"><use href="#i-backup"/></svg><span>Backup</span></button>
+  </nav>
+
+  <!-- Before the page knows its TV: connecting, or how to pair. -->
+  <div id="welcome" class="welcome">
+    <img src="/icon.png" alt="" class="welcome-icon">
+    <h1>Prism TV</h1>
+    <div id="welcome-connecting"><span class="spinner"></span><p>Connecting to your TV…</p></div>
+    <div id="welcome-pair" hidden>
+      <p id="welcome-text">Scan the code on your TV with your phone’s camera.</p>
+      <ol class="steps">
+        <li>On your TV, open <strong>Settings › Phone Companion</strong>.</li>
+        <li>Point your camera at the code and tap the link.</li>
+      </ol>
+      <p class="small">Your phone and TV need to be on the same Wi‑Fi.</p>
+      <button class="btn tinted" id="retry" hidden>Try Again</button>
+    </div>
+  </div>
+
+  <!-- iOS-style HUD and action sheet. -->
+  <div id="hud" class="hud" hidden><svg class="ico" id="hud-icon"><use href="#i-check"/></svg><span id="hud-text">Sent</span></div>
+  <div id="sheet" class="sheet-scrim" hidden>
+    <div class="sheet">
+      <div class="sheet-group">
+        <div class="sheet-title" id="sheet-title"></div>
+        <button class="sheet-btn" id="sheet-ok"></button>
+      </div>
+      <button class="sheet-btn cancel" id="sheet-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
