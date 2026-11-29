@@ -5826,9 +5826,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         override fun photoArrived(uri: android.net.Uri, mediaId: Long?, wallpaper: Boolean, screensaver: Boolean, last: Boolean): String {
             var p = prefs
             val key = "photo:$uri"
+            val shuffling = wallpaper && p.wallpaperShuffle > 0
             if (wallpaper) {
-                p = if (p.wallpaperShuffle > 0) p.copy(shuffleSet = shuffleKeys().toSet() + key) else p.copy(wallpaper = key)
-                shuffleKey = null
+                // Shuffling: the photo joins the shuffle and shows now; otherwise it's the wallpaper.
+                p = if (shuffling) p.copy(shuffleSet = shuffleKeys().toSet() + key) else p.copy(wallpaper = key)
+                shuffleKey = if (shuffling) key else null
+                if (shuffling) shuffleSp.edit().putString("key", key).putLong("at", System.currentTimeMillis()).apply()
             }
             if (screensaver && mediaId != null) {
                 val pick = "photo:$mediaId"
@@ -5841,6 +5844,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             if (p != prefs) updatePrefs(p)
+            if (shuffling) restartShuffle() // the next change counts from now
             loadPhotos()
             val where = when {
                 wallpaper && screensaver -> "your Home Screen wallpaper and in the screensaver"
