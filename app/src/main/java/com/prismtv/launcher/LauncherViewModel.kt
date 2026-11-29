@@ -5921,7 +5921,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun applyDebug(b: Bundle) {
         debugDriven = true
-        ctx.getSharedPreferences("prism_keyboard", Context.MODE_PRIVATE).edit().putString("language", b.getString("kbLang") ?: "en").commit()
+        ctx.getSharedPreferences("prism_keyboard", Context.MODE_PRIVATE).edit().putString("language", b.getString("kbLang") ?: "en").apply()
         sharpCopies = b.getBoolean("sharpCopies", true)
         com.prismtv.launcher.aerial.AerialBuffer.reclaim = b.getBoolean("reclaim", true)
         isolateScene = b.getBoolean("isolateScene", true)
