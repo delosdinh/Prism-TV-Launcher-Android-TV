@@ -314,6 +314,8 @@ class MainActivity : ComponentActivity() {
         // `… MainActivity aerials`: Home's saved aerials (Settings › Screensaver › Save on This TV).
         if (args?.any { it == "aerials" } == true) writer.println("$prefix  ${com.prismtv.launcher.aerial.AerialStore.report()}")
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
+        // `… MainActivity media`: the signed-in media servers and how their rows last loaded (no tokens).
+        if (args?.any { it == "media" } == true) vm.mediaReport().forEach { writer.println("$prefix  media: $it") }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }

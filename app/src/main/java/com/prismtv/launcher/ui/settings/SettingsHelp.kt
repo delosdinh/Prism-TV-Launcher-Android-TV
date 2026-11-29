@@ -210,6 +210,15 @@ private val Exact: Map<String, String> = mapOf(
     "wd:all" to "Show cards from every app in this row.",
     "wo:none" to "Turn on two or more widgets to arrange them.",
 
+    // Media Servers
+    "media" to "Continue Watching and Next Up from your own Plex, Jellyfin or Emby server, as widget rows.",
+    "ms:add:Plex" to "Sign in with a code at plex.tv/link: nothing to type on the TV. Shows Continue Watching from your servers and your Watchlist.",
+    "ms:add:Jellyfin" to "Finds Jellyfin on your network. Sign in with Quick Connect (a code you enter in Jellyfin), or a password.",
+    "ms:add:Emby" to "Finds Emby on your network, then signs in with your Emby user and password.",
+    "ms:address" to "Type the server's address, such as 192.168.1.20 or nas.local:8096.",
+    "ms:again" to "Make sure the server is on and on the same network as the TV, then search again.",
+    "ms:searching" to "Looking for servers on your network.",
+
     // Software Update
     "upd:check" to "Checks for a new version, or installs one that's ready.",
     "upd:auto" to "Checks for updates on its own.",
@@ -236,6 +245,8 @@ private val Exact: Map<String, String> = mapOf(
 /** Lines shared by rows made per app, album, profile, picture… (checked in order). */
 private val Prefixes: List<Pair<String, String>> = listOf(
     "pro:what:" to "Part of Prism Pro. Everything else in Prism TV stays free.",
+    "ms:acct:" to "Signed in on this TV, kept encrypted. Select to sign out.",
+    "ms:found:" to "Sign in to this server.",
     "app:" to "Show or hide this app on the Home Screen.",
     "rb:btn:" to "What this button does when pressed, and when held.",
     "ra:app:" to "The button opens this app.",

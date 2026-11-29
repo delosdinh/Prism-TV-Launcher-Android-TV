@@ -8,7 +8,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
@@ -38,6 +41,7 @@ import com.prismtv.launcher.ui.WidgetLayout
 import com.prismtv.launcher.ui.components.PText
 
 private val CardShape = RoundedCornerShape(12.dp)
+private val ProgressShape = RoundedCornerShape(2.dp)
 
 /**
  * Widget rows on the Home Screen: up to two above the dock (over the Top Shelf) and any number
@@ -145,7 +149,7 @@ private fun WidgetCard(vm: LauncherViewModel, item: HeroItem, focused: Boolean, 
         label = "cardScale",
     )
     val label by animateFloatAsState(if (focused) 1f else 0f, tween(200), label = "cardLabel")
-    val thumb = vm.thumb(item.art)
+    val thumb = if (item.art == com.prismtv.launcher.data.NoArt) null else vm.thumb(item.art)
     val sway = com.prismtv.launcher.ui.rememberWobble(focused, wobbleOn)
     Box(modifier.wobble(sway)) {
         Box(
@@ -160,6 +164,7 @@ private fun WidgetCard(vm: LauncherViewModel, item: HeroItem, focused: Boolean, 
                 }
                 .background(Color(0xFF2A2C34))
         ) {
+            val progress = item.progress
             if (thumb != null) {
                 Image(thumb, item.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             } else {
@@ -167,7 +172,7 @@ private fun WidgetCard(vm: LauncherViewModel, item: HeroItem, focused: Boolean, 
                     item.title, 13.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.85f),
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(10.dp),
+                        .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = if (progress > 0f) 20.dp else 10.dp),
                     maxLines = 2,
                 )
             }
@@ -177,6 +182,29 @@ private fun WidgetCard(vm: LauncherViewModel, item: HeroItem, focused: Boolean, 
                         .fillMaxSize()
                         .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.14f), 0.45f to Color.Transparent))
                 )
+            }
+            if (progress > 0f) {
+                // Continue Watching: how far through, as on Apple TV (a light shade keeps it clear on bright art).
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.45f)))
+                )
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .background(Color.White.copy(alpha = 0.32f), ProgressShape)
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(progress.coerceIn(0.03f, 1f))
+                            .fillMaxHeight()
+                            .background(Color.White, ProgressShape)
+                    )
+                }
             }
         }
         if (label > 0.01f) {

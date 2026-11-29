@@ -31,6 +31,12 @@ launcher counterpart to the Prism TV skin for Kodi.
   Up Next, each app's recommendation channels, and Recommended for You / Continue Watching across
   all apps — placed **above** or **below** the dock. Choose which apps the all-app rows draw from,
   and **Arrange Widgets** to set their order.
+- **Plex, Jellyfin and Emby rows** (Settings › Home Screen › Media Servers): Continue Watching and Next
+  Up from your own server, with a progress bar, as widget rows. Plex signs in with a code at
+  plex.tv/link (Continue Watching from all your servers, and your Watchlist); Jellyfin is found on the
+  network and signs in with Quick Connect or a password; Emby with a password. Cards open in the
+  server's own app (Plex resumes where you stopped, Jellyfin and Emby open the title). Sign-ins are
+  encrypted with a key that never leaves the TV and aren't included in backups.
 - **Glass dock**: a Liquid Glass tray that bends the live hero behind it like a lens — the
   content stays sharp, the bevelled rim refracts what's just outside it with a specular edge.
   5:3 tiles, 24dp gutters.
