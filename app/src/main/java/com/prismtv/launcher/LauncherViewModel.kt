@@ -5985,6 +5985,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             keyboardLayout = if (b.getString("kbLayout").equals("abc", true)) KeyboardLayoutStyle.Abc else KeyboardLayoutStyle.Qwerty,
             // Keyboard languages ("es,en"), and kbLang the one typing (the globe key's).
             keyboardLanguages = b.getString("kbLangs").orEmpty(),
+            // On, as it starts out (a first launch before the invite code is in turns it off, as without Pro).
+            predictive = b.getBoolean("predictive", true),
             keyboardFieldColour = KeyboardColour.entries.firstOrNull { it.name.equals(b.getString("fieldColour"), true) } ?: KeyboardColour.Automatic,
             widgets = when (b.getString("widgets")) {
                 "above" -> mapOf("all:continue" to WidgetPlace.Above)

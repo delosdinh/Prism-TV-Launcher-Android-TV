@@ -83,7 +83,8 @@ object Pro {
             keyboardColour = KeyboardColour.Automatic,
             keyboardFieldColour = KeyboardColour.Clear,
             predictive = false,
-            keyboardLanguages = "en",
+            // Nothing chosen: English without Pro, and with it again, the TV's language and English.
+            keyboardLanguages = "",
             bannersOverApps = false,
             appSnapshots = false,
             // One changed button, press only. Profiles, Restrictions and Screen Time limits already set are

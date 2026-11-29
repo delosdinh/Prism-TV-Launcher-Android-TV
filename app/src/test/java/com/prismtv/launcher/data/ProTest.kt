@@ -25,6 +25,7 @@ class ProTest {
         customBanners = mapOf("app" to "photo:content://x/2"),
         keyboardColour = KeyboardColour.Dark,
         predictive = true,
+        keyboardLanguages = "es,fr",
         bannersOverApps = true,
         remoteButtons = "183\t0\tcc\tsleep\n184\t0\tsearch\tdefault",
         homeHold = "cc",
@@ -49,6 +50,7 @@ class ProTest {
         assertEquals(AerialRange.Auto, free.aerialRange)
         assertEquals("", free.iconPack)
         assertFalse(free.predictive)
+        assertEquals("", free.keyboardLanguages)
         assertFalse(free.bannersOverApps)
         assertEquals("default", free.homeHold)
         // One changed button stays, press only.
