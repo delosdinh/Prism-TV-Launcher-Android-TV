@@ -137,7 +137,7 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
         visibility = GONE
         val icon = dp(if (clockStyle == ScreensaverClock.Large) 26f else 22f).toInt()
         addView(weatherIcon, LinearLayout.LayoutParams(icon, icon).apply { rightMargin = dp(6f).toInt() })
-        addView(temperature)
+        addView(temperature, LinearLayout.LayoutParams(Wrap, Wrap))
         addView(forecast, LinearLayout.LayoutParams(Wrap, Wrap).apply { leftMargin = dp(12f).toInt() })
     }
 
@@ -177,7 +177,7 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
         }, LinearLayout.LayoutParams(size, size))
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(songTitle)
+            addView(songTitle, LinearLayout.LayoutParams(Wrap, Wrap))
             addView(songArtist, LinearLayout.LayoutParams(Wrap, Wrap).apply { topMargin = dp(1f).toInt() })
             addView(songApp, LinearLayout.LayoutParams(Wrap, Wrap).apply { topMargin = dp(3f).toInt() })
         }, LinearLayout.LayoutParams(Wrap, Wrap).apply { leftMargin = dp(14f).toInt() })
@@ -200,7 +200,11 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
         }
     }
 
-    /** Puts the clock, date and weather where [clockStyle] has them. */
+    /**
+     * Puts the clock, date and weather where [clockStyle] has them. Every child gets explicit wrap-content
+     * params: a vertical LinearLayout's default is match-parent width, which squeezes that child to the
+     * width of its siblings (the Centred date lost its last word to the time's width that way).
+     */
     private fun arrange() {
         when (clockStyle) {
             // The time at the top right, with the weather just before it on the same line.
@@ -209,7 +213,7 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                 }
-                if (showWeather) row.addView(weatherRow)
+                if (showWeather) row.addView(weatherRow, LinearLayout.LayoutParams(Wrap, Wrap))
                 time?.let {
                     row.addView(it, LinearLayout.LayoutParams(Wrap, Wrap).apply {
                         leftMargin = if (showWeather) dp(18f).toInt() else 0
@@ -223,7 +227,7 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
             // Big time at the top left, then the date, then the weather in words.
             ScreensaverClock.Large -> {
                 val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-                time?.let { column.addView(it) }
+                time?.let { column.addView(it, LinearLayout.LayoutParams(Wrap, Wrap)) }
                 date?.let { column.addView(it, LinearLayout.LayoutParams(Wrap, Wrap).apply { topMargin = dp(4f).toInt(); leftMargin = dp(4f).toInt() }) }
                 if (showWeather) {
                     forecast.visibility = VISIBLE
@@ -244,9 +248,9 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                 }
-                date?.let { top.addView(it) }
+                date?.let { top.addView(it, LinearLayout.LayoutParams(Wrap, Wrap)) }
                 if (showWeather) top.addView(weatherRow, LinearLayout.LayoutParams(Wrap, Wrap).apply { leftMargin = dp(16f).toInt() })
-                column.addView(top)
+                column.addView(top, LinearLayout.LayoutParams(Wrap, Wrap))
                 time?.let { column.addView(it, LinearLayout.LayoutParams(Wrap, Wrap).apply { topMargin = dp(2f).toInt() }) }
                 addView(column, LayoutParams(Wrap, Wrap, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
                     topMargin = dp(32f).toInt()
