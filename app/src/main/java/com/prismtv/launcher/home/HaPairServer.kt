@@ -55,14 +55,19 @@ class HaPairServer(
     val clientId: String get() = HaAuth.clientId(bind.hostAddress ?: "", port)
 
     fun start() {
-        val s = ServerSocket()
-        s.reuseAddress = true
         // Prism's usual port when it's free, so the address stays the same between tries; any port otherwise.
-        try {
-            s.bind(InetSocketAddress(bind, PreferredPort), 8)
-        } catch (e: IOException) {
-            s.bind(InetSocketAddress(bind, 0), 8)
+        fun listen(port: Int): ServerSocket {
+            val s = ServerSocket()
+            try {
+                s.reuseAddress = true
+                s.bind(InetSocketAddress(bind, port), 8)
+                return s
+            } catch (e: IOException) {
+                runCatching { s.close() }
+                throw e
+            }
         }
+        val s = try { listen(PreferredPort) } catch (e: IOException) { listen(0) }
         server = s
         running = true
         Thread({ acceptLoop(s) }, "PrismHaPair").apply { isDaemon = true }.start()

@@ -31,9 +31,11 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import com.prismtv.launcher.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,6 +57,8 @@ class CameraActivity : ComponentActivity() {
     private lateinit var detail: TextView
     private var player: ExoPlayer? = null
     private var feed: Job? = null
+    /** The motion-JPEG feed being read, so leaving the camera ends it at once, not at its next picture. */
+    @Volatile private var stream: HttpURLConnection? = null
     private var captionJob: Job? = null
     private var ids: List<String> = emptyList()
     private var index = 0
@@ -129,14 +133,22 @@ class CameraActivity : ComponentActivity() {
         }
         feed = lifecycleScope.launch {
             // Video first, where the camera streams; then motion JPEG; then pictures.
+            // (A camera left with the arrows stops here, so nothing it says lands on the next one.)
             if (e == null || e.canStream) {
-                val url = runCatching {
+                val url = try {
                     c.command(JSONObject().put("type", "camera/stream").put("entity_id", id).put("format", "hls"), 20_000)
                         .getJSONObject("result").getString("url")
-                }.onFailure { Log.i(Tag, "No stream for $id: $it") }.getOrNull()
+                } catch (x: CancellationException) {
+                    throw x
+                } catch (x: Exception) {
+                    Log.i(Tag, "No stream for $id: $x")
+                    null
+                }
                 if (url != null && play(c.base + url)) return@launch
             }
+            ensureActive()
             if (mjpeg(c, id)) return@launch
+            ensureActive()
             pictures(c, id)
         }
     }
@@ -197,7 +209,9 @@ class CameraActivity : ComponentActivity() {
                 setRequestProperty("User-Agent", "PrismTV")
             }
         }.getOrNull() ?: return@withContext false
+        stream = conn
         try {
+            ensureActive()
             if (conn.responseCode != 200 || conn.contentType?.contains("multipart", ignoreCase = true) != true) return@withContext false
             val reader = MjpegReader(conn.inputStream)
             var frames = 0
@@ -218,9 +232,11 @@ class CameraActivity : ComponentActivity() {
             }
             frames > 0
         } catch (e: Exception) {
+            ensureActive()
             Log.i(Tag, "Motion JPEG ended: $e")
             false
         } finally {
+            if (stream === conn) stream = null
             conn.disconnect()
         }
     }
@@ -229,7 +245,13 @@ class CameraActivity : ComponentActivity() {
     private suspend fun pictures(c: HaConnection, id: String) {
         var shown = false
         while (true) {
-            val r = runCatching { c.rest("GET", "/api/camera_proxy/$id", timeoutMs = 10_000) }.getOrNull()
+            val r = try {
+                c.rest("GET", "/api/camera_proxy/$id", timeoutMs = 10_000)
+            } catch (x: CancellationException) {
+                throw x
+            } catch (x: Exception) {
+                null
+            }
             val bmp = if (r != null && r.code == 200) withContext(Dispatchers.Default) { decode(r.body) } else null
             if (bmp != null) {
                 picture.visibility = View.VISIBLE
@@ -269,6 +291,10 @@ class CameraActivity : ComponentActivity() {
     private fun stopFeed() {
         feed?.cancel()
         feed = null
+        stream?.let { s ->
+            stream = null
+            Thread { runCatching { s.disconnect() } }.start()
+        }
         player?.release()
         player = null
         surface.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER)

@@ -27,8 +27,9 @@ class HaDiscovery(context: Context, private val onChange: (List<HaServer>) -> Un
     private val probes = Executors.newFixedThreadPool(3)
     @Volatile private var running = false
 
+    /** Once only: a stopped search isn't started again (make a new one). */
     fun start() {
-        if (running) return
+        if (running || probes.isShutdown) return
         running = true
         val l = object : NsdManager.DiscoveryListener {
             override fun onStartDiscoveryFailed(serviceType: String?, errorCode: Int) { listener = null }
@@ -56,6 +57,7 @@ class HaDiscovery(context: Context, private val onChange: (List<HaServer>) -> Un
         listener?.let { l -> runCatching { nsd?.stopServiceDiscovery(l) } }
         listener = null
         toResolve.clear()
+        probes.shutdown()
     }
 
     private fun queue(info: NsdServiceInfo) {

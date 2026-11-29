@@ -16,7 +16,7 @@ class HaCommandException(val code: String, message: String) : IOException(messag
 /**
  * One signed-in Home Assistant: its access tokens (refreshed as they run out), its REST API and one
  * WebSocket connection for states, services and camera streams. [onCredentials] hears about new tokens
- * so they can be kept; [onClosed] hears when the WebSocket drops.
+ * so they can be kept; [onClosed] hears when the WebSocket drops (not when it's [close]d).
  */
 class HaConnection(
     val base: String,
@@ -78,16 +78,19 @@ class HaConnection(
     }
 
     private suspend fun open(token: String) {
-        socket?.close()
-        socket = null
-        authOk = false
+        close()
         val ready = CompletableDeferred<Unit>()
         lateinit var ws: HaWebSocket
         ws = HaWebSocket(HaAuth.websocketUrl(base), object : HaWebSocket.Listener {
-            override fun onText(text: String) = onMessage(text, ready) { ws.send(it) }
+            override fun onText(text: String) = onMessage(text, token, ready) { ws.send(it) }
             override fun onClosed(error: Throwable?) = closed(ws, error, ready)
         })
-        withContext(Dispatchers.IO) { ws.connect() }
+        try {
+            withContext(Dispatchers.IO) { ws.connect() }
+        } catch (e: Throwable) {
+            ws.close() // connected just as the wait was cancelled
+            throw e
+        }
         socket = ws
         try {
             withTimeout(15_000) { ready.await() }
@@ -98,15 +101,11 @@ class HaConnection(
         }
     }
 
-    private fun onMessage(text: String, ready: CompletableDeferred<Unit>, send: (String) -> Unit) {
+    private fun onMessage(text: String, token: String, ready: CompletableDeferred<Unit>, send: (String) -> Unit) {
         val o = runCatching { JSONObject(text) }.getOrNull() ?: return
         when (o.optString("type")) {
             "auth_required" -> {
                 version = o.optString("ha_version")
-                val token = when (val c = credentials) {
-                    is HaCredentials.LongLived -> c.token
-                    is HaCredentials.Login -> c.accessToken
-                }
                 runCatching { send(JSONObject().put("type", "auth").put("access_token", token).toString()) }
                     .onFailure { ready.completeExceptionally(it) }
             }
@@ -119,22 +118,26 @@ class HaConnection(
                 HaAuthException(o.optString("message").ifBlank { "Home Assistant refused the sign-in." }, invalid = true)
             )
             "result" -> pending.remove(o.optInt("id"))?.complete(o)
-            "event" -> o.optJSONObject("event")?.let { e -> subscriptions[o.optInt("id")]?.invoke(e) }
+            // One odd event mustn't end the connection (an exception here would end the reader thread).
+            "event" -> o.optJSONObject("event")?.let { e -> runCatching { subscriptions[o.optInt("id")]?.invoke(e) } }
             "pong" -> pending.remove(o.optInt("id"))?.complete(o)
         }
     }
 
     private fun closed(ws: HaWebSocket, error: Throwable?, ready: CompletableDeferred<Unit>) {
         if (!ready.isCompleted) ready.completeExceptionally(error ?: IOException("Home Assistant closed the connection"))
-        // A newer connection may already be open (after a refused token): leave it alone.
-        if (socket !== ws && socket != null) return
+        // Closed on purpose ([close]), or not yet (or no longer) the open one: nothing else to tell.
+        if (socket !== ws) return
         socket = null
         authOk = false
-        val e = error ?: IOException("Connection closed")
+        failAll(error ?: IOException("Home Assistant closed the connection"))
+        onClosed(error)
+    }
+
+    private fun failAll(e: Throwable) {
         pending.values.forEach { it.completeExceptionally(e) }
         pending.clear()
         subscriptions.clear()
-        onClosed(error)
     }
 
     /** Sends a command and waits for its result (`result` on success; [HaCommandException] otherwise). */
@@ -198,9 +201,12 @@ class HaConnection(
         command(msg)
     }
 
+    /** Closes the WebSocket on purpose: waiting commands fail, and [onClosed] isn't called. */
     fun close() {
-        authOk = false
-        socket?.close()
+        val ws = socket
         socket = null
+        authOk = false
+        ws?.close()
+        failAll(IOException("Connection closed"))
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -118,23 +119,27 @@ object SmartHome {
         status = Status.Offline
     }
 
-    private fun newConnection(base: String, creds: HaCredentials) = HaConnection(
-        base, creds,
-        onCredentials = { /* Only the access token changed; it isn't kept on disk. */ },
-        onClosed = { error ->
-            scope.launch {
-                subscription = null
-                subscribedTo = emptyList()
-                if (status == Status.Connected) status = Status.Offline
-                if (error != null) Log.i(Tag, "Home Assistant connection closed: $error")
-                // Still showing: try again in a moment.
-                if (ccOpen && error != null) {
+    private fun newConnection(base: String, creds: HaCredentials): HaConnection {
+        lateinit var made: HaConnection
+        made = HaConnection(
+            base, creds,
+            onCredentials = { /* Only the access token changed; it isn't kept on disk. */ },
+            onClosed = { error ->
+                scope.launch {
+                    // A connection since replaced (signed in again, or signed out) has nothing to say.
+                    if (conn !== made) return@launch
+                    subscription = null
+                    subscribedTo = emptyList()
+                    if (status == Status.Connected) status = Status.Offline
+                    Log.i(Tag, "Home Assistant connection closed: ${error ?: "by Home Assistant"}")
+                    // Still showing (Home Assistant restarting, Wi-Fi blinking): try again in a moment.
                     delay(4_000)
-                    if (ccOpen) goLive()
+                    if (ccOpen && conn === made) goLive()
                 }
-            }
-        },
-    )
+            },
+        )
+        return made
+    }
 
     // ------------------------------------------------------------------ Control Centre
 
@@ -177,22 +182,36 @@ object SmartHome {
         val c = conn ?: return
         if (liveJob?.isActive == true) return
         liveJob = scope.launch {
-            try {
-                if (!c.connected) status = Status.Connecting
-                c.connect()
-                status = Status.Connected
-                problem = null
-                if (store.tiles == null || store.cameras == null) chooseDefaults(c)
-                follow(c, (tiles + cameras).distinct())
-            } catch (e: HaAuthException) {
-                if (e.invalid) {
-                    status = Status.SignInAgain
-                    problem = "Home Assistant no longer accepts this TV's sign-in. Sign in again."
-                } else fail(e)
-            } catch (e: Exception) {
-                fail(e)
+            while (true) {
+                try {
+                    if (!c.connected) status = Status.Connecting
+                    c.connect()
+                    status = Status.Connected
+                    problem = null
+                    if (store.tiles == null || store.cameras == null) chooseDefaults(c)
+                    follow(c, (tiles + cameras).distinct())
+                    return@launch
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: HaAuthException) {
+                    if (e.invalid) {
+                        signInAgain()
+                        return@launch
+                    }
+                    fail(e)
+                } catch (e: Exception) {
+                    fail(e)
+                }
+                // Can't reach it: keep trying while Control Centre shows the tiles.
+                delay(10_000)
+                if (!ccOpen || conn !== c) return@launch
             }
         }
+    }
+
+    private fun signInAgain() {
+        status = Status.SignInAgain
+        problem = "Home Assistant no longer accepts this TV's sign-in. Sign in again."
     }
 
     private fun fail(e: Exception) {
@@ -349,10 +368,7 @@ object SmartHome {
                 }
                 loadCatalogue(c)
             } catch (e: HaAuthException) {
-                if (e.invalid) {
-                    status = Status.SignInAgain
-                    problem = "Home Assistant no longer accepts this TV's sign-in. Sign in again."
-                } else fail(e)
+                if (e.invalid) signInAgain() else fail(e)
             } catch (e: Exception) {
                 fail(e)
             }
@@ -502,7 +518,17 @@ object SmartHome {
 
     private fun finishSignIn(newBase: String, creds: HaCredentials, newName: String?) {
         stopPairing()
-        conn?.close()
+        val old = conn
+        disconnect()
+        snapshotJob?.cancel()
+        brightnessJob?.cancel()
+        adjusting = null
+        // Signed in again: the old sign-in goes from Home Assistant's list too.
+        val oldCreds = old?.credentials
+        if (oldCreds is HaCredentials.Login && (creds !is HaCredentials.Login || creds.refreshToken != oldCreds.refreshToken)) {
+            val oldBase = old?.base ?: base
+            scope.launch(Dispatchers.IO) { HaAuth.revoke(oldBase, oldCreds) }
+        }
         store.base = newBase
         store.name = newName.orEmpty()
         store.credentials = creds
@@ -512,6 +538,8 @@ object SmartHome {
             store.cameras = null
             tiles = emptyList()
             cameras = emptyList()
+            states = emptyMap()
+            synchronized(live) { live.clear() }
             snapshots = emptyMap()
             catalogue = null
         }
@@ -530,6 +558,9 @@ object SmartHome {
                 c.connect()
                 status = Status.Connected
                 chooseDefaults(c)
+                if (ccOpen) goLive()
+            } catch (e: HaAuthException) {
+                if (e.invalid) signInAgain() else fail(e)
             } catch (e: Exception) {
                 fail(e)
             }
