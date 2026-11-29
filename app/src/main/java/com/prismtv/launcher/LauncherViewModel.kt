@@ -628,7 +628,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 com.prismtv.launcher.home.SmartHome.Status.Offline -> sh.problem?.let { showBanner(sh.name.ifEmpty { "Home Assistant" }, it, Icons.Rounded.Info) }
                 else -> Unit
             }
-            id == "sh:show" -> sh.setShow(!sh.show)
+            id == "sh:show" -> sh.showInControlCentre(!sh.show)
             id == "sh:tiles" -> {
                 sh.refreshCatalogue()
                 pushPage(SettingsPage.SmartHomeTiles)

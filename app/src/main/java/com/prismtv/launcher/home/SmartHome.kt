@@ -222,8 +222,8 @@ object SmartHome {
 
     private suspend fun chooseDefaults(c: HaConnection) {
         val cat = loadCatalogue(c)
-        if (store.tiles == null) setTiles(HaDefaults.tiles(cat.entities, cat.registry))
-        if (store.cameras == null) setCameras(HaDefaults.cameras(cat.entities, cat.registry))
+        if (store.tiles == null) saveTiles(HaDefaults.tiles(cat.entities, cat.registry))
+        if (store.cameras == null) saveCameras(HaDefaults.cameras(cat.entities, cat.registry))
     }
 
     private suspend fun follow(c: HaConnection, ids: List<String>) {
@@ -387,7 +387,7 @@ object SmartHome {
         return cat
     }
 
-    fun setShow(on: Boolean) {
+    fun showInControlCentre(on: Boolean) {
         show = on
         store.show = on
         if (!on) {
@@ -402,7 +402,7 @@ object SmartHome {
             if (tiles.size >= HaDefaults.MaxTiles) return false
             tiles + id
         }
-        setTiles(next)
+        saveTiles(next)
         refollow()
         return true
     }
@@ -412,18 +412,18 @@ object SmartHome {
             if (cameras.size >= HaDefaults.MaxCameras) return false
             cameras + id
         }
-        setCameras(next)
+        saveCameras(next)
         snapshots = snapshots.filterKeys { it in next }
         refollow()
         return true
     }
 
-    private fun setTiles(ids: List<String>) {
+    private fun saveTiles(ids: List<String>) {
         tiles = ids
         store.tiles = ids
     }
 
-    private fun setCameras(ids: List<String>) {
+    private fun saveCameras(ids: List<String>) {
         cameras = ids
         store.cameras = ids
     }
