@@ -188,6 +188,7 @@ private val Exact: Map<String, String> = mapOf(
     "pr:edit" to "Change this profile's name and picture.",
     "pr:passcode" to "A 4-digit passcode needed to switch to this profile.",
     "pr:restrict" to "Choose which apps this profile can see.",
+    "pr:kids" to "Big tiles with only the apps you allow, and no sidebar or Settings. Leaving it, or opening Settings, needs a grown-up's passcode. Apps installed later stay out until you allow them.",
     "pr:delete" to "Removes this profile. Your apps and Home Screen stay as they are.",
     "rs:all" to "Allow or block every app for this profile at once.",
 

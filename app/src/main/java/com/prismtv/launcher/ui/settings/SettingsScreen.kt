@@ -110,6 +110,7 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Timelapse
@@ -369,6 +370,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "rbe:hold" to glyph(Icons.Rounded.Timer, 0xFFC27BFF, 0xFF8A3FD1),
     "rbe:remove" to glyph(Icons.Rounded.Restore, 0xFFFF9F0A, 0xFFE06A00),
     "pr:screentime" to glyph(Icons.Rounded.HourglassBottom, 0xFF7D7AFF, 0xFF4B3FD6),
+    "pr:kids" to glyph(Icons.Rounded.ChildCare, 0xFFFFC94D, 0xFFE08A00),
     "st:limit" to glyph(Icons.Rounded.HourglassBottom, 0xFF7D7AFF, 0xFF4B3FD6),
     "st:downtime" to glyph(Icons.Rounded.Bedtime, 0xFF5E5CE6, 0xFF3634A3),
     "st:used" to glyph(Icons.Rounded.BarChart, 0xFF7D7AFF, 0xFF4B3FD6),
