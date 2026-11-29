@@ -2213,9 +2213,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         connectionJob?.cancel()
         connectionJob = viewModelScope.launch {
             val ticker = launch {
+                // Not while another app (Network Settings) is in front; back from it, check the internet again.
+                var away = false
                 while (isActive) {
                     delay(2000)
-                    connection.refresh()
+                    when {
+                        !homeVisible -> away = true
+                        away -> { away = false; connection.checkInternet() }
+                        else -> connection.refresh()
+                    }
                 }
             }
             snapshotFlow { connectionOpen }.first { !it }
