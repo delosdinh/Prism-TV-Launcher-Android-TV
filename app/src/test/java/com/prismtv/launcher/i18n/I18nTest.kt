@@ -1,9 +1,11 @@
 package com.prismtv.launcher.i18n
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.JsonReader
 import androidx.test.core.app.ApplicationProvider
 import com.prismtv.launcher.Edition
+import com.prismtv.launcher.R
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -96,6 +98,19 @@ class I18nTest {
                 val play = Edition.playShellIntro(Edition.playText(k))
                 assertTrue("${l.tag} has no translation of the Play edition's \"$play\"", play in words)
             }
+        }
+    }
+
+    @Test
+    fun androidsLabelsMatchTheMenus() {
+        // Android's Accessibility settings list the service by its own label (res/values-<language>), and Prism TV's
+        // menus tell people to look for it by that name, so the two have to agree.
+        val find = "Find Prism TV Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"
+        for (l in others) {
+            val conf = Configuration(ctx.resources.configuration).apply { setLocale(Locale.forLanguageTag(l.tag)) }
+            val label = ctx.createConfigurationContext(conf).getString(R.string.accessibility_label)
+            val words = read(l.tag).getValue(find)
+            assertTrue("${l.tag}: \"$label\" isn't in \"$words\"", label != "Prism TV Power & Home Button" && label in words)
         }
     }
 
