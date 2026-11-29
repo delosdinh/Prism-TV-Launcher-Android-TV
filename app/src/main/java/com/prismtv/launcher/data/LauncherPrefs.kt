@@ -194,6 +194,8 @@ data class LauncherPrefs(
     val appSnapshots: Boolean = true,
     /** New notifications slide in over the app you're watching (through Power & Home Button). */
     val bannersOverApps: Boolean = true,
+    /** Control Centre shows the remote's battery, and a banner says when it runs low (system/RemoteBattery.kt). */
+    val remoteBattery: Boolean = true,
     /** Settings › Remote Buttons (see RemoteButtons.encode), and what holding Home does. */
     val remoteButtons: String = "",
     val homeHold: String = "default",
@@ -292,6 +294,7 @@ class PrefsStore(context: Context) {
             hiddenLauncher = sp.getString("hiddenLauncher", d.hiddenLauncher).orEmpty(),
             appSnapshots = sp.getBoolean("appSnapshots", d.appSnapshots),
             bannersOverApps = sp.getBoolean("bannersOverApps", d.bannersOverApps),
+            remoteBattery = sp.getBoolean("remoteBattery", d.remoteBattery),
             remoteButtons = sp.getString("remoteButtons", d.remoteButtons).orEmpty(),
             homeHold = sp.getString("homeHold", d.homeHold) ?: d.homeHold,
             lastStillWallpaper = sp.getString("lastStillWallpaper", d.lastStillWallpaper).orEmpty(),
@@ -345,6 +348,7 @@ class PrefsStore(context: Context) {
             .putString("hiddenLauncher", p.hiddenLauncher)
             .putBoolean("appSnapshots", p.appSnapshots)
             .putBoolean("bannersOverApps", p.bannersOverApps)
+            .putBoolean("remoteBattery", p.remoteBattery)
             .putString("remoteButtons", p.remoteButtons)
             .putString("homeHold", p.homeHold)
             .putString("lastStillWallpaper", p.lastStillWallpaper)

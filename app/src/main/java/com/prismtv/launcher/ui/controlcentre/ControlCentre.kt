@@ -180,12 +180,21 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 circled = true,
                 title = net.title, subtitle = if (net.connected && !net.ethernet) "On" else net.subtitle,
             )
+            // The remote's battery under Bluetooth, when it reports one: amber when low, red when very low.
+            val battery = vm.remoteBatteryShown
             PillTile(
                 f == CC.Bluetooth, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
                 icon = Icons.Rounded.Bluetooth,
                 iconColor = Color(0xFF0A84FF),
                 circled = true,
-                title = "Bluetooth", subtitle = "Remotes & More",
+                title = "Bluetooth",
+                subtitle = if (battery != null) "Remote ${battery.percent}%" else "Remotes & More",
+                subtitleColor = when {
+                    battery == null -> null
+                    battery.percent <= com.prismtv.launcher.system.RemoteBattery.VeryLowPercent -> Color(0xFFFF453A)
+                    battery.percent <= com.prismtv.launcher.system.RemoteBattery.LowPercent -> Color(0xFFFF9F0A)
+                    else -> null
+                },
             )
             val output = remember(vm.resumeTick, visible) { SystemActions.audioOutput(ctx) }
             PillTile(
@@ -222,9 +231,16 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
             // Caption for icon-only controls, like the tvOS focus label.
             // Free Up Memory says what it's doing, then what it freed, in its caption.
             // The profile picture opens Who's Watching? with two or more profiles, else the profile page.
+            // Bluetooth: the remote's full name and level, or how to turn Remote Battery on (hold OK).
             val caption = when (f) {
                 CC.Memory -> vm.memoryCaption ?: captions[f]
                 CC.Profile -> if (vm.profileList.size >= 2) "Switch Profile" else "Profile"
+                CC.Bluetooth -> when {
+                    battery != null -> "${battery.name} · ${battery.percent}%"
+                    vm.remoteBatteryNeedsAccess -> "Hold OK to Show Remote Battery"
+                    vm.prefs.remoteBattery -> vm.remoteBatterySilent.firstOrNull()?.let { "$it Doesn't Report Its Battery" }
+                    else -> null
+                }
                 else -> captions[f]
             }
             PText(
@@ -325,6 +341,8 @@ private fun PillTile(
     width: Float = PillW,
     circled: Boolean = false,
     subtitleStrong: Boolean = false,
+    /** A warning colour for the subtitle (the remote's battery running low); the focused tile keeps its ink. */
+    subtitleColor: Color? = null,
 ) {
     Tile(focused, modifier.size(width.dp, PillH.dp), RoundedCornerShape(50)) { fg ->
         Row(
@@ -350,8 +368,13 @@ private fun PillTile(
                 PText(title, 12.sp, FontWeight.Medium, fg, lineHeight = 14.sp)
                 if (subtitle != null) {
                     PText(
-                        subtitle, 11.5.sp, if (subtitleStrong) FontWeight.Medium else FontWeight.Normal,
-                        if (subtitleStrong) fg else fg.copy(alpha = 0.68f), lineHeight = 14.sp,
+                        subtitle, 11.5.sp, if (subtitleStrong || subtitleColor != null) FontWeight.Medium else FontWeight.Normal,
+                        when {
+                            subtitleColor != null && !focused -> subtitleColor
+                            subtitleStrong || subtitleColor != null -> fg
+                            else -> fg.copy(alpha = 0.68f)
+                        },
+                        lineHeight = 14.sp,
                     )
                 }
             }

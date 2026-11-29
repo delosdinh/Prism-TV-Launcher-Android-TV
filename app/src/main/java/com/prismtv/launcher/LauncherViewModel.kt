@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
@@ -813,6 +814,22 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     var ccFocus by mutableIntStateOf(CC.Power)
     var sleepMinutes by mutableIntStateOf(0)
     private var sleepJob: Job? = null
+
+    /** The remote's battery (system/RemoteBattery.kt): what's known, connected remotes first. */
+    var remoteBatteries by mutableStateOf<List<com.prismtv.launcher.system.RemoteBattery.Reading>>(emptyList())
+        private set
+    /** Connected remotes that were asked and don't report a level. */
+    var remoteBatterySilent by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    /** The level Control Centre shows: the connected remote's, else the latest. Null when off or unknown. */
+    val remoteBatteryShown: com.prismtv.launcher.system.RemoteBattery.Reading?
+        get() = if (prefs.remoteBattery) remoteBatteries.firstOrNull() else null
+
+    /** Control Centre › Bluetooth can show the remote's battery once Android allows it (Android 12+ asks). */
+    val remoteBatteryNeedsAccess: Boolean
+        get() = prefs.remoteBattery && com.prismtv.launcher.system.RemoteBattery.hasBluetooth(ctx) &&
+            !com.prismtv.launcher.system.RemoteBattery.allowed(ctx)
 
     // ---------------------------------------------------------------- switcher
     var recents by mutableStateOf<List<RecentEntry>>(emptyList())
@@ -1782,6 +1799,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         maybeAutoCheckForUpdate()
         refreshWeather()
         refreshNetwork()
+        // The remote's battery: read again when it's been a while (and say if it ran low while you watched).
+        if (prefs.remoteBattery) {
+            com.prismtv.launcher.system.RemoteBattery.refresh(ctx, "resume", 30L * 60_000)
+            warnIfRemoteLow(remoteBatteries)
+        }
         // Picks up Notification access granted while Prism was away.
         com.prismtv.launcher.system.MediaWatcher.start(ctx)
         maybeAskWhoAtStartUp()
@@ -2183,6 +2205,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openControlCentre(toNotifications: Boolean = false) {
         ccFocus = if (toNotifications && notifications.isNotEmpty()) CC.Notification else CC.Power
+        if (prefs.remoteBattery) com.prismtv.launcher.system.RemoteBattery.refresh(ctx, "control centre")
         if (overlay != Overlay.ControlCentre) cue(Cue.RevealRight)
         overlay = Overlay.ControlCentre
     }
@@ -2300,7 +2323,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             NavKey.Right -> nav[3]
             NavKey.Select -> { ccSelect(ccFocus); -1 }
             NavKey.Menu -> { closeOverlay(); -1 }
-            NavKey.LongSelect, NavKey.PlayPause -> -1
+            // Hold OK on Bluetooth: show the remote's battery (asks Android first), or read it again now.
+            NavKey.LongSelect -> { if (ccFocus == CC.Bluetooth) holdBluetooth(); -1 }
+            NavKey.PlayPause -> -1
         }
         // Below the circles: Now Playing's buttons when something's playing, then the notifications.
         if (next == CC.Notification && playing) {
@@ -2310,6 +2335,98 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (next == CC.Notification && shown == 0) return true
         if (next >= 0) ccFocus = next
         return true
+    }
+
+    /** Control Centre › Bluetooth, held: turns Remote Battery on (asking Android if needed), else reads it now. */
+    private fun holdBluetooth() {
+        val rb = com.prismtv.launcher.system.RemoteBattery
+        when {
+            !rb.hasBluetooth(ctx) -> return
+            !prefs.remoteBattery || !rb.allowed(ctx) -> turnOnRemoteBattery()
+            else -> {
+                rb.refresh(ctx, "hold", 0)
+                cue(Cue.Toggle)
+            }
+        }
+    }
+
+    /** Settings › Remote Buttons › Remote Battery: on (asking Android for Bluetooth access first) or off. */
+    private fun toggleRemoteBattery() {
+        if (prefs.remoteBattery && com.prismtv.launcher.system.RemoteBattery.allowed(ctx)) {
+            updatePrefs(prefs.copy(remoteBattery = false))
+            com.prismtv.launcher.system.RemoteBattery.stop()
+            cue(Cue.Toggle)
+        } else {
+            turnOnRemoteBattery()
+        }
+    }
+
+    private fun turnOnRemoteBattery() {
+        val rb = com.prismtv.launcher.system.RemoteBattery
+        if (!prefs.remoteBattery) updatePrefs(prefs.copy(remoteBattery = true))
+        if (rb.allowed(ctx)) {
+            rb.start(ctx)
+            rb.refresh(ctx, "turned on", 0)
+            showBanner("Remote Battery", "On. Control Centre shows your remote's battery, and a banner says when it's low.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            return
+        }
+        // Android 12+: Nearby Devices, Android's own question, or granted through the shell (some TVs stop asking after a No).
+        shellDialog(
+            title = "Show Remote Battery",
+            intro = "Prism TV reads your remote's battery over Bluetooth, for Control Centre and a low-battery banner. " +
+                "Android calls this Nearby Devices. Prism TV doesn't scan for or connect to anything new. " +
+                "Select Ask Android or Do It for Me, or type this command yourself:",
+            command = "pm grant ${ctx.packageName} ${rb.permission}",
+            done = { rb.allowed(ctx).also { if (it) { rb.start(ctx); rb.refresh(ctx, "allowed", 0) } } },
+            doneMessage = "Done. Control Centre shows your remote's battery when it reports one.",
+            open = "Ask Android" to { bluetoothPermissionTick++; Unit },
+        )
+    }
+
+    /** Asks the activity for Bluetooth access (Nearby Devices) for Remote Battery. */
+    var bluetoothPermissionTick by mutableIntStateOf(0)
+        private set
+
+    /** After Android's answer to [bluetoothPermissionTick]. */
+    fun onBluetoothPermission(granted: Boolean) {
+        resumeTick++
+        if (!granted) return
+        val rb = com.prismtv.launcher.system.RemoteBattery
+        rb.start(ctx)
+        rb.refresh(ctx, "allowed", 0)
+        showBanner("Remote Battery", "Allowed. Control Centre shows your remote's battery when it reports one.", Icons.Rounded.CheckCircle, Cue.Confirm)
+    }
+
+    /**
+     * A banner when the remote runs low: once at 20% or less, again at 10% or less; new batteries (50% or
+     * more) start over. Shown on Home, or over the app you're watching when Banners Over Apps is on;
+     * otherwise it waits until you're back on Home.
+     */
+    private fun warnIfRemoteLow(list: List<com.prismtv.launcher.system.RemoteBattery.Reading>) {
+        if (!prefs.remoteBattery) return
+        val sp = ctx.getSharedPreferences("prism_battery_warned", Context.MODE_PRIVATE)
+        for (r in list) {
+            val warned = sp.getInt(r.address, 101) // the step last warned at (101: none)
+            if (com.prismtv.launcher.system.RemoteBattery.rearms(r.percent)) {
+                if (warned <= 100) sp.edit().remove(r.address).apply()
+                continue
+            }
+            val step = com.prismtv.launcher.system.RemoteBattery.warningDue(r.percent, warned) ?: continue
+            // A level more than a day old isn't news.
+            if (System.currentTimeMillis() - r.at > 24L * 60 * 60_000) continue
+            val title = "Remote Battery Low"
+            val message = "${r.name} is at ${r.percent}%. Charge it or change its batteries soon."
+            val shown = when {
+                isResumed -> {
+                    showBanner(title, message, Icons.Rounded.BatteryAlert, Cue.Notify)
+                    true
+                }
+                prefs.bannersOverApps && PrismAccessibilityService.isEnabled ->
+                    PrismAccessibilityService.banner("Prism TV", title, message, null, prefs.appearance == AppearanceSetting.Light)
+                else -> false
+            }
+            if (shown) sp.edit().putInt(r.address, step).apply()
+        }
     }
 
     /** After notifications come or go: focus stays on a row that still exists (or leaves the list). */
@@ -3215,6 +3332,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingSearchResult("Focus Effect", "Home Screen", SettingsPage.HomeScreen),
             SettingSearchResult("Top Shelf", "Home Screen", SettingsPage.HomeScreen, "hero"),
             SettingSearchResult("Banners Over Apps", "Home Screen", SettingsPage.HomeScreen, "bannersOver"),
+            SettingSearchResult("Remote Battery", "Remote Buttons", SettingsPage.RemoteButtons, "rb:battery"),
             SettingSearchResult("App Snapshots", "Home Screen", SettingsPage.HomeScreen, "snapshots"),
             SettingSearchResult("Weather", "Home Screen", SettingsPage.HomeScreen, "weather"),
             SettingSearchResult("Wi-Fi in the Time Pill", "Home Screen", SettingsPage.HomeScreen, "wifi"),
@@ -3318,6 +3436,27 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             rows += SettingsRow("rb:btn:${m.id}", com.prismtv.launcher.system.RemoteButtons.name(m.code, m.scan), "CHANGED BUTTONS", actionLabel(m.press) + hold, chevron = true)
         }
         rows += SettingsRow("rb:add", "Add a Button…", "CHANGED BUTTONS", if (a11y) null else "Needs Power & Home Button", chevron = a11y)
+        rows += remoteBatteryRows()
+        return rows
+    }
+
+    /** Settings › Remote Buttons › Battery: Remote Battery on or off, and each connected remote's level. */
+    private fun remoteBatteryRows(): List<SettingsRow> {
+        val rb = com.prismtv.launcher.system.RemoteBattery
+        if (!rb.hasBluetooth(ctx)) return emptyList()
+        val allowed = rb.allowed(ctx)
+        val on = prefs.remoteBattery
+        val rows = mutableListOf(
+            SettingsRow("rb:battery", "Remote Battery", "BATTERY", if (on && !allowed) "Not Allowed" else onOff(on), chevron = on && !allowed),
+        )
+        if (on && allowed) {
+            remoteBatteries.filter { it.connected }.forEach { r ->
+                rows += SettingsRow("rb:level:${r.address}", r.name, "BATTERY", "${r.percent}%")
+            }
+            remoteBatterySilent.filter { n -> remoteBatteries.none { it.connected && it.name == n } }.forEach { n ->
+                rows += SettingsRow("rb:level:$n", n, "BATTERY", "Not Reported")
+            }
+        }
         return rows
     }
 
@@ -3360,6 +3499,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 pushPage(SettingsPage.RemoteButton)
             }
             id == "rb:add" -> learnRemoteButton()
+            id == "rb:battery" -> toggleRemoteBattery()
+            // A remote's level: read it again now.
+            id.startsWith("rb:level:") -> {
+                com.prismtv.launcher.system.RemoteBattery.refresh(ctx, "settings", 0)
+                cue(Cue.Toggle)
+            }
             id == "rbe:press" || id == "rbe:hold" -> {
                 remoteSlot = id.removePrefix("rbe:")
                 pushPage(SettingsPage.RemoteAction)
@@ -4558,11 +4703,16 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.Access -> resumeTick.let { _ -> listOf(
             // An arrow only where selecting goes on to set something up (tvOS: the arrow opens more).
             SettingsRow("notif", "Notifications & Now Playing", "CONTROL CENTRE", if (status().notif) "Allowed" else "Not Allowed", chevron = !status().notif),
+            // Android 12+ asks for Bluetooth access (Nearby Devices); older Androids grant it at install.
+            if (!com.prismtv.launcher.system.RemoteBattery.needsAsking || !com.prismtv.launcher.system.RemoteBattery.hasBluetooth(ctx)) null
+            else com.prismtv.launcher.system.RemoteBattery.allowed(ctx).let { ok ->
+                SettingsRow("acc:bt", "Remote Battery", "CONTROL CENTRE", if (ok) "Allowed" else "Not Allowed", chevron = !ok)
+            },
             SettingsRow("recs", "Recommendations from Apps", "HOME SCREEN", if (hasRecommendationAccess()) "Allowed" else "Not Allowed", chevron = !hasRecommendationAccess()),
             SettingsRow("usage", "Recent Apps", "HOME SCREEN", if (status().usage) "Allowed" else "Not Allowed", chevron = !status().usage),
             SettingsRow("acc:photos", "Your Pictures", "WALLPAPER, SCREENSAVER & BANNERS", if (hasPhotoAccess()) "Allowed" else "Not Allowed", chevron = !hasPhotoAccess()),
             SettingsRow("kb:mic", "Dictation Microphone", "KEYBOARD", if (hasMicAccess()) "Allowed" else "Not Allowed", chevron = !hasMicAccess()),
-        ) }
+        ).filterNotNull() }
         // Colour Mode colours Settings and pop-ups (always frosted glass); Material and Material Colour
         // are the Home Screen glass (Automatic follows Colour Mode, Clear drops the tint).
         SettingsPage.Appearance -> AppearanceSetting.entries.map {
@@ -4906,6 +5056,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "kb:system" -> openKeyboardSetup()
             r.id == "kb:autocorrect" -> updatePrefs(p.copy(autoCorrect = !p.autoCorrect))
             r.id == "kb:predictive" -> updatePrefs(p.copy(predictive = !p.predictive))
+            r.id == "acc:bt" -> if (com.prismtv.launcher.system.RemoteBattery.allowed(ctx)) {
+                showBanner("Remote Battery", "Prism TV can already read your remote's battery. Turn it off in Settings › Remote Buttons.", Icons.Rounded.Info)
+            } else {
+                turnOnRemoteBattery()
+            }
             r.id == "kb:mic" -> if (hasMicAccess()) {
                 showBanner("Dictation", "Prism Keyboard can already use your remote's microphone.", Icons.Rounded.Info)
             } else {
@@ -5661,8 +5816,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Privacy & Access: how many of Prism's permissions are on. */
     private fun accessLabel(): String {
         val st = status()
-        val on = listOf(st.notif, hasRecommendationAccess(), st.usage, hasPhotoAccess(), hasMicAccess()).count { it }
-        return "$on of 5 Allowed"
+        val rb = com.prismtv.launcher.system.RemoteBattery
+        // Remote Battery counts only where Android asks for it (Android 12+ with Bluetooth).
+        val all = listOfNotNull(
+            st.notif, hasRecommendationAccess(), st.usage, hasPhotoAccess(), hasMicAccess(),
+            if (rb.needsAsking && rb.hasBluetooth(ctx)) rb.allowed(ctx) else null,
+        )
+        return "${all.count { it }} of ${all.size} Allowed"
     }
 
     /** The text field above Prism's keyboard (Rename Folder, Profile Name…); other apps draw their own. */
@@ -5898,6 +6058,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             else -> com.prismtv.launcher.system.NetStatus("Wi-Fi", "Connected", true, false, n.removePrefix("wifi").toIntOrNull()?.coerceIn(1, 3) ?: 3)
         }
         network = debugNetwork ?: SystemActions.network(ctx)
+        // Control Centre › Bluetooth with a remote's battery at this level (CI's emulator has no Bluetooth
+        // remote); without it, none, so other shots stay as they were.
+        remoteBatteries = if (b.containsKey("remoteBattery")) listOf(
+            com.prismtv.launcher.system.RemoteBattery.Reading(
+                "TV Remote", "00:00:00:00:00:00", b.getInt("remoteBattery").coerceIn(0, 100), "debug",
+                System.currentTimeMillis(), connected = true,
+            )
+        ) else emptyList()
         // Each shot starts clean: no picker or passcode left over from the last one.
         passcode = null
         passcodeEntry = ""
@@ -6205,6 +6373,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         com.prismtv.launcher.system.MediaWatcher.start(ctx)
+        // The remote's battery: Control Centre's Bluetooth tile, and a banner when it runs low.
+        if (prefs.remoteBattery) com.prismtv.launcher.system.RemoteBattery.start(ctx)
+        viewModelScope.launch {
+            com.prismtv.launcher.system.RemoteBattery.readings.collect { list ->
+                remoteBatteries = list
+                warnIfRemoteLow(list)
+            }
+        }
+        viewModelScope.launch {
+            com.prismtv.launcher.system.RemoteBattery.silent.collect { remoteBatterySilent = it }
+        }
         viewModelScope.launch {
             snapshotFlow { wallpaperKey }
                 .distinctUntilChanged()

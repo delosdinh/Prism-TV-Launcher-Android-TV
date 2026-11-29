@@ -150,6 +150,11 @@ Still under **App content**:
     returns to Prism; set a Remote Button and press it.
 - **QUERY_ALL_PACKAGES**: declare **Launcher / device search** ("Prism TV is a Home screen launcher: it
   lists, searches and opens every installed app").
+- **Nearby devices** (`BLUETOOTH_CONNECT`, Remote Battery): no declaration form. Play only asks that it's
+  used for what the listing and privacy policy say: reading the paired remote's battery level for Control
+  Centre and a low-battery banner. Prism TV never scans (no `BLUETOOTH_SCAN`, no location), and Bluetooth
+  is `required="false"`, so TVs without it still see the app. Data safety: nothing collected or shared
+  (the level stays on the TV).
 - **Photo and video permissions** (`READ_MEDIA_IMAGES`): Google may ask why Prism TV doesn't use the
   photo picker. The answer: the screensaver and wallpaper show the user's whole Pictures folder as a
   rotating slideshow, which a one-off picker can't do. If they push back, Claude can switch Your Pictures

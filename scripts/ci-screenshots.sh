@@ -189,6 +189,9 @@ shot 05-grid-folder-focus          "${B[@]}" "${DARK[@]}" --es screen grid --ei 
 shot 06-folder-open                "${B[@]}" "${DARK[@]}" --es screen folder --ei row 1 --ei col 3 --ei focus 0
 shot 07-control-centre-grid        "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei row 1 --ei col 2 --ei focus 6
 shot 08-control-centre-hero        "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei col 3 --ei focus 13
+# The remote's battery under Bluetooth: low (amber, caption with the remote's name), and fine in light mode.
+shot 08b-cc-remote-battery-low     "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei focus 9 --ei remoteBattery 15
+shot 08c-cc-remote-battery-light   "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei focus 3 --ei remoteBattery 80
 if [ "$QUICK" = 0 ]; then
 shot 09-app-switcher               "${B[@]}" "${DARK[@]}" --es screen switcher
 shot 09b-app-switcher-app          "${B[@]}" "${DARK[@]}" --es screen switcher --ei focus 3
