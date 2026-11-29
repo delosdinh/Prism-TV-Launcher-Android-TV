@@ -104,6 +104,12 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
     val t by tState
     if (!tState.atLeast(0.002f)) return
     if (com.prismtv.launcher.BuildConfig.DEBUG) androidx.compose.runtime.SideEffect { android.util.Log.d("PrismComp", "cc") }
+    // Smart Home keeps its tiles current only while Control Centre shows them.
+    val homeOn = vm.homeInControlCentre
+    androidx.compose.runtime.DisposableEffect(visible, homeOn) {
+        com.prismtv.launcher.home.SmartHome.controlCentre(visible && homeOn)
+        onDispose { com.prismtv.launcher.home.SmartHome.controlCentre(false) }
+    }
     val theme = LocalPrism.current
     val p = theme.palette
     val ctx = LocalContext.current
@@ -279,11 +285,19 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 }
             }
         }
+        // Smart Home: Home Assistant's tiles and cameras in a column of their own, to the left.
+        if (homeOn) {
+            HomeColumn(
+                f, t,
+                left = ClusterLeft - com.prismtv.launcher.home.SmartHomeLayout.Gap - com.prismtv.launcher.home.SmartHomeLayout.ColumnW,
+                clusterRight = ClusterLeft + ClusterW,
+            )
+        }
     }
 }
 
 @Composable
-private fun Tile(
+internal fun Tile(
     focused: Boolean,
     modifier: Modifier,
     shape: Shape,

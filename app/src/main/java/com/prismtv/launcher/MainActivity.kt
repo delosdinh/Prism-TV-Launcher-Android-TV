@@ -301,6 +301,11 @@ class MainActivity : ComponentActivity() {
             writer.println("$prefix  ${com.prismtv.launcher.ui.glass.GlassPerf.report()}")
         }
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
+        // `… MainActivity home`: Smart Home's connection, tiles and cameras.
+        if (args?.any { it == "home" } == true) {
+            writer.println("${prefix}Smart Home:")
+            runCatching { com.prismtv.launcher.home.SmartHome.report() }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
+        }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }
