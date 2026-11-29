@@ -32,6 +32,7 @@ import java.net.NetworkInterface
  * every few seconds; a couple of minutes after it closes, the connection is let go, so nothing runs
  * while you watch. State here is Compose state, read by Control Centre and Settings.
  */
+@android.annotation.SuppressLint("StaticFieldLeak") // only the application context, kept for the process's life
 object SmartHome {
     private const val Tag = "PrismHome"
     /** How long the connection stays after Control Centre closes, so opening it again is instant. */

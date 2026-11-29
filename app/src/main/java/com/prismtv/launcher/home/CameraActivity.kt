@@ -154,6 +154,7 @@ class CameraActivity : ComponentActivity() {
     }
 
     /** Plays Home Assistant's HLS stream; false if it can't start (the caller falls back to pictures). */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private suspend fun play(url: String): Boolean {
         val result = kotlinx.coroutines.CompletableDeferred<Boolean>()
         val p = ExoPlayer.Builder(this).build()
@@ -301,12 +302,9 @@ class CameraActivity : ComponentActivity() {
         picture.visibility = View.VISIBLE
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> return super.dispatchKeyEvent(event)
-        }
-        if (event.action != KeyEvent.ACTION_DOWN) return true
-        when (event.keyCode) {
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> return super.onKeyDown(keyCode, event)
             KeyEvent.KEYCODE_DPAD_LEFT -> if (ids.size > 1) show((index - 1 + ids.size) % ids.size)
             KeyEvent.KEYCODE_DPAD_RIGHT -> if (ids.size > 1) show((index + 1) % ids.size)
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> status(detail.text.toString())
@@ -317,6 +315,11 @@ class CameraActivity : ComponentActivity() {
             else -> finish()
         }
         return true
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> super.onKeyUp(keyCode, event)
+        else -> true
     }
 
     companion object {
