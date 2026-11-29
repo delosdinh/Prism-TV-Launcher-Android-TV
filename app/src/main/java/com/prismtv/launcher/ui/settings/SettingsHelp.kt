@@ -45,6 +45,10 @@ private val Exact: Map<String, String> = mapOf(
     "pro:buy" to "Buy Prism Pro once through Google Play. It's yours on every TV signed in to the same Google account.",
     "pro:restore" to "Bought Prism Pro on another TV, or reinstalled? This asks Google Play again.",
     "backup" to "Save your settings, layout and folders to a file, or bring them back.",
+    "companion" to "Scan a code with your phone to type on the TV, send photos and back up. It works on your home Wi-Fi only.",
+    "cp:on" to "Lets phones that scanned this TV's code type, send photos and back up. It stays on your home network, encrypted, and listens only while it's in use.",
+    "cp:none" to "Point your phone's camera at the code, then tap the link. Your phone needs to be on the same Wi-Fi as this TV.",
+    "cp:forgetAll" to "Disconnects every phone. Each one needs to scan the code again.",
     "access" to "What Prism TV may see: notifications, recommendations, recent apps, pictures, the microphone and remote button presses.",
     "about" to "The version, this TV's details, memory use and the last problem Prism TV ran into.",
     "restart" to "Closes and reopens Prism TV. Your settings and layout stay as they are.",
@@ -229,6 +233,8 @@ private val Exact: Map<String, String> = mapOf(
     "ack:androidx" to "Google's Android Jetpack libraries, including Jetpack Compose. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:media3" to "Google's Media3 (ExoPlayer) plays the aerials. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:kotlin" to "The Kotlin language and libraries by JetBrains. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
+    "ack:zxing" to "ZXing (Zebra Crossing) draws the Phone Companion code. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
+    "ack:tweetnacl" to "TweetNaCl.js by Dmitry Chestnykh and Devi Mandiri, after TweetNaCl by Daniel J. Bernstein and others, encrypts Phone Companion on your phone. Public domain (Unlicense).",
     "ack:shizuku" to "The Shizuku API by RikkaApps (github.com/RikkaApps/Shizuku-API). Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:apple" to "Apple TV and tvOS are trademarks of Apple Inc. Prism TV isn't made by or affiliated with Apple. Aerial videos stream from Apple's servers.",
 )
@@ -236,6 +242,7 @@ private val Exact: Map<String, String> = mapOf(
 /** Lines shared by rows made per app, album, profile, picture… (checked in order). */
 private val Prefixes: List<Pair<String, String>> = listOf(
     "pro:what:" to "Part of Prism Pro. Everything else in Prism TV stays free.",
+    "cp:phone:" to "Select to forget this phone. It can scan the code again at any time.",
     "app:" to "Show or hide this app on the Home Screen.",
     "rb:btn:" to "What this button does when pressed, and when held.",
     "ra:app:" to "The button opens this app.",

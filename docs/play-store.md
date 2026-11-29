@@ -130,6 +130,15 @@ installs beside the GitHub one (it's a separate app, `com.prismtv.launcher.play`
   - Purchases go through Google Play, which Google covers; Prism TV doesn't see payment details.
   - Dictation uses Android's own speech recogniser (Google's service), and the TV's photos, notifications
     and app usage are read only on the TV. None of these leave it from Prism TV.
+  - **Phone Companion** needs no entry. Text, photos and backups go only between the user's phone and
+    their TV, over the home network, end-to-end encrypted with a key that only the phone and the TV
+    hold (from the code on screen). Play's help says data "unreadable by you or anyone other than the
+    sender and recipient as a result of end-to-end encryption does not need to be disclosed", and none
+    of it reaches the developer or a third party. Do mention it in the privacy policy (what it sends,
+    that it stays on the local network, and that photos are saved in Pictures › Prism TV).
+  - targetSdk 35 needs no permission for the local server. When targetSdk moves to Android 17's level,
+    check Google's local network protection rules (a runtime permission is planned for apps that talk to
+    devices on the local network); a server that only answers phones may still need it.
 - **Government apps, financial features, health, news**: No.
 
 ## 8. Permission declarations
