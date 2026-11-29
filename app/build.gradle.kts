@@ -186,6 +186,9 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.zxing.core)
+    // Settings › Screensaver › Save on This TV: Home's aerials kept on the TV (already part of ExoPlayer's own dependencies).
+    implementation(libs.media3.datasource)
+    implementation(libs.media3.database)
     // Optional: lets Shizuku users close apps completely (force stop) from the App Switcher. Compiled into
     // both editions, but the Play edition never calls it (BuildConfig.PLAY) and drops its provider, so R8
     // removes it there.
