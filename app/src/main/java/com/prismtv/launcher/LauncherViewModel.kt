@@ -3277,6 +3277,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             "cc" -> if (overlay == Overlay.ControlCentre) closeOverlay() else openControlCentre()
             "search" -> if (!searchOpen) openSearch()
             "screensaver" -> startScreensaver()
+            // Settings › Storage straight away (`am start -n com.prismtv.launcher/.MainActivity --es prism.action storage`).
+            "storage" -> unlockSettings {
+                showSettings()
+                pushPage(SettingsPage.Storage)
+            }
             "timesup" -> activeProfileSpec.let { me ->
                 com.prismtv.launcher.data.ScreenTime.blocked(ctx, me)?.let { b -> if (dialog == null) showTimesUp(me, b) }
             }
