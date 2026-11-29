@@ -9,17 +9,22 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Clears apps' caches the way Settings' Clear Cache does. It never runs inside Prism TV: Android lets only its
- * shell user and root clear other apps' caches (DELETE_CACHE_FILES), so Settings › Storage starts this class as
- * the shell, through Shizuku, root or the TV's own USB debugging ([AppStorage.cleanerCommand]):
+ * Clears one app's cache the way Settings' Clear Cache does, as root (or as the shell on Android 7 and 8). It never
+ * runs inside Prism TV: Settings › Storage starts this class through Shizuku, su or the TV's USB debugging
+ * ([AppStorage.clearAsShell]):
  *
  *     CLASSPATH=<Prism TV's APK> app_process /system/bin com.prismtv.launcher.system.CacheCleaner <package>…
  *
  * For each package it asks Android's package manager (IPackageManager.deleteApplicationCacheFiles, the call
  * behind Settings' button, there since Android 4) to delete the app's cache and code cache, waits for the
  * answer, and prints "cleared <package>" or "failed <package>: <why>"; then "done". App data, sign-ins and
- * settings stay. It works the same on every Android version, where `pm clear --cache-only` only exists from
- * Android 13, and clears a whole list in one go.
+ * settings stay.
+ *
+ * Since Android 9 that call needs INTERNAL_DELETE_CACHE_FILES, which only Settings and the system have. Android's
+ * shell user (adb, Shizuku without root) only has DELETE_CACHE_FILES, and the package manager then ignores the
+ * call without a word (it never answers). So there, as anyone but root or the system, this prints "error: needs
+ * root" straight away. Without root, Prism TV presses Clear Cache in Settings instead (Power & Home Button), and
+ * Clear All Caches uses `pm trim-caches`, which the shell may run.
  *
  * app_process runs outside Android's app sandbox, so the package manager's internal interface is reachable by
  * reflection; nothing here is compiled against it.
@@ -32,6 +37,12 @@ object CacheCleaner {
     @JvmStatic
     fun main(args: Array<String>) {
         try {
+            val uid = android.os.Process.myUid()
+            if (uid != 0 && uid != 1000 && android.os.Build.VERSION.SDK_INT >= 28) {
+                println("error: needs root (running as uid $uid, which Android ignores)")
+                System.out.flush()
+                System.exit(0)
+            }
             val binder = Class.forName("android.os.ServiceManager")
                 .getMethod("getService", String::class.java)
                 .invoke(null, "package") as IBinder

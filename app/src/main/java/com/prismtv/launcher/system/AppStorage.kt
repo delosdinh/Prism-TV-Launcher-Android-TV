@@ -163,8 +163,8 @@ object AppStorage {
     private val SafePath = Regex("[A-Za-z0-9_.~=+/-]+")
 
     /**
-     * The shell command that clears [pkgs]' caches through [CacheCleaner] (run as the shell user or root), or
-     * null if Prism TV's APK path or a package name can't be passed safely.
+     * The shell command that clears [pkgs]' caches through [CacheCleaner], or null if Prism TV's APK path or a
+     * package name can't be passed safely.
      */
     fun cleanerCommand(apk: String, pkgs: Collection<String>): String? {
         if (!apk.matches(SafePath) || pkgs.isEmpty() || pkgs.any { !it.matches(SafePackage) }) return null
@@ -172,16 +172,20 @@ object AppStorage {
     }
 
     /**
-     * Android 13+ has `pm clear --cache-only`. Older versions don't know the option and would clear the app's
-     * DATA instead (they skip options they don't know), so this is only ever offered there, and checks pm's own
-     * help lists the option before using it.
+     * Clear All Caches: asks Android to free far more space than the TV has, so it deletes every app's cache
+     * files, the same clean-up Android does itself when it runs out of space (it also drops unused copies of
+     * shared libraries and old unfinished installs). Data, settings and sign-ins stay. Android's shell user may
+     * do this (CLEAR_APP_CACHE) on every version, so it works through Shizuku, root or USB debugging. Prism TV's
+     * own cache, its saved aerials, goes too.
+     *
+     * (Clearing apps one by one isn't possible as the shell since Android 9: see [CacheCleaner].)
      */
-    fun pmCommand(sdk: Int, pkgs: Collection<String>): String? {
-        if (sdk < 33 || pkgs.isEmpty() || pkgs.any { !it.matches(SafePackage) }) return null
-        return "pm help 2>&1 | grep -q -e '--cache-only' || { echo 'error: no --cache-only'; exit 1; }; " +
-            "for p in ${pkgs.joinToString(" ")}; do " +
-            "if pm clear --cache-only \"\$p\" >/dev/null 2>&1; then echo \"cleared \$p\"; else echo \"failed \$p\"; fi; " +
-            "done; echo done"
+    const val TrimCommand = "pm trim-caches 1000G 2>&1 && echo done"
+
+    /** What [TrimCommand] printed: null when it ran to the end, otherwise what went wrong. */
+    fun trimError(output: String): String? {
+        val lines = output.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        return if (lines.any { it == "done" }) null else lines.firstOrNull() ?: "Android didn't answer."
     }
 
     /** What a clearing run reported: the packages cleared, and whether it ran to the end. */
@@ -204,33 +208,43 @@ object AppStorage {
     }
 
     /**
-     * Clears [pkgs]' caches as the shell (Shizuku, root or the TV's USB debugging): [CacheCleaner] first, then
-     * `pm clear --cache-only` on Android 13+ if that didn't run. Blocking: call off the main thread.
+     * True when one app's cache can be cleared through [CacheCleaner] without asking Settings: as root (Shizuku
+     * running as root, or su once Root Access is on in Closing Apps), or on Android 7 and 8 through any shell.
      */
-    fun clearCaches(ctx: Context, pkgs: Collection<String>, rootAllowed: Boolean): Cleared {
-        val list = pkgs.filter { it.matches(SafePackage) && it != ctx.packageName }.distinct()
-        if (list.isEmpty()) return Cleared(emptySet(), emptySet(), true, null)
-        var last = Cleared(emptySet(), emptySet(), false, "Prism TV can't run this here.")
-        val commands = listOfNotNull(cleanerCommand(ctx.applicationInfo.sourceDir.orEmpty(), list), pmCommand(Build.VERSION.SDK_INT, list))
-        for (cmd in commands) {
-            val r = ShellRunner.run(ctx, cmd, allowPrompt = true, rootAllowed = rootAllowed)
-            last = when (r) {
-                is LocalAdb.Result.Ok -> parse(r.output).let { c ->
-                    // Output cut short (a slow TV hit the time limit): Android still clears what it was asked to.
-                    if (c.error == null && !c.finished && c.cleared.isEmpty() && c.failed.isEmpty()) c.copy(error = r.output.lines().firstOrNull { it.isNotBlank() })
-                    else c
-                }
-                LocalAdb.Result.Unreachable -> Cleared(emptySet(), emptySet(), false, "Prism TV can't reach this TV's debugging.")
-                LocalAdb.Result.NotAllowed -> Cleared(emptySet(), emptySet(), false, "The TV didn't allow debugging for Prism TV.")
-                LocalAdb.Result.Off -> Cleared(emptySet(), emptySet(), false, "USB debugging is off.")
-                is LocalAdb.Result.Failed -> Cleared(emptySet(), emptySet(), false, r.why)
-            }
-            android.util.Log.i("PrismStorage", "clear ${list.size} caches via ${cmd.substringBefore(' ')}: ${last.cleared.size} cleared, ${last.failed.size} failed, finished ${last.finished}, error ${last.error}")
-            // Shell itself unavailable: the next command can't do better.
-            if (r !is LocalAdb.Result.Ok) break
-            if (last.cleared.isNotEmpty() || (last.finished && last.error == null && last.failed.isEmpty())) break
+    fun canClearAsShell(ctx: Context, rootAllowed: Boolean): Boolean = !com.prismtv.launcher.BuildConfig.PLAY && (
+        (ShizukuShell.ready() && ShizukuShell.isRoot()) || (rootAllowed && RootShell.present()) ||
+            (Build.VERSION.SDK_INT < 28 && ShellRunner.available(ctx, rootAllowed)))
+
+    /**
+     * Clears one app's cache through [CacheCleaner] (see [canClearAsShell]). Null when there's no such way, or it
+     * didn't run to the end (root refused, say): Prism TV then presses Clear Cache in Settings instead. Blocking.
+     */
+    fun clearAsShell(ctx: Context, pkg: String, rootAllowed: Boolean): Cleared? {
+        if (com.prismtv.launcher.BuildConfig.PLAY || !pkg.matches(SafePackage) || pkg == ctx.packageName) return null
+        val cmd = cleanerCommand(ctx.applicationInfo.sourceDir.orEmpty(), listOf(pkg)) ?: return null
+        val old = Build.VERSION.SDK_INT < 28
+        val (via, out) = when {
+            ShizukuShell.ready() && (old || ShizukuShell.isRoot()) -> "Shizuku" to ShizukuShell.exec(cmd)?.second
+            rootAllowed && RootShell.present() -> "root" to RootShell.exec(cmd)?.second
+            old -> "USB debugging" to (ShellRunner.run(ctx, cmd, allowPrompt = true, rootAllowed = false) as? LocalAdb.Result.Ok)?.output
+            else -> return null
         }
-        return last
+        val c = out?.let(::parse)
+        android.util.Log.i("PrismStorage", "clear $pkg via $via: cleared ${c?.cleared?.contains(pkg)}, finished ${c?.finished}, error ${c?.error ?: out?.take(120)}")
+        return c?.takeIf { it.finished && it.error == null }
+    }
+
+    /** Clear All Caches through the shell ([TrimCommand]): null when it worked, otherwise why not. Blocking. */
+    fun trimCaches(ctx: Context, rootAllowed: Boolean): String? {
+        val error = when (val r = ShellRunner.run(ctx, TrimCommand, allowPrompt = true, rootAllowed = rootAllowed)) {
+            is LocalAdb.Result.Ok -> trimError(r.output)
+            LocalAdb.Result.Unreachable -> "Prism TV can't reach this TV's debugging."
+            LocalAdb.Result.NotAllowed -> "The TV didn't allow debugging for Prism TV."
+            LocalAdb.Result.Off -> "USB debugging is off."
+            is LocalAdb.Result.Failed -> r.why
+        }
+        android.util.Log.i("PrismStorage", "trim caches: ${error ?: "done"}")
+        return error
     }
 
     /**
@@ -250,7 +264,9 @@ object AppStorage {
         val measured = listed.map { measure(ctx, it) }
         val t2 = android.os.SystemClock.elapsedRealtime()
         val mb = { b: Long -> if (b < 0) "?" else "%.1f MB".format(b / 1_048_576.0) }
-        out += "usage access $usage, shell ${ShellRunner.available(ctx, rootAllowed)} (Shizuku ${ShizukuShell.ready()}, root ${rootAllowed && RootShell.present()}, USB debugging ${LocalAdb.enabled(ctx)})"
+        out += "usage access $usage, shell ${ShellRunner.available(ctx, rootAllowed)} (Shizuku ${ShizukuShell.ready()}${if (ShizukuShell.ready() && ShizukuShell.isRoot()) " as root" else ""}, " +
+            "root ${rootAllowed && RootShell.present()}, USB debugging ${LocalAdb.enabled(ctx)}), one app's cache through the shell ${canClearAsShell(ctx, rootAllowed)}, " +
+            "through Settings ${PrismAccessibilityService.canCloseApps}"
         space(ctx)?.let { out += "free ${mb(it.free)} of ${mb(it.total)}" }
         out += "listed ${listed.size} apps in ${t1 - t0} ms, measured in ${t2 - t1} ms (${measured.count { it.full }} with data and cache)"
         out += "apps total ${mb(measured.sumOf { it.total.coerceAtLeast(0) })}, caches ${mb(measured.sumOf { it.cacheBytes.coerceAtLeast(0) })}"
@@ -265,10 +281,11 @@ object AppStorage {
                 out += "clear: $clear isn't listed"
             } else {
                 val c0 = android.os.SystemClock.elapsedRealtime()
-                val r = clearCaches(ctx, listOf(clear), rootAllowed)
+                val r = clearAsShell(ctx, clear, rootAllowed)
                 val c1 = android.os.SystemClock.elapsedRealtime()
                 val after = measure(ctx, e)
-                out += "clear $clear: cleared ${r.cleared.isNotEmpty()}, failed ${r.failed}, finished ${r.finished}, error ${r.error}, " +
+                out += "clear $clear: " + (if (r == null) "no root here (Clear Cache presses the button in Settings instead), "
+                    else "cleared ${r.cleared.isNotEmpty()}, failed ${r.failed}, ") +
                     "${c1 - c0} ms; cache ${mb(e.cacheBytes)} -> ${mb(after.cacheBytes)}, data ${mb(e.dataBytes)} -> ${mb(after.dataBytes)}"
             }
         }

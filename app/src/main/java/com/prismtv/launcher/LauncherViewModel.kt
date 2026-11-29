@@ -3278,6 +3278,29 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A remote button's Prism TV action (from Power & Home Button, through MainActivity). */
     fun remoteAction(action: String) {
+        // `… --es prism.action storage:<package>`: that app's page in Settings › Storage, on its Clear Cache.
+        if (action.startsWith("storage:")) {
+            val pkg = action.removePrefix("storage:")
+            if (runCatching { ctx.packageManager.getApplicationInfo(pkg, 0) }.isFailure) return
+            unlockSettings {
+                showSettings()
+                storagePkg = pkg
+                pushPage(SettingsPage.Storage)
+                pushPage(SettingsPage.StorageApp)
+                viewModelScope.launch {
+                    // Its rows come once the apps are listed.
+                    repeat(50) {
+                        val i = settingsRows(SettingsPage.StorageApp).indexOfFirst { it.id == "sga:clear" }
+                        if (i >= 0) {
+                            settingsFocus[SettingsPage.StorageApp] = i
+                            return@launch
+                        }
+                        delay(100)
+                    }
+                }
+            }
+            return
+        }
         when (action) {
             "switcher" -> if (overlay == Overlay.Switcher) closeSwitcherToHome() else openSwitcher()
             "cc" -> if (overlay == Overlay.ControlCentre) closeOverlay() else openControlCentre()
@@ -3819,12 +3842,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val usage = status().usage
         val byPkg = storageApps.associateBy { it.pkg }
         val apps = storageOrder.mapNotNull { byPkg[it] } + storageApps.filter { it.pkg !in storageOrder }
-        val caches = apps.filter { it.pkg != ctx.packageName && it.cacheBytes > 0 }.sumOf { it.cacheBytes }
+        val caches = apps.filter { it.cacheBytes > 0 }.sumOf { it.cacheBytes }
         val space = storageSpace
         return listOfNotNull(
             SettingsRow("sg:space", "Available", "THIS TV", space?.let { "${st.size(ctx, it.free)} of ${st.size(ctx, it.total)}" }),
             SettingsRow("sg:memory", "Free Up Memory", "THIS TV", storageMemory.ifEmpty { null }),
-            // Only Android's shell may clear other apps' caches: GitHub edition only (Shizuku, root or USB debugging).
+            // Only Android's shell may clear every app's cache at once: GitHub edition only (Shizuku, root or USB debugging).
             if (BuildConfig.PLAY) null else SettingsRow(
                 "sg:clearAll", "Clear All Caches", "THIS TV",
                 when {
@@ -3905,15 +3928,24 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             id == "sg:clearAll" -> {
-                val pkgs = storageApps.filter { it.pkg != ctx.packageName }.map { it.pkg }
-                if (pkgs.isEmpty() || storageClearing != null) return
+                if (storageApps.isEmpty() || storageClearing != null) return
+                if (!com.prismtv.launcher.system.ShellRunner.available(ctx, prefs.rootClose)) {
+                    dialog = DialogSpec(
+                        "Clear All Caches",
+                        "Clearing every app's cache at once needs Android's own shell: turn on Shizuku or USB debugging " +
+                            "(Settings › Apps › Closing Apps › Shizuku shows how). You can still clear one app's cache on its page here.",
+                        listOf(DialogButton("OK") {}),
+                    )
+                    dialogFocus = 0
+                    return
+                }
                 confirm(
                     "Clear All Caches?",
-                    "Clears the cache of all ${pkgs.size} apps. They keep their data, settings and sign-ins, and rebuild " +
-                        "their caches as you use them, so each may open a little slower the first time. Prism TV's own " +
-                        "(saved aerials) stays.",
+                    "Clears the cache of every app, the way Android does when it runs out of space. Apps keep their data, " +
+                        "settings and sign-ins, and rebuild their caches as you use them, so each may open a little slower " +
+                        "the first time. Prism TV's saved aerials go too and download again as they're shown.",
                     "Clear All Caches",
-                ) { clearStorageCaches(pkgs, "*") }
+                ) { clearAllCaches() }
             }
             id == "sg:allow" -> {
                 val page = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
@@ -3950,7 +3982,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             id == "sga:clear" -> if (e.cacheBytes == 0L) {
                 showBanner(e.label, "There's no cache to clear.", Icons.Rounded.Info)
             } else {
-                clearStorageCaches(listOf(e.pkg), e.pkg)
+                clearOneCache(e)
             }
             id == "sga:delete" -> SystemActions.uninstall(ctx, e.pkg)
             id == "sga:info" -> SystemActions.appInfo(ctx, e.pkg)
@@ -3959,61 +3991,108 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Clears [pkgs]' caches through Android's shell, then measures them again and says what came back. [key] is
-     * what shows "Clearing…" meanwhile (a package, or "*" for all).
+     * Clears one app's cache: as root where Prism TV has it (or through any shell on Android 7 and 8), otherwise
+     * by pressing Clear Cache on the app's page in Settings (Power & Home Button), since Android lets only Settings
+     * do it. Without either it opens that page for you. Then measures the app again and says what came back.
      */
-    private fun clearStorageCaches(pkgs: List<String>, key: String) {
+    private fun clearOneCache(e: com.prismtv.launcher.system.AppStorage.Entry) {
+        if (storageClearing != null) return
         val st = com.prismtv.launcher.system.AppStorage
-        val one = pkgs.singleOrNull()?.let { p -> storageApps.firstOrNull { it.pkg == p } }
-        val title = one?.label ?: "Clear All Caches"
-        if (!com.prismtv.launcher.system.ShellRunner.available(ctx, prefs.rootClose)) {
-            dialog = DialogSpec(
-                "Clear Cache",
-                "Only Android's own shell can clear another app's cache. Turn on Shizuku or USB debugging " +
-                    "(Settings › Apps › Closing Apps › Shizuku shows how)" +
-                    (if (one != null) ", or select Open App Info and clear it on the app's page in Android's Settings." else "."),
-                listOfNotNull(
-                    one?.let { DialogButton("Open App Info") { SystemActions.appInfo(ctx, it.pkg) } },
-                    DialogButton("OK") {},
-                ),
+        val pas = com.prismtv.launcher.system.PrismAccessibilityService
+        if (!st.canClearAsShell(ctx, prefs.rootClose) && !pas.canCloseApps) {
+            SystemActions.appInfo(ctx, e.pkg)
+            showBanner(
+                e.label,
+                "Select Clear Cache on its page in Android's Settings. With Power & Home Button turned on, Prism TV presses it for you.",
+                Icons.Rounded.Info, null,
             )
-            dialogFocus = 0
             return
         }
-        if (!com.prismtv.launcher.system.ShizukuShell.ready()) {
-            showBanner(title, "If your TV asks to allow debugging, tick Always allow and select Allow.", Icons.Rounded.Info, null)
-        }
-        storageClearing = key
+        storageClearing = e.pkg
         viewModelScope.launch {
-            val before = storageApps.filter { it.pkg in pkgs }.sumOf { it.cacheBytes.coerceAtLeast(0) }
-            val freeBefore = withContext(Dispatchers.IO) { st.space(ctx)?.free }
-            val r = try {
-                withContext(Dispatchers.IO) { st.clearCaches(ctx, pkgs, prefs.rootClose) }
+            var how = "nothing"
+            try {
+                val shell = withContext(Dispatchers.IO) { st.clearAsShell(ctx, e.pkg, prefs.rootClose) }
+                if (shell != null && e.pkg in shell.cleared) {
+                    how = "shell"
+                } else if (pas.canCloseApps) {
+                    val still = try {
+                        com.prismtv.launcher.system.AppCloser.snapshotter?.invoke()
+                    } catch (_: Throwable) {
+                        null
+                    }
+                    if (e.pkg in pas.clearCache(listOf(e.pkg to e.label), still)) how = "Settings"
+                }
             } finally {
                 storageClearing = null
             }
-            // The new sizes (Android has finished by the time each answer came back).
-            val again = storageApps.filter { it.pkg in pkgs }
-            val fresh = withContext(Dispatchers.IO) { again.associate { it.pkg to st.measure(ctx, it) } }
+            // Android has finished by the time the answer came back (Settings: it was asked a moment ago).
+            if (how == "Settings") delay(400)
+            val fresh = withContext(Dispatchers.IO) { st.measure(ctx, e) }
+            storageApps = storageApps.map { if (it.pkg == e.pkg) fresh.copy(lastUsed = it.lastUsed) else it }
+            storageSpace = withContext(Dispatchers.IO) { st.space(ctx) }
+            resumeTick++
+            val known = e.cacheBytes >= 0 && fresh.cacheBytes >= 0
+            val freed = if (known) (e.cacheBytes - fresh.cacheBytes).coerceAtLeast(0) else 0L
+            android.util.Log.i("PrismStorage", "clear ${e.pkg} through $how: cache ${e.cacheBytes / 1024} kB → ${fresh.cacheBytes / 1024} kB")
+            when {
+                how == "nothing" || (known && freed == 0L && fresh.cacheBytes > 0) -> {
+                    dialog = DialogSpec(
+                        e.label,
+                        "The cache couldn't be cleared from here. Select Open App Info and choose Clear Cache on its page in Android's Settings.",
+                        listOf(DialogButton("Open App Info") { SystemActions.appInfo(ctx, e.pkg) }, DialogButton("OK") {}),
+                    )
+                    dialogFocus = 0
+                }
+                else -> showBanner(
+                    e.label,
+                    (if (freed > 0) "Cleared ${st.size(ctx, freed)}." else "Cache cleared.") + " ${e.label} keeps its data and sign-ins.",
+                    Icons.Rounded.CheckCircle, Cue.Clear,
+                )
+            }
+            reorderStorage()
+        }
+    }
+
+    /**
+     * Clear All Caches through Android's shell (`pm trim-caches`: see [com.prismtv.launcher.system.AppStorage.TrimCommand]),
+     * then measures every app again and says what came back.
+     */
+    private fun clearAllCaches() {
+        if (storageClearing != null) return
+        val st = com.prismtv.launcher.system.AppStorage
+        if (!com.prismtv.launcher.system.ShizukuShell.ready() && !(prefs.rootClose && com.prismtv.launcher.system.RootShell.present())) {
+            showBanner("Clear All Caches", "If your TV asks to allow debugging, tick Always allow and select Allow.", Icons.Rounded.Info, null)
+        }
+        storageClearing = "*"
+        viewModelScope.launch {
+            val before = storageApps.associate { it.pkg to it.cacheBytes }
+            val freeBefore = withContext(Dispatchers.IO) { st.space(ctx)?.free }
+            val error = try {
+                withContext(Dispatchers.IO) { st.trimCaches(ctx, prefs.rootClose) }
+            } finally {
+                storageClearing = null
+            }
+            val all = storageApps
+            val fresh = withContext(Dispatchers.IO) { all.associate { it.pkg to st.measure(ctx, it) } }
             storageApps = storageApps.map { fresh[it.pkg]?.copy(lastUsed = it.lastUsed) ?: it }
             storageSpace = withContext(Dispatchers.IO) { st.space(ctx) }
             resumeTick++
-            val after = fresh.values.sumOf { it.cacheBytes.coerceAtLeast(0) }
-            val freed = if (fresh.values.all { it.full }) (before - after).coerceAtLeast(0)
-                else ((storageSpace?.free ?: 0L) - (freeBefore ?: 0L)).coerceAtLeast(0)
-            android.util.Log.i("PrismStorage", "cleared ${r.cleared.size} of ${pkgs.size} caches (${r.failed.size} failed, error ${r.error}): ${before / 1024} kB → ${after / 1024} kB")
-            when {
-                r.cleared.isEmpty() -> showBanner(title, "That didn't work: ${r.error ?: "Android didn't clear the cache."}", Icons.Rounded.Info, Cue.Error)
-                one != null -> showBanner(
-                    title,
-                    (if (freed > 0) "Cleared ${st.size(ctx, freed)}." else "Cache cleared.") + " ${one.label} keeps its data and sign-ins.",
-                    Icons.Rounded.CheckCircle, Cue.Clear,
-                )
-                else -> showBanner(
+            val emptied = fresh.values.count { a -> (before[a.pkg] ?: 0L) > 0L && a.cacheBytes in 0L until (before[a.pkg] ?: 0L) }
+            val freed = if (fresh.values.all { it.full }) {
+                (before.values.sumOf { it.coerceAtLeast(0) } - fresh.values.sumOf { it.cacheBytes.coerceAtLeast(0) }).coerceAtLeast(0)
+            } else {
+                ((storageSpace?.free ?: 0L) - (freeBefore ?: 0L)).coerceAtLeast(0)
+            }
+            android.util.Log.i("PrismStorage", "cleared all caches (error $error): ${freed / 1024} kB from $emptied apps")
+            // A slow TV can outlast the time limit while Android is still clearing: what's gone counts.
+            if (error != null && freed == 0L) {
+                showBanner("Clear All Caches", "That didn't work: $error", Icons.Rounded.Info, Cue.Error)
+            } else {
+                showBanner(
                     "Clear All Caches",
-                    "Cleared ${st.size(ctx, freed)} from ${r.cleared.size} ${if (r.cleared.size == 1) "app" else "apps"}" +
-                        (storageSpace?.let { " · ${st.size(ctx, it.free)} free" } ?: "") +
-                        (if (r.failed.isNotEmpty()) ". ${r.failed.size} couldn't be cleared." else "."),
+                    "Cleared ${st.size(ctx, freed)}" + (if (emptied > 0) " from $emptied ${if (emptied == 1) "app" else "apps"}" else "") +
+                        (storageSpace?.let { " · ${st.size(ctx, it.free)} free" } ?: "") + ".",
                     Icons.Rounded.CheckCircle, Cue.Clear,
                 )
             }

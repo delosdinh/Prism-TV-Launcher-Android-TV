@@ -77,14 +77,14 @@ class AppStorageTest {
     }
 
     @Test
-    fun pmCacheOnlyIsNeverUsedBeforeAndroid13() {
-        // Android 12 and older skip the option they don't know and would clear the app's data.
-        assertNull(AppStorage.pmCommand(32, listOf("com.a")))
-        val cmd = AppStorage.pmCommand(33, listOf("com.a", "com.b"))!!
-        assertTrue(cmd.startsWith("pm help 2>&1 | grep -q -e '--cache-only' || "))
-        assertTrue(cmd.contains("pm clear --cache-only \"\$p\""))
-        assertTrue(cmd.contains("for p in com.a com.b;"))
-        assertNull(AppStorage.pmCommand(34, listOf("com.a b")))
+    fun clearAllTrimsCachesAndReadsTheAnswer() {
+        // pm trim-caches only ever deletes cache files (never pm clear, which deletes data).
+        assertTrue(AppStorage.TrimCommand.startsWith("pm trim-caches "))
+        assertFalse(AppStorage.TrimCommand.contains("pm clear"))
+        assertNull(AppStorage.trimError("done\n"))
+        assertNull(AppStorage.trimError("  done  "))
+        assertEquals("Error: java.lang.SecurityException: nope", AppStorage.trimError("Error: java.lang.SecurityException: nope\n"))
+        assertEquals("Android didn't answer.", AppStorage.trimError(""))
     }
 
     @Test
@@ -97,6 +97,11 @@ class AppStorageTest {
         val broken = AppStorage.parse("error: ClassNotFoundException android.os.ServiceManager")
         assertFalse(broken.finished)
         assertEquals("ClassNotFoundException android.os.ServiceManager", broken.error)
+        // As the shell on Android 9+, where Android would ignore it: it says so instead of waiting.
+        val shell = AppStorage.parse("error: needs root (running as uid 2000, which Android ignores)")
+        assertTrue(shell.cleared.isEmpty())
+        assertFalse(shell.finished)
+        assertTrue(shell.error!!.startsWith("needs root"))
         // Cut short by a time limit: what was cleared still counts.
         val cut = AppStorage.parse("cleared com.a\ncleared com.b")
         assertEquals(2, cut.cleared.size)

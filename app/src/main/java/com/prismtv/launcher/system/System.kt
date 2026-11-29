@@ -343,6 +343,18 @@ class PrismAccessibilityService : AccessibilityService() {
                 }
             }
 
+        /**
+         * Presses Clear Cache (and OK on its question) on each app's page in Settings, behind [still]; the packages
+         * it got through. Settings › Storage uses it where Prism TV has no root (see [CacheCleaner]).
+         */
+        suspend fun clearCache(targets: List<Pair<String, String>>, still: android.graphics.Bitmap?): Set<String> =
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                val s = instance ?: return@withContext emptySet()
+                kotlinx.coroutines.suspendCancellableCoroutine<Set<String>> { cont ->
+                    s.stopper.start(targets, still, ForceStopper.Task.ClearCache) { done -> if (cont.isActive) cont.resume(done) }
+                }
+            }
+
         fun powerDialog(): Boolean =
             instance?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG) ?: false
 

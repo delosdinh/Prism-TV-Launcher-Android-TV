@@ -50,7 +50,7 @@ private val Exact: Map<String, String> = mapOf(
     "sga:installed" to "When the app was installed on this TV.",
     "sga:updated" to "When the app was last updated.",
     "sga:version" to "The app's version.",
-    "sga:clear" to "Deletes this app's cache. Its data, settings and sign-ins stay. Uses Shizuku, root or USB debugging.",
+    "sga:clear" to "Deletes this app's cache. Its data, settings and sign-ins stay. Prism TV presses Clear Cache in Android's Settings for you (Power & Home Button), or uses root.",
     "sga:delete" to "Removes the app and its data (for an app built into the TV, its updates). Android asks you first.",
     "sga:info" to "The app's page in Android's Settings: force stop, permissions and clearing its data.",
     "a11y" to "Lets Prism TV handle the remote's Home button and power menu, and close apps completely, through Android Accessibility.",

@@ -38,8 +38,8 @@ if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   adb shell am start -W -n "$ACT" >/dev/null 2>&1
   sleep 8
   adb exec-out screencap -p > "$OUT/00-release-real-apps.png"
-  # Settings › Storage › Clear Cache starts CacheCleaner from Prism TV's APK as the shell user: check it
-  # survives R8 and Android takes the call ("cleared com.android.vending", then "done").
+  # Settings › Storage › Clear Cache starts CacheCleaner from Prism TV's APK as root: check it survives R8,
+  # and that as the shell (where Android 9+ ignores the call) it says "error: needs root" at once instead of waiting.
   echo "cache cleaner, release APK, as the shell: $(adb shell "CLASSPATH=\$(pm path $PKG | head -n 1 | cut -d: -f2) app_process /system/bin com.prismtv.launcher.system.CacheCleaner com.android.vending 2>&1" | tr '\r\n' '  ')" | tee "$OUT/storage-cleaner.txt"
   adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 2
   adb exec-out screencap -p > "$OUT/00-release-real-apps-grid.png"
@@ -799,8 +799,22 @@ memsnap() { # label
 } 2>&1 | tee "$OUT/tvlistings-test.txt"
 
 # Settings › Storage: the apps by size without and with Usage Access (put back as it was afterwards), one
-# app's page, and its Clear Cache (through Shizuku where the test above got it running; otherwise the
-# dialog that says what's needed).
+# app's page, and its Clear Cache: without root Prism TV presses Clear Cache (and OK) in Android's Settings with
+# Power & Home Button, behind a still, then comes back and measures the app again.
+storage_report() { adb shell dumpsys activity "$ACT" storage 2>/dev/null | sed -n '/Prism memory/,$p' | sed 's/^ *//'; }
+vending_cache() { storage_report | grep -m1 "^com.android.vending " | cut -c1-160; }
+# Clear All Caches (pm trim-caches through Shizuku or USB debugging): last, since it empties every app's cache.
+clearalltest() {
+  {
+    echo "before: $(storage_report | grep -m1 "^apps total")"
+    adb logcat -c || true
+    WAIT=8 shot 78f-settings-storage-clear-all "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --es focusId sg:clearAll
+    key KEYCODE_DPAD_CENTER 2; cap 78g-settings-storage-clear-all-confirm
+    key KEYCODE_DPAD_CENTER 10; cap 78h-settings-storage-clear-all-done
+    adb logcat -d -s PrismStorage:I | tail -4
+    echo "after: $(storage_report | grep -m1 "^apps total")"
+  } 2>&1 | tee "$OUT/storage-clear-all-test.txt"
+}
 {
   USAGE_BEFORE=$(adb shell appops get "$PKG" GET_USAGE_STATS | tr -d '\r')
   adb shell appops set "$PKG" GET_USAGE_STATS default
@@ -810,14 +824,24 @@ memsnap() { # label
   WAIT=8 shot 78b-settings-storage "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --ei focus 4
   T=com.android.vending
   adb shell pm path "$T" >/dev/null 2>&1 || T="$PKG"
+  A11Y_BEFORE=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r')
+  adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.system.PrismAccessibilityService"
+  adb shell settings put secure accessibility_enabled 1
+  sleep 3
+  echo "before: $(vending_cache)"
   WAIT=6 shot 78c-settings-storage-app "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page StorageApp --es pkg "$T" --es focusId sga:clear
   echo "shizuku: $(adb shell ps -A -o NAME | grep -ci shizuku) process(es)"
-  key KEYCODE_DPAD_CENTER 6; cap 78d-settings-storage-clear-cache
-  adb logcat -d -s PrismStorage:I | tail -5
+  adb logcat -c || true
+  key KEYCODE_DPAD_CENTER 2.5; cap 78d-settings-storage-clearing-in-settings
+  sleep 9; cap 78e-settings-storage-cache-cleared
+  adb logcat -d -s PrismStorage:I PrismClose:I | tail -12
+  echo "after: $(vending_cache)"
+  case "$A11Y_BEFORE" in ''|null) adb shell settings delete secure enabled_accessibility_services ;; *) adb shell settings put secure enabled_accessibility_services "$A11Y_BEFORE" ;; esac
   case "$USAGE_BEFORE" in *allow*) adb shell appops set "$PKG" GET_USAGE_STATS allow ;; *) adb shell appops set "$PKG" GET_USAGE_STATS default ;; esac
 } 2>&1 | tee "$OUT/storage-test.txt"
 
 if [ "$QUICK" = 1 ]; then
+  adb shell appops set "$PKG" GET_USAGE_STATS allow; clearalltest
   timeout 60 adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1 || true
   # The switcher last: on the software-rendered API 34 emulator it has stalled the device.
   shot 09-app-switcher "${B[@]}" "${DARK[@]}" --es screen switcher
@@ -887,7 +911,9 @@ finish motion-control-centre
 WAIT=5 shot invite-01-settings-root-locked "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --ei focus 0
 WAIT=5 shot invite-02-pro-page-locked      "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --es page Pro --ei focus 0
 key KEYCODE_DPAD_CENTER 2; cap invite-03-code-keyboard
+key KEYCODE_BACK 1.5
 
+adb shell appops set "$PKG" GET_USAGE_STATS allow; clearalltest
 adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1 || true
 grep -E "FATAL|AndroidRuntime|prismtv" "$OUT/logcat.txt" | tail -60 > "$OUT/logcat-app.txt" || true
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
