@@ -345,7 +345,7 @@ object RemoteBattery {
      */
     @SuppressLint("MissingPermission")
     private fun connectedRemotes(ctx: Context, adapter: BluetoothAdapter): List<Pair<BluetoothDevice, List<InputDevice>>> {
-        val inputs = InputDevice.getDeviceIds().mapNotNull { InputDevice.getDevice(it) }
+        val inputs = InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
             .filter { !it.isVirtual && (Build.VERSION.SDK_INT < 29 || it.isExternal) }
         if (inputs.isEmpty()) return emptyList()
         val bonded = runCatching { adapter.bondedDevices?.toList() }.getOrNull().orEmpty()
