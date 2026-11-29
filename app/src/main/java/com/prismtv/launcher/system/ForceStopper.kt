@@ -170,7 +170,9 @@ internal class ForceStopper(private val service: AccessibilityService) {
                 val target = clickable(node)
                 if (target == null || !node.isEnabled || !target.isEnabled) {
                     if (cache) {
-                        // Clear Cache is greyed out: there's no cache (or Settings is still clearing it).
+                        // Settings greys Clear Cache out until it has added up the app's files (a few seconds on a
+                        // slow TV): give it that long before taking it that there's no cache.
+                        if (inPhase < 4000) return
                         log("Clear Cache is greyed out for ${j.pkg}")
                         j.stopped += j.pkg
                     } else {
