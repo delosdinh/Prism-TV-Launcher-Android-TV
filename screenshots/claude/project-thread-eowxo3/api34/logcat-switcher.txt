@@ -1,0 +1,1153 @@
+--------- beginning of main
+11-29 01:43:58.810 12490 12583 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.810 12490 12583 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.810 12490 12583 D CCodecBufferChannel: [c2.android.raw.decoder#583] Created input block pool with allocatorID 16 => poolID 27 - OK (0)
+11-29 01:43:58.811 12490 12583 I CCodecBufferChannel: [c2.android.raw.decoder#583] Created output block pool with allocatorID 16 => poolID 306 - OK
+11-29 01:43:58.811 12490 12583 D CCodecBufferChannel: [c2.android.raw.decoder#583] Configured output block pool ids 306 => OK
+11-29 01:43:58.811   446 12584 D SimpleC2Component: Using output block pool with poolID 306 => got 306 - 0
+11-29 01:43:58.815 12490 12583 D CCodecBufferChannel: [c2.android.raw.decoder#583] MediaCodec discarded an unknown buffer
+11-29 01:43:58.815 12490 12583 D CCodecBufferChannel: [c2.android.raw.decoder#583] MediaCodec discarded an unknown buffer
+11-29 01:43:58.815 12490 12583 D CCodecBufferChannel: [c2.android.raw.decoder#583] MediaCodec discarded an unknown buffer
+11-29 01:43:58.816 12490 12583 D MediaCodec: flushMediametrics
+11-29 01:43:58.817 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.818   446   461 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c6d98 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.818   446   461 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.818 12490 12585 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.818 12490 12586 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.821 12490 12586 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.822 12490 12586 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.822 12490 12586 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.822 12490 12586 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.823 12490 12586 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.823 12490 12586 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.823 12490 12586 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.823 12490 12586 D CCodecConfig: }
+11-29 01:43:58.823 12490 12586 D MediaCodec: flushMediametrics
+11-29 01:43:58.823 12490 12586 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.823 12490 12586 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.823 12490 12586 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.823 12490 12586 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.823 12490 12586 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.823 12490 12586 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.823 12490 12586 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.823 12490 12586 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.823 12490 12586 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.823 12490 12586 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.823 12490 12586 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.823 12490 12586 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.823 12490 12586 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.823 12490 12586 D CCodec  : }
+11-29 01:43:58.823 12490 12586 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.823 12490 12586 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.823 12490 12586 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.823 12490 12586 D CCodec  : }
+11-29 01:43:58.823 12490 12586 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.824 12490 12586 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.824 12490 12586 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.824 12490 12586 D CCodecBufferChannel: [c2.android.raw.decoder#614] Created input block pool with allocatorID 16 => poolID 28 - OK (0)
+11-29 01:43:58.824 12490 12586 I CCodecBufferChannel: [c2.android.raw.decoder#614] Created output block pool with allocatorID 16 => poolID 307 - OK
+11-29 01:43:58.824 12490 12586 D CCodecBufferChannel: [c2.android.raw.decoder#614] Configured output block pool ids 307 => OK
+11-29 01:43:58.824   446 12587 D SimpleC2Component: Using output block pool with poolID 307 => got 307 - 0
+11-29 01:43:58.827 12490 12586 D CCodecBufferChannel: [c2.android.raw.decoder#614] MediaCodec discarded an unknown buffer
+11-29 01:43:58.827 12490 12586 D CCodecBufferChannel: [c2.android.raw.decoder#614] MediaCodec discarded an unknown buffer
+11-29 01:43:58.827 12490 12586 D CCodecBufferChannel: [c2.android.raw.decoder#614] MediaCodec discarded an unknown buffer
+11-29 01:43:58.828   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c5da8 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.828 12490 12586 D MediaCodec: flushMediametrics
+11-29 01:43:58.829 12490 12588 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.829   446  5911 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.830 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.830 12490 12589 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.830 12490 12589 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.831 12490 12589 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.831 12490 12589 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.832 12490 12589 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.833 12490 12589 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.833 12490 12589 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.833 12490 12589 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.833 12490 12589 D CCodecConfig: }
+11-29 01:43:58.833 12490 12589 D MediaCodec: flushMediametrics
+11-29 01:43:58.833 12490 12589 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.833 12490 12589 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.833 12490 12589 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.833 12490 12589 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.833 12490 12589 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.833 12490 12589 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.833 12490 12589 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.833 12490 12589 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.833 12490 12589 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.833 12490 12589 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.833 12490 12589 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.833 12490 12589 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.833 12490 12589 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.833 12490 12589 D CCodec  : }
+11-29 01:43:58.833 12490 12589 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.833 12490 12589 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.833 12490 12589 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.833 12490 12589 D CCodec  : }
+11-29 01:43:58.834 12490 12589 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.834 12490 12589 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.834 12490 12589 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.834 12490 12589 D CCodecBufferChannel: [c2.android.raw.decoder#383] Created input block pool with allocatorID 16 => poolID 29 - OK (0)
+11-29 01:43:58.834 12490 12589 I CCodecBufferChannel: [c2.android.raw.decoder#383] Created output block pool with allocatorID 16 => poolID 308 - OK
+11-29 01:43:58.834 12490 12589 D CCodecBufferChannel: [c2.android.raw.decoder#383] Configured output block pool ids 308 => OK
+11-29 01:43:58.835   446 12590 D SimpleC2Component: Using output block pool with poolID 308 => got 308 - 0
+11-29 01:43:58.839 12490 12589 D CCodecBufferChannel: [c2.android.raw.decoder#383] MediaCodec discarded an unknown buffer
+11-29 01:43:58.839 12490 12589 D CCodecBufferChannel: [c2.android.raw.decoder#383] MediaCodec discarded an unknown buffer
+11-29 01:43:58.839 12490 12589 D CCodecBufferChannel: [c2.android.raw.decoder#383] MediaCodec discarded an unknown buffer
+11-29 01:43:58.841 12490 12589 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.841   446  3428 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.842   446  3428 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c5b88 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.842 12490 12589 D MediaCodec: flushMediametrics
+11-29 01:43:58.843 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.844 12490 12592 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.844 12490 12592 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.844 12490 12592 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.845 12490 12592 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.845 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.846 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.846 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.846 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.846 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.846 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.846 12490 12592 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.846 12490 12592 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.846 12490 12592 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.846 12490 12592 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.846 12490 12592 D CCodecConfig: }
+11-29 01:43:58.847 12490 12592 D MediaCodec: flushMediametrics
+11-29 01:43:58.847 12490 12592 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.847 12490 12592 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.847 12490 12592 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.847 12490 12592 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.847 12490 12592 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.847 12490 12592 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.847 12490 12592 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.847 12490 12592 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.847 12490 12592 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.847 12490 12592 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.847 12490 12592 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.847 12490 12592 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.847 12490 12592 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.847 12490 12592 D CCodec  : }
+11-29 01:43:58.847 12490 12592 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.847 12490 12592 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.847 12490 12592 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.847 12490 12592 D CCodec  : }
+11-29 01:43:58.847 12490 12592 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.847 12490 12592 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.847 12490 12592 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.848 12490 12592 D CCodecBufferChannel: [c2.android.raw.decoder#383] Created input block pool with allocatorID 16 => poolID 30 - OK (0)
+11-29 01:43:58.848 12490 12592 I CCodecBufferChannel: [c2.android.raw.decoder#383] Created output block pool with allocatorID 16 => poolID 309 - OK
+11-29 01:43:58.848 12490 12592 D CCodecBufferChannel: [c2.android.raw.decoder#383] Configured output block pool ids 309 => OK
+11-29 01:43:58.848   446 12593 D SimpleC2Component: Using output block pool with poolID 309 => got 309 - 0
+11-29 01:43:58.852 12490 12592 D CCodecBufferChannel: [c2.android.raw.decoder#383] MediaCodec discarded an unknown buffer
+11-29 01:43:58.852 12490 12592 D CCodecBufferChannel: [c2.android.raw.decoder#383] MediaCodec discarded an unknown buffer
+11-29 01:43:58.852 12490 12592 D CCodecBufferChannel: [c2.android.raw.decoder#383] MediaCodec discarded an unknown buffer
+11-29 01:43:58.858   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c2998 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.858 12490 12592 D MediaCodec: flushMediametrics
+11-29 01:43:58.858   446  5911 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.859 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.859 12490 12594 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.860 12490 12595 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.860 12490 12595 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.861 12490 12595 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.861 12490 12595 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.861 12490 12595 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.862 12490 12595 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.862 12490 12595 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.862 12490 12595 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.862 12490 12595 D CCodecConfig: }
+11-29 01:43:58.862 12490 12595 D MediaCodec: flushMediametrics
+11-29 01:43:58.862 12490 12595 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.862 12490 12595 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.862 12490 12595 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.862 12490 12595 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.862 12490 12595 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.863 12490 12595 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.863 12490 12595 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.863 12490 12595 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.863 12490 12595 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.863 12490 12595 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.863 12490 12595 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.863 12490 12595 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.863 12490 12595 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.863 12490 12595 D CCodec  : }
+11-29 01:43:58.863 12490 12595 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.863 12490 12595 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.863 12490 12595 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.863 12490 12595 D CCodec  : }
+11-29 01:43:58.863 12490 12595 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.863 12490 12595 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.863 12490 12595 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.863 12490 12595 D CCodecBufferChannel: [c2.android.raw.decoder#887] Created input block pool with allocatorID 16 => poolID 31 - OK (0)
+11-29 01:43:58.864 12490 12595 I CCodecBufferChannel: [c2.android.raw.decoder#887] Created output block pool with allocatorID 16 => poolID 310 - OK
+11-29 01:43:58.864 12490 12595 D CCodecBufferChannel: [c2.android.raw.decoder#887] Configured output block pool ids 310 => OK
+11-29 01:43:58.864   446 12596 D SimpleC2Component: Using output block pool with poolID 310 => got 310 - 0
+11-29 01:43:58.866 12490 12595 D CCodecBufferChannel: [c2.android.raw.decoder#887] MediaCodec discarded an unknown buffer
+11-29 01:43:58.866 12490 12595 D CCodecBufferChannel: [c2.android.raw.decoder#887] MediaCodec discarded an unknown buffer
+11-29 01:43:58.866 12490 12595 D CCodecBufferChannel: [c2.android.raw.decoder#887] MediaCodec discarded an unknown buffer
+11-29 01:43:58.869 12490 12597 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.870   446   461 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.870 12490 12595 D MediaCodec: flushMediametrics
+11-29 01:43:58.870   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c2aa8 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.871 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.872 12490 12598 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.872 12490 12598 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.872 12490 12598 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.873 12490 12598 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.873 12490 12598 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.873 12490 12598 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.873 12490 12598 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.873 12490 12598 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.873 12490 12598 D CCodecConfig: }
+11-29 01:43:58.874 12490 12598 D MediaCodec: flushMediametrics
+11-29 01:43:58.874 12490 12598 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.874 12490 12598 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.874 12490 12598 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.874 12490 12598 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.874 12490 12598 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.874 12490 12598 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.874 12490 12598 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.874 12490 12598 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.874 12490 12598 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.874 12490 12598 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.874 12490 12598 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.874 12490 12598 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.874 12490 12598 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.874 12490 12598 D CCodec  : }
+11-29 01:43:58.874 12490 12598 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.874 12490 12598 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.874 12490 12598 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.874 12490 12598 D CCodec  : }
+11-29 01:43:58.874 12490 12598 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.874 12490 12598 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.874 12490 12598 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.875 12490 12598 D CCodecBufferChannel: [c2.android.raw.decoder#195] Created input block pool with allocatorID 16 => poolID 32 - OK (0)
+11-29 01:43:58.875 12490 12598 I CCodecBufferChannel: [c2.android.raw.decoder#195] Created output block pool with allocatorID 16 => poolID 311 - OK
+11-29 01:43:58.875 12490 12598 D CCodecBufferChannel: [c2.android.raw.decoder#195] Configured output block pool ids 311 => OK
+11-29 01:43:58.875   446 12599 D SimpleC2Component: Using output block pool with poolID 311 => got 311 - 0
+11-29 01:43:58.877 12490 12598 D CCodecBufferChannel: [c2.android.raw.decoder#195] MediaCodec discarded an unknown buffer
+11-29 01:43:58.877 12490 12598 D CCodecBufferChannel: [c2.android.raw.decoder#195] MediaCodec discarded an unknown buffer
+11-29 01:43:58.877 12490 12598 D CCodecBufferChannel: [c2.android.raw.decoder#195] MediaCodec discarded an unknown buffer
+11-29 01:43:58.881 12490 12598 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.881   446  5911 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.881   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c0688 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.882 12490 12518 D MediaCodec: flushMediametrics
+11-29 01:43:58.883 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.883 12490 12601 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.884 12490 12601 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.884 12490 12601 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.884 12490 12601 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.885 12490 12601 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.885 12490 12601 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.885 12490 12601 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.885 12490 12601 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.885 12490 12601 D CCodecConfig: }
+11-29 01:43:58.886 12490 12601 D MediaCodec: flushMediametrics
+11-29 01:43:58.886 12490 12601 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.886 12490 12601 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.886 12490 12601 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.886 12490 12601 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.886 12490 12601 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.886 12490 12601 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.886 12490 12601 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.886 12490 12601 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.886 12490 12601 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.886 12490 12601 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.886 12490 12601 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.886 12490 12601 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.886 12490 12601 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.886 12490 12601 D CCodec  : }
+11-29 01:43:58.886 12490 12601 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.886 12490 12601 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.886 12490 12601 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.886 12490 12601 D CCodec  : }
+11-29 01:43:58.886 12490 12601 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.886 12490 12601 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.886 12490 12601 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.886 12490 12601 D CCodecBufferChannel: [c2.android.raw.decoder#195] Created input block pool with allocatorID 16 => poolID 33 - OK (0)
+11-29 01:43:58.886 12490 12601 I CCodecBufferChannel: [c2.android.raw.decoder#195] Created output block pool with allocatorID 16 => poolID 312 - OK
+11-29 01:43:58.887 12490 12601 D CCodecBufferChannel: [c2.android.raw.decoder#195] Configured output block pool ids 312 => OK
+11-29 01:43:58.887   446 12602 D SimpleC2Component: Using output block pool with poolID 312 => got 312 - 0
+11-29 01:43:58.891 12490 12601 D CCodecBufferChannel: [c2.android.raw.decoder#195] MediaCodec discarded an unknown buffer
+11-29 01:43:58.891 12490 12601 D CCodecBufferChannel: [c2.android.raw.decoder#195] MediaCodec discarded an unknown buffer
+11-29 01:43:58.891 12490 12601 D CCodecBufferChannel: [c2.android.raw.decoder#195] MediaCodec discarded an unknown buffer
+11-29 01:43:58.893   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c2998 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.893 12490 12518 D MediaCodec: flushMediametrics
+11-29 01:43:58.895 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.896   446  5911 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.896 12490 12603 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.896 12490 12604 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.896 12490 12604 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.897 12490 12604 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.897 12490 12604 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.898 12490 12604 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.899 12490 12604 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.899 12490 12604 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.899 12490 12604 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.899 12490 12604 D CCodecConfig: }
+11-29 01:43:58.899 12490 12604 D MediaCodec: flushMediametrics
+11-29 01:43:58.899 12490 12604 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.899 12490 12604 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.899 12490 12604 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.899 12490 12604 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.899 12490 12604 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.899 12490 12604 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.899 12490 12604 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.900 12490 12604 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.900 12490 12604 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.900 12490 12604 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.900 12490 12604 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.900 12490 12604 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.900 12490 12604 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.900 12490 12604 D CCodec  : }
+11-29 01:43:58.900 12490 12604 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.900 12490 12604 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.900 12490 12604 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.900 12490 12604 D CCodec  : }
+11-29 01:43:58.900 12490 12604 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.900 12490 12604 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.900 12490 12604 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.900 12490 12604 D CCodecBufferChannel: [c2.android.raw.decoder#878] Created input block pool with allocatorID 16 => poolID 34 - OK (0)
+11-29 01:43:58.900 12490 12604 I CCodecBufferChannel: [c2.android.raw.decoder#878] Created output block pool with allocatorID 16 => poolID 313 - OK
+11-29 01:43:58.900 12490 12604 D CCodecBufferChannel: [c2.android.raw.decoder#878] Configured output block pool ids 313 => OK
+11-29 01:43:58.901   446 12605 D SimpleC2Component: Using output block pool with poolID 313 => got 313 - 0
+11-29 01:43:58.909 12490 12604 D CCodecBufferChannel: [c2.android.raw.decoder#878] MediaCodec discarded an unknown buffer
+11-29 01:43:58.909 12490 12604 D CCodecBufferChannel: [c2.android.raw.decoder#878] MediaCodec discarded an unknown buffer
+11-29 01:43:58.909 12490 12604 D CCodecBufferChannel: [c2.android.raw.decoder#878] MediaCodec discarded an unknown buffer
+11-29 01:43:58.913   446  3428 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c2998 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.913 12490 12606 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.913   446  3428 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.913 12490 12518 D MediaCodec: flushMediametrics
+11-29 01:43:58.914 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.915 12490 12607 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.915 12490 12607 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.916 12490 12607 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.916 12490 12607 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.917 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.917 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.917 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.917 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.918 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.918 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.918 12490 12607 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.918 12490 12607 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.918 12490 12607 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.918 12490 12607 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.918 12490 12607 D CCodecConfig: }
+11-29 01:43:58.918 12490 12607 D MediaCodec: flushMediametrics
+11-29 01:43:58.918 12490 12607 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.918 12490 12607 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.918 12490 12607 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.918 12490 12607 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.918 12490 12607 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.918 12490 12607 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.918 12490 12607 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.919 12490 12607 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.919 12490 12607 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.919 12490 12607 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.919 12490 12607 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.919 12490 12607 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.919 12490 12607 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.919 12490 12607 D CCodec  : }
+11-29 01:43:58.919 12490 12607 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.919 12490 12607 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.919 12490 12607 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.919 12490 12607 D CCodec  : }
+11-29 01:43:58.919 12490 12607 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.919 12490 12607 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.919 12490 12607 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.919 12490 12607 D CCodecBufferChannel: [c2.android.raw.decoder#428] Created input block pool with allocatorID 16 => poolID 35 - OK (0)
+11-29 01:43:58.919 12490 12607 I CCodecBufferChannel: [c2.android.raw.decoder#428] Created output block pool with allocatorID 16 => poolID 314 - OK
+11-29 01:43:58.919 12490 12607 D CCodecBufferChannel: [c2.android.raw.decoder#428] Configured output block pool ids 314 => OK
+11-29 01:43:58.919   446 12608 D SimpleC2Component: Using output block pool with poolID 314 => got 314 - 0
+11-29 01:43:58.920 12490 12607 D CCodecBufferChannel: [c2.android.raw.decoder#428] MediaCodec discarded an unknown buffer
+11-29 01:43:58.920 12490 12607 D CCodecBufferChannel: [c2.android.raw.decoder#428] MediaCodec discarded an unknown buffer
+11-29 01:43:58.922   446  3428 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c2998 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.922 12490 12609 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.922   446  3428 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.922 12490 12518 D MediaCodec: flushMediametrics
+11-29 01:43:58.923 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.923 12490 12610 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.924 12490 12610 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.924 12490 12610 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.924 12490 12610 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.926 12490 12610 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.926 12490 12610 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.926 12490 12610 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.926 12490 12610 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.926 12490 12610 D CCodecConfig: }
+11-29 01:43:58.926 12490 12610 D MediaCodec: flushMediametrics
+11-29 01:43:58.926 12490 12610 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.926 12490 12610 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.927 12490 12610 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.927 12490 12610 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.927 12490 12610 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.927 12490 12610 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.927 12490 12610 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.927 12490 12610 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.927 12490 12610 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.927 12490 12610 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.927 12490 12610 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.927 12490 12610 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.927 12490 12610 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.927 12490 12610 D CCodec  : }
+11-29 01:43:58.927 12490 12610 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.927 12490 12610 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.927 12490 12610 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.927 12490 12610 D CCodec  : }
+11-29 01:43:58.927 12490 12610 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.927 12490 12610 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.927 12490 12610 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.927 12490 12610 D CCodecBufferChannel: [c2.android.raw.decoder#155] Created input block pool with allocatorID 16 => poolID 36 - OK (0)
+11-29 01:43:58.927 12490 12610 I CCodecBufferChannel: [c2.android.raw.decoder#155] Created output block pool with allocatorID 16 => poolID 315 - OK
+11-29 01:43:58.927 12490 12610 D CCodecBufferChannel: [c2.android.raw.decoder#155] Configured output block pool ids 315 => OK
+11-29 01:43:58.928   446 12611 D SimpleC2Component: Using output block pool with poolID 315 => got 315 - 0
+11-29 01:43:58.929 12490 12610 D CCodecBufferChannel: [c2.android.raw.decoder#155] MediaCodec discarded an unknown buffer
+11-29 01:43:58.929 12490 12610 D CCodecBufferChannel: [c2.android.raw.decoder#155] MediaCodec discarded an unknown buffer
+11-29 01:43:58.930 12490 12610 D CCodecBufferChannel: [c2.android.raw.decoder#155] MediaCodec discarded an unknown buffer
+11-29 01:43:58.931   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c2998 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.931 12490 12612 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.931   446  5911 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.931 12490 12518 D MediaCodec: flushMediametrics
+11-29 01:43:58.932 12490 12518 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+11-29 01:43:58.933 12490 12613 D CCodec  : allocate(c2.android.raw.decoder)
+11-29 01:43:58.933 12490 12613 I CCodec  : setting up 'default' as default (vendor) store
+11-29 01:43:58.934 12490 12613 I CCodec  : Created component [c2.android.raw.decoder]
+11-29 01:43:58.934 12490 12613 D CCodecConfig: read media type: audio/raw
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.max-count.values
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: output.subscribed-indices.values
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: input.buffers.allocator-ids.values
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.allocator-ids.values
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.allocator-ids.values
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: output.buffers.pool-ids.values
+11-29 01:43:58.935 12490 12613 D ReflectedParamUpdater: extent() != 1 for single value type: algo.buffers.pool-ids.values
+11-29 01:43:58.936 12490 12613 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.936 12490 12613 D CCodecConfig: c2 config diff is Dict {
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   c2::u32 input.buffers.max-size.value = 65536
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   c2::u32 input.delay.value = 0
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   string input.media-type.value = "audio/raw"
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   string output.media-type.value = "audio/raw"
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   c2::u32 raw.channel-count.value = 2
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   c2::u32 raw.pcm-encoding.value = 0
+11-29 01:43:58.936 12490 12613 D CCodecConfig:   c2::u32 raw.sample-rate.value = 44100
+11-29 01:43:58.936 12490 12613 D CCodecConfig: }
+11-29 01:43:58.936 12490 12613 D MediaCodec: flushMediametrics
+11-29 01:43:58.936 12490 12613 D CCodec  : [c2.android.raw.decoder] buffers are bound to CCodec for this session
+11-29 01:43:58.936 12490 12613 D CCodecConfig: no c2 equivalents for durationUs
+11-29 01:43:58.936 12490 12613 D CCodecConfig: no c2 equivalents for track-id
+11-29 01:43:58.936 12490 12613 D CCodecConfig: no c2 equivalents for bits-per-sample
+11-29 01:43:58.936 12490 12613 D CCodecConfig: no c2 equivalents for flags
+11-29 01:43:58.936 12490 12613 D CCodecConfig: config failed => CORRUPTED
+11-29 01:43:58.936 12490 12613 D CCodecConfig: c2 config diff is   c2::u32 raw.sample-rate.value = 48000
+11-29 01:43:58.936 12490 12613 W Codec2Client: query -- param skipped: index = 1107298332.
+11-29 01:43:58.936 12490 12613 D CCodec  : client requested max input size 18432, which is smaller than what component recommended (65536); overriding with component recommendation.
+11-29 01:43:58.936 12490 12613 W CCodec  : This behavior is subject to change. It is recommended that app developers double check whether the requested max input size is in reasonable range.
+11-29 01:43:58.936 12490 12613 D CCodec  : encoding statistics level = 0
+11-29 01:43:58.936 12490 12613 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t bitrate = 64000
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t max-input-size = 65536
+11-29 01:43:58.936 12490 12613 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.936 12490 12613 D CCodec  : }
+11-29 01:43:58.936 12490 12613 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t android._codec-pcm-encoding = 2
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t channel-count = 2
+11-29 01:43:58.936 12490 12613 D CCodec  :   string mime = "audio/raw"
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t pcm-encoding = 2
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t sample-rate = 48000
+11-29 01:43:58.936 12490 12613 D CCodec  :   int32_t android._config-pcm-encoding = 2
+11-29 01:43:58.936 12490 12613 D CCodec  : }
+11-29 01:43:58.937 12490 12613 I CCodecConfig: query failed after returning 8 values (BAD_INDEX)
+11-29 01:43:58.937 12490 12613 W Codec2Client: query -- param skipped: index = 1342179345.
+11-29 01:43:58.937 12490 12613 W Codec2Client: query -- param skipped: index = 2415921170.
+11-29 01:43:58.937 12490 12613 D CCodecBufferChannel: [c2.android.raw.decoder#19] Created input block pool with allocatorID 16 => poolID 37 - OK (0)
+11-29 01:43:58.937 12490 12613 I CCodecBufferChannel: [c2.android.raw.decoder#19] Created output block pool with allocatorID 16 => poolID 316 - OK
+11-29 01:43:58.937 12490 12613 D CCodecBufferChannel: [c2.android.raw.decoder#19] Configured output block pool ids 316 => OK
+11-29 01:43:58.938   446 12614 D SimpleC2Component: Using output block pool with poolID 316 => got 316 - 0
+11-29 01:43:58.940 12490 12613 D CCodecBufferChannel: [c2.android.raw.decoder#19] MediaCodec discarded an unknown buffer
+11-29 01:43:58.940 12490 12613 D CCodecBufferChannel: [c2.android.raw.decoder#19] MediaCodec discarded an unknown buffer
+11-29 01:43:58.940 12490 12613 D CCodecBufferChannel: [c2.android.raw.decoder#19] MediaCodec discarded an unknown buffer
+11-29 01:43:58.941   446  5911 D BufferPoolAccessor2.0: Destruction - bufferpool2 0xf41c0688 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+11-29 01:43:58.942 12490 12613 D MediaCodec: flushMediametrics
+11-29 01:43:58.943 12490 12615 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:58.943   446  5911 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+11-29 01:43:59.022 12490 12490 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+11-29 01:43:59.022 12490 12490 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+--------- beginning of system
+11-29 01:43:59.078   447   503 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{8f63fd7 u0 com.prismtv.launcher/.MainActivity t42}
+11-29 01:43:59.078 12490 12510 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-29 01:43:59.080   447   503 W ActivityTaskManager: Activity pause timeout for ActivityRecord{8f63fd7 u0 com.prismtv.launcher/.MainActivity t42}
+11-29 01:43:59.097 11208 12489 V BinderSender: Uid 10101 already starts
+11-29 01:43:59.097 11208 12489 V BinderSender: Uid 10101 already starts
+11-29 01:43:59.152 12545 12545 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10101; state: ENABLED
+11-29 01:43:59.153 12490 12490 D PrismDraw: Full
+11-29 01:43:59.153 12490 12490 D PrismDraw: Scene
+11-29 01:43:59.153 12490 12490 D PrismDraw: Background
+11-29 01:43:59.157   447  1177 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10101; state: ENABLED
+11-29 01:43:59.158 12545 12545 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10101; state: DISABLED
+11-29 01:43:59.159 12545 12545 W OpenGLRenderer: Unknown dataspace 0
+11-29 01:43:59.170   447  1177 D CoreBackPreview: Window{2a9fa1b u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d641cf7, mPriority=0, mIsAnimationCallback=false}
+11-29 01:43:59.171   386  1003 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10101 pid=0
+11-29 01:43:59.171   386  1003 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10101 => denied (96 us)
+11-29 01:43:59.171   386  1003 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10101 pid=0
+11-29 01:43:59.171   386  1003 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10101 => denied (29 us)
+11-29 01:43:59.171   386   399 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10101 pid=12545
+11-29 01:43:59.171   386   399 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10101 => denied (26 us)
+11-29 01:43:59.174   386  1003 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10101 pid=0
+11-29 01:43:59.174   386  1003 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10101 => denied (2516 us)
+11-29 01:43:59.174 12545 12621 D libEGL  : loaded /vendor/lib/egl/libEGL_emulation.so
+11-29 01:43:59.175 12545 12621 D libEGL  : loaded /vendor/lib/egl/libGLESv1_CM_emulation.so
+11-29 01:43:59.177 12545 12621 D libEGL  : loaded /vendor/lib/egl/libGLESv2_emulation.so
+11-29 01:43:59.185   777   810 D WindowManagerShell: TvPipController: onTaskStackChanged()
+11-29 01:43:59.212   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+11-29 01:43:59.213 12545 12621 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-29 01:43:59.227   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-29 01:43:59.227 12545 12621 I Gralloc4: mapper 4.x is not supported
+11-29 01:43:59.232   447  3513 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 10085; state: DISABLED
+11-29 01:43:59.245   447  3513 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10101 pid=0
+11-29 01:43:59.245   447  3513 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10101 => denied (170 us)
+11-29 01:43:59.245   447  3513 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10101 pid=0
+11-29 01:43:59.245   447  3513 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10101 => denied (20 us)
+11-29 01:43:59.245   447  3513 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10101 pid=0
+11-29 01:43:59.245   447  3513 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10101 => denied (10 us)
+11-29 01:43:59.252 12545 12545 E ssioncontroller: Invalid resource ID 0x00000000.
+11-29 01:43:59.253 12545 12545 E Icon    : Unable to load resource 0x00000000 from pkg=com.android.providers.tv
+11-29 01:43:59.253 12545 12545 E Icon    : android.content.res.Resources$NotFoundException: Resource ID #0x0
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.content.res.ResourcesImpl.getValueForDensity(ResourcesImpl.java:243)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.content.res.Resources.getDrawableForDensity(Resources.java:993)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.content.res.Resources.getDrawable(Resources.java:933)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.graphics.drawable.Icon.loadDrawableInner(Icon.java:443)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.graphics.drawable.Icon.loadDrawable(Icon.java:356)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.widget.ImageView.setImageIcon(ImageView.java:623)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.television.GrantPermissionsViewHandlerImpl.updateUi(GrantPermissionsViewHandlerImpl.java:161)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity.showNextRequest(GrantPermissionsActivity.java:543)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity.onRequestInfoLoad(GrantPermissionsActivity.java:404)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity.$r8$lambda$TH56MVaS16ISfYT2_3EtlMeeZ_I(GrantPermissionsActivity.java:0)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity$$ExternalSyntheticLambda0.onChanged(R8$$SyntheticClass:0)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.considerNotify(LiveData.java:133)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.dispatchingValue(LiveData.java:151)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.setValue(LiveData.java:309)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.MutableLiveData.setValue(MutableLiveData.java:50)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.SmartUpdateMediatorLiveData.setValue(SmartUpdateMediatorLiveData.kt:87)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.model.GrantPermissionsViewModel$requestInfosLiveData$1.setRequestInfosFromGroupStates(GrantPermissionsViewModel.kt:604)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.model.GrantPermissionsViewModel$requestInfosLiveData$1.onUpdate(GrantPermissionsViewModel.kt:320)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.SmartUpdateMediatorLiveData.update(SmartUpdateMediatorLiveData.kt:105)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.SmartUpdateMediatorLiveData$setSourcesToDifference$1$observer$1.onChanged(SmartUpdateMediatorLiveData.kt:208)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.MediatorLiveData$Source.onChanged(MediatorLiveData.java:171)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.considerNotify(LiveData.java:133)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.dispatchingValue(LiveData.java:151)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.setValue(LiveData.java:309)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.MutableLiveData.setValue(MutableLiveData.java:50)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.SmartUpdateMediatorLiveData.setValue(SmartUpdateMediatorLiveData.kt:87)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.LightAppPermGroupLiveData.onUpdate(LightAppPermGroupLiveData.kt:131)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.SmartUpdateMediatorLiveData.update(SmartUpdateMediatorLiveData.kt:105)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.LightAppPermGroupLiveData$2.onChanged(LightAppPermGroupLiveData.kt:73)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.LightAppPermGroupLiveData$2.onChanged(LightAppPermGroupLiveData.kt:68)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.MediatorLiveData$Source.onChanged(MediatorLiveData.java:171)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.considerNotify(LiveData.java:133)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.dispatchingValue(LiveData.java:151)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData.setValue(LiveData.java:309)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.MutableLiveData.setValue(MutableLiveData.java:50)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.data.SmartUpdateMediatorLiveData.setValue(SmartUpdateMediatorLiveData.kt:87)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at androidx.lifecycle.LiveData$1.run(LiveData.java:93)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.os.Handler.handleCallback(Handler.java:958)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.os.Looper.loopOnce(Looper.java:205)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.os.Looper.loop(Looper.java:294)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+11-29 01:43:59.253 12545 12545 E Icon    : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+11-29 01:43:59.254 12545 12545 I ImeTracker: com.google.android.permissioncontroller:b89bfa7a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+11-29 01:43:59.258 12545 12545 I ImeTracker: com.google.android.permissioncontroller:b89bfa7a: onFailed at PHASE_CLIENT_VIEW_SERVED
+11-29 01:44:00.153 12490 12618 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[MainActivity]#0) as ready
+11-29 01:44:00.153 12490 12618 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[MainActivity]#1) as ready
+11-29 01:44:00.157   777   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@40267d0: {id=308 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0xb87c3c9 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1}]}
+11-29 01:44:00.157   777   810 V WindowManagerShell: Playing animation for (#308)android.os.BinderProxy@40267d0@0
+11-29 01:44:00.157   777   810 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@bb21dc3
+11-29 01:44:00.157   777   810 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@7ba4640
+11-29 01:44:00.157   777   810 V WindowManagerShell:  try handler com.android.wm.shell.pip.tv.TvPipTransition@1379979
+11-29 01:44:00.157   777   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@20566be
+11-29 01:44:00.157   777   810 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=308 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0xb87c3c9 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1}]}
+11-29 01:44:00.157   777   810 V WindowManagerShell:  Delegate animation for #308 to null
+11-29 01:44:00.157   777   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@68ed31f
+11-29 01:44:00.157   777   810 V WindowManagerShell: start default transition animation, info = {id=308 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0xb87c3c9 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1}]}
+11-29 01:44:00.159   777   810 V WindowManagerShell: loadAnimation: anim=null animAttr=0x6 type=CLOSE isEntrance=true
+11-29 01:44:00.159   777   810 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#308)android.os.BinderProxy@40267d0@0
+11-29 01:44:00.160   447   500 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity for user 0: +674ms
+11-29 01:44:00.160   447   500 V WindowManager: Sent Transition #308 createdAt=11-29 01:43:58.021 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+11-29 01:44:00.160   447   500 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-29 01:44:00.160   447   500 V WindowManager:     info={id=308 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=OPEN f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0xd589efc sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1920, 1080) d=-1->0 r=-1->0:-1}]}
+11-29 01:44:00.160   447   500 V WindowManager: Finish Transition #308: created at 11-29 01:43:58.021 collect-started=0.029ms request-sent=0.063ms started=4.965ms ready=1060.836ms sent=2133.275ms finished=2138.439ms
+11-29 01:44:00.161   447   503 W ActivityManager: setHasOverlayUi called on unknown pid: 10741
+11-29 01:44:00.162   777   810 V WindowManagerShell: Track 0 became idle
+11-29 01:44:00.162   777   810 V WindowManagerShell: All active transition animations finished
+11-29 01:44:00.162   777   810 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@68ed31f
+11-29 01:44:00.162   777   810 V WindowManagerShell: Track 0 became idle
+11-29 01:44:00.162   777   810 V WindowManagerShell: All active transition animations finished
+11-29 01:44:00.187   372   372 I android.hardware.power-service.example: Power isModeSupported: 6
+11-29 01:44:00.189   447  3513 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10101; state: ENABLED
+11-29 01:44:00.189   447  3513 I ImeTracker: com.google.android.permissioncontroller:9c724db3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_ALWAYS_HIDDEN_STATE
+11-29 01:44:00.189   447  3513 I ImeTracker: com.google.android.permissioncontroller:9c724db3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-29 01:44:00.190  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3264 
+11-29 01:44:00.191  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 0, locked = false
+11-29 01:44:00.191  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1899 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.permissioncontroller fieldId=0 fieldName=null extras=null hintLocales=[]}, false)
+11-29 01:44:00.191  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4091 ShouldHideHeaderOnInitialState = false
+11-29 01:44:00.191  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 1, locked = false
+11-29 01:44:00.413   386   386 E BpTransactionCompletedListener: Failed to transact (-32)
+11-29 01:44:00.901 12490 12507 I OpenGLRenderer: Davey! duration=2449ms; Flags=1, FrameTimelineVsyncId=137078, IntendedVsync=1943224885790, Vsync=1943408219116, InputEventId=0, HandleInputStart=1943422601824, AnimationStart=1943422605135, PerformTraversalsStart=1943422664302, DrawStart=1943961714227, FrameDeadline=1943241552456, FrameInterval=1943422172431, FrameStartTime=16666666, SyncQueued=1944039648796, SyncStart=1944039826184, IssueDrawCommandsStart=1944040548705, SwapBuffers=1945583067021, FrameCompleted=1945675023404, DequeueBufferDuration=5303, QueueBufferDuration=174402, GpuCompleted=1945675023404, SwapBuffersCompleted=1945665518430, DisplayPresentTime=0, CommandSubmissionCompleted=1945583067021, 
+11-29 01:44:00.946 12490 12490 I Choreographer: Skipped 138 frames!  The application may be doing too much work on its main thread.
+11-29 01:44:00.953  3706 11920 I FontLog : (REDACTED) Received query %s, URI %s
+11-29 01:44:00.953  3706 11920 I FontLog : (REDACTED) Query [%s] resolved to %s
+11-29 01:44:00.954  3706 11920 I FontLog : (REDACTED) Fetch %s end status %s
+11-29 01:44:00.956  3706 11920 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+11-29 01:44:00.959  3706 11920 I FontLog : (REDACTED) Pulling font file for id = %d, cache size = %d
+11-29 01:44:00.984 12490 12490 D PrismDraw: Full
+11-29 01:44:00.984 12490 12490 D PrismDraw: Scene
+11-29 01:44:00.984 12490 12490 D PrismDraw: Background
+11-29 01:44:01.122 12479 12479 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
+11-29 01:44:01.648 12490 12490 D PrismDraw: Scene
+11-29 01:44:01.649 12490 12490 D PrismDraw: Background
+11-29 01:44:02.153 12490 12510 D EGL_emulation: app_time_stats: avg=135.12ms min=89.19ms max=231.54ms count=9
+11-29 01:44:03.130 12642 12642 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-29 01:44:03.133 12642 12642 I AndroidRuntime: Using default boot image
+11-29 01:44:03.133 12642 12642 I AndroidRuntime: Leaving lock profiling enabled
+11-29 01:44:03.134 12642 12642 I app_process: Using CollectorTypeCC GC.
+11-29 01:44:03.180 12642 12642 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+11-29 01:44:03.187 12642 12642 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-29 01:44:03.187 12642 12642 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+11-29 01:44:03.190 12642 12642 W app_process: Unexpected CPU variant for x86: x86.
+11-29 01:44:03.190 12642 12642 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+11-29 01:44:03.191 12642 12642 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+11-29 01:44:03.192 12642 12642 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+11-29 01:44:03.202 12642 12642 W libc    : Access denied finding property "ro.product.name_for_attestation"
+11-29 01:44:03.202 12642 12642 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+11-29 01:44:03.202 12642 12642 W libc    : Access denied finding property "ro.product.model_for_attestation"
+11-29 01:44:03.201 12642 12642 W main    : type=1400 audit(0.0:106): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=85 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+11-29 01:44:03.207 12642 12642 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-29 01:44:03.209 12642 12642 D UiAutomationConnection: Created on user UserHandle{0}
+11-29 01:44:03.209 12642 12642 I UiAutomation: Initialized for user 0 on display 0
+11-29 01:44:03.209 12642 12642 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+11-29 01:44:03.209   447  3513 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+11-29 01:44:03.209   447  3513 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+11-29 01:44:03.211   447   447 D BatterySaverPolicy: accessibility changed to true, updating policy.
+11-29 01:44:03.201 12642 12642 W main    : type=1400 audit(0.0:107): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=85 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+11-29 01:44:03.201 12642 12642 W main    : type=1400 audit(0.0:108): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=85 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+11-29 01:44:03.220 12545 12545 V SafetyCenterAccessibilityListener: accessibility event occurred, safety center feature not enabled.
+11-29 01:44:03.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c3cb8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/8 (fetch/transfer)
+11-29 01:44:03.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c6fb8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/8 (fetch/transfer)
+11-29 01:44:03.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c4428 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/22 (fetch/transfer)
+11-29 01:44:03.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c3ba8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/8 (fetch/transfer)
+11-29 01:44:03.674 12490 12522 D BufferPoolAccessor2.0: evictor expired: 4, evicted: 4
+11-29 01:44:03.674   446   775 D BufferPoolAccessor2.0: evictor expired: 4, evicted: 0
+11-29 01:44:04.219 12642 12642 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+11-29 01:44:04.220   447  1303 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+11-29 01:44:04.221 12642 12642 D AndroidRuntime: Shutting down VM
+11-29 01:44:04.223   447   447 D BatterySaverPolicy: accessibility changed to false, updating policy.
+11-29 01:44:04.607 12490 12658 D ProfileInstaller: Installing profile for com.prismtv.launcher
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c7e98 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/16 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68cca08 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/8 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c91b8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68ca6f8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 1/2 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c90a8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/24 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c8b58 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/14 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68caf78 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/34 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c8718 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 1/2 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c94e8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 2/4 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c7838 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c7a58 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/16 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68ca808 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/18 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c93d8 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/16 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c9a38 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/12 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68cae68 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 4/10 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c9708 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 1/2 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: bufferpool2 0xf68c8828 : 0(0 size) total buffers - 0(0 size) used buffers - 0/5 (recycle/alloc) - 2/4 (fetch/transfer)
+11-29 01:44:04.674 12490 12522 D BufferPoolAccessor2.0: evictor expired: 17, evicted: 17
+11-29 01:44:04.675   446   775 D BufferPoolAccessor2.0: evictor expired: 17, evicted: 0
+11-29 01:44:05.066  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3264 
+11-29 01:44:05.067   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:05.067   383  9842 D audioserver: -129
+11-29 01:44:05.068  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 0, locked = false
+11-29 01:44:05.068  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1899 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.permissioncontroller fieldId=0 fieldName=null extras=null hintLocales=[]}, false)
+11-29 01:44:05.068  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4091 ShouldHideHeaderOnInitialState = false
+11-29 01:44:05.068  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 1, locked = false
+11-29 01:44:05.227   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:05.227   383   486 D audioserver: -129
+11-29 01:44:05.688 12545 12545 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission.READ_TV_LISTINGS uid=10122 selectedPrecision=0 package=com.prismtv.launcher presentedButtons=9 clickedButton=8 isPermissionRationaleShown=false sessionId=7665014660197774011 targetSdk=35
+11-29 01:44:05.688   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:05.688   383  9842 D audioserver: -129
+11-29 01:44:05.689 12545 12545 V GrantPermissionsViewModel: Permission grant result requestId=7665014660197774011 callingUid=10122 callingPackage=com.prismtv.launcher permission=android.permission.READ_TV_LISTINGS isImplicit=false result=6 isPermissionRationaleShown=false
+11-29 01:44:05.690   777   810 V WindowManagerShell: Transition requested: android.os.BinderProxy@871da0b TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+11-29 01:44:05.693 12545 12674 I PermissionEventCleanupJobService: Job already scheduled.
+11-29 01:44:05.694 12545 12545 E ssioncontroller: Invalid resource ID 0x00000000.
+11-29 01:44:05.695 12545 12545 E Icon    : Unable to load resource 0x00000000 from pkg=com.android.providers.tv
+11-29 01:44:05.695 12545 12545 E Icon    : android.content.res.Resources$NotFoundException: Resource ID #0x0
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.content.res.ResourcesImpl.getValueForDensity(ResourcesImpl.java:243)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.content.res.Resources.getDrawableForDensity(Resources.java:993)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.content.res.Resources.getDrawable(Resources.java:933)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.graphics.drawable.Icon.loadDrawableInner(Icon.java:443)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.graphics.drawable.Icon.loadDrawable(Icon.java:356)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.widget.ImageView.setImageIcon(ImageView.java:623)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.television.GrantPermissionsViewHandlerImpl.updateUi(GrantPermissionsViewHandlerImpl.java:161)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity.showNextRequest(GrantPermissionsActivity.java:543)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity.onPermissionGrantResult(GrantPermissionsActivity.java:644)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.GrantPermissionsActivity.onPermissionGrantResult(GrantPermissionsActivity.java:619)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.permissioncontroller.permission.ui.television.GrantPermissionsViewHandlerImpl.onClick(GrantPermissionsViewHandlerImpl.java:211)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.View.performClick(View.java:7659)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.View.performClickInternal(View.java:7636)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.View.onKeyUp(View.java:16403)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.widget.TextView.onKeyUp(TextView.java:9616)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.KeyEvent.dispatch(KeyEvent.java:2952)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.View.dispatchKeyEvent(View.java:15591)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1966)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1966)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1966)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1966)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewGroup.dispatchKeyEvent(ViewGroup.java:1966)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.internal.policy.DecorView.superDispatchKeyEvent(DecorView.java:478)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.internal.policy.PhoneWindow.superDispatchKeyEvent(PhoneWindow.java:1894)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.app.Activity.dispatchKeyEvent(Activity.java:4335)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at androidx.core.app.ComponentActivity.superDispatchKeyEvent(ComponentActivity.java:122)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at androidx.core.view.KeyEventDispatcher.dispatchKeyEvent(KeyEventDispatcher.java:85)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at androidx.core.app.ComponentActivity.dispatchKeyEvent(ComponentActivity.java:140)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.internal.policy.DecorView.dispatchKeyEvent(DecorView.java:392)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$ViewPostImeInputStage.processKeyEvent(ViewRootImpl.java:6945)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$ViewPostImeInputStage.onProcess(ViewRootImpl.java:6811)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6229)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6417)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$AsyncInputStage.apply(ViewRootImpl.java:6474)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.apply(ViewRootImpl.java:6260)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.deliver(ViewRootImpl.java:6233)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.onDeliverToNext(ViewRootImpl.java:6286)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$InputStage.forward(ViewRootImpl.java:6252)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$AsyncInputStage.forward(ViewRootImpl.java:6450)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.ViewRootImpl$ImeInputStage.onFinishedInputEvent(ViewRootImpl.java:6661)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.inputmethod.InputMethodManager$PendingEvent.run(InputMethodManager.java:4278)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.inputmethod.InputMethodManager.invokeFinishedInputEventCallback(InputMethodManager.java:3715)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.inputmethod.InputMethodManager.finishedInputEvent(InputMethodManager.java:3706)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.inputmethod.InputMethodManager.-$$Nest$mfinishedInputEvent(Unknown Source:0)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.inputmethod.InputMethodManager$ImeInputEventSender.onInputEventFinished(InputMethodManager.java:4255)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.view.InputEventSender.dispatchInputEventFinished(InputEventSender.java:154)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.os.MessageQueue.nativePollOnce(Native Method)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.os.MessageQueue.next(MessageQueue.java:335)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.os.Looper.loopOnce(Looper.java:162)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.os.Looper.loop(Looper.java:294)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at java.lang.reflect.Method.invoke(Native Method)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+11-29 01:44:05.695 12545 12545 E Icon    : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+11-29 01:44:05.705   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(35)
+11-29 01:44:05.743 12490 12490 D CompatibilityChangeReporter: Compat change id reported: 78294732; UID 10122; state: ENABLED
+11-29 01:44:05.745   777   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@871da0b: {id=309 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0x86b60e8 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+11-29 01:44:05.745   777   810 V WindowManagerShell: Playing animation for (#309)android.os.BinderProxy@871da0b@0
+11-29 01:44:05.745   777   810 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@bb21dc3
+11-29 01:44:05.745   777   810 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@7ba4640
+11-29 01:44:05.745   777   810 V WindowManagerShell:  try handler com.android.wm.shell.pip.tv.TvPipTransition@1379979
+11-29 01:44:05.745   777   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@20566be
+11-29 01:44:05.745   777   810 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=309 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0x86b60e8 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+11-29 01:44:05.745   777   810 V WindowManagerShell:  Delegate animation for #309 to null
+11-29 01:44:05.745   777   810 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@68ed31f
+11-29 01:44:05.745   777   810 V WindowManagerShell: start default transition animation, info = {id=309 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0x86b60e8 sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+11-29 01:44:05.745   777   810 V WindowManagerShell: loadAnimation: anim=null animAttr=0x7 type=CLOSE isEntrance=false
+11-29 01:44:05.746   447   500 V WindowManager: Sent Transition #309 createdAt=11-29 01:44:05.690 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, remoteTransition = null, displayChange = null }
+11-29 01:44:05.746   447   500 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-29 01:44:05.746   777   810 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#309)android.os.BinderProxy@871da0b@0
+11-29 01:44:05.746   447   500 V WindowManager:     info={id=309 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{null m=CLOSE f=TRANSLUCENT|FILLS_TASK leash=Surface(name=ActivityRecord{df560e6 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity)/@0xd589efc sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=0}]}
+11-29 01:44:05.748   447   500 V WindowManager: Finish Transition #309: created at 11-29 01:44:05.690 collect-started=0.025ms request-sent=0.056ms started=1.666ms ready=53.196ms sent=55.123ms finished=57.927ms
+11-29 01:44:05.750   777   810 V WindowManagerShell: Track 0 became idle
+11-29 01:44:05.750   777   810 V WindowManagerShell: All active transition animations finished
+11-29 01:44:05.750   777   810 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@68ed31f
+11-29 01:44:05.750   777   810 V WindowManagerShell: Track 0 became idle
+11-29 01:44:05.750   777   810 V WindowManagerShell: All active transition animations finished
+11-29 01:44:05.776   447  1533 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10122; state: ENABLED
+11-29 01:44:05.776   447  1533 I ImeTracker: com.prismtv.launcher:779f1f3: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+11-29 01:44:05.776   447  1533 I ImeTracker: com.prismtv.launcher:779f1f3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-29 01:44:05.778  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3264 
+11-29 01:44:05.779  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 0, locked = false
+11-29 01:44:05.779  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1899 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.prismtv.launcher fieldId=0 fieldName=null extras=null hintLocales=[]}, false)
+11-29 01:44:05.779  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4091 ShouldHideHeaderOnInitialState = false
+11-29 01:44:05.779  1059  1059 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2111 repeatCheckTimes = 1, locked = false
+11-29 01:44:05.783 12545 12545 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b1e4fee
+11-29 01:44:05.783   447  1533 D CoreBackPreview: Window{2a9fa1b u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity EXITING}: Setting back callback null
+11-29 01:44:05.783   447  3513 W InputManager-JNI: Input channel object '2a9fa1b com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (client)' was disposed without first being removed with the input manager!
+11-29 01:44:05.843   777   810 D WindowManagerShell: TvPipController: onTaskStackChanged()
+11-29 01:44:05.908   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:05.908   383   486 D audioserver: -129
+11-29 01:44:07.213 12479 12479 W ziparchive: Unable to open '/data/app/~~ycdlhRV_E1qUAzdTROdrzw==/com.prismtv.launcher-02Ti64gI7se1CvBwvJiuNQ==/base.dm': No such file or directory
+11-29 01:44:07.213 12479 12479 W ziparchive: Unable to open '/data/app/~~ycdlhRV_E1qUAzdTROdrzw==/com.prismtv.launcher-02Ti64gI7se1CvBwvJiuNQ==/base.dm': No such file or directory
+11-29 01:44:07.232   447   959 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10122; state: DISABLED
+11-29 01:44:07.232   447   959 W ActivityTaskManager: callingPackage for (uid=2000, pid=12683) has no WPC
+11-29 01:44:07.233   447   959 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+11-29 01:44:07.234   777   810 V WindowManagerShell: Transition requested: android.os.BinderProxy@7620be7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=1950551 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@9a394} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{c69ee3d com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+11-29 01:44:07.234   447   959 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+11-29 01:44:07.236   447   500 V WindowManager: Sent Transition #310 createdAt=11-29 01:44:07.233 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=1950551 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{4804ebb Task{f96e0c4 #42 type=home A=10122:com.prismtv.launcher}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{240afd8 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+11-29 01:44:07.236   447   500 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-29 01:44:07.236   447   500 V WindowManager:     info={id=310 t=OPEN f=0x0 trk=0 r=[] c=[]}
+11-29 01:44:07.236   777   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@7620be7: {id=310 t=OPEN f=0x0 trk=0 r=[] c=[]}
+11-29 01:44:07.236   777   810 V WindowManagerShell: No transition roots in (#310)android.os.BinderProxy@7620be7@0 so abort
+11-29 01:44:07.237   777   810 V WindowManagerShell: Transition animation finished (aborted=true), notifying core (#310)android.os.BinderProxy@7620be7@0
+11-29 01:44:07.237   447   500 V WindowManager: Finish Transition #310: created at 11-29 01:44:07.233 collect-started=0.03ms request-sent=0.66ms started=1.755ms ready=1.741ms sent=2.165ms finished=3.917ms
+11-29 01:44:07.237   777   810 V WindowManagerShell: Track 0 became idle
+11-29 01:44:07.237   777   810 V WindowManagerShell: All active transition animations finished
+11-29 01:44:07.267 12490 12490 D PrismDraw: Full
+11-29 01:44:07.268 12490 12490 D PrismDraw: Scene
+11-29 01:44:07.268 12490 12490 D PrismDraw: Background
+11-29 01:44:07.410 12490 12510 D EGL_emulation: app_time_stats: avg=2608.20ms min=122.24ms max=5094.16ms count=2
+11-29 01:44:07.463 12490 12490 D PrismComp: settings
+11-29 01:44:07.463 12490 12490 D PrismComp: row
+11-29 01:44:07.463 12490 12490 D PrismComp: row
+11-29 01:44:07.463 12490 12490 D PrismComp: row
+11-29 01:44:07.463 12490 12490 D PrismComp: row
+11-29 01:44:07.463 12490 12490 D PrismComp: row
+11-29 01:44:07.496 12490 12490 D PrismDraw: Full
+11-29 01:44:08.527 12490 12510 D EGL_emulation: app_time_stats: avg=1116.65ms min=1116.65ms max=1116.65ms count=1
+11-29 01:44:08.545 12490 12490 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+11-29 01:44:08.563 12490 12500 W rismtv.launcher: Cleared Reference was only reachable from finalizer (only reported once)
+11-29 01:44:08.566 12490 12502 W rismtv.launcher: ApkAssets: Deleting an ApkAssets object '<empty> and /system/priv-app/Shell/Shell.apk' with 1 weak references
+11-29 01:44:08.567 12490 12502 W rismtv.launcher: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/TVLauncher/TVLauncher.apk' with 1 weak references
+11-29 01:44:08.567 12490 12502 W rismtv.launcher: ApkAssets: Deleting an ApkAssets object '<empty> and /system/framework/framework-res.apk' with 1 weak references
+11-29 01:44:08.670 12490 12490 D PrismDraw: Scene
+11-29 01:44:08.670 12490 12490 D PrismDraw: Background
+11-29 01:44:08.774   328  1938 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 21716480
+11-29 01:44:08.797 12490 12507 I OpenGLRenderer: Davey! duration=1233ms; Flags=0, FrameTimelineVsyncId=137831, IntendedVsync=1952108218768, Vsync=1952208218764, InputEventId=0, HandleInputStart=1952223185887, AnimationStart=1952223188417, PerformTraversalsStart=1952274039535, DrawStart=1952274138379, FrameDeadline=1952258218762, FrameInterval=1952222911258, FrameStartTime=16666666, SyncQueued=1952320484365, SyncStart=1952320551973, IssueDrawCommandsStart=1952320671400, SwapBuffers=1953272953684, FrameCompleted=1953341749433, DequeueBufferDuration=5962, QueueBufferDuration=338432, GpuCompleted=1953341749433, SwapBuffersCompleted=1953336769350, DisplayPresentTime=0, CommandSubmissionCompleted=1953272953684, 
+11-29 01:44:09.199 12490 12507 I OpenGLRenderer: Davey! duration=1457ms; Flags=0, FrameTimelineVsyncId=137860, IntendedVsync=1952341552092, Vsync=1953341552052, InputEventId=0, HandleInputStart=1953443140488, AnimationStart=1953443144113, PerformTraversalsStart=1953476177715, DrawStart=1953476381210, FrameDeadline=1953658218706, FrameInterval=1953354647481, FrameStartTime=16666666, SyncQueued=1953481440676, SyncStart=1953626499668, IssueDrawCommandsStart=1953626703056, SwapBuffers=1953821981387, FrameCompleted=1953944298366, DequeueBufferDuration=3594126, QueueBufferDuration=260926, GpuCompleted=1953944298366, SwapBuffersCompleted=1953935469630, DisplayPresentTime=0, CommandSubmissionCompleted=1953821981387, 
+11-29 01:44:09.774 12490 12547 I PrismMem: Settings opened: native 29.0 MB → 29.0 MB
+11-29 01:44:10.263   383  9842 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+11-29 01:44:10.263   383  9842 D AF::TrackHandle: OpPlayAudio: track:145 usage:13 not muted
+11-29 01:44:10.264   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:10.264   383  9842 D audioserver: -129
+11-29 01:44:10.311   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(33)
+11-29 01:44:10.457 12490 12510 D EGL_emulation: app_time_stats: avg=478.18ms min=56.69ms max=1260.93ms count=4
+11-29 01:44:11.376   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:11.377   383   486 D audioserver: -129
+11-29 01:44:12.348   447   559 D ActivityManager: freezing 12325 com.google.process.gservices
+11-29 01:44:12.825 12696 12696 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+11-29 01:44:12.825 12696 12696 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-29 01:44:12.837   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-29 01:44:12.837 12696 12697 I Gralloc4: mapper 4.x is not supported
+11-29 01:44:13.131   383  9842 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+11-29 01:44:13.131   383  9842 D AF::TrackHandle: OpPlayAudio: track:146 usage:13 not muted
+11-29 01:44:13.132   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:13.132   383  9842 D audioserver: -129
+11-29 01:44:13.208 12490 12510 D EGL_emulation: app_time_stats: avg=1370.12ms min=80.21ms max=2660.02ms count=2
+11-29 01:44:13.348   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(36)
+11-29 01:44:13.530   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:13.530   383   486 D audioserver: -129
+11-29 01:44:13.768   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:13.768   383  9842 D audioserver: -129
+11-29 01:44:13.786 11208 12717 E TransferThread: java.io.IOException: Stream closed
+11-29 01:44:13.786 11208 12717 E TransferThread: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
+11-29 01:44:13.786 11208 12717 E TransferThread: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
+11-29 01:44:13.786 11208 12717 E TransferThread: 	at java.io.FilterInputStream.read(FilterInputStream.java:107)
+11-29 01:44:13.786 11208 12717 E TransferThread: 	at rikka.shizuku.Jj.run(SourceFile:9)
+11-29 01:44:13.790   383  9842 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+11-29 01:44:13.790   383  9842 D AF::TrackHandle: OpPlayAudio: track:147 usage:13 not muted
+11-29 01:44:13.791   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:13.791   383  9842 D audioserver: -129
+11-29 01:44:13.792   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:13.792   383  9842 D audioserver: -129
+11-29 01:44:13.804   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(2)
+11-29 01:44:13.821 12490 12490 D PrismComp: row
+11-29 01:44:14.127   447   510 I ActivityManager: Test idle passed
+11-29 01:44:14.159  6615  6621 W niss:interactor: Reducing the number of considered missed Gc histogram windows from 129 to 100
+11-29 01:44:14.244 12490 12510 D EGL_emulation: app_time_stats: avg=127.94ms min=54.63ms max=342.39ms count=8
+11-29 01:44:14.277   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(22)
+11-29 01:44:14.504   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:14.504   383   486 D audioserver: -129
+11-29 01:44:14.958   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:14.958   383   486 D audioserver: -129
+11-29 01:44:15.764   447   559 D ActivityManager: freezing 12545 com.google.android.permissioncontroller
+11-29 01:44:17.576 12490 12510 D EGL_emulation: app_time_stats: avg=3320.30ms min=3320.30ms max=3320.30ms count=1
+11-29 01:44:17.866   328  1938 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 22082048
+11-29 01:44:19.131   447   510 I ActivityManager: Test idle passed
+11-29 01:44:24.894   447   473 W System  : A resource failed to call close. 
+11-29 01:44:26.010 12744 12744 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+11-29 01:44:26.011 12744 12744 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-29 01:44:26.020   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-29 01:44:26.020 12744 12745 I Gralloc4: mapper 4.x is not supported
+11-29 01:44:26.121 12479 12479 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+11-29 01:44:26.121 12479 12479 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+11-29 01:44:26.124 12479 12479 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+11-29 01:44:26.490 12750 12750 I artd    : Starting artd
+11-29 01:44:26.490 12750 12750 I AidlLazyServiceRegistrar: Registering service artd
+11-29 01:44:26.501 12750 12750 W ziparchive: Unable to open '/data/app/~~ycdlhRV_E1qUAzdTROdrzw==/com.prismtv.launcher-02Ti64gI7se1CvBwvJiuNQ==/base.dm': No such file or directory
+11-29 01:44:26.501 12750 12750 W ziparchive: Unable to open '/data/app/~~ycdlhRV_E1qUAzdTROdrzw==/com.prismtv.launcher-02Ti64gI7se1CvBwvJiuNQ==/base.dm': No such file or directory
+11-29 01:44:26.555   447  1177 W ActivityTaskManager: callingPackage for (uid=2000, pid=12763) has no WPC
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10122; state: DISABLED
+11-29 01:44:26.556   447  1177 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10122; state: DISABLED
+11-29 01:44:26.557   447  1177 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10122; state: DISABLED
+11-29 01:44:26.557   447  1177 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10122; state: DISABLED
+11-29 01:44:26.557   447  1177 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10122; state: ENABLED
+11-29 01:44:26.557   447  1177 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+11-29 01:44:26.558   447  1177 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+11-29 01:44:26.558   777   810 V WindowManagerShell: Transition requested: android.os.BinderProxy@fdf3632 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=1950551 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@1397f83} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ca76500 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+11-29 01:44:26.560   777   810 V WindowManagerShell: onTransitionReady android.os.BinderProxy@fdf3632: {id=311 t=OPEN f=0x0 trk=0 r=[] c=[]}
+11-29 01:44:26.560   777   810 V WindowManagerShell: No transition roots in (#311)android.os.BinderProxy@fdf3632@0 so abort
+11-29 01:44:26.560   777   810 V WindowManagerShell: Transition animation finished (aborted=true), notifying core (#311)android.os.BinderProxy@fdf3632@0
+11-29 01:44:26.560   447   500 V WindowManager: Sent Transition #311 createdAt=11-29 01:44:26.557 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=1950551 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{4804ebb Task{f96e0c4 #42 type=home A=10122:com.prismtv.launcher}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{240afd8 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+11-29 01:44:26.560   447   500 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-29 01:44:26.560   447   500 V WindowManager:     info={id=311 t=OPEN f=0x0 trk=0 r=[] c=[]}
+11-29 01:44:26.560   777   810 V WindowManagerShell: Track 0 became idle
+11-29 01:44:26.560   777   810 V WindowManagerShell: All active transition animations finished
+11-29 01:44:26.560   447   500 V WindowManager: Finish Transition #311: created at 11-29 01:44:26.557 collect-started=0.025ms request-sent=0.76ms started=1.627ms ready=1.613ms sent=2.133ms finished=2.895ms
+11-29 01:44:26.564   383   398 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+11-29 01:44:26.564   383   398 D AF::TrackHandle: OpPlayAudio: track:148 usage:13 not muted
+11-29 01:44:26.565   383  9584 D audioserver: FGS Logger Transaction failed
+11-29 01:44:26.565   383  9584 D audioserver: -129
+11-29 01:44:26.568   383  9842 D audioserver: FGS Logger Transaction failed
+11-29 01:44:26.568   383  9842 D audioserver: -129
+11-29 01:44:26.612   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(33)
+11-29 01:44:26.628 12490 12490 D PrismComp: settings
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.628 12490 12490 D PrismComp: row
+11-29 01:44:26.675 12490 12490 D PrismDraw: Full
+11-29 01:44:26.675 12490 12490 D PrismDraw: Scene
+11-29 01:44:26.676 12490 12490 D PrismDraw: Background
+11-29 01:44:26.910 12490 12510 D EGL_emulation: app_time_stats: avg=1863.53ms min=54.89ms max=9039.21ms count=5
+11-29 01:44:27.020   383   486 D AudioFlinger: mixer(0xef8d7e20) throttle end: throttle time(26)
+11-29 01:44:27.072 12490 12502 W System  : A resource failed to call close. 
+11-29 01:44:27.074 12490 12490 D PrismDraw: Full
+11-29 01:44:27.088 12490 12490 I PrismSwitcher: open: wallpaper=scene:prism-dusk videoLayer=false poster=false still=1920x1080
+11-29 01:44:27.153 12490 12490 D PrismDraw: Full
+11-29 01:44:27.405   383   486 D audioserver: FGS Logger Transaction failed
+11-29 01:44:27.405   383   486 D audioserver: -129
+11-29 01:44:28.545 12490 12510 D EGL_emulation: app_time_stats: avg=803.36ms min=49.62ms max=1557.10ms count=2
+11-29 01:44:28.560 12490 12507 I OpenGLRenderer: Davey! duration=1813ms; Flags=0, FrameTimelineVsyncId=138135, IntendedVsync=1971541551324, Vsync=1971708217984, InputEventId=0, HandleInputStart=1971723352695, AnimationStart=1971723355115, PerformTraversalsStart=1971851846055, DrawStart=1971851954438, FrameDeadline=1971741551316, FrameInterval=1971723243949, FrameStartTime=16666666, SyncQueued=1971896463542, SyncStart=1971896540008, IssueDrawCommandsStart=1971896805255, SwapBuffers=1973292483230, FrameCompleted=1973354744120, DequeueBufferDuration=6682, QueueBufferDuration=399614, GpuCompleted=1973354613908, SwapBuffersCompleted=1973354744120, DisplayPresentTime=0, CommandSubmissionCompleted=1973292483230, 
+11-29 01:44:28.581 12490 12490 I Choreographer: Skipped 88 frames!  The application may be doing too much work on its main thread.
+11-29 01:44:28.603 12490 12490 D PrismDraw: Full
+11-29 01:44:29.204 12490 12547 I PrismMem: Switcher opened: native 31.0 MB → 47.8 MB
+11-29 01:44:29.301 12490 12507 I OpenGLRenderer: Davey! duration=1745ms; Flags=0, FrameTimelineVsyncId=138167, IntendedVsync=1971908229071, Vsync=1973374895503, InputEventId=0, HandleInputStart=1973391161146, AnimationStart=1973391163628, PerformTraversalsStart=1973406723371, DrawStart=1973406835986, FrameDeadline=1973674884572, FrameInterval=1973390985606, FrameStartTime=16666664, SyncQueued=1973412999728, SyncStart=1973639620899, IssueDrawCommandsStart=1973639813015, SwapBuffers=1973666717953, FrameCompleted=1973880272557, DequeueBufferDuration=5626, QueueBufferDuration=124038, GpuCompleted=1973880272557, SwapBuffersCompleted=1973872176082, DisplayPresentTime=0, CommandSubmissionCompleted=1973666717953, 
+11-29 01:44:30.279   328  1938 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 22258304
+11-29 01:44:30.618 12774 12774 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+11-29 01:44:30.619 12774 12774 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+11-29 01:44:30.629   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+11-29 01:44:30.629 12774 12775 I Gralloc4: mapper 4.x is not supported
+11-29 01:44:31.121 12750 12750 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification artd has clients: 1
