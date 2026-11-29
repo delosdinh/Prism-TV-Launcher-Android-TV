@@ -1,52 +1,77 @@
-full: Total frames rendered: 97
-full: Janky frames: 97 (100.00%)
+full: Total frames rendered: 103
+full: Janky frames: 103 (100.00%)
 full: 50th percentile: 200ms
-full: 90th percentile: 300ms
-full: 99th percentile: 400ms
-full: Number Slow UI thread: 50
-full: Number Slow bitmap uploads: 3
-full: Number Slow issue draw commands: 97
-lite: Total frames rendered: 97
-lite: Janky frames: 97 (100.00%)
+full: 90th percentile: 250ms
+full: 99th percentile: 300ms
+full: Number Slow UI thread: 56
+full: Number Slow bitmap uploads: 8
+full: Number Slow issue draw commands: 103
+lite: Total frames rendered: 110
+lite: Janky frames: 110 (100.00%)
 lite: 50th percentile: 150ms
-lite: 90th percentile: 200ms
-lite: 99th percentile: 300ms
-lite: Number Slow UI thread: 49
-lite: Number Slow bitmap uploads: 4
-lite: Number Slow issue draw commands: 97
-idle-still: 20 s on Home: 0 frames, scene re-recorded 3x
-idle-advancing: 20 s on Home: 27 frames, scene re-recorded 4x
-settings: Total frames rendered: 247
-settings: Janky frames: 247 (100.00%)
-settings: 50th percentile: 129ms
-settings: 90th percentile: 150ms
-settings: 99th percentile: 200ms
-settings: Number Slow UI thread: 113
-settings: 24 presses, page composed 2x, rows composed 59x
-open-new: Control Centre open+close: 11 frames, composed 2x, scene re-recorded 6x
-open-old: Control Centre open+close: 12 frames, composed 8x, scene re-recorded 6x
-open-new-again: Control Centre open+close: 11 frames, composed 2x, scene re-recorded 5x
-cc-new: Total frames rendered: 78
-cc-new: Janky frames: 78 (100.00%)
-cc-new: 50th percentile: 89ms
-cc-new: 90th percentile: 150ms
-cc-new: 99th percentile: 300ms
-cc-new: Number Slow UI thread: 32
-cc-new: Number Slow issue draw commands: 78
-cc-new: Control Centre composed 11x, scene re-recorded 4x, full 4x
-cc-old: Total frames rendered: 83
-cc-old: Janky frames: 83 (100.00%)
-cc-old: 50th percentile: 77ms
-cc-old: 90th percentile: 129ms
-cc-old: 99th percentile: 350ms
-cc-old: Number Slow UI thread: 30
-cc-old: Number Slow issue draw commands: 82
-cc-old: Control Centre composed 17x, scene re-recorded 5x, full 5x
-cc-new-again: Total frames rendered: 81
-cc-new-again: Janky frames: 81 (100.00%)
-cc-new-again: 50th percentile: 81ms
+lite: 90th percentile: 150ms
+lite: 99th percentile: 250ms
+lite: Number Slow UI thread: 60
+lite: Number Slow bitmap uploads: 10
+lite: Number Slow issue draw commands: 110
+idle-still: 20 s on Home: 0 frames, scene re-recorded 0x
+idle-advancing: 20 s on Home: 31 frames, scene re-recorded 3x
+settings: Total frames rendered: 293
+settings: Janky frames: 293 (100.00%)
+settings: 50th percentile: 105ms
+settings: 90th percentile: 133ms
+settings: 99th percentile: 150ms
+settings: Number Slow UI thread: 154
+settings: 24 presses, page composed 2x, rows composed 57x
+open-new: Control Centre open+close: 13 frames, composed 2x, scene re-recorded 6x
+open-old: Control Centre open+close: 14 frames, composed 9x, scene re-recorded 6x
+open-new-again: Control Centre open+close: 12 frames, composed 2x, scene re-recorded 6x
+cc-new: Total frames rendered: 83
+cc-new: Janky frames: 83 (100.00%)
+cc-new: 50th percentile: 65ms
+cc-new: 90th percentile: 125ms
+cc-new: 99th percentile: 350ms
+cc-new: Number Slow UI thread: 34
+cc-new: Number Slow issue draw commands: 83
+cc-new: Control Centre composed 11x, scene re-recorded 5x, full 5x
+cc-old: Total frames rendered: 88
+cc-old: Janky frames: 88 (100.00%)
+cc-old: 50th percentile: 65ms
+cc-old: 90th percentile: 150ms
+cc-old: 99th percentile: 250ms
+cc-old: Number Slow UI thread: 39
+cc-old: Number Slow issue draw commands: 88
+cc-old: Control Centre composed 16x, scene re-recorded 6x, full 6x
+cc-new-again: Total frames rendered: 88
+cc-new-again: Janky frames: 88 (100.00%)
+cc-new-again: 50th percentile: 69ms
 cc-new-again: 90th percentile: 150ms
-cc-new-again: 99th percentile: 350ms
-cc-new-again: Number Slow UI thread: 30
-cc-new-again: Number Slow issue draw commands: 81
+cc-new-again: 99th percentile: 250ms
+cc-new-again: Number Slow UI thread: 37
+cc-new-again: Number Slow issue draw commands: 88
 cc-new-again: Control Centre composed 11x, scene re-recorded 5x, full 5x
+open-perf-switches: Control Centre open+close: 12 frames, composed 2x, scene re-recorded 5x
+cc-perf-switches: Total frames rendered: 88
+cc-perf-switches: Janky frames: 88 (100.00%)
+cc-perf-switches: 50th percentile: 69ms
+cc-perf-switches: 90th percentile: 150ms
+cc-perf-switches: 99th percentile: 250ms
+cc-perf-switches: Number Slow UI thread: 45
+cc-perf-switches: Number Slow issue draw commands: 88
+cc-perf-switches: Control Centre composed 11x, scene re-recorded 6x, full 7x
+switcher: Total frames rendered: 11
+switcher: Janky frames: 11 (100.00%)
+switcher: 50th percentile: 300ms
+switcher: 90th percentile: 450ms
+switcher: 99th percentile: 500ms
+switcher: Number Slow UI thread: 5
+switcher: Number Slow issue draw commands: 11
+switcher: Recent Apps open+close: deck composed 2x, cards composed 2x, scene re-recorded 5x
+switcher-home-copy: Total frames rendered: 10
+switcher-home-copy: Janky frames: 10 (100.00%)
+switcher-home-copy: 50th percentile: 350ms
+switcher-home-copy: 90th percentile: 600ms
+switcher-home-copy: 99th percentile: 600ms
+switcher-home-copy: Number Slow UI thread: 4
+switcher-home-copy: Number Slow issue draw commands: 9
+switcher-home-copy: Recent Apps open+close: deck composed 2x, cards composed 2x, scene re-recorded 7x
