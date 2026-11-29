@@ -38,6 +38,9 @@ if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   adb shell am start -W -n "$ACT" >/dev/null 2>&1
   sleep 8
   adb exec-out screencap -p > "$OUT/00-release-real-apps.png"
+  # Settings › Storage › Clear Cache starts CacheCleaner from Prism TV's APK as the shell user: check it
+  # survives R8 and Android takes the call ("cleared com.android.vending", then "done").
+  echo "cache cleaner, release APK, as the shell: $(adb shell "CLASSPATH=\$(pm path $PKG | head -n 1 | cut -d: -f2) app_process /system/bin com.prismtv.launcher.system.CacheCleaner com.android.vending 2>&1" | tr '\r\n' '  ')" | tee "$OUT/storage-cleaner.txt"
   adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 2
   adb exec-out screencap -p > "$OUT/00-release-real-apps-grid.png"
   adb shell input keyevent KEYCODE_DPAD_UP; sleep 1
@@ -214,7 +217,7 @@ shot 25-home-liquid-light          "${B[@]}" --es appearance light --es glass li
 shot 26-settings-apps              "${B[@]}" "${DARK[@]}" --es screen settings --es page Apps --ei focus 2
 shot 27-settings-screensaver       "${B[@]}" "${DARK[@]}" --es screen settings --es page Screensaver --ei focus 1
 shot 27b-settings-root-screensaver "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 3
-shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 19
+shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 20
 shot 27f-settings-about             "${B[@]}" "${DARK[@]}" --es screen settings --es page About --ei focus 2
 shot 27g-settings-acknowledgements  "${B[@]}" "${DARK[@]}" --es screen settings --es page Acknowledgements --ei focus 1
 shot 27d-settings-software-update  "${B[@]}" "${DARK[@]}" --es screen settings --es page SoftwareUpdate --ei focus 0
@@ -306,22 +309,22 @@ shot 58e-kids-home                 "${B[@]}" "${DARK[@]}" --ez demoProfiles true
 shot 59-screensaver-pictures       "${B[@]}" "${DARK[@]}" --es aerial pictures --ez demoLibrary true --es screen settings --es page ScreensaverPictures --ei focus 2
 shot 59b-keyboard-field-light      "${B[@]}" "${DARK[@]}" --es keyboardColour clear --es fieldColour light --es screen keyboard --es text Delos --ei keyRow 1 --ei keyCol 2
 shot 59c-restrictions-all          "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen settings --es page Restrictions --ei focus 0
-shot 60-settings-root-new          "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 16
+shot 60-settings-root-new          "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 17
 shot 60b-settings-access           "${B[@]}" "${DARK[@]}" --es screen settings --es page Access --ei focus 0
 shot 60c-settings-home-screen      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 6
 # Closing Apps (Settings › Apps), and each Screensaver / Privacy row's own glyph.
-shot 61-settings-root-closing      "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 9
+shot 61-settings-root-closing      "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 10
 shot 61b-settings-closing          "${B[@]}" "${DARK[@]}" --es screen settings --es page Closing --ei focus 0
 shot 61c-settings-closing-a11y     "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page Closing --ei focus 3
 shot 61d-settings-screensaver-row  "${B[@]}" "${DARK[@]}" --es screen settings --es page Screensaver --ei focus 4
 # Home App (make Prism TV the Home app, hide or restore the stock launcher), Now Playing on the Top Shelf.
-shot 65-settings-root-home-app     "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 10
+shot 65-settings-root-home-app     "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 11
 shot 65b-settings-home-app         "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeApp --ei focus 0
 shot 65c-settings-home-app-restore "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page HomeApp --ei focus 2
 shot 66-top-shelf-now-playing      "${B[@]}" "${DARK[@]}" --es nowPlaying "'Golden Hour'" --es screen hero --ei col 2
 shot 66b-top-shelf-paused-light    "${B[@]}" --es appearance light --es glass liquid --es nowPlaying "'Golden Hour'" --ez paused true --es screen home --ei col 2
 # Remote Buttons, Screen Time, Prism Search, Banners Over Apps and App Snapshots.
-shot 67-settings-root-remote       "${B[@]}" "${DARK[@]}" --ez demoRemote false --es screen settings --ei focus 12
+shot 67-settings-root-remote       "${B[@]}" "${DARK[@]}" --ez demoRemote false --es screen settings --ei focus 13
 shot 67b-settings-remote-buttons   "${B[@]}" "${DARK[@]}" --ez demoRemote true --es screen settings --es page RemoteButtons --ei focus 2
 shot 67c-settings-remote-button    "${B[@]}" "${DARK[@]}" --ez demoRemote true --es remoteEditing k183 --es screen settings --es page RemoteButton --ei focus 1
 shot 67d-settings-remote-action    "${B[@]}" --es appearance light --es glass liquid --ez demoRemote true --es remoteEditing k183 --es remoteSlot press --es screen settings --es page RemoteAction --ei focus 3
@@ -336,7 +339,7 @@ shot 69d-search-settings-light     "${B[@]}" --es appearance light --es glass li
 shot 70-settings-banners-over      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 16
 shot 70b-settings-snapshots        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 17
 # Set-up dialogs: Power & Home Button (Turn On for Me), wallpaper with a Full Screen Top Shelf.
-start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 11; sleep 3
+start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 12; sleep 3
 key KEYCODE_DPAD_CENTER 2; cap 75-power-home-turn-on
 key KEYCODE_BACK 1.5
 start "${B[@]}" "${DARK[@]}" --es topShelf fullscreen --es screen settings --es page HomeScreen --ei focus 10; sleep 3
@@ -766,6 +769,25 @@ memsnap() { # label
   echo "after: $(granted)"
   case "$TVL_BEFORE" in *granted=true*) adb shell pm grant "$PKG" "$TVL" ;; esac
 } 2>&1 | tee "$OUT/tvlistings-test.txt"
+
+# Settings › Storage: the apps by size without and with Usage Access (put back as it was afterwards), one
+# app's page, and its Clear Cache (through Shizuku where the test above got it running; otherwise the
+# dialog that says what's needed).
+{
+  USAGE_BEFORE=$(adb shell appops get "$PKG" GET_USAGE_STATS | tr -d '\r')
+  adb shell appops set "$PKG" GET_USAGE_STATS default
+  WAIT=8 shot 78-settings-storage-no-usage "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --ei focus 3
+  adb shell appops set "$PKG" GET_USAGE_STATS allow
+  adb logcat -c || true
+  WAIT=8 shot 78b-settings-storage "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --ei focus 4
+  T=com.android.vending
+  adb shell pm path "$T" >/dev/null 2>&1 || T="$PKG"
+  WAIT=6 shot 78c-settings-storage-app "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page StorageApp --es pkg "$T" --es focusId sga:clear
+  echo "shizuku: $(adb shell ps -A -o NAME | grep -ci shizuku) process(es)"
+  key KEYCODE_DPAD_CENTER 6; cap 78d-settings-storage-clear-cache
+  adb logcat -d -s PrismStorage:I | tail -5
+  case "$USAGE_BEFORE" in *allow*) adb shell appops set "$PKG" GET_USAGE_STATS allow ;; *) adb shell appops set "$PKG" GET_USAGE_STATS default ;; esac
+} 2>&1 | tee "$OUT/storage-test.txt"
 
 if [ "$QUICK" = 1 ]; then
   timeout 60 adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1 || true
