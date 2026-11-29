@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -149,7 +150,8 @@ private fun colourFor(domain: String): Color = when (domain) {
 private fun stateLabel(e: HaEntity?, adjusting: Boolean): String = when {
     e == null -> "…"
     e.unavailable -> "Unavailable"
-    adjusting -> if (e.on) "Brightness ${e.brightnessPct ?: 100}%" else "Brightness Off"
+    // The tile's fill shows it's the brightness that's changing; the number has to fit beside the name.
+    adjusting -> if (e.on) "${e.brightnessPct ?: 100}%" else "Off"
     e.action == HaAction.Activate -> if (e.domain == "scene") "Scene" else "Run"
     e.action == HaAction.Press -> "Press"
     e.domain == "cover" -> when (e.state) { "open" -> "Open"; "closed" -> "Closed"; "opening" -> "Opening…"; "closing" -> "Closing…"; else -> e.state.replaceFirstChar { it.uppercase() } }
@@ -157,6 +159,7 @@ private fun stateLabel(e: HaEntity?, adjusting: Boolean): String = when {
     else -> "Off"
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun HomeTile(id: String, e: HaEntity?, focused: Boolean, adjusting: Boolean, flashing: Boolean, modifier: Modifier) {
     val domain = id.substringBefore('.')
@@ -177,21 +180,26 @@ private fun HomeTile(id: String, e: HaEntity?, focused: Boolean, adjusting: Bool
         Row(
             Modifier
                 .fillMaxSize()
-                .padding(start = 10.dp, end = 10.dp)
+                .padding(start = 8.dp, end = 7.dp)
                 .graphicsLayer { alpha = if (e?.unavailable == true) 0.55f else 1f },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
-                    .size(28.dp)
+                    .size(26.dp)
                     .background(if (lit) accent else if (focused || adjusting) Color.Black.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.9f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                PIcon(iconFor(domain), if (lit) Color.White else Color(0xFF1C1C1E), 17.dp)
+                PIcon(iconFor(domain), if (lit) Color.White else Color(0xFF1C1C1E), 16.dp)
             }
-            HSpace(8.dp)
+            HSpace(6.dp)
             Column {
-                PText(e?.name ?: HaEntity.prettyId(id), 12.sp, FontWeight.Medium, fg, lineHeight = 14.sp)
+                // A name too long for the tile scrolls a few times while it has focus, then rests.
+                PText(
+                    e?.name ?: HaEntity.prettyId(id), 12.sp, FontWeight.Medium, fg,
+                    if (focused) Modifier.basicMarquee(iterations = 3, initialDelayMillis = 900) else Modifier,
+                    lineHeight = 14.sp,
+                )
                 PText(stateLabel(e, adjusting), 11.5.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 14.sp)
             }
         }
@@ -241,11 +249,11 @@ private fun SetupTile(focused: Boolean, modifier: Modifier) {
         else -> "Choose Accessories" to "Settings › Smart Home"
     }
     Tile(focused, modifier, RoundedCornerShape(50)) { fg ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(28.dp).background(SceneOn, CircleShape), contentAlignment = Alignment.Center) {
-                PIcon(Icons.Rounded.Home, Color.White, 17.dp)
+        Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(26.dp).background(SceneOn, CircleShape), contentAlignment = Alignment.Center) {
+                PIcon(Icons.Rounded.Home, Color.White, 16.dp)
             }
-            HSpace(8.dp)
+            HSpace(6.dp)
             Column {
                 PText(title, 12.sp, FontWeight.Medium, fg, lineHeight = 14.sp)
                 PText(subtitle, 11.5.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 14.sp)

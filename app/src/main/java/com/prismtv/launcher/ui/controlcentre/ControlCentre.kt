@@ -143,7 +143,8 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     Brush.radialGradient(
                         listOf(Color.Black.copy(alpha = 0.34f), Color.Transparent),
                         center = Offset(Float.POSITIVE_INFINITY, 0f),
-                        radius = 1100f,
+                        // Reaches further with the Home column, so the shade sits behind its tiles too.
+                        radius = if (homeOn) 1500f else 1100f,
                     )
                 )
         )

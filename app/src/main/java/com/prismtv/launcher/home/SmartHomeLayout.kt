@@ -7,18 +7,19 @@ import kotlin.math.abs
  * how the arrows move between them. Shared by the drawing (ui/controlcentre/HomeControls.kt) and the
  * remote (LauncherViewModel), so focus always lands on what's drawn.
  *
- * The column sits to the left of Control Centre's own controls, as wide as them: tiles two to a row
- * at the height of Control Centre's pills, then the cameras: one large picture, or two to a row.
+ * The column sits to the left of Control Centre's own controls, a little wider than them so that
+ * names like "Bedside Lamp" fit: tiles two to a row at the height of Control Centre's pills, then the
+ * cameras: one large 16:9 picture, or two to a row.
  */
 object SmartHomeLayout {
-    const val ColumnW = 252f
+    const val ColumnW = 268f
     /** Between the Home column and Control Centre's own controls. */
     const val Gap = 14f
     const val Top = 44f
     const val TileH = 50f
     const val Gutter = 7f
     const val TileW = (ColumnW - Gutter) / 2f
-    const val BigCameraH = 142f
+    const val BigCameraH = 151f
     const val SmallCameraH = 69f
 
     /** Control Centre focus ids: a tile is [TileFocus] + its index, a camera [CameraFocus] + its index. */
