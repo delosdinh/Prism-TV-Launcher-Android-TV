@@ -273,7 +273,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
 private data class Glyph(val icon: ImageVector, val top: Color, val bottom: Color)
 
 /** Marker for the Prism TV logo tile. */
-private object LogoGlyph
+internal object LogoGlyph
 
 private fun glyph(icon: ImageVector, top: Long, bottom: Long) = Glyph(icon, Color(top), Color(bottom))
 
@@ -356,6 +356,18 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "sz:boot" to glyph(Icons.Rounded.PowerSettingsNew, 0xFF4CD964, 0xFF239B3E),
     "sz:open" to glyph(Icons.Rounded.Terminal, 0xFF5AC8FA, 0xFF0A6CFF),
     "homeApp" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
+    // The setup tour's rows.
+    "tour:home" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
+    "tour:goto:Home" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
+    "tour:a11yForMe" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:a11yOpen" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:a11yPlay" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:goto:Power" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:allowAll" to glyph(Icons.Rounded.VerifiedUser, 0xFF4CD964, 0xFF239B3E),
+    "tour:goto:Access:notif" to glyph(Icons.Rounded.Notifications, 0xFFFF6961, 0xFFD63A31),
+    "tour:goto:Access:recs" to glyph(Icons.Rounded.Recommend, 0xFF3D9BFF, 0xFF0A5FE0),
+    "tour:goto:Access:usage" to glyph(Icons.Rounded.History, 0xFFFFB340, 0xFFE07A0B),
+    "pro:invite" to glyph(Icons.Rounded.WorkspacePremium, 0xFFFFC94D, 0xFFE08A00),
     "ha:prism" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
     "ha:stock" to glyph(Icons.Rounded.Dashboard, 0xFF9C9CA3, 0xFF5E5E64),
     "ha:restore" to glyph(Icons.Rounded.Restore, 0xFFFF9F0A, 0xFFE06A00),
@@ -381,7 +393,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "wifi" to glyph(Icons.Rounded.Wifi, 0xFF3D9BFF, 0xFF0A5FE0),
 )
 
-private fun glyphFor(id: String): Any? = when {
+internal fun glyphFor(id: String): Any? = when {
     id == "about" -> LogoGlyph
     id.startsWith("rb:btn:") -> Glyphs["rb:btn"]
     id.startsWith("ra:") -> Glyphs["remote"]
@@ -419,7 +431,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */
 @Composable
-private fun PageArt(art: Any, modifier: Modifier, p: PrismPalette) {
+internal fun PageArt(art: Any, modifier: Modifier, p: PrismPalette) {
     // Glyph changes cross-fade, as on tvOS. Each layer fades per draw (ModulateAlpha) rather than in an
     // offscreen buffer, so the glows outside the tile are never clipped mid-fade.
     var current by remember { mutableStateOf(art) }
@@ -601,8 +613,9 @@ private fun LogoTile(modifier: Modifier, p: PrismPalette) {
     }
 }
 
+/** [centre]: a list shorter than the viewport sits in its middle (the setup tour), not at its top. */
 @Composable
-private fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier) {
+internal fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier, centre: Boolean = false) {
     // Pre-compute row positions (section headers take extra space).
     val ys = FloatArray(rows.size)
     val headed = BooleanArray(rows.size)
@@ -620,6 +633,7 @@ private fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier
         y += RowH + RowGap
     }
     val total = y
+    val lead = if (centre && total < ViewportH) (ViewportH - total) / 2f else 0f
     val target = if (focus < 0 || rows.isEmpty()) 0f else (ys[focus] - 150f).coerceIn(0f, (total - ViewportH + 12f).coerceAtLeast(0f))
     val scroll = animateFloatAsState(target, spring(dampingRatio = 0.9f, stiffness = 300f, visibilityThreshold = 0.1f), label = "settingsScroll")
     // Only the rows on screen, and a few either side of it, are composed: long pages (Apps, Restrictions)
@@ -646,7 +660,7 @@ private fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier
                 // The whole list's height (not just what fits the viewport) so long pages scroll fully.
                 .wrapContentHeight(align = Alignment.Top, unbounded = true)
                 .padding(horizontal = 12.dp)
-                .offset { IntOffset(0, -scroll.value.dp.roundToPx() + 6.dp.roundToPx()) }
+                .offset { IntOffset(0, -scroll.value.dp.roundToPx() + (6f + lead).dp.roundToPx()) }
                 .fillMaxWidth()
                 .height(total.dp)
         ) {

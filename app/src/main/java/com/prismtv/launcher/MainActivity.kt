@@ -122,6 +122,8 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
+        // New install or not: decided before anything below writes Prism's own files.
+        com.prismtv.launcher.data.SetupTour.decide(this)
         super.onCreate(savedInstanceState)
         hideSystemBars()
         intent?.let { i -> i.extras?.let { if (isDebugIntent(i)) vm.applyDebug(it) } }
@@ -179,6 +181,8 @@ class MainActivity : ComponentActivity() {
     /** First launch: ask once for access to other apps' recommendation cards. */
     private fun askForRecommendationsOnce() {
         if (vm.hasRecommendationAccess()) return
+        // A new install's setup tour asks, on its own page.
+        if (vm.tourComing) return
         val sp = getSharedPreferences("prism_prefs", MODE_PRIVATE)
         if (sp.getBoolean("askedTvListings", false)) return
         sp.edit().putBoolean("askedTvListings", true).apply()
@@ -225,6 +229,20 @@ class MainActivity : ComponentActivity() {
         }
         askTvListings.launch(TV_LISTINGS)
     }
+
+    /** The setup tour's Home step: Android's own "Set Prism TV as your Home app?" (Android 10 and later). */
+    fun requestHomeRole() {
+        val intent = if (Build.VERSION.SDK_INT >= 29) {
+            runCatching {
+                getSystemService(android.app.role.RoleManager::class.java)
+                    ?.takeIf { it.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) }
+                    ?.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME)
+            }.getOrNull()
+        } else null
+        if (intent == null || runCatching { askHomeRole.launch(intent) }.isFailure) vm.homeRoleAnswered()
+    }
+
+    private val askHomeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { vm.homeRoleAnswered() }
 
     // Android's own permission questions (Activity Result API): what happens after each answer.
     private val askTvListings = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -301,6 +319,9 @@ class MainActivity : ComponentActivity() {
             writer.println("$prefix  ${com.prismtv.launcher.ui.glass.GlassPerf.report()}")
         }
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
+        // `… MainActivity tour`: open the setup tour from the start (as Settings › About › Setup Tour does).
+        if (args?.any { it == "tour" } == true) runOnUiThread { vm.runSetupAgain() }
+        writer.println("${prefix}Setup tour: ${com.prismtv.launcher.data.SetupTour.describe(this)}")
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }
@@ -449,6 +470,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     LaunchedEffect(vm.permissionRequestTick) {
         if (vm.consumeTick("recs", vm.permissionRequestTick)) (activity as? MainActivity)?.requestRecommendationAccess()
     }
+    LaunchedEffect(vm.homeRoleTick) {
+        if (vm.consumeTick("homeRole", vm.homeRoleTick)) (activity as? MainActivity)?.requestHomeRole()
+    }
     LaunchedEffect(vm.backupPickTick) {
         if (vm.consumeTick("backup", vm.backupPickTick)) (activity as? MainActivity)?.pickBackupFile()
     }
@@ -516,7 +540,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                 // kept as one rendered picture: every frame of the overlay otherwise re-issued all of Home's
                 // drawing (each tile, image and glass surface) under it. On the AM9 that was most of a
                 // Control Centre frame. Home renders into it again only when something on it changes.
-                val sceneCached = vm.overlay != Overlay.None
+                val sceneCached = vm.overlay != Overlay.None || vm.tour != null
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -534,6 +558,8 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                 ControlCentre(vm, clock)
                 AppSwitcher(vm)
                 CompositionLocalProvider(LocalPrism provides uiTheme) { SettingsScreen(vm) }
+                // Inside the backdrop, so the dialogs its steps open frost the tour, not the Home Screen under it.
+                CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.settings.SetupTourScreen(vm) }
             }
             ContextMenuHost(vm)
             CompositionLocalProvider(LocalPrism provides uiTheme) { DialogLayer(vm) }
