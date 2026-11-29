@@ -3149,6 +3149,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Apps on the TV that can search inside themselves (by package), read each time Search opens. */
     private var appSearchRoutes by mutableStateOf<Map<String, com.prismtv.launcher.system.AppSearch.Route>>(emptyMap())
+    /** Google's search (Android TV's own, across apps), when the TV has it: not an app on Home, so made here. */
+    private var googleSearchApp by mutableStateOf<LauncherApp?>(null)
 
     fun openSearch() {
         dialog = null
@@ -3159,8 +3161,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val routes = withContext(Dispatchers.IO) {
                 runCatching { com.prismtv.launcher.system.AppSearch.routes(ctx) }.getOrDefault(emptyMap())
             }
+            if (routes.containsKey(com.prismtv.launcher.system.AppSearch.GooglePkg) && googleSearchApp == null) {
+                googleSearchApp = withContext(Dispatchers.IO) { googleApp() }
+            }
             appSearchRoutes = routes
-            android.util.Log.i("PrismSearch", "apps that search inside: ${routes.values.joinToString { it.pkg + (if (it.link != null) " (link)" else " (search)") }}")
+            android.util.Log.i(
+                "PrismSearch",
+                "apps that search inside: ${routes.values.joinToString { it.pkg + if (it.global) " (global)" else if (it.link != null) " (link)" else " (search)" }}",
+            )
         }
         openKeyboard("", "", "Search Apps, Titles and Settings") { q -> search(q).firstOrNull()?.let { openSearchResult(it) } }
         keyboardController.actionLabel = "search"
@@ -3245,9 +3253,19 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Google's search as a card: its own icon, named "Google". */
+    private fun googleApp(): LauncherApp? = try {
+        val pm = ctx.packageManager
+        val pkg = com.prismtv.launcher.system.AppSearch.GooglePkg
+        val icon = pm.getApplicationIcon(pkg).toBitmap(144, 144)
+        LauncherApp(id = "search:$pkg", label = "Google", packageName = pkg, activityName = null, icon = icon.asImageBitmap())
+    } catch (_: Throwable) {
+        null
+    }
+
     /**
-     * "Search [app] for …" for each app on Home that can search inside itself: the ones you used last
-     * first, then the well-known ones, then A to Z (stores last). Up to 8.
+     * "Search [app] for …": Google first (it looks across apps), then each app on Home that can search
+     * inside itself: the ones you used last, then the well-known ones, then A to Z, stores last. Up to 8.
      */
     private fun inAppSearches(query: String, visibleApps: List<LauncherApp>): List<InAppSearchResult> {
         if (prefs.demoContent) {
@@ -3257,19 +3275,24 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         val routes = appSearchRoutes
         if (routes.isEmpty()) return emptyList()
+        val search = com.prismtv.launcher.system.AppSearch
         val recent = recentPackagesCache.orEmpty()
-        return visibleApps
+        val apps = visibleApps
             .filter { it.demo == null && routes.containsKey(it.packageName) && !com.prismtv.launcher.data.TvInputs.isInput(it) }
             .distinctBy { it.packageName }
             .sortedWith(
                 compareBy<LauncherApp>(
-                    { a -> recent.indexOf(a.packageName).let { if (it < 0 || com.prismtv.launcher.system.AppSearch.rank(a.packageName) >= 2000) Int.MAX_VALUE else it } },
-                    { com.prismtv.launcher.system.AppSearch.rank(it.packageName) },
+                    { a -> recent.indexOf(a.packageName).let { if (it < 0 || search.isStore(a.packageName)) Int.MAX_VALUE else it } },
+                    { search.rank(it.packageName) },
                     { it.label.lowercase() },
                 )
             )
-            .take(8)
             .map { InAppSearchResult(it, query, routes[it.packageName]) }
+        // Google's results open any app, so a restricted profile (Kids) doesn't get it.
+        val google = googleSearchApp?.takeIf { !activeProfileSpec.restricted }?.let { g ->
+            routes[g.packageName]?.let { InAppSearchResult(g, query, it) }
+        }
+        return (listOfNotNull(google) + apps).take(8)
     }
 
     /** Places in Settings worth finding by name (the page, and the row on it). */
