@@ -318,14 +318,15 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     }
                 }
             }
-        }
-        // Smart Home: Home Assistant's tiles and cameras in a column of their own, to the left.
-        if (homeOn) {
-            HomeColumn(
-                f, t,
-                left = ClusterLeft - com.prismtv.launcher.home.SmartHomeLayout.Gap - com.prismtv.launcher.home.SmartHomeLayout.ColumnW,
-                clusterRight = ClusterLeft + ClusterW,
-            )
+            // Smart Home: Home Assistant's tiles and cameras in a column of their own, to the left. It zooms
+            // about the same corner as the cluster, so the steady lens above holds for its tiles too.
+            if (homeOn) {
+                HomeColumn(
+                    f, t,
+                    left = ClusterLeft - com.prismtv.launcher.home.SmartHomeLayout.Gap - com.prismtv.launcher.home.SmartHomeLayout.ColumnW,
+                    clusterRight = ClusterLeft + ClusterW,
+                )
+            }
         }
     }
 }

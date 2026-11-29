@@ -569,6 +569,15 @@ object SmartHome {
         onSignedIn?.invoke()
     }
 
+    /** Debug builds (CI screenshots): signed in to [base] with a long-lived token straight away. */
+    fun debugSignIn(base: String, token: String) {
+        if (!com.prismtv.launcher.BuildConfig.DEBUG || !::ctx.isInitialized || signedIn && this.base == base) return
+        scope.launch {
+            val name = withContext(Dispatchers.IO) { HaAuth.locationName(base, token) }
+            finishSignIn(base, HaCredentials.LongLived(token), name)
+        }
+    }
+
     /** The TV's own address on the network (what the phone opens). */
     private fun lanAddress(): Inet4Address? {
         runCatching {

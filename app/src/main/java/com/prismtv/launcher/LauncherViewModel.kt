@@ -6288,6 +6288,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         updatePrefs(p)
         b.getString("clock")?.let { clockOverride = it }
         PrismNotificationListener.demo(if (b.getInt("notify", 0) > 0) demoNotifications(b.getInt("notify", 0)) else emptyList())
+        // Smart Home against a Home Assistant (CI: tools/ha-standin through adb reverse): "off" signs out.
+        b.getString("ha")?.let { ha ->
+            if (ha == "off") com.prismtv.launcher.home.SmartHome.signOut()
+            else com.prismtv.launcher.home.SmartHome.debugSignIn(ha, b.getString("haToken").orEmpty())
+        }
         keyboard = null
         searchOpen = false
         searchFocus = -1
@@ -6329,7 +6334,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 movingId = items.getOrNull(r * prefs.columns + c)?.id
             }
             "sidebar" -> { row = r; col = 0; openSidebar(); if (b.containsKey("focus")) sidebarFocus = b.getInt("focus", 1) }
-            "controlcentre" -> { row = r; col = c; openControlCentre(); ccFocus = b.getInt("focus", CC.Power) }
+            "controlcentre" -> {
+                row = r; col = c; openControlCentre(); ccFocus = b.getInt("focus", CC.Power)
+                // A Smart Home camera full screen, as OK on its card opens it.
+                if (b.containsKey("camera")) openCamera(b.getInt("camera", 0))
+            }
             "profiles" -> {
                 showProfilePicker()
                 if (b.containsKey("focus")) pickerFocus = b.getInt("focus", 0).coerceIn(0, profileList.size - 1)
