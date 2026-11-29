@@ -5861,11 +5861,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
         override fun confirmRestore(phone: String, json: String, done: (Boolean, String) -> Unit) {
             sounds.play(Cue.Notify)
-            dialog = DialogSpec(
+            var chosen = false
+            val spec = DialogSpec(
                 "Restore a Backup from $phone?",
                 "Your current settings, Home Screen layout and folders will be replaced with the backup's.",
                 listOf(
                     DialogButton("Restore") {
+                        chosen = true
                         viewModelScope.launch {
                             val ok = withContext(Dispatchers.IO) { com.prismtv.launcher.data.Backup.restore(ctx, json) }
                             if (ok) {
@@ -5877,10 +5879,20 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                             }
                         }
                     },
-                    DialogButton("Cancel") { done(false, "Cancelled on Your TV") },
+                    DialogButton("Cancel") {
+                        chosen = true
+                        done(false, "Cancelled on Your TV")
+                    },
                 ),
             )
+            dialog = spec
             dialogFocus = 0
+            // Closed with Back, Home or another dialog: the phone hears it was cancelled. (A button runs
+            // before this sees the dialog close, so it has already answered.)
+            viewModelScope.launch {
+                snapshotFlow { dialog }.first { it !== spec }
+                if (!chosen) done(false, "Cancelled on Your TV")
+            }
         }
 
         override fun phonePaired(phone: String) {
