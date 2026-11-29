@@ -510,7 +510,7 @@ private fun ArtContent(a: Any, p: PrismPalette, modifier: Modifier) {
 /** The pairing code: crisp black modules on a white card, sized for a phone camera across the room. */
 @Composable
 private fun QrCard(url: String) {
-    val bmp = remember(url) { com.prismtv.launcher.companion.PhoneCompanionQr.bitmap(url) }
+    val bmp = remember(url) { com.prismtv.launcher.companion.CompanionQr.bitmap(url) }
     val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier
