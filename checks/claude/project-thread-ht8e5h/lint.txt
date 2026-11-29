@@ -248,27 +248,6 @@ testCore = "1.6.1"
 
    https://developer.android.com/topic/arc/window-management
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:304: Error: ComponentActivity.dispatchKeyEvent can only be called from within the same library group prefix (referenced groupId=androidx.core with prefix androidx from groupId=PrismTVLauncher) [RestrictedApi]
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-                 ~~~~~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:306: Error: ComponentActivity.dispatchKeyEvent can only be called from within the same library group prefix (referenced groupId=androidx.core with prefix androidx from groupId=PrismTVLauncher) [RestrictedApi]
-            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> return super.dispatchKeyEvent(event)
-                                                                                                                   ~~~~~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:306: Error: ComponentActivity.dispatchKeyEvent can only be called from within the same library group prefix (referenced groupId=androidx.core with prefix androidx from groupId=PrismTVLauncher) [RestrictedApi]
-            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> return super.dispatchKeyEvent(event)
-                                                                                                                                    ~~~~~
-
-   Explanation for issues of type "RestrictedApi":
-   This API has been flagged with a restriction that has not been met.
-
-   Examples of API restrictions:
-   * Method can only be invoked by a subclass
-   * Method can only be accessed from within the same library (defined by the
-   Gradle library group id)
-   * Method can only be accessed from tests.
-
-   You can add your own API restrictions with the @RestrictTo annotation.
-
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:51: Information: There are multiple dependencies org.robolectric:android-all-instrumented but with different version [SimilarGradleDependency]
 robolectric-android14 = { group = "org.robolectric", name = "android-all-instrumented", version = "14-robolectric-10818077-i7" }
                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -294,49 +273,6 @@ robolectric-android15 = { group = "org.robolectric", name = "android-all-instrum
    fine, and there are cases where you deliberately want to stick with such
    approach. However, you may simply not be aware that this situation happens,
    and that is what this lint check helps find.
-
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:179: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-        val source = HlsMediaSource.Factory(DefaultHttpDataSource.Factory().setUserAgent("PrismTV"))
-            ~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:179: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-        val source = HlsMediaSource.Factory(DefaultHttpDataSource.Factory().setUserAgent("PrismTV"))
-                                    ~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:179: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-        val source = HlsMediaSource.Factory(DefaultHttpDataSource.Factory().setUserAgent("PrismTV"))
-                                                                            ~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:180: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-            .createMediaSource(MediaItem.fromUri(url))
-             ~~~~~~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/CameraActivity.kt:181: Error: This declaration is opt-in and its usage should be marked with @androidx.media3.common.util.UnstableApi or @OptIn(markerClass = androidx.media3.common.util.UnstableApi.class) [UnsafeOptInUsageError from androidx.annotation.experimental]
-        p.setMediaSource(source)
-          ~~~~~~~~~~~~~~
-
-   Explanation for issues of type "UnsafeOptInUsageError":
-   This API has been flagged as opt-in with error-level severity.
-
-   Any declaration annotated with this marker is considered part of an
-   unstable or
-   otherwise non-standard API surface and its call sites should accept the
-   opt-in
-   aspect of it by using the @OptIn annotation, using the marker annotation
-   --
-   effectively causing further propagation of the opt-in aspect -- or
-   configuring
-   the UnsafeOptInUsageError check's options for project-wide opt-in.
-
-   To configure project-wide opt-in, specify the opt-in option value in
-   lint.xml
-   as a comma-delimited list of opted-in annotations:
-
-   <lint>
-       <issue id="UnsafeOptInUsageError">
-           <option name="opt-in" value="com.foo.ExperimentalBarAnnotation" />
-       </issue>
-   </lint>
-
-   Vendor: Android Open Source Project
-   Identifier: androidx.annotation.experimental
-   Feedback: https://issuetracker.google.com/issues/new?component=459778
 
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/components/Primitives.kt:186: Warning: Optional Modifier parameter should have a default value of Modifier [ModifierParameter from androidx.compose.ui]
 fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
@@ -395,30 +331,6 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
 
    https://goo.gle/InsecureBaseConfiguration
    https://developer.android.com/preview/features/security-config.html
-
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/SmartHome.kt:27: Warning: Do not place Android context classes in static fields (static reference to SmartHome which has field ctx pointing to Context); this is a memory leak [StaticFieldLeak]
-/**
-^
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/SmartHome.kt:49: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
-    private lateinit var ctx: Context
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/home/SmartHome.kt:61: Warning: Do not place Android context classes in static fields (static reference to HaDiscovery which has field ctx pointing to Context); this is a memory leak [StaticFieldLeak]
-    private var discovery: HaDiscovery? = null
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-   Explanation for issues of type "StaticFieldLeak":
-   A static field will leak contexts.
-
-   Non-static inner classes have an implicit reference to their outer class.
-   If that outer class is for example a Fragment or Activity, then this
-   reference means that the long-running handler/loader/task will hold a
-   reference to the activity which prevents it from getting garbage
-   collected.
-
-   Similarly, direct field references to activities and fragments from these
-   longer running instances can cause leaks.
-
-   ViewModel classes should never point to Views or non-application Contexts.
 
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:3382: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var searchFocus by mutableStateOf(-1)
@@ -520,4 +432,4 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-8 errors, 78 warnings
+0 errors, 75 warnings
