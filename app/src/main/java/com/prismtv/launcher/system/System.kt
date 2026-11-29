@@ -124,6 +124,14 @@ class PrismAccessibilityService : AccessibilityService() {
                 return true
             }
         }
+        // Kids Home: the remote's own Settings button doesn't open the TV's settings (a changed one still
+        // does what it's set to).
+        if (code == KeyEvent.KEYCODE_SETTINGS && RemoteButtons.mappings(this).none { it.matches(event) } &&
+            com.prismtv.launcher.data.Profiles.active(this)?.kids == true
+        ) {
+            if (event.action == KeyEvent.ACTION_DOWN) Log.i("PrismKeys", "Settings button: not in Kids Home")
+            return true
+        }
         return mappedKey(event)
     }
 
@@ -134,7 +142,8 @@ class PrismAccessibilityService : AccessibilityService() {
     private val shieldMenu = Build.MANUFACTURER.equals("NVIDIA", ignoreCase = true)
 
     private fun menuPress(sink: () -> Unit) {
-        if (!shieldMenu) {
+        // Kids Home: Menu is only ever Control Centre (no Android Settings on a double press).
+        if (!shieldMenu || com.prismtv.launcher.data.Profiles.active(this)?.kids == true) {
             main.post { sink() }
             return
         }
@@ -276,6 +285,11 @@ class PrismAccessibilityService : AccessibilityService() {
                 action == "sleep" -> sleepNow()
                 action.startsWith("app:") -> {
                     val pkg = action.removePrefix("app:")
+                    // Not an app the profile in use can't see (its Restrictions, or Kids Home's allowed apps).
+                    if (com.prismtv.launcher.data.Profiles.active(this)?.canOpen(pkg) == false) {
+                        Log.i("PrismKeys", "$pkg isn't allowed for this profile")
+                        return
+                    }
                     val i = packageManager.getLeanbackLaunchIntentForPackage(pkg) ?: packageManager.getLaunchIntentForPackage(pkg)
                     i?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)) }
                 }

@@ -167,6 +167,16 @@ launcher counterpart to the Prism TV skin for Kodi.
   Time counts while apps are on screen (not on the Home Screen or the screensaver). When time's up,
   Prism TV comes forward, closes the app and says so; **Ask for More Time** takes a passcode and adds
   15 minutes, an hour or the rest of the day. Settings are locked for a profile with limits.
+- **Kids Home** (Settings › Profiles › Kids Home, Pro): a profile for a child gets the apps a grown-up
+  allows as big tiles, three to a row, under "Hi, name!" (folders open out into their apps). There's no
+  Top Shelf, widgets, sidebar, Search or hold-OK menu, and Control Centre has only Power, the Sleep Timer,
+  the profile picture and **Grown-Ups**. Opening Settings (Grown-Ups), switching to another profile and
+  giving more Screen Time all need a grown-up's passcode (one on a profile that isn't in Kids Home; the
+  child's own doesn't count), so Kids Home can only be turned on once a grown-up's profile has one, and
+  that last passcode can't be turned off while it's in use. Its apps are an allow list: an app installed
+  later stays out until it's allowed, and settings and app stores start out off. With Power & Home Button
+  on, the remote's Settings button and the SHIELD's double Menu don't open Android Settings, and a remote
+  button set to open an app the profile can't see does nothing.
 - **Home layout per profile**: each profile keeps its own Home Screen arrangement and folders (a new
   profile starts from the main one's).
 - **Launch transitions** (matched to tvOS): the tile's artwork grows out of its slot to fill the

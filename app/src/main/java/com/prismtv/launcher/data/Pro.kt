@@ -10,8 +10,8 @@ import com.prismtv.launcher.BuildConfig
  *
  * What's Pro follows the pricing plan: wallpapers beyond Prism's own, Card Spotlight and Title Logos,
  * Widgets, Lift & Shine and Focus Wobble, choosing Material Colour by hand, transparency levels, icon
- * packs and banners, keyboard colours, predictions and dictation, more profiles, Restrictions and Screen
- * Time, Banners Over Apps, more than one Remote Button and hold actions, and the screensaver's Shuffle,
+ * packs and banners, keyboard colours, predictions and dictation, more profiles, Kids Home, Restrictions
+ * and Screen Time, Banners Over Apps, more than one Remote Button and hold actions, and the screensaver's Shuffle,
  * 4K and Dolby Vision. Colour Mode and Material Colour › Automatic stay free.
  *
  * Kept in its own preferences file, so Reset Launcher (and restoring a backup) leave it alone.
@@ -85,8 +85,8 @@ object Pro {
             predictive = false,
             bannersOverApps = false,
             appSnapshots = false,
-            // One changed button, press only. Profiles, Restrictions and Screen Time limits already set are
-            // kept and keep working (a child's limits never lift by themselves); only adding more is Pro.
+            // One changed button, press only. Profiles, Restrictions, Kids Home and Screen Time limits already
+            // set are kept and keep working (a child's limits never lift by themselves); only adding more is Pro.
             remoteButtons = rb.encode(rb.decode(p.remoteButtons).take(FreeRemoteButtons).map { it.copy(hold = "default") }),
             homeHold = "default",
         )

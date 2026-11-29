@@ -189,6 +189,7 @@ private val Exact: Map<String, String> = mapOf(
     "pr:edit" to "Change this profile's name and picture.",
     "pr:passcode" to "A 4-digit passcode needed to switch to this profile.",
     "pr:restrict" to "Choose which apps this profile can see.",
+    "pr:kids" to "Big tiles with only the apps you allow, and no sidebar or Settings. Leaving it, or opening Settings, needs a grown-up's passcode. Apps installed later stay out until you allow them.",
     "pr:delete" to "Removes this profile. Your apps and Home Screen stay as they are.",
     "rs:all" to "Allow or block every app for this profile at once.",
 
@@ -247,7 +248,7 @@ private val Prefixes: List<Pair<String, String>> = listOf(
     "ip:" to "Uses this pack's artwork. Apps it doesn't cover keep their own banners.",
     "bn:photo:" to "Use this picture as the app's banner.",
     "pr:switch:" to "Switch to this profile. A profile with a passcode asks for it.",
-    "rs:" to "Turn off to hide this app from this profile.",
+    "rs:" to "On shows this app on this profile, and off hides it. For a Kids Home, only the apps turned on appear.",
     "sp:album:" to "Show every picture in this album.",
     "sp:photo:" to "Show this picture.",
     "pf:preset:" to "Use this avatar as your profile picture.",

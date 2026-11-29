@@ -543,7 +543,8 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                         )
                         .backdropSource(backdrop, GlassSource.Scene)
                 ) {
-                    HomeScreen(vm, clock)
+                    // Kids Home (Settings › Profiles › Kids Home) takes the Home Screen's place.
+                    if (vm.kidsHome) com.prismtv.launcher.ui.home.KidsHome(vm, clock) else HomeScreen(vm, clock)
                 }
                 com.prismtv.launcher.ui.home.TimePillAbove(vm, clock)
                 FolderOverlay(vm)
