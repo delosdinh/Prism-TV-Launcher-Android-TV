@@ -67,6 +67,21 @@ class MemoryArt(override val key: String, val bitmap: android.graphics.Bitmap) :
     override fun hashCode(): Int = key.hashCode()
 }
 
+/**
+ * A picture from a media server that needs a sign-in header (Plex's token). The header stays out of
+ * [key], so the token never reaches logs or the art caches' names.
+ */
+class AuthArt(val url: String, val headers: Map<String, String>) : ArtRef {
+    override val key: String get() = url
+    override fun equals(other: Any?): Boolean = other is AuthArt && other.url == url
+    override fun hashCode(): Int = url.hashCode()
+}
+
+/** No picture: a card shows its title instead. */
+data object NoArt : ArtRef {
+    override val key: String get() = "none"
+}
+
 /** A full-screen backdrop built from an app's own banner/icon and colour. */
 data class BannerArt(val appId: String) : ArtRef {
     override val key: String get() = "brand:$appId"
@@ -90,6 +105,8 @@ data class HeroItem(
     /** What another app is playing right now (Now Playing): its buttons are play/pause and next. */
     val media: Boolean = false,
     val playing: Boolean = false,
+    /** How far through it you are (0–1) for Continue Watching cards, or -1. */
+    val progress: Float = -1f,
 )
 
 /** Clear title logos for cards that carry an IMDb id (Nuvio, Stremio-style apps), from Metahub. */

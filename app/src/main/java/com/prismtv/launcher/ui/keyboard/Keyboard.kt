@@ -559,7 +559,7 @@ fun KeyboardOverlay(
                         .padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val text = vm.keyboardText
+                    val text = vm.keyboardText.let { if (req.secret) Dots.repeat(it.length) else it }
                     if (text.isEmpty()) {
                         PText(req.placeholder, 18.sp, FontWeight.Normal, fieldInk.copy(alpha = 0.45f), Modifier.weight(1f, fill = false), shadow = fieldInk == Color.White)
                     } else {
@@ -595,6 +595,9 @@ fun KeyboardOverlay(
         }
     }
 }
+
+/** A password's letters, as on iOS. */
+private const val Dots = "\u2022"
 
 /** Where the side keyboard sits on the 960 × 540 canvas; Search puts its results to the right of it. */
 object SideKeyboardLayout {
@@ -673,7 +676,7 @@ private fun SideField(vm: LauncherViewModel, req: com.prismtv.launcher.KeyboardR
             PIcon(Icons.Rounded.Search, ink.copy(alpha = 0.85f), 28.dp)
             HSpace(10.dp)
         }
-        val text = vm.keyboardText
+        val text = vm.keyboardText.let { if (req.secret) Dots.repeat(it.length) else it }
         if (text.isEmpty()) {
             PText(req.placeholder.ifBlank { "Type" }.substringBefore(','), 22.sp, FontWeight.Medium, ink.copy(alpha = 0.4f), Modifier.weight(1f, fill = false))
         } else {

@@ -114,6 +114,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -304,6 +305,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "reduce" to glyph(Icons.Rounded.Contrast, 0xFF3D9BFF, 0xFF0A5FE0),
     "notif" to glyph(Icons.Rounded.Notifications, 0xFFFF6961, 0xFFD63A31),
     "widgets" to glyph(Icons.Rounded.Widgets, 0xFF5E5CE6, 0xFF3634A3),
+    "media" to glyph(Icons.Rounded.VideoLibrary, 0xFFFF9F0A, 0xFFE0500A),
     "wallpaper" to glyph(Icons.Rounded.Wallpaper, 0xFF4CD0DF, 0xFF1C8AA6),
     "topShelf" to glyph(Icons.Rounded.ViewCarousel, 0xFFFF9F0A, 0xFFE06A00),
     "keyboard" to glyph(Icons.Rounded.Keyboard, 0xFF9C9CA3, 0xFF5E5E64),
@@ -385,6 +387,7 @@ private fun glyphFor(id: String): Any? = when {
     id == "about" -> LogoGlyph
     id.startsWith("rb:btn:") -> Glyphs["rb:btn"]
     id.startsWith("ra:") -> Glyphs["remote"]
+    id.startsWith("ms:") -> Glyphs["media"]
     else -> Glyphs[id]
 }
 
@@ -415,6 +418,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.HomeApp -> Glyphs.getValue("homeApp")
     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.RemoteAction -> Glyphs.getValue("remote")
     SettingsPage.ScreenTime -> Glyphs.getValue("pr:screentime")
+    SettingsPage.MediaServers, SettingsPage.MediaFind -> Glyphs.getValue("media")
 }
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */

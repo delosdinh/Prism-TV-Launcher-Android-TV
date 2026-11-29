@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- Media servers at home (Jellyfin, Emby, a Plex server on this network) are usually plain http://
+         addresses such as http://192.168.1.20:8096, which Android can't express as a list of hosts. What
+         Prism TV fetches from the internet itself (weather, artwork, plex.tv, updates) is https. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
     <!-- Apple's aerial video host. Some Android TV trust stores reject its certificate chain, so the
          screensaver falls back to plain HTTP for this one domain only. -->
     <domain-config cleartextTrafficPermitted="true">

@@ -57,6 +57,12 @@ import com.prismtv.launcher.data.UriArt
 import com.prismtv.launcher.data.WidgetPlace
 import com.prismtv.launcher.data.WidgetRepository
 import com.prismtv.launcher.data.WidgetRow
+import com.prismtv.launcher.data.media.MediaAccount
+import com.prismtv.launcher.data.media.MediaBrowserApi
+import com.prismtv.launcher.data.media.MediaDiscovery
+import com.prismtv.launcher.data.media.MediaHttpError
+import com.prismtv.launcher.data.media.MediaKind
+import com.prismtv.launcher.data.media.MediaRows
 import com.prismtv.launcher.system.PrismNotification
 import com.prismtv.launcher.system.PrismNotificationListener
 import com.prismtv.launcher.ui.WidgetLayout
@@ -130,6 +136,10 @@ data class KeyboardRequest(
     val initial: String,
     val placeholder: String = "",
     val onDone: (String) -> Unit,
+    /** A password: shown as dots, sent as typed (not trimmed). */
+    val secret: Boolean = false,
+    /** Done with nothing typed still calls [onDone] (a password that's empty). */
+    val allowEmpty: Boolean = false,
 )
 data class DialogSpec(
     val title: String,
@@ -161,7 +171,7 @@ enum class SettingsPage(val title: String) {
     Banner("Banner"), Profiles("Profiles"), Restrictions("Restrictions"), ScreensaverPictures("Screensaver Pictures"),
     Access("Privacy & Access"), Closing("Closing Apps"), Shizuku("Shizuku"), HomeApp("Home App"),
     RemoteButtons("Remote Buttons"), RemoteButton("Button"), RemoteAction("Action"), ScreenTime("Screen Time"),
-    Pro("Prism Pro"),
+    Pro("Prism Pro"), MediaServers("Media Servers"), MediaFind("Find a Server"),
 }
 
 /**
@@ -184,7 +194,7 @@ private val AcknowledgementRows = listOf(
 private val ProFeatures = listOf(
     "Your Pictures, Shuffle and Aerials as Wallpaper",
     "Card Spotlight and Title Logos",
-    "Widgets",
+    "Widgets, with Plex, Jellyfin and Emby Rows",
     "Lift & Shine and Focus Wobble",
     "Material Colour by Hand and Transparency Levels",
     "Icon Packs and Custom Banners",
@@ -454,6 +464,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         id == "topShelf" -> p.topShelfStyle != TopShelfStyle.Spotlight
         id == "logos" -> !p.titleLogos
         id == "widgets" -> true
+        // Servers already signed in can still be seen and signed out of.
+        id == "media" -> mediaAccounts.isEmpty()
+        id.startsWith("ms:add:") -> true
         id == "wp:shuffle" -> p.wallpaperShuffle == 0
         id == "wp:aerial" -> !aerialWallpaperOn
         id.startsWith("wp:photo:") -> true
@@ -582,13 +595,16 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Every row the apps publish (Continue Watching, Up Next, channels, Recommended for You), unfiltered. */
     private var widgetRowsAll by mutableStateOf<List<WidgetRow>>(emptyList())
 
+    /** Every row: the apps' own, then your media servers' ([serverRows]). */
+    private val allWidgetRows: List<WidgetRow> get() = widgetRowsAll + serverRows
+
     /** The rows as shown: in the user's order, "all:" rows limited to the apps chosen for them. */
     val widgetRows: List<WidgetRow> by derivedStateOf {
         val order = prefs.widgetOrder
         val chosen = prefs.widgetApps
         // Apps the profile in use can't see don't show their cards either.
         val blocked = blockedApps.let { ids -> allApps.filter { it.id in ids }.map { it.packageName }.toSet() }
-        widgetRowsAll
+        allWidgetRows
             .filter { r -> r.pkg !in blocked }
             .map { r -> if (blocked.isEmpty()) r else r.copy(items = r.items.filter { it.appId.substringBefore('/') !in blocked }) }
             .map { r ->
@@ -620,7 +636,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The apps that have cards in [key]'s row (before filtering): id (package) and name. */
     fun widgetSourceApps(key: String): List<Pair<String, String>> {
-        val row = widgetRowsAll.firstOrNull { it.key == key } ?: return emptyList()
+        val row = allWidgetRows.firstOrNull { it.key == key } ?: return emptyList()
         return row.items.map { it.appId.substringBefore('/') }.distinct().map { id ->
             id to (allApps.firstOrNull { it.id.substringBefore('/') == id || it.packageName == id }?.label
                 ?: row.items.firstOrNull { it.appId.substringBefore('/') == id }?.appLabel?.takeIf { it.isNotBlank() } ?: id)
@@ -678,7 +694,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Title shown at the top of a Settings page. */
     fun pageTitle(page: SettingsPage): String = when (page) {
-        SettingsPage.WidgetApps -> widgetRowsAll.firstOrNull { it.key == widgetDetailKey }?.title ?: page.title
+        SettingsPage.WidgetApps -> allWidgetRows.firstOrNull { it.key == widgetDetailKey }?.title ?: page.title
+        SettingsPage.MediaFind -> "Find ${mediaAddKind.label}"
         SettingsPage.Banner -> allApps.firstOrNull { it.id == bannerAppId }?.label?.let { "$it Banner" } ?: page.title
         SettingsPage.RemoteButton -> remoteEditingName()
         SettingsPage.RemoteAction -> if (remoteEditing == "home") "Hold Home" else "${remoteEditingName()} · ${if (remoteSlot == "hold") "Hold" else "Press"}"
@@ -761,8 +778,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** The text being typed on Prism's own keyboard (Rename Folder, Profile Name). */
     private val keyboardEditor = object : com.prismtv.launcher.ui.keyboard.KeyboardEditor {
         var text by mutableStateOf("")
+        /** Longest text the request takes (server addresses and passwords are longer than names). */
+        var max = 40
         override fun textBefore(n: Int): String = text.takeLast(n)
-        override fun commit(text: String) { this.text = (this.text + text).take(40) }
+        override fun commit(text: String) { this.text = (this.text + text).take(max) }
         override fun deleteBefore(n: Int) { text = text.dropLast(n) }
         override fun capsMode(): Boolean = text.isEmpty() || text.trimEnd().let { it.isEmpty() || it.last() in ".!?" } && text.endsWith(" ")
         override fun action() = finishKeyboard()
@@ -1144,6 +1163,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Re-reads other apps' recommendation cards (they change as you watch things). */
     fun refreshRecommendations(force: Boolean = false) {
         com.prismtv.launcher.system.MemTrace.count("recommendation reloads")
+        refreshServerRows(force)
         if (prefs.demoContent) return
         val now = System.currentTimeMillis()
         if (!force && now - lastRecsLoad < 60_000) return
@@ -1189,6 +1209,301 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         widgetIndex = widgetIndex.coerceIn(0, total - 1)
         widgetCol = widgetCol.coerceIn(0, ((widgetRowAt(widgetIndex)?.items?.size ?: 1) - 1).coerceAtLeast(0))
     }
+
+    // ---------------------------------------------------------------- media servers (Plex, Jellyfin, Emby)
+    /** Created on first use, off the main thread (it opens the sealed sign-ins with the Keystore). */
+    private val mediaServers by lazy { com.prismtv.launcher.data.media.MediaServers(app) }
+    /** Rows from your media servers: Continue Watching, Next Up, Plex's Watchlist. */
+    private var serverRows by mutableStateOf<List<WidgetRow>>(emptyList())
+    /** The signed-in servers (Settings › Home Screen › Media Servers). */
+    var mediaAccounts by mutableStateOf<List<MediaAccount>>(emptyList())
+        private set
+    /** How each server's last refresh went, by account id. */
+    private var mediaStatus by mutableStateOf<Map<String, String>>(emptyMap())
+    private var mediaJob: Job? = null
+    private var lastMediaLoad = 0L
+    /** Settings › Media Servers › Jellyfin / Emby: which kind is being added. */
+    var mediaAddKind by mutableStateOf(MediaKind.Jellyfin)
+        private set
+    /** What the network search found (null while it's still looking). */
+    private var mediaFound by mutableStateOf<List<MediaDiscovery.Found>?>(null)
+    /** The sign-in waiting on a code (Plex link, Jellyfin Quick Connect). */
+    private var mediaSignIn: Job? = null
+
+    /** Re-reads the servers' rows: at most once every 45 seconds unless [force]d. */
+    private fun refreshServerRows(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastMediaLoad < 45_000) return
+        if (mediaJob?.isActive == true) return
+        lastMediaLoad = now
+        mediaJob = viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers.also { it.refresh() } }
+            val apps = realApps
+            val rows = withContext(Dispatchers.IO) { ms.rows() }
+            mediaAccounts = ms.accounts
+            mediaStatus = HashMap(ms.status)
+            serverRows = rows.map { r ->
+                val owner = apps.firstOrNull { it.packageName == r.pkg }
+                r.copy(items = r.items.map { if (owner != null) it.copy(appId = owner.id) else it })
+            }
+            keepWidgetFocusValid()
+        }
+    }
+
+    private fun mediaLabel(): String = when (mediaAccounts.size) {
+        0 -> "Add a Server"
+        1 -> mediaAccounts[0].let { if (it.kind == MediaKind.Plex) "Plex" else it.name }
+        else -> "${mediaAccounts.size} Servers"
+    }
+
+    private fun mediaServerRows(): List<SettingsRow> = mediaAccounts.map { a ->
+        val st = when (mediaStatus[a.id]) {
+            null, "OK" -> a.user
+            else -> mediaStatus[a.id]
+        }
+        val title = if (a.kind == MediaKind.Plex) "Plex" else a.name
+        val value = if (a.kind == MediaKind.Plex) {
+            "$st · ${a.servers.size} ${if (a.servers.size == 1) "Server" else "Servers"}"
+        } else "${a.kind.label} · $st"
+        SettingsRow("ms:acct:${a.id}", title, "SIGNED IN", value, chevron = true)
+    } + listOf(
+        SettingsRow("ms:add:Plex", "Plex", "ADD A SERVER", "plex.tv/link", chevron = true),
+        SettingsRow("ms:add:Jellyfin", "Jellyfin", "ADD A SERVER", "Quick Connect", chevron = true),
+        SettingsRow("ms:add:Emby", "Emby", "ADD A SERVER", chevron = true),
+    )
+
+    private fun mediaFindRows(): List<SettingsRow> {
+        val kind = mediaAddKind.label
+        val found = mediaFound
+        val list = when {
+            found == null -> listOf(SettingsRow("ms:searching", "Looking for $kind servers…", "ON YOUR NETWORK"))
+            found.isEmpty() -> listOf(SettingsRow("ms:again", "No $kind servers found", "ON YOUR NETWORK", "Search Again", chevron = true))
+            else -> found.mapIndexed { i, f ->
+                SettingsRow("ms:found:$i", f.name, "ON YOUR NETWORK", f.url.removePrefix("http://").removePrefix("https://"), chevron = true)
+            }
+        }
+        return list + SettingsRow("ms:address", "Enter Server Address", "OR", chevron = true)
+    }
+
+    private fun mediaSelect(r: SettingsRow) {
+        when {
+            r.id.startsWith("ms:add:") -> {
+                val kind = runCatching { MediaKind.valueOf(r.id.removePrefix("ms:add:")) }.getOrNull() ?: return
+                if (kind == MediaKind.Plex) {
+                    signInToPlex()
+                } else {
+                    mediaAddKind = kind
+                    pushPage(SettingsPage.MediaFind)
+                    findMediaServers()
+                }
+            }
+            r.id == "ms:again" -> findMediaServers()
+            r.id.startsWith("ms:found:") -> mediaFound?.getOrNull(r.id.removePrefix("ms:found:").toIntOrNull() ?: -1)?.let { connectToMediaServer(it.url) }
+            r.id == "ms:address" -> openKeyboard(
+                "${mediaAddKind.label} Server Address", "", "192.168.1.20:8096", plain = true, maxLength = 120,
+            ) { connectToMediaServer(it) }
+            r.id.startsWith("ms:acct:") -> mediaAccounts.firstOrNull { it.id == r.id.removePrefix("ms:acct:") }?.let { a ->
+                val title = if (a.kind == MediaKind.Plex) "Plex" else a.name
+                confirm(
+                    "Sign Out of $title?",
+                    "Signed in as ${a.user}. Its rows leave the Home Screen; you can sign in again at any time.",
+                    "Sign Out",
+                ) { signOutOfMediaServer(a) }
+            }
+        }
+    }
+
+    private fun findMediaServers() {
+        val kind = mediaAddKind
+        mediaFound = null
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) { MediaDiscovery.find(kind) }
+            if (mediaAddKind == kind) mediaFound = found
+        }
+    }
+
+    /** Plex: a code to enter at plex.tv/link, then Prism TV waits for plex.tv to say it's been entered. */
+    private fun signInToPlex() {
+        mediaSignIn?.cancel()
+        mediaSignIn = viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers }
+            val pin = withContext(Dispatchers.IO) { runCatching { ms.plex.createPin() }.getOrNull() }
+            if (pin == null) {
+                showBanner("Plex", "Prism TV can't reach plex.tv. Check the TV's internet connection, then try again.", Icons.Rounded.Info, Cue.Error)
+                return@launch
+            }
+            val spec = DialogSpec(
+                "Sign In to Plex",
+                "On your phone or computer, go to plex.tv/link, sign in to Plex and enter this code.",
+                listOf(DialogButton("Cancel") {}),
+                code = pin.code,
+                codeNote = "plex.tv/link · The code works for 15 minutes.",
+            )
+            dialog = spec
+            dialogFocus = 0
+            cue(Cue.Notify)
+            while (dialog === spec && System.currentTimeMillis() < pin.expiresAt) {
+                delay(2000)
+                if (dialog !== spec) return@launch
+                val token = withContext(Dispatchers.IO) { runCatching { ms.plex.pinToken(pin.id) }.getOrNull() } ?: continue
+                val account = withContext(Dispatchers.IO) { runCatching { ms.plexAccount(token) }.getOrNull() }
+                if (dialog === spec) dialog = null
+                if (account == null) {
+                    showBanner("Plex", "Plex signed in, but Prism TV couldn't read your account. Try again in a moment.", Icons.Rounded.Info, Cue.Error)
+                } else {
+                    finishMediaSignIn(account)
+                }
+                return@launch
+            }
+            if (dialog === spec) {
+                dialog = null
+                showBanner("Plex", "The code ran out. Select Plex again for a new one.", Icons.Rounded.Info)
+            }
+        }
+    }
+
+    /** Jellyfin or Emby at [address]: Quick Connect where Jellyfin has it, else a user and password. */
+    private fun connectToMediaServer(address: String) {
+        mediaSignIn?.cancel()
+        mediaSignIn = viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers }
+            val info = withContext(Dispatchers.IO) { runCatching { ms.api(mediaAddKind).info(address) }.getOrNull() }
+            if (info == null) {
+                showBanner(
+                    mediaAddKind.label,
+                    "Prism TV can't find a server at ${address.removePrefix("http://")}. Check the address, and that the server is on.",
+                    Icons.Rounded.Info, Cue.Error,
+                )
+                return@launch
+            }
+            val api = ms.api(info.kind)
+            val quick = withContext(Dispatchers.IO) { runCatching { api.quickConnectEnabled(info.url) }.getOrDefault(false) }
+            if (quick) quickConnect(info) else chooseMediaUser(info)
+        }
+    }
+
+    private fun quickConnect(info: MediaBrowserApi.ServerInfo) {
+        mediaSignIn?.cancel()
+        mediaSignIn = viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers }
+            val api = ms.api(info.kind)
+            val qc = withContext(Dispatchers.IO) { runCatching { api.startQuickConnect(info.url) }.getOrNull() }
+            if (qc == null) {
+                chooseMediaUser(info)
+                return@launch
+            }
+            val spec = DialogSpec(
+                "Sign In to ${info.name}",
+                "On your phone or computer, open Jellyfin, choose your profile picture, then Quick Connect, and enter this code.",
+                listOf(
+                    DialogButton("Use a Password") { chooseMediaUser(info) },
+                    DialogButton("Cancel") {},
+                ),
+                code = qc.code,
+                codeNote = "Jellyfin › Profile › Quick Connect",
+            )
+            dialog = spec
+            dialogFocus = 1
+            cue(Cue.Notify)
+            val until = System.currentTimeMillis() + 10 * 60_000L
+            while (dialog === spec && System.currentTimeMillis() < until) {
+                delay(2000)
+                if (dialog !== spec) return@launch
+                val ready = withContext(Dispatchers.IO) { runCatching { api.quickConnectReady(info.url, qc.secret) }.getOrDefault(false) }
+                if (!ready) continue
+                val signIn = withContext(Dispatchers.IO) { runCatching { api.finishQuickConnect(info.url, qc.secret) }.getOrNull() }
+                if (dialog === spec) dialog = null
+                if (signIn == null) {
+                    showBanner(info.kind.label, "Quick Connect didn't finish. Try again, or use a password.", Icons.Rounded.Info, Cue.Error)
+                } else {
+                    finishMediaSignIn(ms.account(info, signIn))
+                }
+                return@launch
+            }
+            if (dialog === spec) {
+                dialog = null
+                showBanner(info.kind.label, "The code ran out. Select the server again for a new one.", Icons.Rounded.Info)
+            }
+        }
+    }
+
+    /** The server's users to pick from (up to three), or the user name to type. */
+    private fun chooseMediaUser(info: MediaBrowserApi.ServerInfo) {
+        viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers }
+            val users = withContext(Dispatchers.IO) { runCatching { ms.api(info.kind).publicUsers(info.url) }.getOrDefault(emptyList()) }.take(3)
+            if (users.isEmpty()) {
+                askMediaUserName(info)
+                return@launch
+            }
+            dialog = DialogSpec(
+                "Who's Signing In?",
+                "Choose your ${info.kind.label} user on ${info.name}.",
+                users.map { u ->
+                    DialogButton(u.name) { if (u.hasPassword) askMediaPassword(info, u.name) else signInToMediaServer(info, u.name, "") }
+                } + DialogButton("Someone Else") { askMediaUserName(info) },
+            )
+            dialogFocus = 0
+        }
+    }
+
+    private fun askMediaUserName(info: MediaBrowserApi.ServerInfo) =
+        openKeyboard("${info.name} · User Name", "", "User Name", plain = true, maxLength = 64) { askMediaPassword(info, it) }
+
+    private fun askMediaPassword(info: MediaBrowserApi.ServerInfo, user: String) =
+        openKeyboard("Password for $user", "", "Password", plain = true, secret = true, maxLength = 128, allowEmpty = true) {
+            signInToMediaServer(info, user, it)
+        }
+
+    private fun signInToMediaServer(info: MediaBrowserApi.ServerInfo, user: String, password: String) {
+        viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers }
+            val r = withContext(Dispatchers.IO) { runCatching { ms.api(info.kind).signIn(info.url, user, password) } }
+            r.onSuccess { finishMediaSignIn(ms.account(info, it)) }.onFailure { e ->
+                val wrong = (e as? MediaHttpError)?.code == 401
+                showBanner(
+                    info.kind.label,
+                    if (wrong) "That user name or password isn't right for ${info.name}." else "Prism TV couldn't sign in to ${info.name}. Check that it's on, then try again.",
+                    Icons.Rounded.Info, Cue.Error,
+                )
+            }
+        }
+    }
+
+    /** Saves the sign-in, turns on its Continue Watching row (below the dock) and loads it. */
+    private fun finishMediaSignIn(a: MediaAccount) {
+        viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers }
+            val secure = withContext(Dispatchers.IO) { ms.put(a) }
+            mediaAccounts = ms.accounts
+            val key = MediaRows.key(a, com.prismtv.launcher.data.media.MediaServers.Continue)
+            if (proActive && prefs.widgets[key] == null) updatePrefs(prefs.copy(widgets = prefs.widgets + (key to WidgetPlace.Below)))
+            if (settingsStack.lastOrNull() == SettingsPage.MediaFind) settingsStack = settingsStack.dropLast(1)
+            refreshServerRows(force = true)
+            val name = if (a.kind == MediaKind.Plex) "Plex" else a.name
+            showBanner(
+                a.kind.label,
+                if (secure) "Signed in to $name as ${a.user}. Continue Watching is on, below the dock; Widgets has its other rows."
+                else "Signed in to $name. This TV can't store sign-ins securely, so you'll sign in again after Prism TV restarts.",
+                Icons.Rounded.CheckCircle, Cue.Confirm,
+            )
+        }
+    }
+
+    private fun signOutOfMediaServer(a: MediaAccount) {
+        viewModelScope.launch {
+            val ms = withContext(Dispatchers.IO) { mediaServers.also { it.remove(a.id) } }
+            mediaAccounts = ms.accounts
+            val keys = MediaRows.rowsFor(a.kind).map { MediaRows.key(a, it) }.toSet()
+            updatePrefs(prefs.copy(widgets = prefs.widgets - keys, widgetOrder = prefs.widgetOrder - keys))
+            serverRows = serverRows.filterNot { it.key in keys }
+            keepWidgetFocusValid()
+            showBanner(a.kind.label, "Signed out.", Icons.Rounded.Info, Cue.Confirm)
+        }
+    }
+
+    /** `dumpsys activity com.prismtv.launcher/.MainActivity media`. */
+    fun mediaReport(): List<String> = runCatching { mediaServers.report() }.getOrElse { listOf("unavailable: $it") }
 
     fun wallpaperRef(key: String): ArtRef = when {
         key.startsWith("photo:") -> UriArt(key.removePrefix("photo:"))
@@ -1455,7 +1770,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     // ================================================================= keyboard
 
     /** [plain]: a code, not words (no predictions, corrections, capitals or dictation). */
-    fun openKeyboard(title: String, initial: String, placeholder: String = "", plain: Boolean = false, onDone: (String) -> Unit) {
+    fun openKeyboard(
+        title: String,
+        initial: String,
+        placeholder: String = "",
+        plain: Boolean = false,
+        secret: Boolean = false,
+        maxLength: Int = 40,
+        allowEmpty: Boolean = false,
+        onDone: (String) -> Unit,
+    ) {
+        keyboardEditor.max = maxLength
         keyboardEditor.text = initial
         val kb = keyboardController
         kb.suggestionsOn = !plain && (prefs.predictive || prefs.autoCorrect)
@@ -1467,7 +1792,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         com.prismtv.launcher.ui.keyboard.KeyboardLayout.alphabetical = prefs.keyboardLayout == KeyboardLayoutStyle.Abc
         kb.reset()
         if (dictation == null) dictation = com.prismtv.launcher.ime.Dictation(ctx, kb)
-        keyboard = KeyboardRequest(title, initial, placeholder, onDone)
+        keyboard = KeyboardRequest(title, initial, placeholder, onDone, secret = secret, allowEmpty = allowEmpty)
         cue(Cue.Open)
         viewModelScope.launch {
             withContext(Dispatchers.IO) { com.prismtv.launcher.ui.keyboard.WordPredictor.get(ctx) }
@@ -1495,9 +1820,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Done on Prism's keyboard. */
     private fun finishKeyboard() {
         val req = keyboard ?: return
-        val text = keyboardEditor.text.trim()
+        val text = if (req.secret) keyboardEditor.text else keyboardEditor.text.trim()
         closeKeyboard()
-        if (text.isNotEmpty()) req.onDone(text)
+        if (text.isNotEmpty() || req.allowEmpty) req.onDone(text)
     }
 
     fun closeKeyboard() {
@@ -1943,6 +2268,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (uri != null && SystemActions.openUri(ctx, uri)) {
             allApps.firstOrNull { it.id == item.appId }?.let { noteRecent(it.packageName) }
             return
+        }
+        MediaRows.kindOf(item)?.let { kind ->
+            if (allApps.none { it.id == item.appId }) {
+                showBanner(kind.label, "Install ${kind.label} on this TV to play this. It's in the TV's app store.", Icons.Rounded.Info, Cue.Error)
+                return
+            }
         }
         allApps.firstOrNull { it.id == item.appId }?.let { app ->
             val idx = items.indexOfFirst { it is AppItem && it.app.id == app.id }
@@ -3205,6 +3536,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsPage.Apps, SettingsPage.Wallpaper, SettingsPage.Widgets, SettingsPage.TextSize, SettingsPage.Profiles,
             SettingsPage.Backup, SettingsPage.IconPack, SettingsPage.Access, SettingsPage.Closing, SettingsPage.Shizuku,
             SettingsPage.HomeApp, SettingsPage.RemoteButtons, SettingsPage.SoftwareUpdate, SettingsPage.About,
+            SettingsPage.MediaServers,
         ).filter { !BuildConfig.PLAY || (it != SettingsPage.Shizuku && it != SettingsPage.SoftwareUpdate) }
             .map { SettingSearchResult(it.title, "Settings", it) }
         val rows = listOf(
@@ -3228,6 +3560,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingSearchResult("Restart Launcher", "Settings", SettingsPage.Root, "restart"),
             SettingSearchResult("Notifications", "Privacy & Access", SettingsPage.Access, "notif"),
             SettingSearchResult("Dictation", "Keyboard", SettingsPage.Keyboard),
+            SettingSearchResult("Plex", "Media Servers", SettingsPage.MediaServers, "ms:add:Plex"),
+            SettingSearchResult("Jellyfin", "Media Servers", SettingsPage.MediaServers, "ms:add:Jellyfin"),
+            SettingSearchResult("Emby", "Media Servers", SettingsPage.MediaServers, "ms:add:Emby"),
         )
         pages + rows.filter { !BuildConfig.PLAY || it.rowId != "snapshots" }
     }
@@ -3252,7 +3587,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val apps = visibleApps.mapNotNull { a -> rank(a.label).takeIf { it >= 0 }?.let { it to a } }
             .sortedWith(compareBy({ it.first }, { it.second.label.length })).map { AppSearchResult(it.second) }.take(8)
         val seen = HashSet<String>()
-        val titles = (heroItemsByApp.values.flatten() + widgetRowsAll.flatMap { it.items } + if (prefs.demoContent) DemoContent.heroes.values.flatten() else emptyList())
+        val titles = (heroItemsByApp.values.flatten() + allWidgetRows.flatMap { it.items } + if (prefs.demoContent) DemoContent.heroes.values.flatten() else emptyList())
             .filter { it.title.isNotBlank() && it.appId !in blocked && seen.add(it.title.lowercase()) }
             .mapNotNull { h -> rank(h.title).takeIf { it >= 0 }?.let { it to h } }
             .sortedBy { it.first }.map { TitleSearchResult(it.second) }.take(8)
@@ -4611,6 +4946,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("recs", "Recommendations from Apps", "TOP SHELF", if (hasRecommendationAccess()) "Allowed" else "Not Allowed", chevron = !hasRecommendationAccess()),
             SettingsRow("wallpaper", "Wallpaper", "TOP SHELF", if (wallpaperShown) wallpaperLabel() else "Not Shown", chevron = true),
             SettingsRow("widgets", "Widgets", "WIDGETS", widgetsLabel(), chevron = true),
+            SettingsRow("media", "Media Servers", "WIDGETS", mediaLabel(), chevron = true),
             SettingsRow("weather", "Weather", "TIME PILL", onOff(prefs.weather)),
             SettingsRow("tempUnit", "Temperature", "TIME PILL", prefs.temperatureUnit.label),
             SettingsRow("wifi", "Wi-Fi", "TIME PILL", onOff(prefs.wifiStatus)),
@@ -4683,7 +5019,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
-        SettingsPage.Widgets -> (if (widgetRows.count { (prefs.widgets[it.key] ?: WidgetPlace.Off) != WidgetPlace.Off } >= 2) {
+        SettingsPage.Widgets -> listOf(SettingsRow("media", "Media Servers", "PLEX, JELLYFIN AND EMBY", mediaLabel(), chevron = true)) +
+            (if (widgetRows.count { (prefs.widgets[it.key] ?: WidgetPlace.Off) != WidgetPlace.Off } >= 2) {
             listOf(SettingsRow("w:order", "Arrange Widgets", "ORDER", chevron = true))
         } else emptyList()) + widgetRows.map { r ->
             val all = r.pkg.isEmpty()
@@ -4702,6 +5039,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 )
             )
         }
+        SettingsPage.MediaServers -> mediaServerRows()
+        SettingsPage.MediaFind -> mediaFindRows()
         SettingsPage.WidgetApps -> {
             val key = widgetDetailKey
             val chosen = prefs.widgetApps[key]
@@ -4958,7 +5297,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     "Privacy Policy",
                     "Prism TV has no account, ads or analytics, and keeps your settings, pictures and app use on this TV. " +
                         "It goes online only for what you see: the weather (your approximate location, from the TV's internet " +
-                        "address), title logos and artwork" + (if (BuildConfig.PLAY) "" else ", aerial videos and Software Update") +
+                        "address), title logos and artwork, the media servers you sign in to (Plex, Jellyfin, Emby)" +
+                        (if (BuildConfig.PLAY) "" else ", aerial videos and Software Update") +
                         (if (BuildConfig.PLAY) ", and Prism Pro purchases through Google Play." else ".") +
                         "\n\nThe full policy: " + Edition.PrivacyPolicyUrl,
                     listOf(DialogButton("OK") {}),
@@ -5058,6 +5398,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 refreshRecommendations(force = true)
                 pushPage(SettingsPage.Widgets)
             }
+            r.id == "media" -> {
+                refreshServerRows(force = true)
+                pushPage(SettingsPage.MediaServers)
+            }
+            r.id.startsWith("ms:") -> mediaSelect(r)
             r.id == "wp:allow" -> photoPermissionTick++
             r.id.startsWith("wp:scene:") || r.id.startsWith("wp:photo:") -> {
                 val key = r.id.removePrefix("wp:")
