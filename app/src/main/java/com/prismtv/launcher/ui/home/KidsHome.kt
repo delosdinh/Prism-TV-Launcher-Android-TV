@@ -68,7 +68,7 @@ fun KidsHome(vm: LauncherViewModel, clock: String) {
     val homeFocused = vm.overlay == Overlay.None
 
     Box(Modifier.fillMaxSize()) {
-        HomeBackdrop(art, blurred = true, palette = p, backdrop = LocalBackdrop.current, aerial = aerial)
+        HomeBackdrop(art, blurred = true, palette = p, backdrop = LocalBackdrop.current, aerial = aerial, aerialSave = vm.prefs.aerialSave.count)
 
         // The greeting and the time, scrolling away with the first row.
         Row(
