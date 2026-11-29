@@ -143,6 +143,11 @@ data class LauncherPrefs(
     /** Prism Keyboard: fix misspelt words on space, and show suggestions above the keys. */
     val autoCorrect: Boolean = true,
     val predictive: Boolean = true,
+    /**
+     * Settings › Keyboard › Languages, in the globe key's order ("es,en"; see KeyboardLanguage). Empty until
+     * chosen: the TV's language (with English) then. Languages other than English are Prism Pro.
+     */
+    val keyboardLanguages: String = "",
     /** Widget row keys in the order the user arranged them (others follow in their own order). */
     val widgetOrder: List<String> = emptyList(),
     /** Rows gathered from every app ("all:…"): only these packages; empty = every app. */
@@ -235,6 +240,7 @@ class PrefsStore(context: Context) {
             focusWobble = sp.getBoolean("focusWobble", d.focusWobble),
             autoCorrect = sp.getBoolean("autoCorrect", d.autoCorrect),
             predictive = sp.getBoolean("predictive", d.predictive),
+            keyboardLanguages = sp.getString("keyboardLanguages", null) ?: d.keyboardLanguages,
             widgetOrder = sp.getString("widgetOrder", null)?.split('\n')?.filter { it.isNotBlank() } ?: d.widgetOrder,
             widgetApps = parseWidgetApps(sp.getString("widgetApps", null)),
             wallpaperShuffle = sp.getInt("wallpaperShuffle", d.wallpaperShuffle).takeIf { it in ShuffleChoices } ?: d.wallpaperShuffle,
@@ -354,6 +360,7 @@ class PrefsStore(context: Context) {
             .putBoolean("focusWobble", p.focusWobble)
             .putBoolean("autoCorrect", p.autoCorrect)
             .putBoolean("predictive", p.predictive)
+            .putString("keyboardLanguages", p.keyboardLanguages)
             .putString("widgetOrder", p.widgetOrder.joinToString("\n"))
             .putString("widgetApps", p.widgetApps.entries.joinToString("\n") { "${it.key}\t${it.value.joinToString(",")}" })
             .putInt("wallpaperShuffle", p.wallpaperShuffle)

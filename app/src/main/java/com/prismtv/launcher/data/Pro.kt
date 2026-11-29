@@ -10,7 +10,7 @@ import com.prismtv.launcher.BuildConfig
  *
  * What's Pro follows the pricing plan: wallpapers beyond Prism's own, Card Spotlight and Title Logos,
  * Widgets, Lift & Shine and Focus Wobble, choosing Material Colour by hand, transparency levels, icon
- * packs and banners, keyboard colours, predictions and dictation, more profiles, Restrictions and Screen
+ * packs and banners, keyboard colours, predictions, dictation and more keyboard languages, more profiles, Restrictions and Screen
  * Time, Banners Over Apps, more than one Remote Button and hold actions, and the screensaver's Shuffle,
  * 4K and Dolby Vision. Colour Mode and Material Colour › Automatic stay free.
  *
@@ -83,6 +83,7 @@ object Pro {
             keyboardColour = KeyboardColour.Automatic,
             keyboardFieldColour = KeyboardColour.Clear,
             predictive = false,
+            keyboardLanguages = "en",
             bannersOverApps = false,
             appSnapshots = false,
             // One changed button, press only. Profiles, Restrictions and Screen Time limits already set are
