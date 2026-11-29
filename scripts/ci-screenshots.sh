@@ -333,6 +333,10 @@ shot 69-search-recent              "${B[@]}" "${DARK[@]}" --es screen search
 shot 69b-search-typed              "${B[@]}" "${DARK[@]}" --es screen search --es text ci --ei keyRow 1 --ei keyCol 2
 shot 69c-search-results-focus      "${B[@]}" "${DARK[@]}" --es screen search --es text s --ei focus 1
 shot 69d-search-settings-light     "${B[@]}" --es appearance light --es glass liquid --es screen search --es text lite --ei focus 0
+# Search in Apps: each app's own search after Prism's results ("ci" finds Cinema), and on its own when Prism finds nothing.
+shot 69e-search-in-apps            "${B[@]}" "${DARK[@]}" --es screen search --es text ci --es focusOn inapp
+shot 69f-search-in-apps-only       "${B[@]}" "${DARK[@]}" --es screen search --es text "'planet earth'" --ei focus 1
+shot 69g-search-in-apps-abc        "${B[@]}" --es appearance balanced --es glass liquid --es kbLayout abc --es screen search --es text ci --es focusOn inapp
 shot 70-settings-banners-over      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 16
 shot 70b-settings-snapshots        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 17
 # Set-up dialogs: Power & Home Button (Turn On for Me), wallpaper with a Full Screen Top Shelf.
