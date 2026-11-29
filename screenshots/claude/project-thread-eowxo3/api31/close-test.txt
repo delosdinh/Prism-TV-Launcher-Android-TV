@@ -1,0 +1,10 @@
+close test target: com.google.android.youtube.tv
+before: pid=14112 stopped=false
+after: pid= stopped=true
+--------- beginning of main
+11-29 03:04:02.174 10125 10125 I PrismClose: pressed Force Stop for com.google.android.youtube.tv after 989ms
+11-29 03:04:03.870 10125 10125 I PrismClose: pressed OK after 292ms
+11-29 03:04:05.308 10125 10125 I PrismClose: back
+11-29 03:04:06.988 10125 10125 I PrismClose: back in com.prismtv.launcher after 2071ms
+11-29 03:04:06.988 10125 10125 I PrismClose: done: [com.google.android.youtube.tv]
+11-29 03:04:07.407 10125 10125 I PrismClose: pkg=com.google.android.youtube.tv method=Accessibility stopped=[com.google.android.youtube.tv] closed=[com.google.android.youtube.tv] failed=[] isStopped=true
