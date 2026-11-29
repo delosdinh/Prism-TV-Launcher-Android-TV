@@ -1,8 +1,17 @@
 captured 78-settings-storage-no-usage
 captured 78b-settings-storage
+before: com.android.vending "Google Play Store": total 108.3 MB (app 69.2 MB, data 5.4 MB, cache 33.8 MB), last opened Today, built in, updated
 captured 78c-settings-storage-app
 shizuku: 2 process(es)
-captured 78d-settings-storage-clear-cache
+captured 78d-settings-storage-clearing-in-settings
+captured 78e-settings-storage-cache-cleared
 --------- beginning of main
-11-29 02:45:30.089 16693 16693 I PrismStorage: listed 8 apps in 510 ms, measured in 333 ms (usage access true, 8 with data and cache), apps total 293 MB, caches 122 MB, free 5261 MB
-11-29 02:45:38.672 16693 16693 I PrismStorage: listed 8 apps in 158 ms, measured in 559 ms (usage access true, 8 with data and cache), apps total 293 MB, caches 122 MB, free 5261 MB
+11-29 03:58:13.413 16641 16641 I PrismClose: pressed Clear Cache for com.android.vending after 780ms
+11-29 03:58:14.757 16641 16641 I PrismClose: pressed OK after 1033ms
+11-29 03:58:16.015 16641 16641 I PrismClose: back
+11-29 03:58:17.034 16641 16641 I PrismClose: back in com.prismtv.launcher after 1655ms
+11-29 03:58:17.035 16641 16641 I PrismClose: done: [com.android.vending]
+11-29 03:58:17.809 16641 16641 I PrismStorage: listed 8 apps in 450 ms, measured in 494 ms (usage access true, 8 with data and cache), apps total 251 MB, caches 83 MB, free 5302 MB
+11-29 03:58:17.810 16641 16641 I PrismStorage: clear com.android.vending through Settings: cache 34580 kB → 32 kB
+after: com.android.vending "Google Play Store": total 74.5 MB (app 69.2 MB, data 5.2 MB, cache 0.0 MB), last opened Today, built in, updated
+Deleted 1 rows
