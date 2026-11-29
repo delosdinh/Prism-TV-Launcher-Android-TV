@@ -299,6 +299,12 @@ const val WidgetRowMax = 30
 /** Widgets › an all-app row with every app switched off. */
 const val NoApps = "-"
 
+/** The setup tour's Continue (and Not Now) row. */
+private const val TourNext = "tour:next"
+
+/** The setup tour's Choose a Look: a few of Prism's wallpapers (Settings › Wallpaper has every one). */
+private val TourWallpapers = listOf("aurora", "prism-dusk", "prism-night", "prism-light", "prism-blue", "ocean-blue", "glacier", "nebula")
+
 /** Prism wallpapers: name and artwork. The scenes double as Demo Content Top Shelves. */
 val Wallpapers: List<Pair<String, Int>> = listOf(
     "prism-light" to R.drawable.wall_prism_light,
@@ -542,6 +548,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** GitHub edition, first run of a fresh install: ask once for an invite code. */
     private fun maybeAskForInvite() {
         if (BuildConfig.PLAY || debugDriven || isEmulator || dialog != null) return
+        // A new install's setup tour asks for the code itself (or this follows it, when it's skipped).
+        if (tour != null || com.prismtv.launcher.data.SetupTour.pending(ctx)) return
         if (!com.prismtv.launcher.data.Invite.shouldPrompt(ctx)) return
         com.prismtv.launcher.data.Invite.prompted(ctx)
         val id = com.prismtv.launcher.data.Invite.deviceId(ctx)
@@ -563,6 +571,497 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** MainActivity: Google Play's purchase sheet couldn't open. */
     fun proUnavailable() {
         showBanner("Prism Pro", "Google Play isn't ready yet. Check that this TV is signed in to Google Play, then try again.", Icons.Rounded.Info)
+    }
+
+    // ================================================================= setup tour
+
+    /** The setup tour's step on screen (data/SetupTour.kt), or null when it isn't showing. */
+    var tour by mutableStateOf<com.prismtv.launcher.data.SetupTour.Step?>(null)
+        private set
+    var tourFocus by mutableIntStateOf(0)
+        private set
+    /** Restore from a Backup was chosen on the first step. */
+    private var tourRestoring by mutableStateOf(false)
+    /** A backup came back during the tour, with its look. */
+    private var tourRestored by mutableStateOf(false)
+    /** Prism Pro has something to say on this TV. Fixed when the tour starts, so the steps don't shift. */
+    private var tourPro by mutableStateOf(false)
+    /** Android's own recommendations question was asked in this tour (a second press offers the other ways). */
+    private var tourAskedRecs = false
+    /** Android's Home app question was asked in this tour (a second press tries Prism TV's own ways). */
+    private var tourAskedHomeRole = false
+    /** Whether the step's goal was met when last looked: when it becomes met, focus moves to Continue. */
+    private var tourDoneSeen = false
+
+    /** MainActivity asks Android to make Prism TV the Home app (RoleManager), on TVs that can. */
+    var homeRoleTick by mutableIntStateOf(0)
+        private set
+
+    private val tourSteps: List<com.prismtv.launcher.data.SetupTour.Step>
+        get() = com.prismtv.launcher.data.SetupTour.steps(tourRestoring, tourRestored, tourPro)
+
+    /** The tour will show on this start: MainActivity holds back its own first-start question for it. */
+    val tourComing: Boolean get() = !isEmulator && com.prismtv.launcher.data.SetupTour.pending(ctx)
+
+    /** The page dots: which one is lit, and how many. */
+    fun tourDots(step: com.prismtv.launcher.data.SetupTour.Step): Pair<Int, Int> =
+        com.prismtv.launcher.data.SetupTour.dot(step, tourSteps)
+
+    /** A new install, on its first resume (and every resume until it's finished or skipped). */
+    private fun maybeStartTour() {
+        if (tour != null || debugDriven || isEmulator) return
+        if (!com.prismtv.launcher.data.SetupTour.pending(ctx)) return
+        startTour(
+            com.prismtv.launcher.data.SetupTour.savedStep(ctx) ?: com.prismtv.launcher.data.SetupTour.Step.Welcome,
+            restored = com.prismtv.launcher.data.SetupTour.restored(ctx),
+        )
+    }
+
+    /** Settings › About › Setup Tour, or `dumpsys activity com.prismtv.launcher/.MainActivity tour`. */
+    fun runSetupAgain() {
+        com.prismtv.launcher.data.SetupTour.again(ctx)
+        startTour(com.prismtv.launcher.data.SetupTour.Step.Welcome)
+    }
+
+    private fun startTour(step: com.prismtv.launcher.data.SetupTour.Step, restored: Boolean = false) {
+        tourRestoring = false
+        tourRestored = restored
+        tourAskedRecs = false
+        tourAskedHomeRole = false
+        tourPro = tourHasPro()
+        // The tour is the only thing open over Home.
+        dialog = null
+        contextMenu = null
+        movingId = null
+        openFolder = null
+        overlay = Overlay.None
+        settingsStack = listOf(SettingsPage.Root)
+        val steps = tourSteps
+        goTour(if (step in steps && step != com.prismtv.launcher.data.SetupTour.Step.Restore) step else steps.first())
+    }
+
+    /** GitHub edition: an invite code to enter. Play edition: the free trial is on. */
+    private fun tourHasPro(): Boolean = if (BuildConfig.PLAY) {
+        !com.prismtv.launcher.data.Pro.owned(ctx) && com.prismtv.launcher.data.Pro.trialDaysLeft(ctx) > 0
+    } else {
+        com.prismtv.launcher.data.Invite.configured && !proActive
+    }
+
+    private fun goTour(step: com.prismtv.launcher.data.SetupTour.Step) {
+        if (step == com.prismtv.launcher.data.SetupTour.Step.Restore) loadBackups()
+        statusCache = null
+        tour = step
+        tourDoneSeen = tourStepDone(step)
+        tourFocus = tourDefaultFocus(step)
+        if (!debugDriven) com.prismtv.launcher.data.SetupTour.save(ctx, step, tourRestored)
+    }
+
+    private fun tourNext() {
+        val s = tour ?: return
+        val steps = tourSteps
+        val next = steps.getOrNull(steps.indexOf(s) + 1)
+        if (next == null) finishTour(skipped = false) else goTour(next)
+    }
+
+    private fun tourBack() {
+        val s = tour ?: return
+        if (s == com.prismtv.launcher.data.SetupTour.Step.Restore) {
+            tourRestoring = false
+            goTour(com.prismtv.launcher.data.SetupTour.Step.Welcome)
+            return
+        }
+        val steps = tourSteps
+        val i = steps.indexOf(s)
+        if (i > 0) goTour(steps[i - 1])
+    }
+
+    private fun finishTour(skipped: Boolean) {
+        tour = null
+        resumeTick++
+        if (debugDriven) return
+        com.prismtv.launcher.data.SetupTour.finish(ctx, skipped)
+        if (skipped) {
+            showBanner("Setup Tour", "Settings › About › Setup Tour runs it again whenever you like.", Icons.Rounded.Info, null)
+            // As before the tour: the GitHub edition asks once for an invite code.
+            maybeAskForInvite()
+        } else {
+            if (!BuildConfig.PLAY) com.prismtv.launcher.data.Invite.prompted(ctx)
+            cue(Cue.Confirm)
+        }
+    }
+
+    /** The step's goal is met (its page then shows what's done, and Continue). */
+    private fun tourStepDone(step: com.prismtv.launcher.data.SetupTour.Step): Boolean = when (step) {
+        com.prismtv.launcher.data.SetupTour.Step.Home -> currentHomePackage() == ctx.packageName
+        com.prismtv.launcher.data.SetupTour.Step.Power -> PrismAccessibilityService.isEnabled
+        com.prismtv.launcher.data.SetupTour.Step.Access -> status().notif && hasRecommendationAccess() && status().usage
+        com.prismtv.launcher.data.SetupTour.Step.Pro -> proActive
+        else -> false
+    }
+
+    private fun tourDefaultFocus(step: com.prismtv.launcher.data.SetupTour.Step): Int {
+        val rows = tourPage(step).rows
+        val want = when {
+            tourStepDone(step) -> rows.indexOfFirst { it.id == TourNext }
+            step == com.prismtv.launcher.data.SetupTour.Step.Look -> rows.indexOfFirst { it.id.startsWith("ap:") && it.checked }
+            step == com.prismtv.launcher.data.SetupTour.Step.Pro -> rows.indexOfFirst { it.id == "pro:invite" }
+            else -> 0
+        }
+        return want.coerceAtLeast(0)
+    }
+
+    /** After anything that may have changed the TV (Prism coming back, a command, Android's answer). */
+    private fun tourCheckDone() {
+        val s = tour ?: return
+        val done = tourStepDone(s)
+        val rows = tourPage(s).rows
+        if (done && !tourDoneSeen) tourFocus = rows.indexOfFirst { it.id == TourNext }.coerceAtLeast(0)
+        tourDoneSeen = done
+        tourFocus = tourFocus.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+    }
+
+    private fun tourKey(step: com.prismtv.launcher.data.SetupTour.Step, k: NavKey): Boolean {
+        val rows = tourPage(step).rows
+        when (k) {
+            NavKey.Up -> tourFocus = (tourFocus - 1).coerceAtLeast(0)
+            NavKey.Down -> tourFocus = (tourFocus + 1).coerceAtMost((rows.size - 1).coerceAtLeast(0))
+            NavKey.Select -> rows.getOrNull(tourFocus)?.let { tourSelect(it) }
+            NavKey.Menu -> {
+                tourBack()
+                cue(Cue.Back)
+            }
+            NavKey.Left, NavKey.Right, NavKey.LongSelect, NavKey.PlayPause -> Unit
+        }
+        return true
+    }
+
+    private fun tourSelect(r: SettingsRow) {
+        val id = r.id
+        when {
+            id == TourNext -> tourNext()
+            id == "tour:new" -> {
+                tourRestoring = false
+                goTour(com.prismtv.launcher.data.SetupTour.Step.Home)
+            }
+            id == "tour:restore" -> {
+                tourRestoring = true
+                goTour(com.prismtv.launcher.data.SetupTour.Step.Restore)
+            }
+            id == "tour:skip" -> finishTour(skipped = true)
+            id == "tour:done" -> finishTour(skipped = false)
+            id.startsWith("tour:goto:") -> {
+                val name = id.removePrefix("tour:goto:").substringBefore(':')
+                com.prismtv.launcher.data.SetupTour.Step.entries.firstOrNull { it.name == name }?.let { goTour(it) }
+            }
+            id == "tour:home" -> tourMakeHome()
+            id == "ha:wizard" -> {
+                val wizard = stuckSetupWizard()
+                if (wizard != null) askFinishWizard(wizard.packageName) else resumeTick++
+            }
+            id == "tour:a11yForMe" -> turnOnPowerAndHome()
+            id == "tour:a11yOpen" -> {
+                if (!SystemActions.openAccessibility(ctx)) {
+                    showBanner("Power & Home Button", "This TV has no Accessibility settings screen. Use Turn On for Me, or the command it shows.", Icons.Rounded.Info)
+                }
+            }
+            // Play edition: Google Play's disclosure, then Android's Accessibility settings.
+            id == "tour:a11yPlay" -> setUpPowerAndHomePlay()
+            id == "tour:allowAll" -> tourAllowAll()
+            id == "recs" && !hasRecommendationAccess() && !tourAskedRecs -> {
+                // Android's own question first: one press, nothing to type.
+                tourAskedRecs = true
+                permissionRequestTick++
+            }
+            // Status rows that are already done just say so.
+            r.selectable && r.checked && (id == "a11y" || id == "homeApp") -> cue(Cue.Confirm)
+            id == "notif" || id == "recs" || id == "usage" || id.startsWith("ap:") || id.startsWith("mat:") ||
+                id.startsWith("wp:scene:") || id.startsWith("bk:file:") || id == "bk:pick" || id == "pro:invite" || id == "pro:buy" ->
+                settingsSelect(r)
+            else -> Unit // a line that only tells you something
+        }
+    }
+
+    /**
+     * The Home step: Android's own question where the TV has one (Android 10 and later), then Prism TV's
+     * own ways (the GitHub edition's Do It for Me or the command; the setup wizard finished first).
+     */
+    private fun tourMakeHome() {
+        if (currentHomePackage() == ctx.packageName) {
+            resumeTick++
+            return
+        }
+        if (!BuildConfig.PLAY) stuckSetupWizard()?.let {
+            askFinishWizard(it.packageName)
+            return
+        }
+        if (!tourAskedHomeRole && homeRoleAvailable()) {
+            tourAskedHomeRole = true
+            homeRoleTick++
+            return
+        }
+        if (!BuildConfig.PLAY) makePrismHome() else tourHomeHint()
+    }
+
+    private fun homeRoleAvailable(): Boolean {
+        if (Build.VERSION.SDK_INT < 29) return false
+        return try {
+            val rm = ctx.getSystemService(android.app.role.RoleManager::class.java)
+            rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) && !rm.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** MainActivity: Android's Home app question was answered, or couldn't be asked. */
+    fun homeRoleAnswered() {
+        viewModelScope.launch {
+            val home = settles(3000) { currentHomePackage() == ctx.packageName }
+            resumeTick++
+            if (home) {
+                showBanner("Home App", "Prism TV is now the Home app.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            } else {
+                showBanner(
+                    "Home App",
+                    if (BuildConfig.PLAY) "Android didn't change the Home app. Select Make Prism TV the Home App again for other ways."
+                    else "Android didn't change the Home app. Select Make Prism TV the Home App again, and Prism TV will do it another way.",
+                    Icons.Rounded.Info,
+                )
+            }
+        }
+    }
+
+    /** Play edition, when Android has no Home app question to ask: what the remote can do instead. */
+    private fun tourHomeHint() {
+        val page = Intent(Settings.ACTION_HOME_SETTINGS)
+        val hasPage = SystemActions.canHandle(ctx, page)
+        dialog = DialogSpec(
+            "Make Prism TV the Home App",
+            "Press Home on your remote. If Android asks which app to use, choose Prism TV, then Always." +
+                (if (hasPage) " Or choose Prism TV in Android's Home app settings." else "") +
+                "\n\nSome TVs keep their own launcher whatever you choose. On those, the next step, Power & Home Button, " +
+                "makes the Home button open Prism TV.",
+            listOfNotNull(
+                if (hasPage) DialogButton("Open Home Settings") { SystemActions.start(ctx, page); Unit } else null,
+                DialogButton("OK") {},
+            ),
+        )
+        dialogFocus = 0
+    }
+
+    /** GitHub edition with the TV's debugging on: notifications, recommendations and recent apps in one go. */
+    private fun tourAllowAll() {
+        val pkg = ctx.packageName
+        val command = listOfNotNull(
+            if (!status().notif) "cmd notification allow_listener $pkg/com.prismtv.launcher.system.PrismNotificationListener" else null,
+            if (!hasRecommendationAccess()) "pm grant $pkg $TV_LISTINGS" else null,
+            if (!status().usage) "appops set $pkg GET_USAGE_STATS allow" else null,
+        ).joinToString("; ")
+        if (command.isEmpty()) {
+            resumeTick++
+            return
+        }
+        runShellForYou(
+            "Allow All",
+            command,
+            done = {
+                statusCache = null
+                if (hasRecommendationAccess()) refreshRecommendations(force = true)
+                com.prismtv.launcher.system.MediaWatcher.start(ctx)
+                status().notif && hasRecommendationAccess() && status().usage
+            },
+            doneMessage = "Done. Notifications, cards from your apps and recent apps now show in Prism TV.",
+        )
+    }
+
+    /** The setup tour's page: its words and artwork on the left, its list on the right. */
+    data class TourPage(val title: String, val body: String, val art: String, val rows: List<SettingsRow>)
+
+    /**
+     * Built again only when something it shows can have changed: each D-pad press recomposes the list,
+     * and the Home step asks Android's package manager two or three times. resumeTick covers what Android
+     * allows while Prism TV is away (or after a command).
+     */
+    private val tourPageCache = HashMap<com.prismtv.launcher.data.SetupTour.Step, Pair<List<Any?>, TourPage>>()
+
+    fun tourPage(step: com.prismtv.launcher.data.SetupTour.Step): TourPage {
+        val key = listOf<Any?>(resumeTick, prefs, proActive, proPrice, backups, tourRestored)
+        tourPageCache[step]?.takeIf { it.first == key }?.let { return it.second }
+        val raw = rawTourPage(step)
+        val page = if (!BuildConfig.PLAY) raw else raw.copy(
+            title = Edition.text(raw.title),
+            body = Edition.text(raw.body),
+            rows = raw.rows.map { r -> r.copy(title = Edition.text(r.title), value = r.value?.let(Edition::text)) },
+        )
+        tourPageCache[step] = key to page
+        return page
+    }
+
+    private fun rawTourPage(step: com.prismtv.launcher.data.SetupTour.Step): TourPage {
+        val next = SettingsRow(TourNext, "Continue")
+        val notNow = SettingsRow(TourNext, "Not Now")
+        fun allowed(on: Boolean) = if (on) "Allowed" else "Allow"
+        return when (step) {
+            com.prismtv.launcher.data.SetupTour.Step.Welcome -> TourPage(
+                "Welcome to Prism TV",
+                "Let's get this TV ready: the Home button, notifications, cards from your apps and a look you like. " +
+                    "It takes about a minute, and Settings can change all of it later.",
+                "logo",
+                listOf(
+                    SettingsRow("tour:new", "Set Up as New", chevron = true),
+                    SettingsRow("tour:restore", "Restore from a Backup", chevron = true),
+                    SettingsRow("tour:skip", "Skip Setup"),
+                ),
+            )
+            com.prismtv.launcher.data.SetupTour.Step.Restore -> {
+                val fmt = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                TourPage(
+                    "Restore from a Backup",
+                    "A backup brings back your settings, Home Screen layout and folders. Prism TV saves them in " +
+                        "Download › Prism TV, and a file manager can copy one there from another TV.",
+                    "backup",
+                    (if (backups.isEmpty()) listOf(SettingsRow("bk:none", "No backups on this TV yet", "BACKUPS"))
+                    else backups.map { SettingsRow("bk:file:${it.uri}", fmt.format(java.util.Date(it.time)), "BACKUPS", chevron = true) }) +
+                        listOf(
+                            SettingsRow("bk:pick", "Choose a File…", "BACKUPS", chevron = true),
+                            SettingsRow("tour:new", "Set Up as New Instead"),
+                        ),
+                )
+            }
+            com.prismtv.launcher.data.SetupTour.Step.Home -> {
+                val home = currentHomePackage()
+                val isPrism = home == ctx.packageName
+                val wizard = if (isPrism || BuildConfig.PLAY) null else stuckSetupWizard()
+                val now = when (home) {
+                    null -> "Right now, Android asks which app to open when you press Home."
+                    ctx.packageName -> ""
+                    else -> "Right now, ${appName(home)} opens when you press Home."
+                }
+                TourPage(
+                    if (isPrism) "Prism TV Is Your Home Screen" else "Make Prism TV Your Home Screen",
+                    if (isPrism) "Prism TV opens when you press Home on your remote, and when the TV starts. " +
+                        "Settings › Home App switches back at any time."
+                    else "$now Make Prism TV the Home app so it opens instead, and when the TV starts. " +
+                        "If this TV keeps its own launcher, the next step makes the Home button open Prism TV anyway.",
+                    "homeApp",
+                    if (isPrism) listOf(SettingsRow("homeApp", "Prism TV Is the Home App", selectable = true, checked = true), next)
+                    else listOfNotNull(
+                        wizard?.let { SettingsRow("ha:wizard", "Finish ${appName(it.packageName)}", chevron = true) },
+                        SettingsRow("tour:home", "Make Prism TV the Home App", chevron = true),
+                        notNow,
+                    ),
+                )
+            }
+            com.prismtv.launcher.data.SetupTour.Step.Power -> {
+                val on = PrismAccessibilityService.isEnabled
+                val what = if (BuildConfig.PLAY) "It lets the remote's Home button open Prism TV, even on TVs that keep their own launcher, " +
+                    "and runs Remote Buttons, the power menu, the Sleep Timer and Banners Over Apps."
+                else "It lets the remote's Home button open Prism TV, even on TVs that keep their own launcher, and runs the power " +
+                    "menu, Remote Buttons, App Snapshots, Banners Over Apps and closing apps."
+                val shell = !BuildConfig.PLAY && com.prismtv.launcher.system.ShellRunner.available(ctx, prefs.rootClose)
+                TourPage(
+                    if (on) "Power & Home Button Is On" else "Turn On Power & Home Button",
+                    if (on) "$what Settings › Power & Home Button turns it off." else "Prism TV's accessibility service. $what",
+                    "a11y",
+                    when {
+                        on -> listOf(SettingsRow("a11y", "Power & Home Button Is On", selectable = true, checked = true), next)
+                        BuildConfig.PLAY -> listOf(SettingsRow("tour:a11yPlay", "Turn On Power & Home Button", chevron = true), notNow)
+                        else -> {
+                            val forMe = SettingsRow("tour:a11yForMe", "Turn On for Me", chevron = true)
+                            val open = SettingsRow("tour:a11yOpen", "Open Accessibility Settings", chevron = true)
+                            // Turn On for Me needs the TV's debugging (or Shizuku): without it, Android's own screen comes first.
+                            (if (shell) listOf(forMe, open) else listOf(open, forMe)) + notNow
+                        }
+                    },
+                )
+            }
+            com.prismtv.launcher.data.SetupTour.Step.Access -> {
+                val st = status()
+                val recs = hasRecommendationAccess()
+                val all = st.notif && recs && st.usage
+                val shell = !BuildConfig.PLAY && com.prismtv.launcher.system.ShellRunner.available(ctx, prefs.rootClose)
+                TourPage(
+                    "Let Prism TV Show More",
+                    "Notifications and what's playing in Control Centre, the cards your apps publish (like Continue Watching) on " +
+                        "the Top Shelf and in widgets, and the apps you've used in the App Switcher. Each is optional, and stays on this TV.",
+                    "access",
+                    listOfNotNull(
+                        if (shell && !all) SettingsRow("tour:allowAll", "Allow All for Me", chevron = true) else null,
+                        SettingsRow("notif", "Notifications & Now Playing", "ALLOW", allowed(st.notif), chevron = !st.notif),
+                        SettingsRow("recs", "Recommendations from Apps", "ALLOW", allowed(recs), chevron = !recs),
+                        SettingsRow("usage", "Recent Apps", "ALLOW", allowed(st.usage), chevron = !st.usage),
+                        next,
+                    ),
+                )
+            }
+            com.prismtv.launcher.data.SetupTour.Step.Look -> TourPage(
+                "Choose a Look",
+                "Try a few: the Home Screen behind this page changes as you choose. Settings › Appearance and Wallpaper have more.",
+                "appearance",
+                AppearanceSetting.entries.map {
+                    SettingsRow(
+                        "ap:${it.name}", it.label, "COLOUR MODE",
+                        value = if (it == AppearanceSetting.Automatic) automaticLabel() else null,
+                        selectable = true, checked = prefs.appearance == it,
+                    )
+                } + listOf(
+                    SettingsRow("mat:Liquid", "Liquid Glass", "MATERIAL", selectable = true, checked = prefs.material != GlassMaterial.Frosted),
+                    SettingsRow("mat:Frosted", "Frosted Glass", "MATERIAL", selectable = true, checked = prefs.material == GlassMaterial.Frosted),
+                ) + TourWallpapers.map { name ->
+                    SettingsRow(
+                        "wp:scene:$name", wallpaperName(name), "WALLPAPER",
+                        selectable = true, checked = prefs.wallpaperShuffle == 0 && prefs.wallpaper == "scene:$name",
+                    )
+                } + next,
+            )
+            com.prismtv.launcher.data.SetupTour.Step.Pro -> if (BuildConfig.PLAY) {
+                val days = com.prismtv.launcher.data.Pro.trialDaysLeft(ctx)
+                val owned = com.prismtv.launcher.data.Pro.owned(ctx)
+                TourPage(
+                    if (owned) "Prism Pro Is Unlocked" else "Prism Pro, Free for $days ${if (days == 1) "Day" else "Days"}",
+                    if (owned) "Thank you! Everything in Prism Pro is yours."
+                    else "Everything in Prism Pro is on while the trial lasts: more wallpapers and Card Spotlight, widgets, " +
+                        "profiles and Screen Time, keyboard predictions and more. After it, the free features stay, and " +
+                        "Settings › Prism Pro unlocks Pro for good with one purchase.",
+                    "pro",
+                    if (owned) listOf(SettingsRow("pro:status", "Prism Pro", value = "Unlocked"), next)
+                    else listOf(next, SettingsRow("pro:buy", "Unlock Prism Pro", value = proPrice ?: "Google Play", chevron = true)),
+                )
+            } else {
+                val id = com.prismtv.launcher.data.Invite.deviceId(ctx)
+                TourPage(
+                    if (proActive) "Prism Pro Is Unlocked" else "Unlock Prism Pro",
+                    if (proActive) "Enjoy everything in Prism Pro on this TV."
+                    else "Prism Pro adds more wallpapers and Apple TV aerials, Card Spotlight, widgets, profiles and more. It's " +
+                        "unlocked with an invite code made for this TV: send this TV's ID to the person who shared Prism TV " +
+                        "with you, then enter the code they send back. Without one, the free features work as they are.",
+                    "pro",
+                    if (proActive) listOf(SettingsRow("pro:status", "Prism Pro", value = "Unlocked"), next)
+                    else listOf(
+                        SettingsRow("pro:id", "This TV's ID", value = id),
+                        SettingsRow("pro:invite", "Enter Invite Code", chevron = true),
+                        SettingsRow(TourNext, "Continue Without Pro"),
+                    ),
+                )
+            }
+            com.prismtv.launcher.data.SetupTour.Step.Done -> {
+                val st = status()
+                fun yes(on: Boolean) = if (on) "On" else "Off"
+                TourPage(
+                    "You're All Set",
+                    "Prism TV is ready. Everything here is in Settings too, whenever you want to change it.",
+                    "logo",
+                    listOf(
+                        SettingsRow("tour:done", "Start Using Prism TV"),
+                        SettingsRow("tour:goto:Home", "Home App", "SUMMARY", homeAppLabel(), chevron = true),
+                        SettingsRow("tour:goto:Power", "Power & Home Button", "SUMMARY", yes(PrismAccessibilityService.isEnabled), chevron = true),
+                        // Each line has an id of its own (rows are drawn by id): the step, then what the line is.
+                        SettingsRow("tour:goto:Access:notif", "Notifications & Now Playing", "SUMMARY", if (st.notif) "Allowed" else "Not Allowed", chevron = true),
+                        SettingsRow("tour:goto:Access:recs", "Recommendations from Apps", "SUMMARY", if (hasRecommendationAccess()) "Allowed" else "Not Allowed", chevron = true),
+                        SettingsRow("tour:goto:Access:usage", "Recent Apps", "SUMMARY", if (st.usage) "Allowed" else "Not Allowed", chevron = true),
+                    ),
+                )
+            }
+        }
     }
 
     // ---------------------------------------------------------------- editing
@@ -936,7 +1435,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** "Prism TV x is available" — Update Now / Later. Only shown on a quiet Home Screen. */
     private fun offerUpdate(info: UpdateInfo) {
         if (BuildConfig.PLAY) return
-        if (debugDriven || dialog != null || launchAnim != null || (overlay != Overlay.None && overlay != Overlay.Settings)) return
+        if (debugDriven || dialog != null || launchAnim != null || tour != null || (overlay != Overlay.None && overlay != Overlay.Settings)) return
         val notes = info.notes.takeIf { it.isNotBlank() }?.let { "\n\nWhat's new: $it" } ?: ""
         dialog = DialogSpec(
             "Software Update",
@@ -1621,14 +2120,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         widgetIndex, widgetCol,
         folderFocus, switcherFocus, settingsFocus[settingsStack.last()],
         movingId?.let { id -> items.indexOfFirst { it.id == id } },
-        pickerFocus, passcodeFocus,
+        pickerFocus, passcodeFocus, tourFocus,
     )
 
     /** What's on screen: overlays, menus, dialogs, Settings pages, a card being dismissed. */
     private fun surfaceSignature(): List<Any?> = listOf(
         overlay, dialog, contextMenu?.id, openFolder?.id, movingId != null, dismissingKey, keyboard,
         if (overlay == Overlay.Settings) settingsStack.size else 0,
-        profilePicker, passcode,
+        profilePicker, passcode, tour,
     )
 
     /** How many layers are open — more after a key press plays Swish, fewer plays Back. */
@@ -1640,7 +2139,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             (if (keyboard != null) 1 else 0) +
             (if (movingId != null) 1 else 0) +
             (if (profilePicker) 1 else 0) +
-            (if (passcode != null) 1 else 0)
+            (if (passcode != null) 1 else 0) +
+            // Each setup tour step counts as one deeper, so going back plays Back.
+            (tour?.let { 1 + tourSteps.indexOf(it).coerceAtLeast(0) } ?: 0)
 
     /** tvOS-style contextual focus: app tiles, large cards and small controls each have a cue. */
     private fun focusCue(heroStepped: Boolean): Cue = when {
@@ -1648,6 +2149,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         profilePicker -> Cue.FocusLarge
         keyboard != null -> Cue.FocusKey
         dialog != null || contextMenu != null -> Cue.FocusSmall
+        tour != null -> Cue.FocusSmall
         overlay == Overlay.Switcher -> Cue.FocusLarge
         overlay == Overlay.Folder -> Cue.FocusApp
         overlay != Overlay.None -> Cue.FocusSmall
@@ -1663,6 +2165,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (profilePicker) return pickerKey(k)
         dialog?.let { return dialogKey(it, k) }
         contextMenu?.let { return contextKey(it, k) }
+        tour?.let { return tourKey(it, k) }
         return when (overlay) {
             Overlay.ControlCentre -> ccKey(k)
             Overlay.Switcher -> switcherKey(k)
@@ -1725,6 +2228,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             dialog != null -> dialog = null
             contextMenu != null -> contextMenu = null
             movingId != null -> movingId = null
+            tour != null -> tourBack()
             overlay == Overlay.Settings && settingsStack.size > 1 -> settingsStack = settingsStack.dropLast(1)
             overlay == Overlay.Switcher -> closeSwitcherToHome()
             // Back slides a notification back first (its Clear button was showing).
@@ -1776,6 +2280,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         noteInteraction()
         resumeTick++
         refreshPro()
+        maybeStartTour()
         maybeAskForInvite()
         if (BuildConfig.PLAY) com.prismtv.launcher.data.ProStore.refresh()
         refreshRecommendations()
@@ -4771,6 +5276,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("i:ver", "Version", "PRISM TV", BuildConfig.VERSION_NAME),
             SettingsRow("i:legal", "Acknowledgements", "PRISM TV", chevron = true),
             SettingsRow("i:privacy", "Privacy Policy", "PRISM TV", chevron = true),
+            SettingsRow("i:tour", "Setup Tour", "PRISM TV", chevron = true),
             SettingsRow("i:model", "Model", "DEVICE", "${Build.MANUFACTURER} ${Build.MODEL}"),
             SettingsRow("i:os", "Android", "DEVICE", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"),
             SettingsRow("i:glass", "Liquid Glass", "DEVICE", when {
@@ -4953,6 +5459,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "apps" -> pushPage(SettingsPage.Apps)
             r.id == "about" -> pushPage(SettingsPage.About)
             r.id == "i:legal" -> pushPage(SettingsPage.Acknowledgements)
+            r.id == "i:tour" -> {
+                closeOverlay()
+                settingsStack = listOf(SettingsPage.Root)
+                runSetupAgain()
+            }
             r.id == "i:privacy" -> {
                 dialog = DialogSpec(
                     "Privacy Policy",
@@ -5369,6 +5880,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             refreshApps()
             restartShuffle()
             showBanner("Restored", "Your settings, layout and folders are back.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            // In the setup tour the backup brought its look: on to the Home button.
+            if (tour == com.prismtv.launcher.data.SetupTour.Step.Restore) {
+                tourRestored = true
+                tourRestoring = false
+                goTour(com.prismtv.launcher.data.SetupTour.Step.Home)
+            }
         }
     }
     private fun iconPackLabel(): String =
@@ -5903,6 +6420,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         passcodeEntry = ""
         profilePicker = false
         pickerForced = false
+        tour = null
         refreshWeather()
         var p = prefs
         if (b.containsKey("demo")) p = p.copy(demoContent = b.getBoolean("demo"))
@@ -6105,6 +6623,16 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             "aerial" -> startScreensaver()
+            // The setup tour at a step (tourStep=Home…), with or without its Prism Pro step (tourPro).
+            "tour" -> {
+                val step = com.prismtv.launcher.data.SetupTour.Step.entries.firstOrNull { it.name.equals(b.getString("tourStep"), true) }
+                    ?: com.prismtv.launcher.data.SetupTour.Step.Welcome
+                startTour(com.prismtv.launcher.data.SetupTour.Step.Welcome)
+                if (b.containsKey("tourPro")) tourPro = b.getBoolean("tourPro")
+                if (step == com.prismtv.launcher.data.SetupTour.Step.Restore) tourRestoring = true
+                goTour(step)
+                if (b.containsKey("focus")) tourFocus = b.getInt("focus", 0)
+            }
             "search" -> {
                 openSearch()
                 b.getString("text")?.let { keyboardEditor.text = it }
@@ -6187,6 +6715,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             delay(2500) // after the Home Screen has settled (and CI has had its chance to drive it)
             announceInstalledVersion()
         }
+        // The setup tour's page follows what Android allows while it's open.
+        viewModelScope.launch { snapshotFlow { resumeTick }.collect { tourCheckDone() } }
         watchForIdle()
         watchScreenTime()
         viewModelScope.launch {
