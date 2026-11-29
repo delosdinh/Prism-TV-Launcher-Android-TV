@@ -29,6 +29,11 @@ import android.widget.TextView
  * and comes back. A still of Prism TV covers the screen meanwhile (with a small "Closing…" pill), and the
  * remote is held so a press can't land in Settings. Only ever touches the Settings app, only those two
  * buttons, and gives up after a few seconds if the page isn't what it expects.
+ *
+ * Settings › Storage's Clear Cache works the same way ([Task.ClearCache]): Clear Cache, then OK on its own
+ * confirmation. Android lets only Settings clear one app's cache since Android 9 (see [CacheCleaner]). The OK is
+ * only pressed where the part of the screen around it names Clear Cache and not Clear Data, so a wrong page or
+ * a Clear Data question is never answered.
  */
 internal class ForceStopper(private val service: AccessibilityService) {
     private val handler = Handler(Looper.getMainLooper())
@@ -37,9 +42,13 @@ internal class ForceStopper(private val service: AccessibilityService) {
 
     val active: Boolean get() = job != null
 
+    /** What's pressed on each app's page. */
+    enum class Task { ForceStop, ClearCache }
+
     private enum class Phase { Open, Confirm, Verify, Return }
 
     private class Job(
+        val task: Task,
         val queue: ArrayDeque<Pair<String, String>>,
         val count: Int,
         val done: (Set<String>) -> Unit,
@@ -51,20 +60,30 @@ internal class ForceStopper(private val service: AccessibilityService) {
         var targetAt = SystemClock.uptimeMillis()
         var backs = 0
         var relaunched = false
+        var scrolls = 0
+        var scrolledAt = 0L
         /** Settings has shown a new window since this app's page was asked for (not the last app's page). */
         var fresh = false
         var label: String = ""
+        /** The apps done: stopped (Force Stop), or Clear Cache and its OK pressed, or nothing to clear. */
         val stopped = HashSet<String>()
     }
 
-    fun start(targets: List<Pair<String, String>>, still: Bitmap?, done: (Set<String>) -> Unit) {
+    fun start(targets: List<Pair<String, String>>, still: Bitmap?, task: Task = Task.ForceStop, done: (Set<String>) -> Unit) {
         if (job != null || targets.isEmpty()) {
             done(emptySet())
             return
         }
-        val j = Job(ArrayDeque(targets), targets.size, done)
+        val j = Job(task, ArrayDeque(targets), targets.size, done)
         job = j
-        showOverlay(still, if (targets.size == 1) "Closing ${targets[0].second}…" else "Closing ${targets.size} Apps…")
+        val one = targets.singleOrNull()?.second
+        showOverlay(
+            still,
+            when (task) {
+                Task.ForceStop -> if (one != null) "Closing $one…" else "Closing ${targets.size} Apps…"
+                Task.ClearCache -> if (one != null) "Clearing $one's Cache…" else "Clearing ${targets.size} Caches…"
+            },
+        )
         if (!next(j)) finish(j)
         else handler.postDelayed(tick, 250)
     }
@@ -136,35 +155,64 @@ internal class ForceStopper(private val service: AccessibilityService) {
                 if (!inSettings || inPhase < 250 || (!j.fresh && inPhase < 1200)) return
                 // Make sure it's this app's page, not the last one's still on its way out.
                 if (j.label.isNotEmpty() && inPhase < 1500 && find(root!!, listOf(j.label)) == null) return
-                val node = find(root!!, forceStopLabels(j.settingsPkg!!)) ?: return
+                val cache = j.task == Task.ClearCache
+                val node = find(root!!, if (cache) clearCacheLabels(j.settingsPkg!!) else forceStopLabels(j.settingsPkg!!))
+                if (node == null) {
+                    // Clear Cache sits further down the app's page than Force Stop: scroll down to it.
+                    if (cache && inPhase > 1500 && j.scrolls < 6 && now - j.scrolledAt > 400) {
+                        val list = scrollable(root)
+                        if (list != null && list.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) log("scrolled down")
+                        j.scrolls++
+                        j.scrolledAt = now
+                    }
+                    return
+                }
                 val target = clickable(node)
                 if (target == null || !node.isEnabled || !target.isEnabled) {
-                    // Force Stop is greyed out: the app isn't running (or Android protects it).
-                    log("Force Stop is greyed out for ${j.pkg}")
-                    if (AppCloser.isStopped(service, j.pkg)) j.stopped += j.pkg
+                    if (cache) {
+                        // Settings greys Clear Cache out until it has added up the app's files (a few seconds on a
+                        // slow TV): give it that long before taking it that there's no cache.
+                        if (inPhase < 4000) return
+                        log("Clear Cache is greyed out for ${j.pkg}")
+                        j.stopped += j.pkg
+                    } else {
+                        // Force Stop is greyed out: the app isn't running (or Android protects it).
+                        log("Force Stop is greyed out for ${j.pkg}")
+                        if (AppCloser.isStopped(service, j.pkg)) j.stopped += j.pkg
+                    }
                     advance(j)
                 } else if (target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
-                    log("pressed Force Stop for ${j.pkg} after ${inPhase}ms")
+                    log("pressed ${if (cache) "Clear Cache" else "Force Stop"} for ${j.pkg} after ${inPhase}ms")
                     j.phase = Phase.Confirm
                     j.phaseAt = now
                 }
             }
             Phase.Confirm -> {
                 val ok = if (inSettings) find(root!!, okLabels(j.settingsPkg!!)) else null
-                val target = ok?.let { clickable(it) }
+                // Clear Cache: only the OK of Clear Cache's own question (never Clear Data's).
+                val sure = ok != null && (j.task != Task.ClearCache || isCacheQuestion(ok, j.settingsPkg!!))
+                val target = ok?.takeIf { sure }?.let { clickable(it) }
                 if (target != null && target.isEnabled && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
                     log("pressed OK after ${inPhase}ms")
                     j.phase = Phase.Verify
                     j.phaseAt = now
                 } else if (inPhase > 1800) {
-                    // Some Settings stop the app without asking.
-                    if (AppCloser.isStopped(service, j.pkg)) j.stopped += j.pkg
+                    if (j.task == Task.ClearCache) {
+                        // No question came (some Settings clear straight away), or it wasn't clearly Clear Cache's:
+                        // the cache is measured again afterwards either way.
+                        log(if (ok != null) "an OK that isn't Clear Cache's: left alone" else "no question after Clear Cache")
+                        if (ok == null) j.stopped += j.pkg
+                    } else if (AppCloser.isStopped(service, j.pkg)) {
+                        // Some Settings stop the app without asking.
+                        j.stopped += j.pkg
+                    }
                     advance(j)
                 }
             }
             Phase.Verify -> {
-                if (AppCloser.isStopped(service, j.pkg) || inPhase > 700) {
-                    j.stopped += j.pkg // OK was pressed on Force Stop's own confirmation
+                val stopped = j.task == Task.ForceStop && AppCloser.isStopped(service, j.pkg)
+                if (stopped || inPhase > 700) {
+                    j.stopped += j.pkg // OK was pressed on the button's own confirmation
                     advance(j)
                 }
             }
@@ -242,6 +290,20 @@ internal class ForceStopper(private val service: AccessibilityService) {
         return null
     }
 
+    /** The first list on screen that scrolls (the app's page in Settings). */
+    private fun scrollable(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue += root
+        var seen = 0
+        while (queue.isNotEmpty() && seen < 400) {
+            val n = queue.removeFirst()
+            seen++
+            if (n.isScrollable && n.isVisibleToUser) return n
+            for (i in 0 until n.childCount) n.getChild(i)?.let(queue::addLast)
+        }
+        return null
+    }
+
     private fun clickable(n: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         var c: AccessibilityNodeInfo? = n
         var depth = 0
@@ -254,6 +316,42 @@ internal class ForceStopper(private val service: AccessibilityService) {
     }
 
     private val labelCache = HashMap<String, List<String>>()
+
+    /**
+     * The OK belongs to Clear Cache's question: the nearest part of the screen around it that names Clear Cache
+     * (the question's title) doesn't name Clear Data. False when nothing around it names Clear Cache.
+     */
+    private fun isCacheQuestion(ok: AccessibilityNodeInfo, settingsPkg: String): Boolean {
+        val cache = clearCacheLabels(settingsPkg)
+        val data = clearDataLabels(settingsPkg)
+        var c: AccessibilityNodeInfo? = ok.parent
+        var depth = 0
+        while (c != null && depth < 30) {
+            if (mentions(c, cache)) return !mentions(c, data)
+            c = c.parent
+            depth++
+        }
+        return false
+    }
+
+    /** Some text under [n] on screen contains one of [labels] ("Clear cache?" counts for "Clear cache"). */
+    private fun mentions(n: AccessibilityNodeInfo, labels: List<String>): Boolean = labels.any { label ->
+        runCatching { n.findAccessibilityNodeInfosByText(label) }.getOrNull().orEmpty().any { it.isVisibleToUser }
+    }
+
+    private fun clearCacheLabels(settingsPkg: String) = labelCache.getOrPut("cache:$settingsPkg") {
+        val data = clearDataLabels(settingsPkg).map { it.lowercase() }.toSet()
+        labels(settingsPkg, listOf("device_apps_app_management_clear_cache", "clear_cache_btn_text"), listOf("Clear cache", "Clear Cache"))
+            .filter { it.lowercase() !in data }
+    }
+
+    private fun clearDataLabels(settingsPkg: String) = labelCache.getOrPut("data:$settingsPkg") {
+        labels(
+            settingsPkg,
+            listOf("device_apps_app_management_clear_data", "clear_user_data_text", "clear_data_dlg_title", "clear_storage_text"),
+            listOf("Clear data", "Clear storage", "Clear Data", "Clear Storage"),
+        )
+    }
 
     private fun forceStopLabels(settingsPkg: String) = labelCache.getOrPut("stop:$settingsPkg") {
         labels(settingsPkg, listOf("force_stop", "device_apps_app_management_force_stop", "app_force_stop", "force_stop_button"), listOf("Force stop", "Force Stop"))
