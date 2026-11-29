@@ -1,60 +1,60 @@
-11-29 01:44:28.825 16002 16002 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-11-29 01:44:28.827 16002 16002 I AndroidRuntime: Using default boot image
-11-29 01:44:28.827 16002 16002 I AndroidRuntime: Leaving lock profiling enabled
-11-29 01:44:28.897 16002 16002 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-11-29 01:44:29.965 16002 16002 D AndroidRuntime: Shutting down VM
-11-29 01:44:43.610   491   897 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:44:49.573 16084 16084 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-11-29 01:44:49.575 16084 16084 I AndroidRuntime: Using default boot image
-11-29 01:44:49.575 16084 16084 I AndroidRuntime: Leaving lock profiling enabled
-11-29 01:44:49.640 16084 16084 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-11-29 01:44:50.686 16084 16084 D AndroidRuntime: Shutting down VM
-11-29 01:45:05.220   491   550 I ActivityManager: Killing 14592:com.prismtv.launcher/u0a80 (adj 0): permissions revoked
-11-29 01:45:05.221   491   550 W ActivityManager: Scheduling restart of crashed service com.prismtv.launcher/.system.PrismNotificationListener in 1000ms for connection
-11-29 01:45:05.223   491   523 W ActivityManager: ProcessRecord{9a6bffb 0:com.prismtv.launcher/u0a80} is attached to a previous process 14592
-11-29 01:45:05.226 15140 15303 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
-11-29 01:45:05.226   491   897 W ActivityManager: ProcessRecord{9a6bffb 0:com.prismtv.launcher/u0a80} is attached to a previous process 14592
-11-29 01:45:05.235   491  1656 V ActivityManager: Got obituary of 14592:com.prismtv.launcher
-11-29 01:45:05.236   491   881 I WindowManager: WIN DEATH: Window{4bd7db u0 com.prismtv.launcher/com.prismtv.launcher.MainActivity}
-11-29 01:45:05.236   491   881 W InputManager-JNI: Input channel object '4bd7db com.prismtv.launcher/com.prismtv.launcher.MainActivity (client)' was disposed without first being removed with the input manager!
-11-29 01:45:05.236   491   519 D NotificationListeners: Removing active service ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
-11-29 01:45:05.236   491   491 V NotificationListeners: 0 notification listener connection lost: ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
-11-29 01:45:05.236   491   667 D ConnectivityService: releasing NetworkRequest [ REQUEST id=133, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ] (release request)
-11-29 01:45:05.244   491   532 I ActivityManager: Start proc 16178:com.prismtv.launcher/u0a80 for top-activity {com.prismtv.launcher/com.prismtv.launcher.MainActivity}
-11-29 01:45:05.255   491   881 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:45:05.279 15140 16177 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
-11-29 01:45:05.291 16178 16178 V GraphicsEnvironment: ANGLE Developer option for 'com.prismtv.launcher' set to: 'default'
-11-29 01:45:05.305 15140 16177 I Service : send binder to user app com.prismtv.launcher in user 0
-11-29 01:45:05.305 15140 15303 I Service : send binder to user app com.prismtv.launcher in user 0
-11-29 01:45:05.306 15140 15303 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
-11-29 01:45:05.307 15140 15303 I Service : send binder to user app com.prismtv.launcher in user 0
-11-29 01:45:05.440   491   881 D ConnectivityService: requestNetwork for uid/pid:10080/16178 activeRequest: null callbackRequest: 144 [NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]] callback flags: 0 priority: 2147483647
-11-29 01:45:05.441   491   660 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
-11-29 01:45:05.441   491   660 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
-11-29 01:45:05.441   491   660 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=145, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
-11-29 01:45:05.503   491   491 V NotificationListeners: 0 notification listener service connected: ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
-11-29 01:45:05.952   491   523 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{8c7900 u0 com.prismtv.launcher/.MainActivity t41}
-11-29 01:45:05.952   491   523 W ActivityTaskManager: Activity pause timeout for ActivityRecord{8c7900 u0 com.prismtv.launcher/.MainActivity t41}
-11-29 01:45:10.314 16316 16316 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-11-29 01:45:10.316 16316 16316 I AndroidRuntime: Using default boot image
-11-29 01:45:10.317 16316 16316 I AndroidRuntime: Leaving lock profiling enabled
-11-29 01:45:10.384 16316 16316 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-11-29 01:45:10.637 16178 16333 D ProfileInstaller: Installing profile for com.prismtv.launcher
-11-29 01:45:11.403 16316 16316 D AndroidRuntime: Shutting down VM
-11-29 01:45:12.868 16228 16228 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission.READ_TV_LISTINGS uid=10080 selectedLocations=0 package=com.prismtv.launcher presentedButtons=9 clickedButton=8 sessionId=-4759315187024050234 targetSdk=35
-11-29 01:45:12.869 16228 16228 V GrantPermissionsViewModel: Permission grant result requestId=-4759315187024050234 callingUid=10080 callingPackage=com.prismtv.launcher permission=android.permission.READ_TV_LISTINGS isImplicit=false result=6
-11-29 01:45:14.447   491   881 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:45:33.791   491   881 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:45:50.122   491   881 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:46:10.506   491  3456 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:46:15.751   491  3456 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:46:27.184   491  3166 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:46:39.403   491   897 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:46:56.667   491  3456 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:46:56.693 16178 16187 I rismtv.launche: JIT allocated 52KB for compiled code of void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
-11-29 01:46:56.693 16178 16187 I rismtv.launche: Compiler allocated 4695KB to compile void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
-11-29 01:47:08.997   491  3598 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:47:22.232   491   897 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:47:27.884   491  3116 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-11-29 01:47:27.912 16178 16187 I rismtv.launche: JIT allocated 57KB for compiled code of void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
-11-29 01:47:27.912 16178 16187 I rismtv.launche: Compiler allocated 4597KB to compile void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
+11-29 16:19:00.381 16080 16080 I AndroidRuntime: Using default boot image
+11-29 16:19:00.381 16080 16080 I AndroidRuntime: Leaving lock profiling enabled
+11-29 16:19:00.451 16080 16080 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-29 16:19:01.543 16080 16080 D AndroidRuntime: Shutting down VM
+11-29 16:19:15.266   495  3583 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:19:21.317 16160 16160 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-29 16:19:21.319 16160 16160 I AndroidRuntime: Using default boot image
+11-29 16:19:21.319 16160 16160 I AndroidRuntime: Leaving lock profiling enabled
+11-29 16:19:21.386 16160 16160 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-29 16:19:22.447 16160 16160 D AndroidRuntime: Shutting down VM
+11-29 16:19:36.994   495   558 I ActivityManager: Killing 14625:com.prismtv.launcher/u0a80 (adj 0): permissions revoked
+11-29 16:19:36.994   495   558 W ActivityManager: Scheduling restart of crashed service com.prismtv.launcher/.system.PrismNotificationListener in 1000ms for connection
+11-29 16:19:37.001   495   530 W ActivityManager: ProcessRecord{d9098e2 0:com.prismtv.launcher/u0a80} is attached to a previous process 14625
+11-29 16:19:37.001 15168 15178 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
+11-29 16:19:37.001   495  3610 W ActivityManager: ProcessRecord{d9098e2 0:com.prismtv.launcher/u0a80} is attached to a previous process 14625
+11-29 16:19:37.014   495   873 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:19:37.015   495   530 W ActivityManager: ProcessRecord{d9098e2 0:com.prismtv.launcher/u0a80} is attached to a previous process 14625
+11-29 16:19:37.015   495   927 V ActivityManager: Got obituary of 14625:com.prismtv.launcher
+11-29 16:19:37.016   495  1495 D NotificationListeners: Removing active service ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
+11-29 16:19:37.017   495  2445 I WindowManager: WIN DEATH: Window{4963042 u0 com.prismtv.launcher/com.prismtv.launcher.MainActivity}
+11-29 16:19:37.017   495   674 D ConnectivityService: releasing NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ] (release request)
+11-29 16:19:37.017   495   495 V NotificationListeners: 0 notification listener connection lost: ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
+11-29 16:19:37.017   495  2445 W InputManager-JNI: Input channel object '4963042 com.prismtv.launcher/com.prismtv.launcher.MainActivity (client)' was disposed without first being removed with the input manager!
+11-29 16:19:37.025   495   539 I ActivityManager: Start proc 16257:com.prismtv.launcher/u0a80 for top-activity {com.prismtv.launcher/com.prismtv.launcher.MainActivity}
+11-29 16:19:37.049 15168 16256 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
+11-29 16:19:37.061 16257 16257 V GraphicsEnvironment: ANGLE Developer option for 'com.prismtv.launcher' set to: 'default'
+11-29 16:19:37.077 15168 16256 I Service : send binder to user app com.prismtv.launcher in user 0
+11-29 16:19:37.077 15168 15178 I Service : send binder to user app com.prismtv.launcher in user 0
+11-29 16:19:37.078 15168 15178 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
+11-29 16:19:37.078 15168 15178 I Service : send binder to user app com.prismtv.launcher in user 0
+11-29 16:19:37.259   495   873 D ConnectivityService: requestNetwork for uid/pid:10080/16257 activeRequest: null callbackRequest: 143 [NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]] callback flags: 0 priority: 2147483647
+11-29 16:19:37.259   495   667 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
+11-29 16:19:37.259   495   667 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
+11-29 16:19:37.259   495   667 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
+11-29 16:19:37.321   495   495 V NotificationListeners: 0 notification listener service connected: ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
+11-29 16:19:37.771   495   530 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{db46518 u0 com.prismtv.launcher/.MainActivity t41}
+11-29 16:19:37.771   495   530 W ActivityTaskManager: Activity pause timeout for ActivityRecord{db46518 u0 com.prismtv.launcher/.MainActivity t41}
+11-29 16:19:42.283 16393 16393 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-29 16:19:42.292 16393 16393 I AndroidRuntime: Using default boot image
+11-29 16:19:42.292 16393 16393 I AndroidRuntime: Leaving lock profiling enabled
+11-29 16:19:42.417 16393 16393 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+11-29 16:19:43.235 16257 16408 D ProfileInstaller: Installing profile for com.prismtv.launcher
+11-29 16:19:43.448 16393 16393 D AndroidRuntime: Shutting down VM
+11-29 16:19:44.910 16323 16323 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission.READ_TV_LISTINGS uid=10080 selectedLocations=0 package=com.prismtv.launcher presentedButtons=9 clickedButton=8 sessionId=2399024834649565460 targetSdk=35
+11-29 16:19:44.911 16323 16323 V GrantPermissionsViewModel: Permission grant result requestId=2399024834649565460 callingUid=10080 callingPackage=com.prismtv.launcher permission=android.permission.READ_TV_LISTINGS isImplicit=false result=6
+11-29 16:19:46.470   495  3332 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:20:05.989   495  3573 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:20:22.233   495  3573 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:20:43.829   495  3332 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:20:49.075   495  3610 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:21:01.574   495  3587 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:21:13.759   495   614 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:21:31.171   495  1055 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:21:31.210 16257 16263 I rismtv.launche: JIT allocated 52KB for compiled code of void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
+11-29 16:21:31.210 16257 16263 I rismtv.launche: Compiler allocated 4695KB to compile void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
+11-29 16:21:43.540   495  3488 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:21:56.744   495  2455 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:22:02.493   495  1055 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+11-29 16:22:02.522 16257 16263 I rismtv.launche: JIT allocated 57KB for compiled code of void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
+11-29 16:22:02.523 16257 16263 I rismtv.launche: Compiler allocated 4597KB to compile void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
