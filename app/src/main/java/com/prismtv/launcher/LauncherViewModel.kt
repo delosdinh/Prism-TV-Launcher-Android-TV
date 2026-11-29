@@ -177,6 +177,7 @@ private val AcknowledgementRows = listOf(
     SettingsRow("ack:sounds", "Prism TV Originals", "NAVIGATION SOUNDS", "GPL 2.0 or Later"),
     SettingsRow("ack:androidx", "Android Jetpack and Compose", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:media3", "Media3", "SOFTWARE", "Apache 2.0"),
+    SettingsRow("ack:zxing", "ZXing", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:kotlin", "Kotlin", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:shizuku", "Shizuku API", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:apple", "Apple TV and tvOS", "TRADEMARKS", "Apple Inc."),
