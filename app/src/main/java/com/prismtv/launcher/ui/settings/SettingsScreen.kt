@@ -211,6 +211,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 TextSizePage(vm.prefs.textSize, p)
                 return@AnimatedContent
             }
+            SmartHomeEffects(pg, vm.smartHomeTarget)
             Box(Modifier.fillMaxSize()) {
                 PText(
                     vm.pageTitle(pg), 26.sp, FontWeight.SemiBold, p.textPrimary,
@@ -234,6 +235,8 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     SettingsPage.Profiles -> rows.getOrNull(focus)?.let { vm.profileListPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Wallpaper -> rows.getOrNull(focus)?.let { vm.wallpaperPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Profile -> rows.getOrNull(focus)?.let { vm.profilePreview(it.id) } ?: vm.avatarLook
+                    // Sign In: the QR code for the phone, whatever's focused.
+                    SettingsPage.SmartHomeSignIn -> com.prismtv.launcher.home.SmartHome.pairing ?: pageGlyph(pg)
                     else -> pageGlyph(pg)
                 }
                 PageArt(
@@ -382,12 +385,14 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "weather" to glyph(Icons.Rounded.WbSunny, 0xFF5AB8FF, 0xFF2B7BE4),
     "tempUnit" to glyph(Icons.Rounded.DeviceThermostat, 0xFFFF9F0A, 0xFFE06A00),
     "wifi" to glyph(Icons.Rounded.Wifi, 0xFF3D9BFF, 0xFF0A5FE0),
+    "smartHome" to glyph(Icons.Rounded.Home, 0xFFFFB340, 0xFFF07B0A),
 )
 
 private fun glyphFor(id: String): Any? = when {
     id == "about" -> LogoGlyph
     id.startsWith("rb:btn:") -> Glyphs["rb:btn"]
     id.startsWith("ra:") -> Glyphs["remote"]
+    id.startsWith("sh:") -> Glyphs["smartHome"]
     else -> Glyphs[id]
 }
 
@@ -418,6 +423,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.HomeApp -> Glyphs.getValue("homeApp")
     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.RemoteAction -> Glyphs.getValue("remote")
     SettingsPage.ScreenTime -> Glyphs.getValue("pr:screentime")
+    SettingsPage.SmartHome, SettingsPage.SmartHomeSignIn, SettingsPage.SmartHomeTiles, SettingsPage.SmartHomeCameras -> Glyphs.getValue("smartHome")
 }
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */
@@ -465,6 +471,7 @@ private fun ArtContent(a: Any, p: PrismPalette, modifier: Modifier) {
                 ) { AppArtwork(a) }
             }
             is AvatarLook -> Avatar(196.dp, look = a, modifier = Modifier.glow(Color(0xFF6C5CFF), 98.dp))
+            is com.prismtv.launcher.home.SmartHome.Pairing -> QrTile(a.qr, a.phoneOpened)
             is ImageBitmap -> {
                 val shape = RoundedCornerShape(20.dp)
                 Image(
@@ -812,5 +819,53 @@ private fun Switch(on: Boolean) {
                     }
                 }
         )
+    }
+}
+
+/** Settings › Smart Home › Sign In: the code the phone scans, on white so every phone camera reads it. */
+@Composable
+private fun QrTile(qr: ImageBitmap, phoneOpened: Boolean) {
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .size(228.dp)
+            .glow(Color(0xFFFFB340), 28.dp)
+            .shadow(18.dp, shape)
+            .background(Color.White, shape)
+            .padding(18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            qr, "QR code",
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = if (phoneOpened) 0.25f else 1f },
+            contentScale = ContentScale.Fit,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+        )
+        if (phoneOpened) {
+            PText("Continue on\nyour phone", 17.sp, FontWeight.SemiBold, Color(0xFF1C1C1E), maxLines = 2, align = TextAlign.Center, lineHeight = 22.sp)
+        }
+    }
+}
+
+/**
+ * Smart Home's pages look for Home Assistant on the network, or show the sign-in page for the phone,
+ * only while they're on screen. Each page's own effect ends what it started (pages overlap briefly as
+ * they slide, so the one leaving doesn't stop the one arriving).
+ */
+@Composable
+private fun SmartHomeEffects(page: SettingsPage, target: com.prismtv.launcher.home.HaServer?) {
+    val sh = com.prismtv.launcher.home.SmartHome
+    when (page) {
+        SettingsPage.SmartHome -> if (!sh.signedIn) androidx.compose.runtime.DisposableEffect(Unit) {
+            val h = sh.startDiscovery()
+            onDispose { sh.stopDiscovery(h) }
+        }
+        SettingsPage.SmartHomeSignIn -> androidx.compose.runtime.DisposableEffect(target) {
+            val h = sh.startPairing(target)
+            onDispose { sh.stopPairing(h) }
+        }
+        else -> Unit
     }
 }

@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- Smart Home: Home Assistant at home is usually plain http on the local network
+         (http://192.168.1.20:8123, http://homeassistant.local:8123), and Android can't name a range
+         of local addresses here. Addresses that are https stay https: this only lets Prism use the
+         http address you give it. -->
+    <base-config cleartextTrafficPermitted="true" />
     <!-- Apple's aerial video host. Some Android TV trust stores reject its certificate chain, so the
          screensaver falls back to plain HTTP for this one domain only. -->
     <domain-config cleartextTrafficPermitted="true">

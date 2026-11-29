@@ -103,6 +103,7 @@ import com.prismtv.launcher.update.UpdateInfo
 import com.prismtv.launcher.update.Updater
 import com.prismtv.launcher.ui.FolderLayout
 import com.prismtv.launcher.ui.HomeLayout
+import com.prismtv.launcher.home.SmartHomeLayout
 import com.prismtv.launcher.ui.SwitcherLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -163,6 +164,7 @@ enum class SettingsPage(val title: String) {
     Access("Privacy & Access"), Closing("Closing Apps"), Shizuku("Shizuku"), HomeApp("Home App"),
     RemoteButtons("Remote Buttons"), RemoteButton("Button"), RemoteAction("Action"), ScreenTime("Screen Time"),
     Pro("Prism Pro"),
+    SmartHome("Smart Home"), SmartHomeSignIn("Sign In"), SmartHomeTiles("Accessories"), SmartHomeCameras("Cameras"),
 }
 
 /**
@@ -176,6 +178,7 @@ private val AcknowledgementRows = listOf(
     SettingsRow("ack:sounds", "Prism TV Originals", "NAVIGATION SOUNDS", "GPL 2.0 or Later"),
     SettingsRow("ack:androidx", "Android Jetpack and Compose", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:media3", "Media3", "SOFTWARE", "Apache 2.0"),
+    SettingsRow("ack:zxing", "ZXing", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:kotlin", "Kotlin", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:shizuku", "Shizuku API", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:apple", "Apple TV and tvOS", "TRADEMARKS", "Apple Inc."),
@@ -194,6 +197,7 @@ private val ProFeatures = listOf(
     "More Remote Buttons and Hold Actions",
     "Keyboard Colours, Predictions and Dictation",
     "Screensaver Shuffle, 4K and Dolby Vision",
+    "Smart Home: Home Assistant in Control Centre",
 )
 
 /** Prism Search results: apps, titles from apps' rows, and places in Settings. */
@@ -284,6 +288,7 @@ object CC {
 
     /** The notification row a Control Centre focus belongs to (its card or its Clear button), or null. */
     fun noteIndex(focus: Int): Int? = when {
+        com.prismtv.launcher.home.SmartHomeLayout.isHome(focus) -> null
         focus >= NotificationClear -> focus - NotificationClear
         focus >= Notification -> focus - Notification
         else -> null
@@ -473,6 +478,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         id == "pr:screentime" -> !activeProfileSpec.timeLimited
         id == "rb:homeHold" || id == "rbe:hold" -> true
         id == "rb:add" -> remoteMappings().size >= com.prismtv.launcher.data.Pro.FreeRemoteButtons
+        id == "smartHome" || id.startsWith("sh:") -> true
         else -> false
     }
 
@@ -497,6 +503,155 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         return top + ProFeatures.mapIndexed { i, f -> SettingsRow("pro:what:$i", f, "WHAT'S IN PRO") }
+    }
+
+    // ---------------------------------------------------------------- Smart Home (Prism Pro)
+
+    private fun smartHomeLabel(): String? {
+        if (!proActive) return null
+        val sh = com.prismtv.launcher.home.SmartHome
+        return if (sh.signedIn) sh.name.ifEmpty { "Home Assistant" } else "Off"
+    }
+
+    private fun smartHomeStatusLabel(): String = when (com.prismtv.launcher.home.SmartHome.status) {
+        com.prismtv.launcher.home.SmartHome.Status.Connected -> "Connected"
+        com.prismtv.launcher.home.SmartHome.Status.Connecting -> "Connecting…"
+        com.prismtv.launcher.home.SmartHome.Status.Offline -> if (com.prismtv.launcher.home.SmartHome.problem != null) "Can't Connect" else "Ready"
+        com.prismtv.launcher.home.SmartHome.Status.SignInAgain -> "Sign In Again"
+        com.prismtv.launcher.home.SmartHome.Status.SignedOut -> "Off"
+    }
+
+    /** What Settings › Smart Home › Accessories or Cameras lists under each heading: the room, else the kind. */
+    private fun smartHomeGroup(e: com.prismtv.launcher.home.HaEntity, reg: com.prismtv.launcher.home.HaRegistry): String =
+        reg.area(e.id)?.uppercase() ?: when (e.domain) {
+            "light" -> "LIGHTS"
+            "switch" -> "SWITCHES"
+            "fan" -> "FANS"
+            "scene" -> "SCENES"
+            "script" -> "SCRIPTS"
+            "cover" -> "BLINDS, DOORS & WINDOWS"
+            "camera" -> "CAMERAS"
+            "button", "input_button" -> "BUTTONS"
+            "input_boolean" -> "HELPERS"
+            else -> "OTHER"
+        }
+
+    private fun smartHomeRows(page: SettingsPage): List<SettingsRow> {
+        val sh = com.prismtv.launcher.home.SmartHome
+        val ha = com.prismtv.launcher.home.HaAuth
+        return when (page) {
+            SettingsPage.SmartHome -> if (!sh.signedIn) {
+                val found = sh.discovered.mapIndexed { i, s ->
+                    SettingsRow("sh:found:$i", s.name, "HOME ASSISTANT ON YOUR NETWORK", ha.shortAddress(s.base), chevron = true)
+                }
+                found.ifEmpty { listOf(SettingsRow("sh:searching", "Looking for Home Assistant…", "HOME ASSISTANT ON YOUR NETWORK")) } +
+                    SettingsRow("sh:other", "Another Home Assistant", "OR", chevron = true)
+            } else listOfNotNull(
+                SettingsRow("sh:status", sh.name.ifEmpty { "Home Assistant" }, "HOME ASSISTANT", smartHomeStatusLabel(), chevron = sh.status == com.prismtv.launcher.home.SmartHome.Status.SignInAgain),
+                SettingsRow("sh:show", "Show in Control Centre", "HOME ASSISTANT", onOff(sh.show)),
+                SettingsRow("sh:tiles", "Accessories", "CONTROL CENTRE", "${sh.tiles.size} of ${com.prismtv.launcher.home.HaDefaults.MaxTiles}", chevron = true),
+                SettingsRow("sh:cameras", "Cameras", "CONTROL CENTRE", if (sh.cameras.isEmpty()) "None" else sh.cameras.size.toString(), chevron = true),
+                SettingsRow("sh:address", "Address", "ACCOUNT", ha.shortAddress(sh.base)),
+                SettingsRow("sh:signout", "Sign Out", "ACCOUNT"),
+            )
+            SettingsPage.SmartHomeSignIn -> {
+                val pair = sh.pairing
+                val server = smartHomeTarget
+                listOf(
+                    SettingsRow(
+                        "sh:qr", "Scan the Code with Your Phone", "SIGN IN",
+                        when {
+                            pair == null -> "Not Connected to a Network"
+                            pair.phoneOpened -> "Continue on Your Phone"
+                            else -> "Waiting…"
+                        },
+                    ),
+                    SettingsRow("sh:server", "Home Assistant", "SIGN IN", server?.let { ha.shortAddress(it.base) } ?: "Type It on Your Phone"),
+                    SettingsRow("sh:type", "Enter the Address on the TV", "SIGN IN", chevron = true),
+                )
+            }
+            SettingsPage.SmartHomeTiles, SettingsPage.SmartHomeCameras -> {
+                val cameras = page == SettingsPage.SmartHomeCameras
+                val cat = sh.catalogue
+                    ?: return listOf(SettingsRow("sh:loading", if (sh.status == com.prismtv.launcher.home.SmartHome.Status.Offline && sh.problem != null) "Can't Connect" else "Loading…", if (cameras) "CAMERAS" else "ACCESSORIES"))
+                val chosen = if (cameras) sh.cameras else sh.tiles
+                val list = cat.entities.filter { e ->
+                    (if (cameras) e.domain == "camera" else e.domain != "camera") && (e.id !in cat.registry.notForTiles || e.id in chosen)
+                }
+                if (list.isEmpty()) return listOf(SettingsRow("sh:none", if (cameras) "No Cameras in Home Assistant" else "Nothing to Show", if (cameras) "CAMERAS" else "ACCESSORIES"))
+                val kinds = com.prismtv.launcher.home.HaEntity.TileDomains + "camera"
+                list.sortedWith(
+                    compareBy<com.prismtv.launcher.home.HaEntity>(
+                        { if (cat.registry.area(it.id) != null) 0 else 1 },
+                        { cat.registry.area(it.id)?.lowercase() ?: "" },
+                        { kinds.indexOf(it.domain) },
+                        { it.name.lowercase() },
+                    )
+                ).map { e ->
+                    SettingsRow((if (cameras) "sh:c:" else "sh:t:") + e.id, e.name, smartHomeGroup(e, cat.registry), toggle = e.id in chosen)
+                }
+            }
+            else -> emptyList()
+        }
+    }
+
+    /** The Home Assistant being signed in to (Settings › Smart Home › Sign In), or null to type it on the phone. */
+    var smartHomeTarget by mutableStateOf<com.prismtv.launcher.home.HaServer?>(null)
+        private set
+
+    private fun smartHomeSignIn(server: com.prismtv.launcher.home.HaServer?) {
+        smartHomeTarget = server
+        if (settingsStack.lastOrNull() != SettingsPage.SmartHomeSignIn) pushPage(SettingsPage.SmartHomeSignIn)
+    }
+
+    private fun smartHomeSelect(id: String) {
+        val sh = com.prismtv.launcher.home.SmartHome
+        val ha = com.prismtv.launcher.home.HaAuth
+        when {
+            id.startsWith("sh:found:") -> sh.discovered.getOrNull(id.removePrefix("sh:found:").toIntOrNull() ?: -1)?.let { smartHomeSignIn(it) }
+            id == "sh:other" -> smartHomeSignIn(null)
+            id == "sh:type" || id == "sh:server" -> openKeyboard("Home Assistant Address", smartHomeTarget?.base ?: "http://", "homeassistant.local:8123", plain = true) { typed ->
+                val base = ha.normalise(typed)
+                if (base == null) {
+                    showBanner("Smart Home", "That doesn't look like an address. Try something like 192.168.1.20:8123.", Icons.Rounded.Info, Cue.Error)
+                    return@openKeyboard
+                }
+                viewModelScope.launch {
+                    val ok = withContext(Dispatchers.IO) { ha.probe(base) }
+                    if (!ok) showBanner("Smart Home", "Prism TV can't reach Home Assistant at ${ha.shortAddress(base)}.", Icons.Rounded.Info, Cue.Error)
+                    else smartHomeSignIn(com.prismtv.launcher.home.HaServer(sh.name.ifEmpty { "Home Assistant" }, base))
+                }
+            }
+            id == "sh:qr" -> if (sh.pairing == null) SystemActions.open(ctx, Settings.ACTION_SETTINGS)
+            id == "sh:status" -> when (sh.status) {
+                com.prismtv.launcher.home.SmartHome.Status.SignInAgain -> smartHomeSignIn(com.prismtv.launcher.home.HaServer(sh.name, sh.base))
+                com.prismtv.launcher.home.SmartHome.Status.Offline -> sh.problem?.let { showBanner(sh.name.ifEmpty { "Home Assistant" }, it, Icons.Rounded.Info) }
+                else -> Unit
+            }
+            id == "sh:show" -> sh.showInControlCentre(!sh.show)
+            id == "sh:tiles" -> {
+                sh.refreshCatalogue()
+                pushPage(SettingsPage.SmartHomeTiles)
+            }
+            id == "sh:cameras" -> {
+                sh.refreshCatalogue()
+                pushPage(SettingsPage.SmartHomeCameras)
+            }
+            id.startsWith("sh:t:") -> if (!sh.toggleTile(id.removePrefix("sh:t:"))) {
+                showBanner("Smart Home", "Control Centre has room for ${com.prismtv.launcher.home.HaDefaults.MaxTiles} accessories. Turn one off to add another.", Icons.Rounded.Info, Cue.Error)
+            }
+            id.startsWith("sh:c:") -> if (!sh.toggleCamera(id.removePrefix("sh:c:"))) {
+                showBanner("Smart Home", "Control Centre has room for ${com.prismtv.launcher.home.HaDefaults.MaxCameras} cameras. Turn one off to add another.", Icons.Rounded.Info, Cue.Error)
+            }
+            id == "sh:signout" -> confirm(
+                "Sign Out of Home Assistant?",
+                "Control Centre stops showing your lights and cameras, and this TV's sign-in is removed from Home Assistant.",
+                "Sign Out",
+            ) {
+                sh.signOut()
+                settingsFocus[SettingsPage.SmartHome] = 0
+            }
+        }
     }
 
     /** Without Pro: says what's Pro, and opens Settings › Prism Pro. */
@@ -1733,8 +1888,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             movingId != null -> movingId = null
             overlay == Overlay.Settings && settingsStack.size > 1 -> settingsStack = settingsStack.dropLast(1)
             overlay == Overlay.Switcher -> closeSwitcherToHome()
+            // Back ends changing a light's brightness first.
+            overlay == Overlay.ControlCentre && com.prismtv.launcher.home.SmartHome.adjusting != null -> com.prismtv.launcher.home.SmartHome.stopAdjusting()
             // Back slides a notification back first (its Clear button was showing).
-            overlay == Overlay.ControlCentre && ccFocus >= CC.NotificationClear -> ccFocus -= CC.NotificationClear - CC.Notification
+            overlay == Overlay.ControlCentre && CC.noteIndex(ccFocus) != null && ccFocus >= CC.NotificationClear -> ccFocus -= CC.NotificationClear - CC.Notification
             overlay != Overlay.None -> closeOverlay()
             zone == Zone.Widget && !widgetFocusAbove && belowRows.isNotEmpty() && widgetIndex > aboveRows.size -> {
                 widgetIndex = aboveRows.size
@@ -1777,6 +1934,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onResume() {
         countScreenTime()
+        com.prismtv.launcher.home.SmartHome.resumed(true)
         isResumed = true
         homeVisible = true
         noteInteraction()
@@ -2216,6 +2374,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             cue(Cue.Toggle)
             return true
         }
+        if (com.prismtv.launcher.home.SmartHomeLayout.isHome(ccFocus)) return ccHomeKey(k)
         if (ccFocus in CC.NowPrev..CC.NowNext) {
             if (!playing) {
                 ccFocus = CC.Memory
@@ -2224,7 +2383,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             when (k) {
                 NavKey.Up -> ccFocus = when (ccFocus) { CC.NowPrev -> CC.Picture; CC.NowNext -> CC.Screensaver; else -> CC.Memory }
                 NavKey.Down -> if (shown > 0) ccFocus = CC.Notification
-                NavKey.Left -> if (ccFocus > CC.NowPrev) ccFocus--
+                NavKey.Left -> if (ccFocus > CC.NowPrev) ccFocus-- else enterHome(NowPlayingY)
                 NavKey.Right -> if (ccFocus < CC.NowNext) ccFocus++
                 NavKey.Select -> {
                     when (ccFocus) {
@@ -2308,6 +2467,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             NavKey.Menu -> { closeOverlay(); -1 }
             NavKey.LongSelect, NavKey.PlayPause -> -1
         }
+        // Left of the controls: Smart Home's column.
+        if (next == -1 && k == NavKey.Left) clusterY[ccFocus]?.let { y -> enterHome(y); return true }
         // Below the circles: Now Playing's buttons when something's playing, then the notifications.
         if (next == CC.Notification && playing) {
             ccFocus = when (ccFocus) { CC.Picture -> CC.NowPrev; CC.Screensaver -> CC.NowNext; else -> CC.NowPlay }
@@ -2316,6 +2477,97 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (next == CC.Notification && shown == 0) return true
         if (next >= 0) ccFocus = next
         return true
+    }
+
+    // ---------------------------------------------------------------- Smart Home in Control Centre
+
+    /** Smart Home's column shows in Control Centre: Pro, signed in, and Show in Control Centre on. */
+    val homeInControlCentre: Boolean
+        get() = proActive && com.prismtv.launcher.home.SmartHome.signedIn && com.prismtv.launcher.home.SmartHome.show
+
+    /** Where Control Centre's own controls are (dp, as HomeLayout), for moving across to the Home column. */
+    private val clusterY = mapOf(CC.Power to 99f, CC.Profile to 60f, CC.Sleep to 186f, CC.Picture to 243f)
+    private val NowPlayingY = 340f
+
+    private fun enterHome(y: Float) {
+        if (!homeInControlCentre) return
+        com.prismtv.launcher.home.SmartHomeLayout.entry(com.prismtv.launcher.ui.controlcentre.homeSlots(), y)?.let { ccFocus = it.focus }
+    }
+
+    private fun ccHomeKey(k: NavKey): Boolean {
+        val sh = com.prismtv.launcher.home.SmartHome
+        val layout = com.prismtv.launcher.home.SmartHomeLayout
+        val slots = com.prismtv.launcher.ui.controlcentre.homeSlots()
+        val cur = slots.firstOrNull { it.focus == ccFocus }
+        if (!homeInControlCentre || cur == null) {
+            ccFocus = CC.Power
+            return true
+        }
+        // Changing a light's brightness: the arrows step it, anything else ends it.
+        if (sh.adjusting != null) {
+            when (k) {
+                NavKey.Up, NavKey.Right -> { sh.adjust(+10); cue(Cue.FocusSmall) }
+                NavKey.Down, NavKey.Left -> { sh.adjust(-10); cue(Cue.FocusSmall) }
+                NavKey.Menu -> { sh.stopAdjusting(); closeOverlay() }
+                else -> { sh.stopAdjusting(); cue(Cue.Toggle) }
+            }
+            return true
+        }
+        val dir = when (k) {
+            NavKey.Up -> SmartHomeLayout.Dir.Up
+            NavKey.Down -> SmartHomeLayout.Dir.Down
+            NavKey.Left -> SmartHomeLayout.Dir.Left
+            NavKey.Right -> SmartHomeLayout.Dir.Right
+            else -> null
+        }
+        if (dir != null) {
+            val next = layout.move(slots, cur, dir)
+            when {
+                next != null -> ccFocus = next.focus
+                // Right from the column's right-hand side: back to the control level with it.
+                dir == SmartHomeLayout.Dir.Right -> ccFocus = when {
+                    cur.cy < 154f -> CC.Power
+                    cur.cy < 215f -> CC.Sleep
+                    cur.cy < 300f || (nowPlaying == null && ccNotificationsShown == 0) -> CC.Picture
+                    nowPlaying != null -> CC.NowPrev
+                    else -> CC.Notification
+                }
+            }
+            return true
+        }
+        when (k) {
+            NavKey.Select -> when {
+                cur.isTile -> sh.tiles.getOrNull(cur.index)?.let { id ->
+                    sh.press(id)
+                    cue(Cue.Toggle)
+                }
+                cur.isCamera -> openCamera(cur.index)
+                else -> {
+                    closeOverlay()
+                    unlockSettings {
+                        showSettings()
+                        pushPage(SettingsPage.SmartHome)
+                    }
+                }
+            }
+            // Hold OK on a light that dims: its brightness, with the arrows.
+            NavKey.LongSelect -> if (cur.isTile) sh.tiles.getOrNull(cur.index)?.let { id -> if (sh.startAdjusting(id)) cue(Cue.Open) }
+            NavKey.Menu -> closeOverlay()
+            else -> Unit
+        }
+        return true
+    }
+
+    /** A camera full screen (Left and Right go through the others). */
+    private fun openCamera(index: Int) {
+        val ids = com.prismtv.launcher.home.SmartHome.cameras
+        if (ids.isEmpty()) return
+        SystemActions.start(
+            ctx,
+            Intent(ctx, com.prismtv.launcher.home.CameraActivity::class.java)
+                .putExtra(com.prismtv.launcher.home.CameraActivity.EXTRA_IDS, ids.toTypedArray())
+                .putExtra(com.prismtv.launcher.home.CameraActivity.EXTRA_INDEX, index.coerceIn(0, ids.size - 1)),
+        )
     }
 
     /** After notifications come or go: focus stays on a row that still exists (or leaves the list). */
@@ -2547,6 +2799,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun onPause() {
+        com.prismtv.launcher.home.SmartHome.resumed(false)
         isResumed = false
         homeVisible = false
         screenTimeMark = SystemClock.elapsedRealtime()
@@ -3234,6 +3487,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingSearchResult("Restart Launcher", "Settings", SettingsPage.Root, "restart"),
             SettingSearchResult("Notifications", "Privacy & Access", SettingsPage.Access, "notif"),
             SettingSearchResult("Dictation", "Keyboard", SettingsPage.Keyboard),
+            SettingSearchResult("Smart Home", "Settings", SettingsPage.Root, "smartHome"),
+            SettingSearchResult("Home Assistant", "Smart Home", SettingsPage.Root, "smartHome"),
         )
         pages + rows.filter { !BuildConfig.PLAY || it.rowId != "snapshots" }
     }
@@ -4539,6 +4794,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("home", "Home Screen", "GENERAL", chevron = true),
             SettingsRow("screensaver", "Screensaver", "GENERAL", prefs.aerialSource.label, chevron = true),
             SettingsRow("keyboard", "Keyboard", "GENERAL", keyboardStatus(), chevron = true),
+            SettingsRow("smartHome", "Smart Home", "GENERAL", smartHomeLabel(), chevron = true),
             SettingsRow("sounds", "Navigation Sounds", "GENERAL", onOff(prefs.sounds)),
             SettingsRow("apps", "Apps", "APPS", if (prefs.hiddenApps.isEmpty()) null else "${prefs.hiddenApps.size} Hidden", chevron = true),
             SettingsRow("startupApp", "Open at Startup", "APPS", startupAppLabel(), chevron = true),
@@ -4778,6 +5034,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.ScreensaverPictures -> screensaverPictureRows()
         SettingsPage.Acknowledgements -> if (BuildConfig.PLAY) AcknowledgementRows.filter { it.id != "ack:shizuku" && it.id != "ack:apple" } else AcknowledgementRows
         SettingsPage.Pro -> proRows()
+        SettingsPage.SmartHome, SettingsPage.SmartHomeSignIn, SettingsPage.SmartHomeTiles, SettingsPage.SmartHomeCameras -> smartHomeRows(page)
         SettingsPage.About -> listOf(
             SettingsRow("i:name", "Name", "PRISM TV", "Prism TV Launcher"),
             SettingsRow("i:ver", "Version", "PRISM TV", BuildConfig.VERSION_NAME),
@@ -4849,6 +5106,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 if (BuildConfig.PLAY) com.prismtv.launcher.data.ProStore.refresh()
             }
             r.id == "pro:invite" -> enterInviteCode()
+            r.id == "smartHome" -> pushPage(SettingsPage.SmartHome)
+            r.id.startsWith("sh:") -> smartHomeSelect(r.id)
             r.id == "pro:buy" -> purchaseTick++
             r.id == "pro:restore" -> {
                 com.prismtv.launcher.data.ProStore.refresh()
@@ -6029,6 +6288,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         updatePrefs(p)
         b.getString("clock")?.let { clockOverride = it }
         PrismNotificationListener.demo(if (b.getInt("notify", 0) > 0) demoNotifications(b.getInt("notify", 0)) else emptyList())
+        // Smart Home against a Home Assistant (CI: tools/ha-standin through adb reverse): "off" signs out.
+        b.getString("ha")?.let { ha ->
+            if (ha == "off") com.prismtv.launcher.home.SmartHome.signOut()
+            else com.prismtv.launcher.home.SmartHome.debugSignIn(ha, b.getString("haToken").orEmpty())
+        }
         keyboard = null
         searchOpen = false
         searchFocus = -1
@@ -6070,7 +6334,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 movingId = items.getOrNull(r * prefs.columns + c)?.id
             }
             "sidebar" -> { row = r; col = 0; openSidebar(); if (b.containsKey("focus")) sidebarFocus = b.getInt("focus", 1) }
-            "controlcentre" -> { row = r; col = c; openControlCentre(); ccFocus = b.getInt("focus", CC.Power) }
+            "controlcentre" -> {
+                row = r; col = c; openControlCentre(); ccFocus = b.getInt("focus", CC.Power)
+                // A Smart Home camera full screen, as OK on its card opens it.
+                if (b.containsKey("camera")) openCamera(b.getInt("camera", 0))
+            }
             "profiles" -> {
                 showProfilePicker()
                 if (b.containsKey("focus")) pickerFocus = b.getInt("focus", 0).coerceIn(0, profileList.size - 1)
@@ -6201,6 +6469,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     // coroutines that read state declared throughout the ViewModel.
     init {
         artRepo.lite = prefs.liteMode
+        com.prismtv.launcher.home.SmartHome.init(ctx)
+        com.prismtv.launcher.home.SmartHome.onBanner = { title, message -> showBanner(title, message, Icons.Rounded.Info, Cue.Error) }
+        com.prismtv.launcher.home.SmartHome.onSignedIn = {
+            if (overlay == Overlay.Settings && settingsStack.lastOrNull() == SettingsPage.SmartHomeSignIn) {
+                settingsStack = settingsStack.dropLast(1)
+                settingsFocus[SettingsPage.SmartHome] = 0
+            }
+        }
         refreshApps()
         viewModelScope.launch {
             snapshotFlow { currentHeroItem?.art }
