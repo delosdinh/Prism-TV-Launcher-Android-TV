@@ -648,7 +648,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun goTour(step: com.prismtv.launcher.data.SetupTour.Step) {
-        if (step == com.prismtv.launcher.data.SetupTour.Step.Restore) loadBackups()
+        if (step == com.prismtv.launcher.data.SetupTour.Step.Restore) viewModelScope.launch {
+            backups = withContext(Dispatchers.IO) { com.prismtv.launcher.data.Backup.list(ctx) }
+            // The list arrives just after the page: the newest backup (or Choose a File…) gets the focus.
+            if (tour == com.prismtv.launcher.data.SetupTour.Step.Restore) tourFocus = tourDefaultFocus(step)
+        }
         statusCache = null
         tour = step
         tourDoneSeen = tourStepDone(step)
@@ -705,6 +709,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             tourStepDone(step) -> rows.indexOfFirst { it.id == TourNext }
             step == com.prismtv.launcher.data.SetupTour.Step.Look -> rows.indexOfFirst { it.id.startsWith("ap:") && it.checked }
             step == com.prismtv.launcher.data.SetupTour.Step.Pro -> rows.indexOfFirst { it.id == "pro:invite" }
+            // With no backups yet, the line saying so isn't something to press: Choose a File… is.
+            step == com.prismtv.launcher.data.SetupTour.Step.Restore -> rows.indexOfFirst { it.id != "bk:none" }
             else -> 0
         }
         return want.coerceAtLeast(0)
@@ -726,10 +732,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             NavKey.Up -> tourFocus = (tourFocus - 1).coerceAtLeast(0)
             NavKey.Down -> tourFocus = (tourFocus + 1).coerceAtMost((rows.size - 1).coerceAtLeast(0))
             NavKey.Select -> rows.getOrNull(tourFocus)?.let { tourSelect(it) }
-            NavKey.Menu -> {
-                tourBack()
-                cue(Cue.Back)
-            }
+            // Back to the step before (one less deep, so it plays Back); on Welcome there's nothing before.
+            NavKey.Menu -> tourBack()
             NavKey.Left, NavKey.Right, NavKey.LongSelect, NavKey.PlayPause -> Unit
         }
         return true
