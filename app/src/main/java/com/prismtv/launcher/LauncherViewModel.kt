@@ -3731,6 +3731,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         return st.space(ctx)?.let { "${st.size(ctx, it.free)} Free" }.also { storageRootCache = t to it }
     }
 
+    /** Root Access is allowed (Settings › Apps › Closing Apps), for `dumpsys … storage clear`. */
+    fun rootAllowed(): Boolean = prefs.rootClose
+
     /** The art on the left of an app's Storage page. */
     fun storageArt(): LauncherApp? = appsByPackage[storagePkg]
 

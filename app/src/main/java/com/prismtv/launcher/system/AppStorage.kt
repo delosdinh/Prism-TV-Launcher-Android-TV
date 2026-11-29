@@ -233,6 +233,48 @@ object AppStorage {
         return last
     }
 
+    /**
+     * `dumpsys activity com.prismtv.launcher/.MainActivity storage [clear <package>]`: what Settings › Storage
+     * measures on this TV, how long it takes, and (with clear) one app's cache cleared the way Clear Cache does.
+     */
+    fun report(ctx: Context, clear: String?, rootAllowed: Boolean): List<String> {
+        val out = ArrayList<String>()
+        val usage = runCatching {
+            val aom = ctx.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+            @Suppress("DEPRECATION")
+            aom.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName) == android.app.AppOpsManager.MODE_ALLOWED
+        }.getOrDefault(false)
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        val listed = apps(ctx)
+        val t1 = android.os.SystemClock.elapsedRealtime()
+        val measured = listed.map { measure(ctx, it) }
+        val t2 = android.os.SystemClock.elapsedRealtime()
+        val mb = { b: Long -> if (b < 0) "?" else "%.1f MB".format(b / 1_048_576.0) }
+        out += "usage access $usage, shell ${ShellRunner.available(ctx, rootAllowed)} (Shizuku ${ShizukuShell.ready()}, root ${rootAllowed && RootShell.present()}, USB debugging ${LocalAdb.enabled(ctx)})"
+        space(ctx)?.let { out += "free ${mb(it.free)} of ${mb(it.total)}" }
+        out += "listed ${listed.size} apps in ${t1 - t0} ms, measured in ${t2 - t1} ms (${measured.count { it.full }} with data and cache)"
+        out += "apps total ${mb(measured.sumOf { it.total.coerceAtLeast(0) })}, caches ${mb(measured.sumOf { it.cacheBytes.coerceAtLeast(0) })}"
+        for (e in sorted(measured, Sort.Size).take(15)) {
+            out += "${e.pkg} \"${e.label}\": total ${mb(e.total)} (app ${mb(e.appBytes)}, data ${mb(e.dataBytes)}, cache ${mb(e.cacheBytes)}), " +
+                "last opened ${ago(e.lastUsed) ?: "no record"}${if (e.system) if (e.updatedSystem) ", built in, updated" else ", built in" else ""}"
+        }
+        out += "longest unopened: " + sorted(measured, Sort.LastUsed).take(5).joinToString { "${it.label} (${ago(it.lastUsed) ?: "no record"})" }
+        if (clear != null) {
+            val e = measured.firstOrNull { it.pkg == clear }
+            if (e == null) {
+                out += "clear: $clear isn't listed"
+            } else {
+                val c0 = android.os.SystemClock.elapsedRealtime()
+                val r = clearCaches(ctx, listOf(clear), rootAllowed)
+                val c1 = android.os.SystemClock.elapsedRealtime()
+                val after = measure(ctx, e)
+                out += "clear $clear: cleared ${r.cleared.isNotEmpty()}, failed ${r.failed}, finished ${r.finished}, error ${r.error}, " +
+                    "${c1 - c0} ms; cache ${mb(e.cacheBytes)} -> ${mb(after.cacheBytes)}, data ${mb(e.dataBytes)} -> ${mb(after.dataBytes)}"
+            }
+        }
+        return out
+    }
+
     // ------------------------------------------------------------------ labels
 
     private const val Day = 24L * 3600 * 1000
