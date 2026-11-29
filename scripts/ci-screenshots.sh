@@ -268,6 +268,13 @@ shot 44l-keyboard-abc-123-balanced "${B[@]}" --es appearance balanced --es glass
 shot 44m-keyboard-qwerty-clear-key "${B[@]}" "${DARK[@]}" --es screen keyboard --es text "'Hello world'" --ei keyRow 3 --ei keyCol 4
 shot 44n-search-abc-side           "${B[@]}" "${DARK[@]}" --es kbLayout abc --es screen search --es text Pri --ei keyRow 1 --ei keyCol 5
 shot 44o-search-abc-side-result    "${B[@]}" --es appearance balanced --es glass liquid --es kbLayout abc --es screen search --es text Pri --ei keyRow 1 --ei keyCol 5 --ei focus 0
+# Keyboard languages: Spanish QWERTY with ñ and the globe (también put back), German QWERTZ (Haus gets its
+# capital), French AZERTY with next words, the ABC grid's globe, and Settings › Keyboard › Languages.
+shot 44p-keyboard-spanish          "${B[@]}" "${DARK[@]}" --es kbLangs es,en --es kbLang es --es screen keyboard --es text "'Que tambien'" --ei keyRow -1 --ei keyCol 1
+shot 44q-keyboard-german-light     "${B[@]}" --es appearance light --es glass liquid --es kbLangs de,en --es kbLang de --es screen keyboard --es text "'Das haus'" --ei keyRow 3 --ei keyCol 1
+shot 44r-keyboard-french-balanced  "${B[@]}" --es appearance balanced --es glass liquid --es kbLangs fr,en --es kbLang fr --es screen keyboard --es text "'Je suis '" --ei keyRow 1 --ei keyCol 9
+shot 44s-keyboard-abc-globe        "${B[@]}" "${DARK[@]}" --es kbLayout abc --es kbLangs pt,en --es kbLang pt --es screen keyboard --es text nao --ei keyRow 5 --ei keyCol 3
+shot 44t-settings-keyboard-langs   "${B[@]}" "${DARK[@]}" --es kbLangs es,en --es screen settings --es page KeyboardLanguages --ei focus 1
 # Driven: hold e, Right to é, Select — "café", and no auto-correction back to "cafe".
 start "${B[@]}" "${DARK[@]}" --es screen keyboard --es text caf --ei keyRow 0 --ei keyCol 2; sleep 3
 adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 1.2

@@ -52,6 +52,7 @@ import com.prismtv.launcher.data.StartAfterChoices
 import com.prismtv.launcher.data.DeepLinks
 import com.prismtv.launcher.data.KeyboardColour
 import com.prismtv.launcher.data.KeyboardLayoutStyle
+import com.prismtv.launcher.ui.keyboard.KeyboardLanguage
 import com.prismtv.launcher.data.TextScales
 import com.prismtv.launcher.data.TopShelfStyle
 import com.prismtv.launcher.data.UriArt
@@ -157,7 +158,7 @@ enum class SettingsPage(val title: String) {
     Root("Settings"), Appearance("Appearance"), HomeScreen("Home Screen"), Screensaver("Screensaver"),
     Apps("Apps"), SoftwareUpdate("Software Update"), About("About"), Acknowledgements("Acknowledgements"),
     TextSize("Text Size"), Wallpaper("Wallpaper"), Widgets("Widgets"),
-    Keyboard("Keyboard"), WidgetApps("Widget"), WidgetOrder("Arrange Widgets"), Profile("Profile"),
+    Keyboard("Keyboard"), KeyboardLanguages("Languages"), WidgetApps("Widget"), WidgetOrder("Arrange Widgets"), Profile("Profile"),
     Startup("Open at Startup"), Inputs("Inputs"), Backup("Backup & Restore"), IconPack("Icon Pack"),
     Banner("Banner"), Profiles("Profiles"), Restrictions("Restrictions"), ScreensaverPictures("Screensaver Pictures"),
     Access("Privacy & Access"), Closing("Closing Apps"), Shizuku("Shizuku"), HomeApp("Home App"),
@@ -173,6 +174,7 @@ private val AcknowledgementRows = listOf(
     SettingsRow("ack:inter", "Inter", "TYPEFACE", "SIL Open Font License 1.1"),
     SettingsRow("ack:wordfreq", "Word List", "KEYBOARD", "CC BY-SA 4.0"),
     SettingsRow("ack:ngram", "Next-Word Predictions", "KEYBOARD", "CC BY 3.0"),
+    SettingsRow("ack:kbsentences", "Keyboard Phrases and Capitals", "KEYBOARD", "CC0, CC BY-SA 4.0"),
     SettingsRow("ack:sounds", "Prism TV Originals", "NAVIGATION SOUNDS", "GPL 2.0 or Later"),
     SettingsRow("ack:androidx", "Android Jetpack and Compose", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:media3", "Media3", "SOFTWARE", "Apache 2.0"),
@@ -192,7 +194,7 @@ private val ProFeatures = listOf(
     "Profiles, Restrictions and Screen Time",
     "Banners Over Apps",
     "More Remote Buttons and Hold Actions",
-    "Keyboard Colours, Predictions and Dictation",
+    "Keyboard Colours, Predictions, Dictation and Languages",
     "Screensaver Shuffle, 4K and Dolby Vision",
 )
 
@@ -466,6 +468,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         id == "iconPack" -> true
         id == "kbColour" || id == "kbField" -> true
         id == "kb:predictive" -> !p.predictive
+        // English is free; the other keyboard languages are Pro.
+        id.startsWith("kbl:") -> id != "kbl:en"
         id == "bannersOver" -> !p.bannersOverApps
         id == "pr:add" -> true
         // Limits already set can still be seen and removed.
@@ -1460,6 +1464,27 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     // ================================================================= keyboard
 
+    /** Settings › Keyboard › Languages as they are now (only English without Pro). */
+    private fun chosenKeyboardLanguages(): List<KeyboardLanguage> =
+        com.prismtv.launcher.ui.keyboard.Predictors.chosen(ctx, prefs.keyboardLanguages, pro = proActive)
+
+    private fun keyboardLanguagesLabel(): String = chosenKeyboardLanguages().let { l ->
+        if (l.size <= 2) l.joinToString(", ") { it.label } else "${l.size} Languages"
+    }
+
+    /** Turns a keyboard language on (after the others, in the globe key's order) or off; one always stays. */
+    private fun toggleKeyboardLanguage(l: KeyboardLanguage) {
+        val now = chosenKeyboardLanguages()
+        val next = if (l in now) now - l else now + l
+        if (next.isEmpty()) {
+            showBanner("Keyboard Languages", "Prism Keyboard needs at least one language.", Icons.Rounded.Info)
+            cue(Cue.Error)
+            return
+        }
+        updatePrefs(prefs.copy(keyboardLanguages = KeyboardLanguage.encode(next)))
+        com.prismtv.launcher.ui.keyboard.WordPredictor.keepOnly(next)
+    }
+
     /** [plain]: a code, not words (no predictions, corrections, capitals or dictation). */
     fun openKeyboard(title: String, initial: String, placeholder: String = "", plain: Boolean = false, onDone: (String) -> Unit) {
         keyboardEditor.text = initial
@@ -1471,6 +1496,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         kb.micOn = !plain
         kb.actionLabel = "done"
         com.prismtv.launcher.ui.keyboard.KeyboardLayout.alphabetical = prefs.keyboardLayout == KeyboardLayoutStyle.Abc
+        kb.useLanguages(chosenKeyboardLanguages())
         kb.reset()
         if (dictation == null) dictation = com.prismtv.launcher.ime.Dictation(ctx, kb)
         keyboard = KeyboardRequest(title, initial, placeholder, onDone)
@@ -3234,6 +3260,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingSearchResult("Restart Launcher", "Settings", SettingsPage.Root, "restart"),
             SettingSearchResult("Notifications", "Privacy & Access", SettingsPage.Access, "notif"),
             SettingSearchResult("Dictation", "Keyboard", SettingsPage.Keyboard),
+            SettingSearchResult("Keyboard Languages", "Keyboard", SettingsPage.KeyboardLanguages),
         )
         pages + rows.filter { !BuildConfig.PLAY || it.rowId != "snapshots" }
     }
@@ -4602,10 +4629,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("kbLayout", "Keyboard Layout", "APPEARANCE", prefs.keyboardLayout.label),
             SettingsRow("kbColour", "Keyboard Colour", "APPEARANCE", keyboardColourLabel()),
             SettingsRow("kbField", "Text Field Colour", "APPEARANCE", fieldColourLabel()),
+            SettingsRow("kbLangs", "Languages", "TYPING", keyboardLanguagesLabel(), chevron = true),
             SettingsRow("kb:autocorrect", "Auto-Correction", "TYPING", onOff(prefs.autoCorrect)),
             SettingsRow("kb:predictive", "Predictive", "TYPING", onOff(prefs.predictive)),
             SettingsRow("kb:mic", "Dictation Microphone", "DICTATION", if (hasMicAccess()) "Allowed" else "Not Allowed", chevron = !hasMicAccess()),
         ) }
+        SettingsPage.KeyboardLanguages -> chosenKeyboardLanguages().let { on ->
+            // Without Pro, the others say Pro on the right (settingsRows) instead of a switch.
+            KeyboardLanguage.entries.map { l ->
+                SettingsRow("kbl:${l.tag}", l.label, "LANGUAGES", toggle = if (proActive || l == KeyboardLanguage.English) l in on else null)
+            }
+        }
         // Each group together: focus, the Top Shelf, widgets, the time pill, then the layout.
         SettingsPage.HomeScreen -> FocusEffect.entries.map {
             SettingsRow("fx:${it.name}", it.label, "FOCUS EFFECT", selectable = true, checked = prefs.focusEffect == it)
@@ -4860,6 +4894,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 settingsFocus[SettingsPage.Appearance] = AppearanceSetting.entries.size + if (prefs.material == GlassMaterial.Frosted) 1 else 0
             }
             r.id == "keyboard" -> pushPage(SettingsPage.Keyboard)
+            r.id == "kbLangs" -> pushPage(SettingsPage.KeyboardLanguages)
+            r.id.startsWith("kbl:") -> KeyboardLanguage.of(r.id.removePrefix("kbl:"))?.let { toggleKeyboardLanguage(it) }
             r.id == "profile" -> pushPage(SettingsPage.Profiles)
             r.id.startsWith("pr:switch:") -> profileList.firstOrNull { it.id == r.id.removePrefix("pr:switch:") }?.let { chooseProfile(it) }
             r.id == "pr:add" -> addProfile()
@@ -5914,6 +5950,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun applyDebug(b: Bundle) {
         debugDriven = true
+        ctx.getSharedPreferences("prism_keyboard", Context.MODE_PRIVATE).edit().putString("language", b.getString("kbLang") ?: "en").apply()
         sharpCopies = b.getBoolean("sharpCopies", true)
         com.prismtv.launcher.aerial.AerialBuffer.reclaim = b.getBoolean("reclaim", true)
         isolateScene = b.getBoolean("isolateScene", true)
@@ -5946,6 +5983,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             textSize = b.getInt("textSize", com.prismtv.launcher.data.DefaultTextSize).coerceIn(0, TextScales.size - 1),
             keyboardColour = KeyboardColour.entries.firstOrNull { it.name.equals(b.getString("keyboardColour"), true) } ?: KeyboardColour.Automatic,
             keyboardLayout = if (b.getString("kbLayout").equals("abc", true)) KeyboardLayoutStyle.Abc else KeyboardLayoutStyle.Qwerty,
+            // Keyboard languages ("es,en"), and kbLang the one typing (the globe key's).
+            keyboardLanguages = b.getString("kbLangs").orEmpty(),
+            // On, as it starts out (a first launch before the invite code is in turns it off, as without Pro).
+            predictive = b.getBoolean("predictive", true),
             keyboardFieldColour = KeyboardColour.entries.firstOrNull { it.name.equals(b.getString("fieldColour"), true) } ?: KeyboardColour.Automatic,
             widgets = when (b.getString("widgets")) {
                 "above" -> mapOf("all:continue" to WidgetPlace.Above)

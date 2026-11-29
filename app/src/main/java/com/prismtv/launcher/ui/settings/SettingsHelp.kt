@@ -154,6 +154,12 @@ private val Exact: Map<String, String> = mapOf(
     "kbLayout" to "QWERTY, or ABC: A to Z six across like Apple TV, with abc / 123 switches on top and space, delete and clear below.",
     "kbField" to "The colour of the text box above Prism's own keyboard. Other apps draw their own.",
     "kb:autocorrect" to "Fixes common typos as you type.",
+    "kbLangs" to "The languages Prism Keyboard types in, each with its own words, predictions and letters. With more than one, the globe key switches between them.",
+    "kbl:en" to "QWERTY.",
+    "kbl:es" to "QWERTY with ñ. Words typed without their accents get them (tambien → también).",
+    "kbl:fr" to "AZERTY. Words typed without their accents get them (ecole → école), and c'est, j'ai without the apostrophe too.",
+    "kbl:de" to "QWERTZ with ü, ö and ä. Nouns get their capital (haus → Haus), and strasse becomes Straße.",
+    "kbl:pt" to "QWERTY with ç, Brazilian spelling. Words typed without their accents get them (nao → não).",
     "kb:predictive" to "Suggests words above the keyboard as you type, and the likely next word after a space (learning the phrases you use, on this TV only).",
     "kb:mic" to "Lets the keyboard's microphone key use the remote's microphone for dictation.",
 
@@ -224,7 +230,8 @@ private val Exact: Map<String, String> = mapOf(
     // Acknowledgements
     "ack:inter" to "Typeface by Rasmus Andersson (rsms.me/inter). Licence: SIL Open Font License 1.1 (openfontlicense.org).",
     "ack:wordfreq" to "Word frequencies from wordfreq by Robyn Speer (github.com/rspeer/wordfreq), CC BY-SA 4.0. Prism TV's word list, adapted from it, is shared under the same licence.",
-    "ack:ngram" to "From the Google Books Ngram Corpus, as published by orgtre/google-books-ngram-frequency on GitHub. Licence: CC BY 3.0.",
+    "ack:ngram" to "From the Google Books Ngram Corpus, as published by orgtre/google-books-ngram-frequency on GitHub; German capitals from the corpus itself. Licence: CC BY 3.0.",
+    "ack:kbsentences" to "Spanish, French, German and Portuguese phrases and capitals from Mozilla Common Voice sentences (CC0) and Universal Dependencies treebanks: Portuguese GSD and Bosque, German GSD (CC BY-SA 4.0) and Portuguese Porttinari (CC BY 4.0).",
     "ack:sounds" to "Prism TV's navigation sounds, from the Prism TV Originals 1.6.2 pack. Licence: GPL 2.0 or later; their generator is in the project's tools/ui-sounds folder.",
     "ack:androidx" to "Google's Android Jetpack libraries, including Jetpack Compose. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:media3" to "Google's Media3 (ExoPlayer) plays the aerials. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",

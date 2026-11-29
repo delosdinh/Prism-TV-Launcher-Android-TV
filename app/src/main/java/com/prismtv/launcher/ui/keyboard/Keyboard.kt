@@ -30,6 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.EmojiEmotions
 import androidx.compose.material.icons.rounded.KeyboardCapslock
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
@@ -472,7 +473,16 @@ private fun KeyCap(
             KeyKind.Delete -> PIcon(Icons.AutoMirrored.Rounded.Backspace, ink, 21.dp)
             KeyKind.Clear -> PText("clear", if (bare) 13.sp else 15.sp, FontWeight.Medium, ink, shadow = c.clear && !focused)
             KeyKind.Layer -> PText(key.label, 16.sp, FontWeight.Medium, ink)
-            KeyKind.Space -> PText("space", 15.sp, FontWeight.Medium, ink.copy(alpha = 0.75f), shadow = c.clear && !focused)
+            // With more than one language the space bar names the one you're typing in, as on iOS (the
+            // ABC grid's is too narrow: its globe shows the language instead).
+            KeyKind.Space -> PText(
+                if (KeyboardLayout.globe && key.units >= 2f) KeyboardLayout.language.label else "space",
+                if (key.units < 2f) 13.sp else 15.sp, FontWeight.Medium, ink.copy(alpha = 0.75f), shadow = c.clear && !focused,
+            )
+            KeyKind.Globe -> if (key.units >= 1.5f) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                PIcon(Icons.Rounded.Language, ink, 17.dp)
+                PText(KeyboardLayout.language.short, 10.sp, FontWeight.SemiBold, ink, shadow = c.clear && !focused)
+            } else PIcon(Icons.Rounded.Language, ink, 21.dp)
             KeyKind.Emoji -> PIcon(Icons.Rounded.EmojiEmotions, ink, 22.dp)
             KeyKind.Mic -> PIcon(Icons.Rounded.Mic, ink, 22.dp)
             KeyKind.EmojiCategory -> Unit

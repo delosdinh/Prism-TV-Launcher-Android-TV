@@ -73,6 +73,7 @@ class Dictation(private val context: Context, private val kb: KeyboardController
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            .withKeyboardLanguage()
         kb.listening = true
         kb.partial = ""
         runCatching { r.startListening(intent) }.onFailure { kb.listening = false; release(); openVoiceScreen() }
@@ -128,6 +129,7 @@ class VoiceInputActivity : Activity() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to type")
+            .withKeyboardLanguage()
         if (runCatching { startActivityForResult(intent, REQ) }.isFailure) finish()
     }
 
@@ -175,4 +177,15 @@ object PrismIme {
         ctx.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     }.getOrDefault(false)
+}
+
+/**
+ * Listens in the language the keyboard is typing (Español after the globe key), unless that's the TV's own
+ * language, which the recogniser already uses with its region (en-GB stays en-GB).
+ */
+internal fun Intent.withKeyboardLanguage(): Intent {
+    val lang = com.prismtv.launcher.ui.keyboard.KeyboardLayout.language
+    if (lang.tag == java.util.Locale.getDefault().language) return this
+    // Prism's Portuguese words are Brazilian (você, ônibus).
+    return putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (lang == com.prismtv.launcher.ui.keyboard.KeyboardLanguage.Portuguese) "pt-BR" else lang.tag)
 }

@@ -62,6 +62,7 @@ import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -311,6 +312,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "keyboard" to glyph(Icons.Rounded.Keyboard, 0xFF9C9CA3, 0xFF5E5E64),
     "kb:system" to glyph(Icons.Rounded.Keyboard, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:autocorrect" to glyph(Icons.Rounded.Spellcheck, 0xFF4CD964, 0xFF239B3E),
+    "kbLangs" to glyph(Icons.Rounded.Language, 0xFF5AC8FA, 0xFF0A6CFF),
     "kb:predictive" to glyph(Icons.AutoMirrored.Rounded.ShortText, 0xFF5E5CE6, 0xFF3634A3),
     "kb:mic" to glyph(Icons.Rounded.Mic, 0xFFFF6482, 0xFFE0264A),
     "wobble" to glyph(Icons.Rounded.Animation, 0xFF8E8BFF, 0xFF5E5BDA),
@@ -402,6 +404,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Wallpaper -> Glyphs.getValue("wallpaper")
     SettingsPage.Widgets, SettingsPage.WidgetApps, SettingsPage.WidgetOrder -> Glyphs.getValue("widgets")
     SettingsPage.Keyboard -> Glyphs.getValue("keyboard")
+    SettingsPage.KeyboardLanguages -> Glyphs.getValue("kbLangs")
     SettingsPage.Profile -> Glyphs.getValue("pf:name")
     SettingsPage.Startup -> Glyphs.getValue("startupApp")
     SettingsPage.Inputs -> Glyphs.getValue("inputs")
