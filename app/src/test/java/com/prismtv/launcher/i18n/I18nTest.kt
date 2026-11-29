@@ -73,7 +73,7 @@ class I18nTest {
             assertEquals("${l.tag}: \"$v\" for \"$k\"", parts(english(k)), parts(v))
             assertTrue("${l.tag}: \"$v\" is blank", v.isNotBlank())
             // Each template fills without an error, as I18n.f will.
-            val args = parts(english(k)).sortedBy { it.dropLast(1).toInt() }.map { p ->
+            val args = parts(english(k)).sortedBy { it.dropLast(1).toInt() }.map<String, Any> { p ->
                 when (p.last()) { 'd', 'x' -> 7; 'f' -> 1.5; else -> "Kodi" }
             }.toTypedArray()
             if (args.isNotEmpty()) String.format(Locale.forLanguageTag(l.tag), v, *args)
