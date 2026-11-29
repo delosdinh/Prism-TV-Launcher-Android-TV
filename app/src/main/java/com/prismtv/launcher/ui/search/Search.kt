@@ -135,6 +135,7 @@ private fun ResultCard(vm: LauncherViewModel, r: SearchResult, focused: Boolean,
                     PText(
                         r.item.appLabel.uppercase(), 8.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.8f),
                         Modifier.align(Alignment.BottomStart).padding(start = 9.dp, bottom = 7.dp), letterSpacing = 0.8.sp,
+                        raw = true,
                     )
                 }
                 is SettingSearchResult -> Box(
@@ -153,8 +154,10 @@ private fun ResultCard(vm: LauncherViewModel, r: SearchResult, focused: Boolean,
         PText(
             r.label, 12.sp, FontWeight.SemiBold, searchInk().copy(alpha = if (focused) 1f else 0.85f),
             Modifier.padding(top = if (focused) 12.dp else 8.dp), align = TextAlign.Center, shadow = searchShadow(),
+            // Apps' and titles' own names; places in Settings are Prism TV's words.
+            raw = r !is SettingSearchResult,
         )
-        PText(sub, 10.sp, FontWeight.Normal, searchInk().copy(alpha = 0.6f), align = TextAlign.Center, shadow = searchShadow())
+        PText(sub, 10.sp, FontWeight.Normal, searchInk().copy(alpha = 0.6f), align = TextAlign.Center, shadow = searchShadow(), raw = r is TitleSearchResult)
     }
 }
 

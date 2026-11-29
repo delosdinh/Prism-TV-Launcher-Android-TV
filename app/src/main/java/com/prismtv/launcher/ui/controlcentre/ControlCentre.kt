@@ -180,7 +180,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         .padding(start = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PText(clock, 16.sp, FontWeight.SemiBold, ink, shadow = true)
+                    PText(clock, 16.sp, FontWeight.SemiBold, ink, shadow = true, raw = true)
                     if (weather != null) {
                         HSpace(10.dp)
                         WeatherGlyph(weather, 17.dp)
@@ -188,7 +188,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         PText(weather.label(vm.prefs.temperatureUnit), 15.sp, FontWeight.SemiBold, ink, shadow = true)
                         if (weather.place.isNotBlank()) {
                             HSpace(6.dp)
-                            PText(weather.place, 12.sp, FontWeight.Medium, ink.copy(alpha = 0.78f), shadow = true)
+                            PText(weather.place, 12.sp, FontWeight.Medium, ink.copy(alpha = 0.78f), shadow = true, raw = true)
                         }
                     }
                     Box(Modifier.weight(1f))
@@ -295,7 +295,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         PText("Notifications", 13.sp, FontWeight.SemiBold, ink, shadow = true)
                         if (more > 0) {
                             HSpace(6.dp)
-                            PText("$more more", 11.sp, FontWeight.Medium, ink.copy(alpha = 0.72f), shadow = true)
+                            PText(com.prismtv.launcher.i18n.I18n.f("%d more", more), 11.sp, FontWeight.Medium, ink.copy(alpha = 0.72f), shadow = true)
                         }
                         Box(Modifier.weight(1f))
                         ClearAllButton(f == CC.ClearAll)
@@ -485,8 +485,8 @@ private fun NotificationCard(n: PrismNotification, focused: Boolean, modifier: M
             }
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
-                PText(n.title, 12.sp, FontWeight.SemiBold, c)
-                PText(n.text.ifBlank { n.appLabel }, 11.sp, FontWeight.Normal, c.copy(alpha = 0.72f))
+                PText(n.title, 12.sp, FontWeight.SemiBold, c, raw = true)
+                PText(n.text.ifBlank { n.appLabel }, 11.sp, FontWeight.Normal, c.copy(alpha = 0.72f), raw = true)
             }
         }
     }
@@ -527,8 +527,8 @@ private fun NowPlayingTile(np: com.prismtv.launcher.system.NowPlaying, focus: In
             }
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
-                PText(np.title, 12.sp, FontWeight.SemiBold, fg, lineHeight = 14.sp)
-                PText(np.subtitle, 11.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 13.sp)
+                PText(np.title, 12.sp, FontWeight.SemiBold, fg, lineHeight = 14.sp, raw = true)
+                PText(np.subtitle, 11.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 13.sp, raw = true)
                 VSpace(4.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MediaButton(Icons.Rounded.SkipPrevious, focus == CC.NowPrev)

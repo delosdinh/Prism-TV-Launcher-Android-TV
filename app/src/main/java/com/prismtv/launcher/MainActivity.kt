@@ -314,6 +314,20 @@ class MainActivity : ComponentActivity() {
         // `… MainActivity aerials`: Home's saved aerials (Settings › Screensaver › Save on This TV).
         if (args?.any { it == "aerials" } == true) writer.println("$prefix  ${com.prismtv.launcher.aerial.AerialStore.report()}")
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
+        // `… MainActivity i18n [de|ja|auto…]`: the language (chosen first, if one's given) and what's still English.
+        val i18n = args?.indexOf("i18n") ?: -1
+        if (i18n >= 0) {
+            args?.getOrNull(i18n + 1)?.let { want ->
+                val tag = if (want == "auto") "" else com.prismtv.launcher.i18n.I18n.Languages.firstOrNull { it.tag.equals(want, true) }?.tag
+                if (tag != null) {
+                    val done = java.util.concurrent.CountDownLatch(1)
+                    runOnUiThread { runCatching { com.prismtv.launcher.i18n.I18n.choose(this, tag) }; done.countDown() }
+                    done.await(3, java.util.concurrent.TimeUnit.SECONDS)
+                } else writer.println("$prefix  i18n: no language $want (${com.prismtv.launcher.i18n.I18n.Languages.joinToString { it.tag }}, auto)")
+            }
+            com.prismtv.launcher.i18n.I18n.report().forEach { writer.println("$prefix  $it") }
+            return
+        }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }

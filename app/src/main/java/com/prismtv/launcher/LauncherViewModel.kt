@@ -116,6 +116,7 @@ import com.prismtv.launcher.data.UiTransparency
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import com.prismtv.launcher.i18n.I18n
 
 const val TV_LISTINGS = "android.permission.READ_TV_LISTINGS"
 
@@ -144,6 +145,8 @@ data class DialogSpec(
     val code: String = "",
     /** A short line under [code]. */
     val codeNote: String = "",
+    /** The title, subtitle and message are someone else's words (a title's name and synopsis): never translated. */
+    val raw: Boolean = false,
 )
 /** Settings › Wallpaper › Apple TV Aerials: moving aerials behind Home (a still in Lite Mode). */
 const val AerialWallpaperKey = "aerial"
@@ -162,7 +165,7 @@ enum class SettingsPage(val title: String) {
     Banner("Banner"), Profiles("Profiles"), Restrictions("Restrictions"), ScreensaverPictures("Screensaver Pictures"),
     Access("Privacy & Access"), Closing("Closing Apps"), Shizuku("Shizuku"), HomeApp("Home App"),
     RemoteButtons("Remote Buttons"), RemoteButton("Button"), RemoteAction("Action"), ScreenTime("Screen Time"),
-    Pro("Prism Pro"),
+    Pro("Prism Pro"), Language("Language"),
 }
 
 /**
@@ -479,7 +482,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun proLabel(): String = when {
         !BuildConfig.PLAY -> if (proActive) "Unlocked" else "Invite Code"
         proActive && com.prismtv.launcher.data.Pro.owned(ctx) -> "Unlocked"
-        proActive -> com.prismtv.launcher.data.Pro.trialDaysLeft(ctx).let { "Trial · $it ${if (it == 1) "Day" else "Days"} Left" }
+        proActive -> com.prismtv.launcher.data.Pro.trialDaysLeft(ctx).let { if (it == 1) I18n.tr("Trial · 1 Day Left") else I18n.f("Trial · %d Days Left", it) }
         else -> proPrice ?: "Unlock"
     }
 
@@ -492,7 +495,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             listOf(
                 SettingsRow("pro:buy", "Unlock Prism Pro", "PRISM PRO", proPrice ?: "Google Play", chevron = true),
-                SettingsRow("pro:status", "Free Trial", "PRISM PRO", if (days > 0) "$days ${if (days == 1) "Day" else "Days"} Left" else "Ended"),
+                SettingsRow("pro:status", "Free Trial", "PRISM PRO", if (days == 1) "1 Day Left" else if (days > 0) I18n.f("%d Days Left", days) else "Ended"),
                 SettingsRow("pro:restore", "Restore Purchase", "PRISM PRO", chevron = true),
             )
         }
@@ -506,7 +509,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (BuildConfig.PLAY) com.prismtv.launcher.data.ProStore.refresh()
         showBanner(
             "Prism Pro",
-            if (BuildConfig.PLAY) "$feature is part of Prism Pro." else "$feature is part of Prism Pro. An invite code unlocks it.",
+            if (BuildConfig.PLAY) I18n.f("%s is part of Prism Pro.", I18n.tr(feature)) else I18n.f("%s is part of Prism Pro. An invite code unlocks it.", I18n.tr(feature)),
             Icons.Rounded.Info,
         )
     }
@@ -527,7 +530,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Prism's keyboard for an invite code; checked on the TV, no internet needed. */
     private fun enterInviteCode() {
         val id = com.prismtv.launcher.data.Invite.deviceId(ctx)
-        openKeyboard("Invite Code for $id", "", "XXXXX-XXXXX", plain = true) { code ->
+        openKeyboard(I18n.f("Invite Code for %s", id), "", "XXXXX-XXXXX", plain = true) { code ->
             if (code.isBlank()) return@openKeyboard
             if (com.prismtv.launcher.data.Invite.redeem(ctx, code)) {
                 refreshPro()
@@ -536,7 +539,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             } else {
                 showBanner(
                     "Prism Pro",
-                    if (com.prismtv.launcher.data.Invite.configured) "That code isn't for this TV ($id). Check it and try again."
+                    if (com.prismtv.launcher.data.Invite.configured) I18n.f("That code isn't for this TV (%s). Check it and try again.", id)
                     else "This build can't check invite codes. Update Prism TV, then try again.",
                     Icons.Rounded.Info,
                     Cue.Error,
@@ -636,7 +639,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun widgetAppsLabel(key: String): String {
         val chosen = prefs.widgetApps[key] ?: return "All Apps"
         val n = (chosen - NoApps).size
-        return if (n == 0) "No Apps" else if (n == 1) "1 App" else "$n Apps"
+        return if (n == 0) "No Apps" else if (n == 1) "1 App" else I18n.f("%d Apps", n)
     }
 
     /** All Apps: on (every app) ⇄ off (none, then switch on the ones you want). */
@@ -685,7 +688,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Title shown at the top of a Settings page. */
     fun pageTitle(page: SettingsPage): String = when (page) {
         SettingsPage.WidgetApps -> widgetRowsAll.firstOrNull { it.key == widgetDetailKey }?.title ?: page.title
-        SettingsPage.Banner -> allApps.firstOrNull { it.id == bannerAppId }?.label?.let { "$it Banner" } ?: page.title
+        SettingsPage.Banner -> allApps.firstOrNull { it.id == bannerAppId }?.label?.let { I18n.f("%s Banner", it) } ?: page.title
         SettingsPage.RemoteButton -> remoteEditingName()
         SettingsPage.RemoteAction -> if (remoteEditing == "home") "Hold Home" else "${remoteEditingName()} · ${if (remoteSlot == "hold") "Hold" else "Press"}"
         SettingsPage.ScreenTime -> "Screen Time"
@@ -892,7 +895,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val notes = updateSp.getString("notes:$now", null)?.trim()?.takeIf { it.isNotEmpty() && it.length <= 90 }
         showBanner(
             "Prism TV Updated",
-            notes?.let { "${BuildConfig.VERSION_NAME}: $it" } ?: "You're now on version ${BuildConfig.VERSION_NAME}.",
+            notes?.let { "${BuildConfig.VERSION_NAME}: $it" } ?: I18n.f("You're now on version %s.", BuildConfig.VERSION_NAME),
             Icons.Rounded.CheckCircle,
             Cue.Confirm,
         )
@@ -927,9 +930,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 availableUpdate = info
                 if (info == null) {
                     updateStatus = "Up to Date"
-                    if (manual) showBanner("Software Update", "Prism TV ${BuildConfig.VERSION_NAME} is up to date.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    if (manual) showBanner("Software Update", I18n.f("Prism TV %s is up to date.", BuildConfig.VERSION_NAME), Icons.Rounded.CheckCircle, Cue.Confirm)
                 } else {
-                    updateStatus = "${info.versionName} Available"
+                    updateStatus = I18n.f("%s Available", info.versionName)
                     if (manual || info.versionCode != prefs.skippedUpdate) offerUpdate(info)
                 }
             }.onFailure {
@@ -943,10 +946,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun offerUpdate(info: UpdateInfo) {
         if (BuildConfig.PLAY) return
         if (debugDriven || dialog != null || launchAnim != null || (overlay != Overlay.None && overlay != Overlay.Settings)) return
-        val notes = info.notes.takeIf { it.isNotBlank() }?.let { "\n\nWhat's new: $it" } ?: ""
+        val notes = info.notes.takeIf { it.isNotBlank() }?.let { "\n\n" + I18n.f("What's new: %s", it) } ?: ""
         dialog = DialogSpec(
             "Software Update",
-            "Prism TV ${info.versionName} is available. You have ${BuildConfig.VERSION_NAME}.$notes",
+            I18n.f("Prism TV %1\$s is available. You have %2\$s.", info.versionName, BuildConfig.VERSION_NAME) + notes,
             listOf(
                 DialogButton("Update Now") { startUpdate(info) },
                 DialogButton("Later") { updatePrefs(prefs.copy(skippedUpdate = info.versionCode)) },
@@ -983,8 +986,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val bannerId = System.nanoTime()
             bannerJob?.cancel()
             fun progressBanner(pct: Int) {
-                banner = BannerSpec("Downloading Update", "Prism TV ${info.versionName} · $pct%", Icons.Rounded.Download, bannerId)
-                updateStatus = "Downloading $pct%"
+                banner = BannerSpec(I18n.tr("Downloading Update"), "Prism TV ${info.versionName} · $pct%", Icons.Rounded.Download, bannerId)
+                updateStatus = I18n.f("Downloading %d%%", pct)
             }
             progressBanner(0)
             val file = try {
@@ -1082,7 +1085,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             appLabel = np.appLabel.ifBlank { app.label },
             title = np.title,
             meta = np.subtitle,
-            badges = listOf(if (np.playing) "Now Playing" else "Paused"),
+            badges = listOf(I18n.tr(if (np.playing) "Now Playing" else "Paused")),
             art = art ?: if (app.demo != null) ResArt(DemoContent.sceneFor(app.packageName)) else BannerArt(app.id),
             media = true,
             playing = np.playing,
@@ -1314,7 +1317,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun folderNameFor(app: LauncherApp): String {
-        val base = if (app.demo != null) "Folder" else try {
+        // Named in Prism TV's language; from then on it's the folder's own name.
+        val base = I18n.tr(if (app.demo != null) "Folder" else try {
             if (Build.VERSION.SDK_INT >= 26) {
                 when (ctx.packageManager.getApplicationInfo(app.packageName, 0).category) {
                     ApplicationInfo.CATEGORY_GAME -> "Games"
@@ -1330,7 +1334,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             } else "Folder"
         } catch (_: Throwable) {
             "Folder"
-        }
+        })
         val existing = items.filterIsInstance<FolderItem>().map { it.label }.toSet()
         if (base !in existing) return base
         var n = 2
@@ -1342,7 +1346,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val name = (items.firstOrNull { it.id == folderId } as? FolderItem)?.label ?: "folder"
         val rest = GridLayouts.withoutApp(items, app.id)
         commitItems(rest.map { if (it is FolderItem && it.id == folderId) it.copy(apps = it.apps + app) else it })
-        showBanner(app.label, "Moved to $name.", Icons.Rounded.Folder, Cue.Confirm)
+        showBanner(app.label, I18n.f("Moved to %s.", name), Icons.Rounded.Folder, Cue.Confirm)
     }
 
     private fun newFolderWith(app: LauncherApp) {
@@ -1352,7 +1356,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val rest = GridLayouts.withoutApp(items, app.id).toMutableList()
         rest.add(index.coerceIn(0, rest.size), folder)
         commitItems(rest)
-        showBanner(name, "New folder created with ${app.label}.", Icons.Rounded.CreateNewFolder, Cue.Confirm)
+        showBanner(name, I18n.f("New folder created with %s.", app.label), Icons.Rounded.CreateNewFolder, Cue.Confirm)
     }
 
     private fun removeFromFolder(app: LauncherApp, folder: FolderItem) {
@@ -1517,7 +1521,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val folders = items.filterIsInstance<FolderItem>().filter { it.id != base.parentFolder?.id }
         val actions = folders.map { MenuAction("pick:${it.id}", it.label, Icons.Rounded.Folder) } +
             MenuAction("pick:new", "New Folder", Icons.Rounded.CreateNewFolder)
-        contextMenu = base.copy(title = "Add ${app.label} to…", actions = actions, id = System.nanoTime())
+        contextMenu = base.copy(title = I18n.f("Add %s to…", app.label), actions = actions, id = System.nanoTime())
         contextFocus = 0
     }
 
@@ -2005,11 +2009,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             hero.description.trim(),
             listOf(
                 DialogButton("Play") { playHero() },
-                DialogButton("Open $appLabel") { openApp(dockItem) },
+                DialogButton(I18n.f("Open %s", appLabel)) { openApp(dockItem) },
                 DialogButton("Close") {},
             ),
             subtitle = hero.meta.trim(),
             badges = hero.badges,
+            raw = true,
         )
         dialogFocus = 0
     }
@@ -2443,14 +2448,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 com.prismtv.launcher.system.MemTrace.count("free up memory")
                 working.cancel()
                 val freedText = when {
-                    freed >= 1_073_741_824L -> "Freed %.1f GB".format(freed / 1_073_741_824.0)
-                    freed >= 1_048_576L -> "Freed ${freed / 1_048_576} MB"
+                    freed >= 1_073_741_824L -> I18n.f("Freed %.1f GB", freed / 1_073_741_824.0)
+                    freed >= 1_048_576L -> I18n.f("Freed %d MB", freed / 1_048_576)
                     else -> "Nothing more to free"
                 }
-                val availText = "%.1f GB available".format(availAfter / 1_073_741_824.0)
+                val availText = I18n.f("%.1f GB available", availAfter / 1_073_741_824.0)
                 val closedText = when {
                     closedApps == 1 -> "Closed 1 app"
-                    closedApps > 1 -> "Closed $closedApps apps"
+                    closedApps > 1 -> I18n.f("Closed %d apps", closedApps)
                     else -> null
                 }
                 if (memoryCaptionShown()) {
@@ -2458,7 +2463,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     // you're looking (a banner would sit over the tiles).
                     sounds.play(Cue.Clear)
                     val freedCaption = if (freed >= 1_048_576L) freedText else "Nothing to Free"
-                    showMemoryCaption("$freedCaption · " + "%.1f GB Available".format(availAfter / 1_073_741_824.0))
+                    showMemoryCaption(I18n.tr(freedCaption) + " · " + I18n.f("%.1f GB Available", availAfter / 1_073_741_824.0))
                 } else {
                     memoryCaption = null
                     showBanner(
@@ -2557,7 +2562,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startupDelayLabel(): String = when (val s = prefs.startupDelay) {
         0 -> "None"
-        else -> "$s Seconds"
+        else -> I18n.f("%d Seconds", s)
     }
 
     /**
@@ -2638,7 +2643,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         dialogFocus = 0
     }
 
-    fun sleepLabel(): String = if (sleepMinutes == 0) "Off" else "$sleepMinutes min"
+    fun sleepLabel(): String = if (sleepMinutes == 0) "Off" else I18n.f("%d min", sleepMinutes)
 
     private fun cycleSleepTimer() {
         val steps = listOf(0, 15, 30, 60, 90, 120)
@@ -2646,7 +2651,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         sleepJob?.cancel()
         if (sleepMinutes > 0) {
             val mins = sleepMinutes
-            showBanner("Sleep Timer", "Your TV will sleep in $mins minutes.", Icons.Rounded.Timer, Cue.Toggle)
+            showBanner("Sleep Timer", I18n.f("Your TV will sleep in %d minutes.", mins), Icons.Rounded.Timer, Cue.Toggle)
             sleepJob = viewModelScope.launch {
                 delay(mins * 60_000L)
                 sleepMinutes = 0
@@ -2851,9 +2856,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         } else if (result.failed.isNotEmpty()) {
             val names = batch.filter { it.first in result.failed }.map { it.second }
             val message = if (names.size == 1) {
-                "${names[0]} couldn't be closed completely, so only its memory was freed."
+                I18n.f("%s couldn't be closed completely, so only its memory was freed.", names[0])
             } else {
-                "${names.size} apps couldn't be closed completely, so only their memory was freed."
+                I18n.f("%d apps couldn't be closed completely, so only their memory was freed.", names.size)
             }
             showBanner("Closing Apps", message, Icons.Rounded.Info)
         }
@@ -2951,7 +2956,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             cue(Cue.Confirm)
             then()
         }
-        if (p.locked) askPasscode("Enter Passcode", "Enter ${nameOf(p)}'s passcode.", { code -> com.prismtv.launcher.data.Profiles.matches(p, code) }) { go() }
+        if (p.locked) askPasscode("Enter Passcode", I18n.f("Enter %s's passcode.", nameOf(p)), { code -> com.prismtv.launcher.data.Profiles.matches(p, code) }) { go() }
         else go()
     }
 
@@ -3062,7 +3067,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         askPasscode(
             "Settings Are Locked",
-            "Enter a passcode to change settings for ${nameOf(me)}.",
+            I18n.f("Enter a passcode to change settings for %s.", nameOf(me)),
             { code -> profileList.any { com.prismtv.launcher.data.Profiles.matches(it, code) } },
         ) { action() }
     }
@@ -3077,25 +3082,25 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val new = com.prismtv.launcher.data.ProfileSpec(com.prismtv.launcher.data.Profiles.newId(), clean, "preset:$preset")
             val list = profileList + new
             saveProfiles(list, list.first { it.id == activeId })
-            showBanner("Profiles", "$clean was added. Switch to them here or from Who's Watching.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            showBanner("Profiles", I18n.f("%s was added. Switch to them here or from Who's Watching.", clean), Icons.Rounded.CheckCircle, Cue.Confirm)
         }
     }
 
     private fun setPasscode() {
         val me = activeProfileSpec
-        askPasscode("Choose a Passcode", "Enter four digits for ${nameOf(me)}.", { true }) { first ->
+        askPasscode("Choose a Passcode", I18n.f("Enter four digits for %s.", nameOf(me)), { true }) { first ->
             askPasscode("Enter It Again", "Enter the same four digits again.", { it == first }) {
                 updateActive { pr -> pr.copy(passcode = com.prismtv.launcher.data.Profiles.hash(first)) }
-                showBanner("Passcode", "Switching to ${nameOf(me)} now needs the passcode.", Icons.Rounded.Lock, Cue.Confirm)
+                showBanner("Passcode", I18n.f("Switching to %s now needs the passcode.", nameOf(me)), Icons.Rounded.Lock, Cue.Confirm)
             }
         }
     }
 
     private fun turnOffPasscode() {
         val me = activeProfileSpec
-        askPasscode("Turn Off Passcode", "Enter ${nameOf(me)}'s passcode.", { com.prismtv.launcher.data.Profiles.matches(me, it) }) {
+        askPasscode("Turn Off Passcode", I18n.f("Enter %s's passcode.", nameOf(me)), { com.prismtv.launcher.data.Profiles.matches(me, it) }) {
             updateActive { pr -> pr.copy(passcode = "") }
-            showBanner("Passcode", "${nameOf(me)} no longer needs a passcode.", Icons.Rounded.Info, Cue.Confirm)
+            showBanner("Passcode", I18n.f("%s no longer needs a passcode.", nameOf(me)), Icons.Rounded.Info, Cue.Confirm)
         }
     }
 
@@ -3104,7 +3109,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val rest = profileList.filter { it.id != me.id }
         if (rest.isEmpty()) return
         confirm(
-            "Delete ${nameOf(me)}?",
+            I18n.f("Delete %s?", nameOf(me)),
             "Their name, picture, passcode, restrictions and Home Screen layout are removed. Your apps stay installed.",
             "Delete",
         ) {
@@ -3210,7 +3215,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsPage.Appearance, SettingsPage.HomeScreen, SettingsPage.Screensaver, SettingsPage.Keyboard,
             SettingsPage.Apps, SettingsPage.Wallpaper, SettingsPage.Widgets, SettingsPage.TextSize, SettingsPage.Profiles,
             SettingsPage.Backup, SettingsPage.IconPack, SettingsPage.Access, SettingsPage.Closing, SettingsPage.Shizuku,
-            SettingsPage.HomeApp, SettingsPage.RemoteButtons, SettingsPage.SoftwareUpdate, SettingsPage.About,
+            SettingsPage.HomeApp, SettingsPage.RemoteButtons, SettingsPage.SoftwareUpdate, SettingsPage.About, SettingsPage.Language,
         ).filter { !BuildConfig.PLAY || (it != SettingsPage.Shizuku && it != SettingsPage.SoftwareUpdate) }
             .map { SettingSearchResult(it.title, "Settings", it) }
         val rows = listOf(
@@ -3238,8 +3243,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         pages + rows.filter { !BuildConfig.PLAY || it.rowId != "snapshots" }
     }
 
+    /** Lowercase without accents, so "pelicula" finds "Película" and "e" finds "É". */
+    private fun fold(s: String): String =
+        java.text.Normalizer.normalize(s.lowercase(I18n.locale), java.text.Normalizer.Form.NFD).replace(marks, "")
+    private val marks = Regex("\\p{Mn}+")
+
     private fun search(query: String): List<SearchResult> {
-        val q = query.trim().lowercase()
+        val q = fold(query.trim())
         val blocked = blockedApps
         val visibleApps = allApps.filter { it.id !in blocked && it.id !in prefs.hiddenApps }
         if (q.isEmpty()) {
@@ -3247,7 +3257,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         // Best first: the name starts with it, then a word in it does, then it's anywhere.
         fun rank(text: String): Int {
-            val t = text.lowercase()
+            val t = fold(text)
             return when {
                 t.startsWith(q) -> 0
                 t.split(' ', '-', ':', '.').any { it.startsWith(q) } -> 1
@@ -3263,7 +3273,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             .mapNotNull { h -> rank(h.title).takeIf { it >= 0 }?.let { it to h } }
             .sortedBy { it.first }.map { TitleSearchResult(it.second) }.take(8)
         val settings = if (activeProfileSpec.restricted) emptyList() else settingsIndex
-            .mapNotNull { st -> rank(st.label).takeIf { it >= 0 }?.let { it to st } }
+            // In Prism TV's language or in English, so "einstellungen" and "settings" both find Settings.
+            .mapNotNull { st ->
+                listOf(rank(I18n.tr(st.label)), if (I18n.isEnglish) -1 else rank(st.label)).filter { it >= 0 }.minOrNull()?.let { it to st }
+            }
             .sortedBy { it.first }.map { it.second }.distinctBy { it.label }.take(4)
         return (apps + titles + settings).take(16)
     }
@@ -3311,7 +3324,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun remoteButtonsLabel(): String {
         val n = remoteMappings().size + if (prefs.homeHold != "default") 1 else 0
-        return if (n == 0) "None Changed" else if (n == 1) "1 Changed" else "$n Changed"
+        return if (n == 0) "None Changed" else if (n == 1) "1 Changed" else I18n.f("%d Changed", n)
     }
 
     private fun remoteButtonRows(): List<SettingsRow> {
@@ -3320,8 +3333,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (!a11y) rows += SettingsRow("rb:a11y", "Turn On Power & Home Button", "NEEDED FOR REMOTE BUTTONS", "Off", chevron = true)
         rows += SettingsRow("rb:homeHold", "Hold Home", "HOME BUTTON", actionLabel(prefs.homeHold), chevron = true)
         remoteMappings().forEach { m ->
-            val hold = if (m.hold != "default") " · Hold: ${actionLabel(m.hold)}" else ""
-            rows += SettingsRow("rb:btn:${m.id}", com.prismtv.launcher.system.RemoteButtons.name(m.code, m.scan), "CHANGED BUTTONS", actionLabel(m.press) + hold, chevron = true)
+            val hold = if (m.hold != "default") " · " + I18n.f("Hold: %s", I18n.tr(actionLabel(m.hold))) else ""
+            rows += SettingsRow("rb:btn:${m.id}", com.prismtv.launcher.system.RemoteButtons.name(m.code, m.scan), "CHANGED BUTTONS", I18n.tr(actionLabel(m.press)) + hold, chevron = true)
         }
         rows += SettingsRow("rb:add", "Add a Button…", "CHANGED BUTTONS", if (a11y) null else "Needs Power & Home Button", chevron = a11y)
         return rows
@@ -3490,7 +3503,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private var screenTimeTick by mutableStateOf(0)
 
     private fun screenTimeLabel(p: com.prismtv.launcher.data.ProfileSpec): String = when {
-        p.limitMinutes > 0 -> com.prismtv.launcher.data.ScreenTime.limitLabel(p.limitMinutes) + " a Day"
+        p.limitMinutes > 0 -> I18n.f("%s a Day", com.prismtv.launcher.data.ScreenTime.limitLabel(p.limitMinutes))
         p.downtime.isNotEmpty() -> "Downtime"
         else -> "Off"
     }
@@ -3499,7 +3512,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val me = activeProfileSpec
         val st = com.prismtv.launcher.data.ScreenTime
         val used = st.usedToday(ctx, me.id) + pendingScreenTime()
-        val section = "SCREEN TIME FOR ${nameOf(me).uppercase()}"
+        val section = I18n.f("SCREEN TIME FOR %s", nameOf(me).uppercase(I18n.locale))
         return listOfNotNull(
             SettingsRow("st:limit", "Daily Limit", section, st.limitLabel(me.limitMinutes)),
             SettingsRow("st:downtime", "Downtime", section, st.downtimeLabel(me.downtime)),
@@ -3610,9 +3623,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val st = com.prismtv.launcher.data.ScreenTime
         val (title, message) = when (block) {
             com.prismtv.launcher.data.ScreenTime.Block.Limit ->
-                "Time's Up" to "You've reached your ${st.limitLabel(me.limitMinutes).lowercase()} limit for today, ${nameOf(me)}. Apps open again tomorrow."
+                "Time's Up" to I18n.f(
+                    "You've reached your %1\$s limit for today, %2\$s. Apps open again tomorrow.",
+                    st.limitLabel(me.limitMinutes).let { if (I18n.isEnglish) it.lowercase() else it }, nameOf(me),
+                )
             com.prismtv.launcher.data.ScreenTime.Block.Downtime ->
-                "Downtime" to "It's downtime (${st.downtimeLabel(me.downtime)}), ${nameOf(me)}. Apps open again when it ends."
+                "Downtime" to I18n.f("It's downtime (%1\$s), %2\$s. Apps open again when it ends.", st.downtimeLabel(me.downtime), nameOf(me))
         }
         sounds.play(Cue.Notify)
         dialog = DialogSpec(
@@ -3628,7 +3644,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun askForMoreTime(me: com.prismtv.launcher.data.ProfileSpec, block: com.prismtv.launcher.data.ScreenTime.Block) {
         askPasscode(
             "Ask for More Time",
-            "Enter a passcode to give ${nameOf(me)} more time.",
+            I18n.f("Enter a passcode to give %s more time.", nameOf(me)),
             { code -> profileList.any { com.prismtv.launcher.data.Profiles.matches(it, code) } },
         ) {
             val st = com.prismtv.launcher.data.ScreenTime
@@ -3638,10 +3654,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (ms == Long.MAX_VALUE) st.grant(ctx, me.id, 24 * 60 * 60_000L) else st.grant(ctx, me.id, ms)
                 screenTimeTick++
-                showBanner("Screen Time", if (ms == Long.MAX_VALUE) "No more limits today for ${nameOf(me)}." else "${nameOf(me)} has ${st.duration(ms)} more.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                showBanner("Screen Time", if (ms == Long.MAX_VALUE) I18n.f("No more limits today for %s.", nameOf(me)) else I18n.f("%1\$s has %2\$s more.", nameOf(me), st.duration(ms)), Icons.Rounded.CheckCircle, Cue.Confirm)
             }
             dialog = DialogSpec(
-                "More Time for ${nameOf(me)}", "How much more?",
+                I18n.f("More Time for %s", nameOf(me)), "How much more?",
                 listOf(grant("15 Minutes", 15 * 60_000L), grant("1 Hour", 60 * 60_000L), grant("All Day", Long.MAX_VALUE), DialogButton("Cancel") {}),
             )
             dialogFocus = 0
@@ -3763,9 +3779,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         dialog = DialogSpec(
             "Turn On Power & Home Button",
-            "It lets the remote's Home button open Prism TV, and runs the power menu, Remote Buttons, App Snapshots, " +
-                "Banners Over Apps and closing apps. " +
-                (if (shell) "Select Turn On for Me." else "Find Prism TV Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"),
+            I18n.tr("It lets the remote's Home button open Prism TV, and runs the power menu, Remote Buttons, App Snapshots, " +
+                "Banners Over Apps and closing apps.") + " " +
+                I18n.tr(if (shell) "Select Turn On for Me." else "Find Prism TV Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"),
             listOfNotNull(
                 DialogButton("Turn On for Me") { turnOnPowerAndHome() },
                 open,
@@ -3949,7 +3965,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val wizard = stuckSetupWizard()
         return listOfNotNull(
             if (wizard != null) {
-                SettingsRow("ha:wizard", "Finish ${appName(wizard.packageName)}", "THE TV'S SETUP WIZARD IS STILL HOME", chevron = true)
+                SettingsRow("ha:wizard", I18n.f("Finish %s", appName(wizard.packageName)), "THE TV'S SETUP WIZARD IS STILL HOME", chevron = true)
             } else null,
             SettingsRow("ha:prism", "Prism TV", "HOME APP", selectable = true, checked = isPrism),
             if (stock != null) {
@@ -3957,7 +3973,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             } else null,
             if (stock != null) {
                 SettingsRow(
-                    "ha:restore", "Switch Back to $stockName", "BEFORE UNINSTALLING PRISM TV",
+                    "ha:restore", I18n.f("Switch Back to %s", I18n.tr(stockName)), "BEFORE UNINSTALLING PRISM TV",
                     if (ready) "Done" else null, chevron = !ready,
                 )
             } else null,
@@ -3966,7 +3982,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun selectHomeApp(id: String) {
         val stock = stockLauncher()
-        val stockName = stock?.let { appName(it.packageName) } ?: "the TV's launcher"
+        val stockName = stock?.let { appName(it.packageName) } ?: I18n.tr("the TV's launcher")
         when (id) {
             "ha:prism" -> makePrismHome()
             "ha:wizard" -> stuckSetupWizard()?.let { askFinishWizard(it.packageName) }
@@ -3976,14 +3992,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 currentHomePackage() == stock.packageName && !launcherHidden(stock) ->
                     showBanner(
                         "Home App",
-                        if (id == "ha:restore") "$stockName is the Home app, so you can uninstall Prism TV safely." else "$stockName is the Home app.",
+                        if (id == "ha:restore") I18n.f("%s is the Home app, so you can uninstall Prism TV safely.", stockName) else I18n.f("%s is the Home app.", stockName),
                         Icons.Rounded.CheckCircle, Cue.Confirm,
                     )
                 else -> {
                     dialog = DialogSpec(
-                        "Switch Back to $stockName?",
-                        "$stockName becomes the Home app again" + (if (launcherHidden(stock)) " (and is shown again)" else "") +
-                            ". Do this before uninstalling Prism TV, so the TV always has a launcher to start to. You can choose Prism TV here again at any time.",
+                        I18n.f("Switch Back to %s?", stockName),
+                        I18n.f(
+                            if (launcherHidden(stock)) "%s becomes the Home app again (and is shown again). Do this before uninstalling Prism TV, so the TV always has a launcher to start to. You can choose Prism TV here again at any time."
+                            else "%s becomes the Home app again. Do this before uninstalling Prism TV, so the TV always has a launcher to start to. You can choose Prism TV here again at any time.",
+                            stockName,
+                        ),
                         listOf(DialogButton("Switch Back") { switchToStock(stock, stockName) }, DialogButton("Cancel") {}),
                     )
                     dialogFocus = 0
@@ -4004,11 +4023,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun makePrismHome() {
         val stock = stockLauncher()
-        val stockName = stock?.let { appName(it.packageName) } ?: "the TV's launcher"
+        val stockName = stock?.let { appName(it.packageName) } ?: I18n.tr("the TV's launcher")
         if (currentHomePackage() == ctx.packageName) {
             showBanner(
                 "Home App",
-                if (launcherHidden(stock)) "Prism TV is the Home app. $stockName is hidden: switch back here before you uninstall Prism TV."
+                if (launcherHidden(stock)) I18n.f("Prism TV is the Home app. %s is hidden: switch back here before you uninstall Prism TV.", stockName)
                 else "Prism TV is the Home app.",
                 Icons.Rounded.CheckCircle, Cue.Confirm,
             )
@@ -4034,10 +4053,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 // Google TV accepts the command but keeps its own launcher: offer to hide it.
                 dialog = DialogSpec(
-                    "$stockName Stayed as Home",
-                    "Android accepted the change, but $stockName is still the Home app (Google TV does this). Prism TV can hide " +
-                        "$stockName so Prism TV becomes the Home app. Switch back here before you uninstall Prism TV.",
-                    listOf(DialogButton("Hide $stockName") { hideLauncher(stock, stockName) }, DialogButton("Not Now") {}),
+                    I18n.f("%s Stayed as Home", stockName),
+                    I18n.f(
+                        "Android accepted the change, but %1\$s is still the Home app (Google TV does this). Prism TV can hide " +
+                            "%1\$s so Prism TV becomes the Home app. Switch back here before you uninstall Prism TV.",
+                        stockName,
+                    ),
+                    listOf(DialogButton(I18n.f("Hide %s", stockName)) { hideLauncher(stock, stockName) }, DialogButton("Not Now") {}),
                 )
                 dialogFocus = 0
             }
@@ -4048,10 +4070,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun askFinishWizard(wizardPackage: String) {
         val name = appName(wizardPackage)
         dialog = DialogSpec(
-            "Finish $name?",
-            "$name is still set to open when you press Home, so Android keeps it as the Home app whatever you choose. " +
-                "Prism TV can finish it: mark setup as done, turn $name off and make Prism TV the Home app. " +
-                "Your apps and accounts aren't touched. To undo it, run pm enable $wizardPackage.",
+            I18n.f("Finish %s?", name),
+            I18n.f(
+                "%1\$s is still set to open when you press Home, so Android keeps it as the Home app whatever you choose. " +
+                    "Prism TV can finish it: mark setup as done, turn %1\$s off and make Prism TV the Home app. " +
+                    "Your apps and accounts aren't touched. To undo it, run pm enable %2\$s.",
+                name, wizardPackage,
+            ),
             listOf(DialogButton("Finish Setup") { finishWizard(wizardPackage, name) }, DialogButton("Cancel") {}),
         )
         dialogFocus = 0
@@ -4059,15 +4084,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun finishWizard(wizardPackage: String, name: String) {
         val main = "${ctx.packageName}/com.prismtv.launcher.MainActivity"
-        runShellSteps("Finish $name", com.prismtv.launcher.system.HomeApps.finishWizardCommand(wizardPackage, main)) { ok ->
+        runShellSteps(I18n.f("Finish %s", name), com.prismtv.launcher.system.HomeApps.finishWizardCommand(wizardPackage, main)) { ok ->
             if (!ok) return@runShellSteps
             viewModelScope.launch {
                 val done = settles(6000) { currentHomePackage() == ctx.packageName }
                 resumeTick++
                 when {
-                    done -> showBanner("Home App", "$name is finished and Prism TV is now the Home app.", Icons.Rounded.CheckCircle, Cue.Confirm)
-                    stuckSetupWizard() == null -> showBanner("Home App", "$name is finished. Press Home and choose Prism TV if Android asks.", Icons.Rounded.Info)
-                    else -> showBanner("Home App", "Android kept $name as Home. Restart the TV, then choose Prism TV here again.", Icons.Rounded.Info)
+                    done -> showBanner("Home App", I18n.f("%s is finished and Prism TV is now the Home app.", name), Icons.Rounded.CheckCircle, Cue.Confirm)
+                    stuckSetupWizard() == null -> showBanner("Home App", I18n.f("%s is finished. Press Home and choose Prism TV if Android asks.", name), Icons.Rounded.Info)
+                    else -> showBanner("Home App", I18n.f("Android kept %s as Home. Restart the TV, then choose Prism TV here again.", name), Icons.Rounded.Info)
                 }
             }
         }
@@ -4076,7 +4101,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun hideLauncher(stock: android.content.ComponentName, name: String) {
         val main = "${ctx.packageName}/com.prismtv.launcher.MainActivity"
         runShellSteps(
-            "Hide $name",
+            I18n.f("Hide %s", name),
             "pm disable-user --user 0 ${stock.packageName} && cmd package set-home-activity --user 0 $main",
         ) { ok ->
             if (!ok) return@runShellSteps
@@ -4085,9 +4110,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val done = settles(6000) { currentHomePackage() == ctx.packageName }
                 resumeTick++
                 if (done) {
-                    showBanner("Home App", "Prism TV is now the Home app and $name is hidden. Switch back here before you uninstall Prism TV.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Home App", I18n.f("Prism TV is now the Home app and %s is hidden. Switch back here before you uninstall Prism TV.", name), Icons.Rounded.CheckCircle, Cue.Confirm)
                 } else {
-                    showBanner("Home App", "$name is hidden. If Android asks which app to use for Home, choose Prism TV.", Icons.Rounded.Info)
+                    showBanner("Home App", I18n.f("%s is hidden. If Android asks which app to use for Home, choose Prism TV.", name), Icons.Rounded.Info)
                 }
             }
         }
@@ -4095,7 +4120,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun switchToStock(stock: android.content.ComponentName, name: String) {
         runShellSteps(
-            "Switch Back to $name",
+            I18n.f("Switch Back to %s", name),
             "pm enable ${stock.packageName} >/dev/null 2>&1; cmd package set-home-activity --user 0 ${stock.flattenToString()}",
         ) { ok ->
             if (!ok) return@runShellSteps
@@ -4104,13 +4129,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val done = settles(6000) { currentHomePackage() == stock.packageName && !launcherHidden(stock) }
                 resumeTick++
                 val homeButton = if (PrismAccessibilityService.isEnabled && prefs.homeOverride)
-                    " The remote's Home button still opens Prism TV while Home Button Opens Prism TV is on." else ""
+                    " " + I18n.tr("The remote's Home button still opens Prism TV while Home Button Opens Prism TV is on.") else ""
                 if (done) {
-                    showBanner("Home App", "$name is the Home app again, so you can uninstall Prism TV safely.$homeButton", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Home App", I18n.f("%s is the Home app again, so you can uninstall Prism TV safely.", name) + homeButton, Icons.Rounded.CheckCircle, Cue.Confirm)
                 } else if (!launcherHidden(stock)) {
-                    showBanner("Home App", "$name is shown again. If Android asks which app to use for Home, choose $name.", Icons.Rounded.Info)
+                    showBanner("Home App", I18n.f("%1\$s is shown again. If Android asks which app to use for Home, choose %1\$s.", name), Icons.Rounded.Info)
                 } else {
-                    showBanner("Home App", "$name couldn't be shown again. Try once more, or run pm enable ${stock.packageName} in a shell.", Icons.Rounded.Info)
+                    showBanner("Home App", I18n.f("%1\$s couldn't be shown again. Try once more, or run pm enable %2\$s in a shell.", name, stock.packageName), Icons.Rounded.Info)
                 }
             }
         }
@@ -4148,7 +4173,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     com.prismtv.launcher.system.LocalAdb.Result.Off -> "USB debugging is off."
                     is com.prismtv.launcher.system.LocalAdb.Result.Failed -> r.why
                 }
-                dialog = DialogSpec(title, "$why You can also type this command yourself:", listOf(DialogButton("OK") {}), code = command, codeNote = TypeNote)
+                dialog = DialogSpec(title, I18n.tr(why) + " " + I18n.tr("You can also type this command yourself:"), listOf(DialogButton("OK") {}), code = command, codeNote = TypeNote)
                 dialogFocus = 0
             }
             then(ok)
@@ -4203,7 +4228,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow(
                 "sz:install", "Install Shizuku", "SET UP SHIZUKU",
                 when {
-                    download != null -> "Downloading $download%"
+                    download != null -> I18n.f("Downloading %d%%", download)
                     installed -> "Installed"
                     else -> "Install"
                 },
@@ -4368,7 +4393,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     cue(Cue.Error)
                 }
                 is com.prismtv.launcher.system.ShizukuSetup.StartResult.Failed ->
-                    showBanner("Shizuku", "Shizuku didn't start: ${r.detail}", Icons.Rounded.Info)
+                    showBanner("Shizuku", I18n.f("Shizuku didn't start: %s", I18n.tr(r.detail)), Icons.Rounded.Info)
             }
         }
     }
@@ -4400,10 +4425,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         dialog = DialogSpec(
             title,
-            if (!BuildConfig.PLAY) intro else intro
-                .replace("select Do It for Me, or type", "type")
-                .replace("Select Do It for Me, or type", "Type")
-                .replace("Select Ask Android or Do It for Me, or type", "Select Ask Android, or type"),
+            Edition.shellIntro(intro),
             listOfNotNull(
                 open?.let { (label, action) -> DialogButton(label, action) },
                 // Play edition: no Shizuku, root or adb, so only the command to type yourself.
@@ -4455,7 +4477,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 r is com.prismtv.launcher.system.LocalAdb.Result.Ok && done() ->
                     showBanner(title, doneMessage, Icons.Rounded.CheckCircle, Cue.Confirm)
                 r is com.prismtv.launcher.system.LocalAdb.Result.Ok ->
-                    showBanner(title, "That didn't take${r.output.lines().firstOrNull { it.isNotBlank() }?.let { ": $it" } ?: "."}", Icons.Rounded.Info)
+                    showBanner(title, r.output.lines().firstOrNull { it.isNotBlank() }?.let { I18n.f("That didn't take: %s", it) } ?: I18n.tr("That didn't take."), Icons.Rounded.Info)
                 r == com.prismtv.launcher.system.LocalAdb.Result.Unreachable ->
                     showBanner(title, "Prism TV can't reach this TV's debugging. Type the command in a shell instead.", Icons.Rounded.Info)
                 r == com.prismtv.launcher.system.LocalAdb.Result.NotAllowed ->
@@ -4463,7 +4485,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 r == com.prismtv.launcher.system.LocalAdb.Result.Off ->
                     showBanner(title, "Turn on USB debugging in Developer options first.", Icons.Rounded.Info)
                 r is com.prismtv.launcher.system.LocalAdb.Result.Failed ->
-                    showBanner(title, "That didn't work: ${r.why}", Icons.Rounded.Info)
+                    showBanner(title, I18n.f("That didn't work: %s", I18n.tr(r.why)), Icons.Rounded.Info)
             }
         }
     }
@@ -4540,7 +4562,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("screensaver", "Screensaver", "GENERAL", prefs.aerialSource.label, chevron = true),
             SettingsRow("keyboard", "Keyboard", "GENERAL", keyboardStatus(), chevron = true),
             SettingsRow("sounds", "Navigation Sounds", "GENERAL", onOff(prefs.sounds)),
-            SettingsRow("apps", "Apps", "APPS", if (prefs.hiddenApps.isEmpty()) null else "${prefs.hiddenApps.size} Hidden", chevron = true),
+            SettingsRow("language", "Language", "GENERAL", I18n.nameOf(I18n.tag), chevron = true),
+            SettingsRow("apps", "Apps", "APPS", if (prefs.hiddenApps.isEmpty()) null else I18n.f("%d Hidden", prefs.hiddenApps.size), chevron = true),
             SettingsRow("startupApp", "Open at Startup", "APPS", startupAppLabel(), chevron = true),
             SettingsRow("iconPack", "Icon Pack", "APPS", iconPackLabel(), chevron = true),
             // Only TVs have inputs; on a box there'd be nothing behind this row.
@@ -4585,7 +4608,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         ) + GlassColour.entries.map {
             SettingsRow(
                 "gc:${it.name}",
-                if (it == GlassColour.Automatic) "Automatic (${prefs.appearance.label})" else it.label,
+                if (it == GlassColour.Automatic) I18n.f("Automatic (%s)", I18n.tr(prefs.appearance.label)) else I18n.tr("colour", it.label),
                 "MATERIAL COLOUR",
                 selectable = true,
                 checked = prefs.glassColour == it,
@@ -4659,7 +4682,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 "upd:check",
                 if (availableUpdate != null) "Update Now" else "Check for Updates",
                 "PRISM TV LAUNCHER",
-                availableUpdate?.let { "${it.versionName} Available" } ?: updateStatus.takeIf { it.isNotEmpty() },
+                availableUpdate?.let { I18n.f("%s Available", it.versionName) } ?: updateStatus.takeIf { it.isNotEmpty() },
                 chevron = true,
             ),
             SettingsRow("upd:auto", "Check Automatically", "PRISM TV LAUNCHER", onOff(prefs.updateCheck)),
@@ -4778,6 +4801,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.ScreensaverPictures -> screensaverPictureRows()
         SettingsPage.Acknowledgements -> if (BuildConfig.PLAY) AcknowledgementRows.filter { it.id != "ack:shizuku" && it.id != "ack:apple" } else AcknowledgementRows
         SettingsPage.Pro -> proRows()
+        // Automatic follows the TV; each language is listed in its own words.
+        SettingsPage.Language -> I18n.choice(ctx).let { chosen ->
+            listOf(
+                SettingsRow("lang:auto", "Automatic", "LANGUAGE", I18n.nameOf(I18n.systemTag()), selectable = true, checked = chosen.isEmpty()),
+            ) + I18n.Languages.map { l ->
+                SettingsRow("lang:${l.tag}", l.name, "LANGUAGE", selectable = true, checked = chosen == l.tag)
+            }
+        }
         SettingsPage.About -> listOf(
             SettingsRow("i:name", "Name", "PRISM TV", "Prism TV Launcher"),
             SettingsRow("i:ver", "Version", "PRISM TV", BuildConfig.VERSION_NAME),
@@ -4860,6 +4891,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 settingsFocus[SettingsPage.Appearance] = AppearanceSetting.entries.size + if (prefs.material == GlassMaterial.Frosted) 1 else 0
             }
             r.id == "keyboard" -> pushPage(SettingsPage.Keyboard)
+            r.id == "language" -> {
+                pushPage(SettingsPage.Language)
+                settingsFocus[SettingsPage.Language] = settingsRows(SettingsPage.Language).indexOfFirst { it.checked }.coerceAtLeast(0)
+            }
+            r.id.startsWith("lang:") -> {
+                I18n.choose(ctx, r.id.removePrefix("lang:").let { if (it == "auto") "" else it })
+                cue(Cue.Toggle)
+            }
             r.id == "profile" -> pushPage(SettingsPage.Profiles)
             r.id.startsWith("pr:switch:") -> profileList.firstOrNull { it.id == r.id.removePrefix("pr:switch:") }?.let { chooseProfile(it) }
             r.id == "pr:add" -> addProfile()
@@ -4968,11 +5007,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "i:privacy" -> {
                 dialog = DialogSpec(
                     "Privacy Policy",
-                    "Prism TV has no account, ads or analytics, and keeps your settings, pictures and app use on this TV. " +
-                        "It goes online only for what you see: the weather (your approximate location, from the TV's internet " +
-                        "address), title logos and artwork" + (if (BuildConfig.PLAY) "" else ", aerial videos and Software Update") +
-                        (if (BuildConfig.PLAY) ", and Prism Pro purchases through Google Play." else ".") +
-                        "\n\nThe full policy: " + Edition.PrivacyPolicyUrl,
+                    I18n.tr("Prism TV has no account, ads or analytics, and keeps your settings, pictures and app use on this TV.") + " " +
+                        I18n.tr(
+                            if (BuildConfig.PLAY) "It goes online only for what you see: the weather (your approximate location, from the TV's internet " +
+                                "address), title logos and artwork, and Prism Pro purchases through Google Play."
+                            else "It goes online only for what you see: the weather (your approximate location, from the TV's internet " +
+                                "address), title logos and artwork, aerial videos and Software Update."
+                        ) +
+                        "\n\n" + I18n.f("The full policy: %s", Edition.PrivacyPolicyUrl),
                     listOf(DialogButton("OK") {}),
                 )
                 dialogFocus = 0
@@ -5148,7 +5190,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id.startsWith("ip:") && r.id != "ip:hint" -> {
                 updatePrefs(p.copy(iconPack = r.id.removePrefix("ip:")))
                 refreshApps()
-                showBanner("Icon Pack", "${r.title} is on. Apps it doesn't cover keep their own banners.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                showBanner("Icon Pack", I18n.f("%s is on. Apps it doesn't cover keep their own banners.", r.title), Icons.Rounded.CheckCircle, Cue.Confirm)
             }
             r.id == "bn:default" -> bannerAppId?.let { id ->
                 updatePrefs(p.copy(customBanners = p.customBanners - id))
@@ -5180,7 +5222,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val id = r.id.removePrefix("su:app:")
                 updatePrefs(p.copy(startupApp = id))
                 allApps.firstOrNull { it.id == id }?.let {
-                    showBanner("Open at Startup", "${it.label} will open when the TV starts.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Open at Startup", I18n.f("%s will open when the TV starts.", it.label), Icons.Rounded.CheckCircle, Cue.Confirm)
                 }
             }
             r.id == "access" -> pushPage(SettingsPage.Access)
@@ -5268,8 +5310,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val component = "${ctx.packageName}/com.prismtv.launcher.aerial.AerialDreamService"
                 shellDialog(
                     title = "Use as System Screensaver",
-                    intro = (if (hasPage) "Open Screensaver settings and choose Prism Aerials. If it isn't listed (Google TV), " else "") +
-                        "Select Do It for Me, or type this command yourself:",
+                    intro = if (hasPage) "Open Screensaver settings and choose Prism Aerials. If it isn't listed (Google TV), " +
+                        "select Do It for Me, or type this command yourself:" else "Select Do It for Me, or type this command yourself:",
                     open = if (hasPage) "Open Screensaver Settings" to { SystemActions.start(ctx, page); Unit } else null,
                     command = "settings put secure screensaver_components $component",
                     done = {
@@ -5291,7 +5333,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun startAfterLabel(minutes: Int): String = when (minutes) {
         0 -> "Never"
         1 -> "1 Minute"
-        else -> "$minutes Minutes"
+        else -> I18n.f("%d Minutes", minutes)
     }
 
     // ---------------------------------------------------------------- profile
@@ -5353,7 +5395,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val where = withContext(Dispatchers.IO) { com.prismtv.launcher.data.Backup.save(ctx, BuildConfig.VERSION_NAME) }
             if (where != null) {
-                showBanner("Backed Up", "Your settings, layout and folders were saved to $where.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                showBanner("Backed Up", I18n.f("Your settings, layout and folders were saved to %s.", I18n.tr(where)), Icons.Rounded.CheckCircle, Cue.Confirm)
                 loadBackups()
             } else {
                 showBanner("Backup", "The backup couldn't be saved.", Icons.Rounded.Info, Cue.Error)
@@ -5436,7 +5478,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun profileRows(): List<SettingsRow> {
         val list = profileList
         val me = activeProfileSpec
-        val mine = nameOf(me).uppercase()
+        val mine = nameOf(me).uppercase(I18n.locale)
         return list.map { pr ->
             SettingsRow("pr:switch:${pr.id}", nameOf(pr), "PROFILES", if (pr.locked) "Passcode" else null, selectable = true, checked = pr.id == me.id)
         } + listOf(
@@ -5445,14 +5487,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("pr:start", "Who's Watching at Start-Up", "PROFILES", onOff(prefs.profilePickerOnStart)),
             SettingsRow("pr:edit", "Name & Picture", mine, chevron = true),
             SettingsRow("pr:passcode", "Passcode", mine, onOff(me.locked)),
-            SettingsRow("pr:restrict", "Restrictions", mine, if (me.blocked.isEmpty()) "None" else "${me.blocked.size} Blocked", chevron = true),
+            SettingsRow("pr:restrict", "Restrictions", mine, if (me.blocked.isEmpty()) "None" else I18n.f("%d Blocked", me.blocked.size), chevron = true),
             SettingsRow("pr:screentime", "Screen Time", mine, screenTimeLabel(me), chevron = true),
         ) + if (list.size > 1) listOf(SettingsRow("pr:delete", "Delete Profile", mine)) else emptyList()
     }
 
     private fun restrictionRows(): List<SettingsRow> {
         val me = activeProfileSpec
-        val section = "ALLOWED FOR ${nameOf(me).uppercase()}"
+        val section = I18n.f("ALLOWED FOR %s", nameOf(me).uppercase(I18n.locale))
         // All Apps on top: on when nothing is blocked; select it to block or allow everything at once.
         return listOf(SettingsRow("rs:all", "All Apps", section, toggle = me.blocked.isEmpty())) +
             appsByName.map {
@@ -5494,8 +5536,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val albums = picks.count { it.startsWith("album:") }
         val photos = picks.count { it.startsWith("photo:") }
         return listOfNotNull(
-            albums.takeIf { it > 0 }?.let { if (it == 1) "1 Album" else "$it Albums" },
-            photos.takeIf { it > 0 }?.let { if (it == 1) "1 Picture" else "$it Pictures" },
+            albums.takeIf { it > 0 }?.let { if (it == 1) I18n.tr("1 Album") else I18n.f("%d Albums", it) },
+            photos.takeIf { it > 0 }?.let { if (it == 1) I18n.tr("1 Picture") else I18n.f("%d Pictures", it) },
         ).joinToString(", ").ifEmpty { "None" }
     }
 
@@ -5610,8 +5652,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val enabled = ime.isEnabled(ctx)
         shellDialog(
             title = "Use Prism Keyboard",
-            intro = (if (enabled) "Choose Prism Keyboard in Android's keyboard list. " else "Open Keyboard Settings and turn on Prism Keyboard, then choose it here again. ") +
-                "Or select Do It for Me, or type this command yourself:",
+            intro = I18n.tr(if (enabled) "Choose Prism Keyboard in Android's keyboard list." else "Open Keyboard Settings and turn on Prism Keyboard, then choose it here again.") +
+                " " + I18n.tr(if (BuildConfig.PLAY) "Or type this command yourself:" else "Or select Do It for Me, or type this command yourself:"),
             command = "ime enable $id && ime set $id",
             done = { ime.isCurrent(ctx) },
             doneMessage = "Done. Prism Keyboard is now your TV's keyboard.",
@@ -5670,7 +5712,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun memoryLabel(): String = runCatching {
         val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
         val info = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-        "%.1f of %.1f GB free".format(info.availMem / 1_073_741_824.0, info.totalMem / 1_073_741_824.0)
+        I18n.f("%.1f of %.1f GB free", info.availMem / 1_073_741_824.0, info.totalMem / 1_073_741_824.0)
     }.getOrDefault("")
 
     private fun automaticLabel(): String =
@@ -5680,18 +5722,19 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun accessLabel(): String {
         val st = status()
         val on = listOf(st.notif, hasRecommendationAccess(), st.usage, hasPhotoAccess(), hasMicAccess()).count { it }
-        return "$on of 5 Allowed"
+        return I18n.f("%d of 5 Allowed", on)
     }
 
     /** The text field above Prism's keyboard (Rename Folder, Profile Name…); other apps draw their own. */
     private fun fieldColourLabel(): String = when (prefs.keyboardFieldColour) {
         KeyboardColour.Automatic -> "Same as Keyboard"
-        else -> prefs.keyboardFieldColour.label
+        // "Clear" here is see-through, not "remove".
+        else -> I18n.tr("colour", prefs.keyboardFieldColour.label)
     }
 
     private fun keyboardColourLabel(): String = when (prefs.keyboardColour) {
         KeyboardColour.Automatic -> "Automatic"
-        else -> prefs.keyboardColour.label
+        else -> I18n.tr("colour", prefs.keyboardColour.label)
     }
 
     private fun textSizeLabel(): String = when {
@@ -5714,7 +5757,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun widgetsLabel(): String {
         val n = prefs.widgets.count { (k, v) -> v != WidgetPlace.Off && widgetRows.any { it.key == k } }
-        return if (n == 0) "None" else "$n On"
+        return if (n == 0) "None" else I18n.f("%d On", n)
     }
 
     /** Save on This TV: the choice, or how many fit when the TV hasn't room for them all. */

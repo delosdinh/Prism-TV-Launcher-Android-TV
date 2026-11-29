@@ -100,9 +100,9 @@ fun Sidebar(vm: LauncherViewModel, clock: String) {
             ) {
                 Avatar(26.dp)
                 HSpace(8.dp)
-                PText(deviceName, 13.sp, FontWeight.Medium, fg, Modifier.weight(1f))
+                PText(deviceName, 13.sp, FontWeight.Medium, fg, Modifier.weight(1f), raw = true)
                 HSpace(6.dp)
-                PText(clock, 11.sp, FontWeight.Medium, fg.copy(alpha = 0.6f))
+                PText(clock, 11.sp, FontWeight.Medium, fg.copy(alpha = 0.6f), raw = true)
             }
             VSpace(14.dp)
             vm.sidebarEntries.forEachIndexed { i, e ->

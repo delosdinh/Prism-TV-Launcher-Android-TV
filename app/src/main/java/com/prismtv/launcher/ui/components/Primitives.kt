@@ -60,6 +60,7 @@ import com.prismtv.launcher.data.DemoGlyph
 import com.prismtv.launcher.data.FolderItem
 import com.prismtv.launcher.data.LauncherApp
 import com.prismtv.launcher.ui.theme.Inter
+import com.prismtv.launcher.i18n.I18n
 
 @Composable
 fun PText(
@@ -73,9 +74,12 @@ fun PText(
     letterSpacing: TextUnit = TextUnit.Unspecified,
     shadow: Boolean = false,
     lineHeight: TextUnit = TextUnit.Unspecified,
+    /** Someone's own words (an app's name, a title, what was typed): shown as they are, never translated. */
+    raw: Boolean = false,
 ) {
     BasicText(
-        text = text,
+        // Prism TV's own words in the chosen language (i18n/I18n.kt).
+        text = if (raw) text else I18n.tr(text),
         modifier = modifier,
         style = TextStyle(
             fontFamily = Inter,
@@ -177,7 +181,7 @@ fun Badge(text: String, color: Color = Color.White) {
             .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(4.dp))
             .padding(horizontal = 5.dp, vertical = 1.dp)
     ) {
-        PText(text.uppercase(), 9.sp, FontWeight.Bold, color.copy(alpha = 0.88f), letterSpacing = 0.4.sp)
+        PText(text.uppercase(), 9.sp, FontWeight.Bold, color.copy(alpha = 0.88f), letterSpacing = 0.4.sp, raw = true)
     }
 }
 
@@ -211,7 +215,7 @@ fun DemoIcon(g: DemoGlyph, modifier: Modifier) {
         val vector = g.vector
         when {
             g.prism -> PrismLogo(Modifier.fillMaxHeight(0.56f).aspectRatio(2.05f))
-            wordmark != null -> PText(wordmark, 22.sp, FontWeight.Bold, g.fg)
+            wordmark != null -> PText(wordmark, 22.sp, FontWeight.Bold, g.fg, raw = true)
             vector != null -> Image(
                 vector, null,
                 Modifier.fillMaxHeight(0.52f).aspectRatio(1f),
