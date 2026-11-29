@@ -57,8 +57,9 @@ private const val PanelRight = 960f - 34f
 private const val PanelTop = 24f + 44f
 
 private val Blue = Color(0xFF0A84FF)
-private val Green = Color(0xFF30D158)
-private val Orange = Color(0xFFFF9F0A)
+/** Status colours: the bright system ones on dark glass, deeper ones that stay legible on light glass. */
+private fun green(dark: Boolean) = if (dark) Color(0xFF30D158) else Color(0xFF1E8A3A)
+private fun orange(dark: Boolean) = if (dark) Color(0xFFFF9F0A) else Color(0xFFC25400)
 
 /**
  * Control Centre › Wi-Fi: the network the TV is on (signal, band, link speed, addresses), whether the
@@ -118,6 +119,7 @@ internal fun ConnectionPanel(vm: LauncherViewModel, alpha: () -> Float, grow: ()
 
 @Composable
 private fun Header(d: NetDetails?, internet: InternetState, fg: Color, dim: Color) {
+    val dark = LocalPrism.current.palette.isDark
     Row(verticalAlignment = Alignment.CenterVertically) {
         val connected = d?.connected != false
         Box(
@@ -137,8 +139,8 @@ private fun Header(d: NetDetails?, internet: InternetState, fg: Color, dim: Colo
         Column(Modifier.weight(1f)) {
             PText(d?.name ?: "Network", 15.sp, FontWeight.SemiBold, fg, lineHeight = 18.sp)
             val (status, color) = when (internet) {
-                is InternetState.Online -> "Connected to the Internet" to Green
-                is InternetState.Problem -> internet.title to Orange
+                is InternetState.Online -> "Connected to the Internet" to green(dark)
+                is InternetState.Problem -> internet.title to orange(dark)
                 InternetState.Checking -> "Checking the Internet…" to dim
                 InternetState.Idle -> (if (d == null) "Reading the Network…" else "") to dim
             }
@@ -215,7 +217,7 @@ private fun SpeedSection(d: NetDetails?, internet: InternetState, speed: SpeedSt
                 12.sp, FontWeight.Normal, dim,
             )
         }
-        speed is SpeedState.Failed -> PText(speed.message, 12.sp, FontWeight.Medium, Orange, maxLines = 2, lineHeight = 16.sp)
+        speed is SpeedState.Failed -> PText(speed.message, 12.sp, FontWeight.Medium, orange(LocalPrism.current.palette.isDark), maxLines = 2, lineHeight = 16.sp)
         shown != null -> {
             PText(NetMath.verdict(shown.mbps), 12.5.sp, FontWeight.Medium, fg, maxLines = 2, lineHeight = 16.sp)
             hint(d, shown)?.let {
@@ -223,11 +225,8 @@ private fun SpeedSection(d: NetDetails?, internet: InternetState, speed: SpeedSt
                 PText(it, 11.5.sp, FontWeight.Normal, dim, maxLines = 2, lineHeight = 15.sp)
             }
             VSpace(4.dp)
-            val meta = listOfNotNull(
-                shown.pingMs?.let { "Ping $it ms" },
-                "Used ${(shown.bytes + 500_000) / 1_000_000} MB",
-                whenText(ctx, shown.at),
-            ).joinToString(" · ")
+            // The ping is in the rows above; this line is about the test itself.
+            val meta = "Used ${(shown.bytes + 500_000) / 1_000_000} MB · Tested ${whenText(ctx, shown.at)}"
             PText(meta, 11.sp, FontWeight.Normal, dim)
         }
         internet is InternetState.Problem && d?.connected != false ->
