@@ -248,7 +248,7 @@ private val Prefixes: List<Pair<String, String>> = listOf(
     "ip:" to "Uses this pack's artwork. Apps it doesn't cover keep their own banners.",
     "bn:photo:" to "Use this picture as the app's banner.",
     "pr:switch:" to "Switch to this profile. A profile with a passcode asks for it.",
-    "rs:" to "Turn off to hide this app from this profile.",
+    "rs:" to "On shows this app on this profile, and off hides it. For a Kids Home, only the apps turned on appear.",
     "sp:album:" to "Show every picture in this album.",
     "sp:photo:" to "Show this picture.",
     "pf:preset:" to "Use this avatar as your profile picture.",
