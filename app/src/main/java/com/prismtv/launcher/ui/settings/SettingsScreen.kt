@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.Contrast
@@ -253,7 +254,8 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     if (text != null) {
                         PText(
                             text, 13.sp, FontWeight.Normal, p.textSecondary,
-                            Modifier.fillMaxWidth(), maxLines = 4, align = TextAlign.Center, lineHeight = 18.sp,
+                            // Six lines: German and French run about a third longer than English.
+                            Modifier.fillMaxWidth(), maxLines = 6, align = TextAlign.Center, lineHeight = 18.sp,
                         )
                     }
                 }
@@ -307,6 +309,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "wallpaper" to glyph(Icons.Rounded.Wallpaper, 0xFF4CD0DF, 0xFF1C8AA6),
     "topShelf" to glyph(Icons.Rounded.ViewCarousel, 0xFFFF9F0A, 0xFFE06A00),
     "keyboard" to glyph(Icons.Rounded.Keyboard, 0xFF9C9CA3, 0xFF5E5E64),
+    "language" to glyph(Icons.Rounded.Language, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:system" to glyph(Icons.Rounded.Keyboard, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:autocorrect" to glyph(Icons.Rounded.Spellcheck, 0xFF4CD964, 0xFF239B3E),
     "kb:predictive" to glyph(Icons.AutoMirrored.Rounded.ShortText, 0xFF5E5CE6, 0xFF3634A3),
@@ -415,6 +418,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.HomeApp -> Glyphs.getValue("homeApp")
     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.RemoteAction -> Glyphs.getValue("remote")
     SettingsPage.ScreenTime -> Glyphs.getValue("pr:screentime")
+    SettingsPage.Language -> Glyphs.getValue("language")
 }
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */

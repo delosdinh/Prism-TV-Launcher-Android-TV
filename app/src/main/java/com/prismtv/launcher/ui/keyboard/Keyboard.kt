@@ -256,7 +256,7 @@ private fun AccentStrip(kb: KeyboardController, c: KeyColours, m: KeyboardMetric
                     .then(if (focused) Modifier.background(c.focus, RoundedCornerShape(10.dp)) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
-                PText(v, 21.sp, FontWeight.Normal, if (focused) c.focusInk else if (c.clear) Color.White else c.ink, align = TextAlign.Center)
+                PText(v, 21.sp, FontWeight.Normal, if (focused) c.focusInk else if (c.clear) Color.White else c.ink, align = TextAlign.Center, raw = true)
             }
         }
     }
@@ -269,8 +269,8 @@ private fun EmojiKeys(kb: KeyboardController, c: KeyColours, m: KeyboardMetrics,
     val cat = EmojiData.categories.getOrNull(kb.emojiCategory)
     // Category name, then three rows of emoji.
     PText(
-        (cat?.name ?: "").uppercase(), 10.sp, FontWeight.SemiBold, c.ink.copy(alpha = 0.6f),
-        Modifier.offset(4.dp, (-2).dp), letterSpacing = 0.8.sp,
+        com.prismtv.launcher.i18n.I18n.tr(cat?.name ?: "").uppercase(com.prismtv.launcher.i18n.I18n.locale), 10.sp, FontWeight.SemiBold, c.ink.copy(alpha = 0.6f),
+        Modifier.offset(4.dp, (-2).dp), letterSpacing = 0.8.sp, raw = true,
     )
     val cell = m.unit + m.gap
     val gridTop = 14f
@@ -292,7 +292,7 @@ private fun EmojiKeys(kb: KeyboardController, c: KeyColours, m: KeyboardMetrics,
                         .then(if (focused) Modifier.shadow(10.dp, RoundedCornerShape(10.dp)).background(c.focus, RoundedCornerShape(10.dp)) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    PText(e, 22.sp, FontWeight.Normal, Color.White, align = TextAlign.Center)
+                    PText(e, 22.sp, FontWeight.Normal, Color.White, align = TextAlign.Center, raw = true)
                 }
             }
         }
@@ -358,7 +358,7 @@ private fun SuggestionBar(kb: KeyboardController, c: KeyColours, m: KeyboardMetr
                         contentAlignment = Alignment.Center,
                     ) { PIcon(Icons.Rounded.Mic, Color.White, 16.dp) }
                     HSpace(10.dp)
-                    PText(kb.partial.ifBlank { "Listening… speak into your remote" }, 15.sp, FontWeight.Medium, c.ink, maxLines = 1)
+                    PText(kb.partial.ifBlank { "Listening… speak into your remote" }, 15.sp, FontWeight.Medium, c.ink, maxLines = 1, raw = kb.partial.isNotBlank())
                 }
             }
             notice != null -> PText(notice, 14.sp, FontWeight.Medium, c.ink.copy(alpha = 0.8f), Modifier.align(Alignment.Center))
@@ -388,7 +388,7 @@ private fun SuggestionBar(kb: KeyboardController, c: KeyColours, m: KeyboardMetr
                         PText(
                             if (s.kind == Suggestion.Kind.Typed) "“${s.text}”" else s.text,
                             15.sp, if (corr) FontWeight.SemiBold else FontWeight.Medium,
-                            if (focused) c.focusInk else c.ink, maxLines = 1, align = TextAlign.Center,
+                            if (focused) c.focusInk else c.ink, maxLines = 1, align = TextAlign.Center, raw = true,
                         )
                     }
                     if (i < 2 && i < kb.suggestions.size - 1) {
@@ -464,14 +464,14 @@ private fun KeyCap(
         contentAlignment = Alignment.Center,
     ) {
         when (key.kind) {
-            KeyKind.Char -> PText(if (shift) key.label.uppercase() else key.label, 21.sp, FontWeight.Normal, ink, shadow = c.clear && !focused)
+            KeyKind.Char -> PText(if (shift) key.label.uppercase() else key.label, 21.sp, FontWeight.Normal, ink, shadow = c.clear && !focused, raw = true)
             // The ABC grid's abc switch shows the case it types: abc, ABC, or a bold ABC for caps lock.
             KeyKind.Shift -> if (key.label == "abc") PText(
-                if (shift) "ABC" else "abc", 16.sp, if (capsLock) FontWeight.Bold else FontWeight.Medium, ink,
+                if (shift) "ABC" else "abc", 16.sp, if (capsLock) FontWeight.Bold else FontWeight.Medium, ink, raw = true,
             ) else PIcon(if (capsLock) Icons.Rounded.KeyboardCapslock else Icons.Rounded.ArrowUpward, ink, 21.dp)
             KeyKind.Delete -> PIcon(Icons.AutoMirrored.Rounded.Backspace, ink, 21.dp)
             KeyKind.Clear -> PText("clear", if (bare) 13.sp else 15.sp, FontWeight.Medium, ink, shadow = c.clear && !focused)
-            KeyKind.Layer -> PText(key.label, 16.sp, FontWeight.Medium, ink)
+            KeyKind.Layer -> PText(key.label, 16.sp, FontWeight.Medium, ink, raw = true)
             KeyKind.Space -> PText("space", 15.sp, FontWeight.Medium, ink.copy(alpha = 0.75f), shadow = c.clear && !focused)
             KeyKind.Emoji -> PIcon(Icons.Rounded.EmojiEmotions, ink, 22.dp)
             KeyKind.Mic -> PIcon(Icons.Rounded.Mic, ink, 22.dp)
@@ -563,7 +563,7 @@ fun KeyboardOverlay(
                     if (text.isEmpty()) {
                         PText(req.placeholder, 18.sp, FontWeight.Normal, fieldInk.copy(alpha = 0.45f), Modifier.weight(1f, fill = false), shadow = fieldInk == Color.White)
                     } else {
-                        PText(text, 18.sp, FontWeight.Medium, fieldInk, Modifier.weight(1f, fill = false), maxLines = 1, shadow = fieldInk == Color.White)
+                        PText(text, 18.sp, FontWeight.Medium, fieldInk, Modifier.weight(1f, fill = false), maxLines = 1, shadow = fieldInk == Color.White, raw = true)
                     }
                     Box(
                         Modifier
@@ -675,9 +675,9 @@ private fun SideField(vm: LauncherViewModel, req: com.prismtv.launcher.KeyboardR
         }
         val text = vm.keyboardText
         if (text.isEmpty()) {
-            PText(req.placeholder.ifBlank { "Type" }.substringBefore(','), 22.sp, FontWeight.Medium, ink.copy(alpha = 0.4f), Modifier.weight(1f, fill = false))
+            PText(com.prismtv.launcher.i18n.I18n.tr(req.placeholder.ifBlank { "Type" }).substringBefore(','), 22.sp, FontWeight.Medium, ink.copy(alpha = 0.4f), Modifier.weight(1f, fill = false), raw = true)
         } else {
-            PText(text.takeLast(18), 26.sp, FontWeight.SemiBold, ink, Modifier.weight(1f, fill = false), maxLines = 1)
+            PText(text.takeLast(18), 26.sp, FontWeight.SemiBold, ink, Modifier.weight(1f, fill = false), maxLines = 1, raw = true)
         }
         Box(
             Modifier
@@ -709,7 +709,7 @@ private fun SuggestionChips(kb: KeyboardController, c: KeyColours, m: KeyboardMe
     Box(Modifier.width(width.dp).height(m.barH.dp)) {
         val notice = kb.notice
         when {
-            kb.listening -> PText(kb.partial.ifBlank { "Listening… speak into your remote" }, 14.sp, FontWeight.Medium, c.ink, Modifier.align(Alignment.CenterStart), maxLines = 1)
+            kb.listening -> PText(kb.partial.ifBlank { "Listening… speak into your remote" }, 14.sp, FontWeight.Medium, c.ink, Modifier.align(Alignment.CenterStart), maxLines = 1, raw = kb.partial.isNotBlank())
             notice != null -> PText(notice, 13.sp, FontWeight.Medium, c.ink.copy(alpha = 0.8f), Modifier.align(Alignment.CenterStart))
             else -> Row(
                 Modifier.fillMaxSize().horizontalScroll(scroll, enabled = false),
@@ -735,7 +735,7 @@ private fun SuggestionChips(kb: KeyboardController, c: KeyColours, m: KeyboardMe
                             14.sp, if (corr) FontWeight.SemiBold else FontWeight.Medium,
                             if (focused) c.focusInk else c.ink,
                             if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 700) else Modifier,
-                            maxLines = 1,
+                            maxLines = 1, raw = true,
                         )
                     }
                 }

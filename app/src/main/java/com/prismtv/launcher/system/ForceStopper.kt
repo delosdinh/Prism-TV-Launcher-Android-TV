@@ -64,7 +64,11 @@ internal class ForceStopper(private val service: AccessibilityService) {
         }
         val j = Job(ArrayDeque(targets), targets.size, done)
         job = j
-        showOverlay(still, if (targets.size == 1) "Closing ${targets[0].second}…" else "Closing ${targets.size} Apps…")
+        showOverlay(
+            still,
+            if (targets.size == 1) com.prismtv.launcher.i18n.I18n.f("Closing %s…", targets[0].second)
+            else com.prismtv.launcher.i18n.I18n.f("Closing %d Apps…", targets.size),
+        )
         if (!next(j)) finish(j)
         else handler.postDelayed(tick, 250)
     }

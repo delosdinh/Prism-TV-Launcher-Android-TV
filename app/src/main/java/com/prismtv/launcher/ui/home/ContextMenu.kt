@@ -160,6 +160,8 @@ fun ContextMenuHost(vm: LauncherViewModel) {
                     Modifier
                         .height(TitleH.dp)
                         .padding(start = 16.dp, top = 9.dp),
+                    // An app's own name stays as it is.
+                    raw = m.app != null && m.title == m.app.label,
                 )
             }
             m.actions.forEachIndexed { i, action ->

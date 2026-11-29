@@ -25,6 +25,8 @@ class RescueActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             setBackgroundColor(Color.BLACK)
         }
+        // In the chosen language when that still works (a crash in the words themselves stays English).
+        fun tr(s: String) = runCatching { com.prismtv.launcher.i18n.I18n.tr(s) }.getOrDefault(s)
         fun text(s: String, size: Float, color: Int) = TextView(this).apply {
             text = s
             textSize = size
@@ -32,17 +34,17 @@ class RescueActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, pad / 3)
         }
-        root.addView(text("Prism TV keeps closing", 28f, Color.WHITE))
+        root.addView(text(tr("Prism TV keeps closing"), 28f, Color.WHITE))
         root.addView(
             text(
-                "It stopped unexpectedly several times in a row, so it's paused here instead of trying again straight away.",
+                tr("It stopped unexpectedly several times in a row, so it's paused here instead of trying again straight away."),
                 18f, Color.LTGRAY,
             ),
         )
         CrashLog.summary(this)?.let { root.addView(text(it, 13f, Color.GRAY)) }
 
         val tryAgain = Button(this).apply {
-            text = "Try Again"
+            text = tr("Try Again")
             setOnClickListener {
                 CrashLog.clearLoop(this@RescueActivity)
                 runCatching {
@@ -58,7 +60,7 @@ class RescueActivity : Activity() {
         }
         // From Android Settings you can choose another Home app, or clear Prism TV's data (Apps › Prism TV).
         val settings = Button(this).apply {
-            text = "Open Android Settings"
+            text = tr("Open Android Settings")
             setOnClickListener {
                 runCatching { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }

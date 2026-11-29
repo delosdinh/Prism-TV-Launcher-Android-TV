@@ -484,7 +484,7 @@ private fun HeroOverlay(
                             .widthIn(max = 600.dp)
                     ) {
                         HeroLogo(h)
-                        PText(h.appLabel.uppercase(), 11.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.72f), letterSpacing = 1.4.sp, shadow = true)
+                        PText(h.appLabel.uppercase(), 11.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.72f), letterSpacing = 1.4.sp, shadow = true, raw = true)
                         VSpace(2.dp)
                         val titleLogo = logoFor(h)
                         if (titleLogo != null) {
@@ -492,7 +492,7 @@ private fun HeroOverlay(
                             TitleLogo(titleLogo, h.title, maxW = 400.dp, maxH = 112.dp)
                         } else {
                             val long = h.title.length > 26
-                            PText(h.title, if (long) 34.sp else 50.sp, FontWeight.Bold, Color.White, maxLines = 2, letterSpacing = if (long) (-0.6).sp else (-1.2).sp, shadow = true, lineHeight = if (long) 38.sp else 52.sp)
+                            PText(h.title, if (long) 34.sp else 50.sp, FontWeight.Bold, Color.White, maxLines = 2, letterSpacing = if (long) (-0.6).sp else (-1.2).sp, shadow = true, lineHeight = if (long) 38.sp else 52.sp, raw = true)
                         }
                         VSpace(8.dp)
                         MetaRow(h)
@@ -509,7 +509,7 @@ private fun HeroOverlay(
                     ) {
                         if (h.title.isNotBlank()) {
                             HeroLogo(h)
-                            PText(h.appLabel.uppercase(), 11.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.72f), letterSpacing = 1.4.sp, shadow = true)
+                            PText(h.appLabel.uppercase(), 11.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.72f), letterSpacing = 1.4.sp, shadow = true, raw = true)
                             VSpace(4.dp)
                             val titleLogo = logoFor(h)
                             if (titleLogo != null) {
@@ -517,14 +517,14 @@ private fun HeroOverlay(
                                 TitleLogo(titleLogo, h.title, maxW = 380.dp, maxH = 104.dp)
                             } else {
                                 val longX = h.title.length > 26
-                                PText(h.title, if (longX) 32.sp else 44.sp, FontWeight.Bold, Color.White, maxLines = 2, letterSpacing = if (longX) (-0.5).sp else (-1).sp, shadow = true, lineHeight = if (longX) 36.sp else 46.sp)
+                                PText(h.title, if (longX) 32.sp else 44.sp, FontWeight.Bold, Color.White, maxLines = 2, letterSpacing = if (longX) (-0.5).sp else (-1).sp, shadow = true, lineHeight = if (longX) 36.sp else 46.sp, raw = true)
                             }
                             VSpace(8.dp)
                             MetaRow(h)
                         }
                         if (h.description.isNotEmpty()) {
                             VSpace(12.dp)
-                            PText(h.description, 15.sp, FontWeight.Normal, Color.White.copy(alpha = 0.86f), maxLines = 3, shadow = true, lineHeight = 21.sp)
+                            PText(h.description, 15.sp, FontWeight.Normal, Color.White.copy(alpha = 0.86f), maxLines = 3, shadow = true, lineHeight = 21.sp, raw = true)
                         }
                         VSpace(20.dp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -598,7 +598,7 @@ private fun HeroLogo(item: HeroItem) {
 private fun MetaRow(item: HeroItem) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (item.meta.isNotEmpty()) {
-            PText(item.meta, 14.sp, FontWeight.Medium, Color.White.copy(alpha = 0.86f), shadow = true)
+            PText(item.meta, 14.sp, FontWeight.Medium, Color.White.copy(alpha = 0.86f), shadow = true, raw = true)
         }
         item.badges.forEach {
             HSpace(8.dp)
@@ -883,6 +883,9 @@ fun GridTile(
                     .graphicsLayer { alpha = labelAlpha },
                 align = TextAlign.Center,
                 shadow = labelColor == Color.White,
+                // An app's or input's own name. A folder's name is translated when it's one Prism TV gave it
+                // (Games, Music…), so folders made before a language change follow it.
+                raw = item !is com.prismtv.launcher.data.FolderItem,
             )
         }
     }
@@ -999,7 +1002,7 @@ private fun TimePill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ink = if (pillFocused) p.textFocused else if (p.isDark) Color.White else p.textPrimary
-        PText(time, 14.sp, FontWeight.SemiBold, ink)
+        PText(time, 14.sp, FontWeight.SemiBold, ink, raw = true)
         if (weather != null) {
             HSpace(10.dp)
             WeatherGlyph(weather, 17.dp, monochrome = pillFocused, ink = ink)
@@ -1025,7 +1028,7 @@ private fun TimePill(
                         .padding(horizontal = 3.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    PText(if (notifications > 9) "9+" else notifications.toString(), 9.sp, FontWeight.Bold, Color.White)
+                    PText(if (notifications > 9) "9+" else notifications.toString(), 9.sp, FontWeight.Bold, Color.White, raw = true)
                 }
             }
         }
