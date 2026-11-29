@@ -313,6 +313,11 @@ class MainActivity : ComponentActivity() {
         }
         // `… MainActivity aerials`: Home's saved aerials (Settings › Screensaver › Save on This TV).
         if (args?.any { it == "aerials" } == true) writer.println("$prefix  ${com.prismtv.launcher.aerial.AerialStore.report()}")
+        // `… MainActivity keyboard`: each keyboard language's load time, memory and time to correct a word, on this TV.
+        if (args?.any { it == "keyboard" } == true) {
+            runCatching { com.prismtv.launcher.ui.keyboard.Predictors.bench(this) }.getOrElse { "unavailable: $it" }
+                .lines().filter { it.isNotBlank() }.forEach { writer.println("$prefix  keyboard $it") }
+        }
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
