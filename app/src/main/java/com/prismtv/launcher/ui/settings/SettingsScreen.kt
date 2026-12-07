@@ -640,7 +640,18 @@ private fun LookPreview(modifier: Modifier) {
             // the same picture at the same place, so it reads as the Home Screen through a window.
             .drawBehind {
                 drawRect(Color.Black)
-                translate(-origin.x, -origin.y) { drawLayer(backdrop.raw(GlassSource.Background)) }
+                translate(-origin.x, -origin.y) {
+                    // An aerial on the video layer isn't in Home's layers (they're clear there): its still instead.
+                    val still = backdrop.fallbackLight
+                    if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null && still != null) {
+                        drawImage(
+                            still, srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                            srcSize = androidx.compose.ui.unit.IntSize(still.width, still.height),
+                            dstOffset = androidx.compose.ui.unit.IntOffset.Zero, dstSize = backdrop.rootSize,
+                        )
+                    }
+                    drawLayer(backdrop.raw(GlassSource.Background))
+                }
             }
             .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
     ) {
