@@ -1,0 +1,15 @@
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at android.security.net.config.RootTrustManager.checkServerTrusted(RootTrustManager.java:90)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngineSocket$2.checkServerTrusted(ConscryptEngineSocket.java:163)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.Platform.checkServerTrusted(Platform.java:255)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngine.verifyCertificateChain(ConscryptEngine.java:1638)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.NativeCrypto.ENGINE_SSL_read_direct(Native Method)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.NativeSsl.readDirectByteBuffer(NativeSsl.java:569)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngine.readPlaintextDataDirect(ConscryptEngine.java:1095)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngine.readPlaintextData(ConscryptEngine.java:1079)
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	... 32 more
+12-07 08:24:37.535 10248 10313 W PrismAerial: Caused by: java.security.cert.CertPathValidatorException: Trust anchor for certification path not found.
+12-07 08:24:37.535 10248 10313 W PrismAerial: 	... 46 more
+12-07 08:24:37.860 10248 10248 I PrismAerial: Home wallpaper: 0 aerials
+memory: .Heap     4128     4128        0        0     4128                           
+memory: .LOS      429      304      124       29      532                           
+memory: TOTAL PSS:    97025            TOTAL RSS:   187100       TOTAL SWAP PSS:       94
