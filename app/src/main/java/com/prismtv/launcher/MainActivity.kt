@@ -414,7 +414,11 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     // Settings and pop-ups: always frosted, as transparent as Settings & Pop-ups Transparency says.
     val uiBlurPx = with(density) { uiBlurRadius(vm.prefs.uiTransparency).toPx() }
     val uiSat = uiSaturation(vm.prefs.uiTransparency)
-    val art = vm.currentArt
+    // The picture glass falls back to (Android 11 and older, Lite Mode, and under an aerial on the video layer) is
+    // what's behind Home, as HomeScreen draws it: the wallpaper in Spotlight or with the Top Shelf off, not the
+    // focused app's card. It was always the card, so frosted glass over a moving aerial took the focused app's
+    // colour (a blue dock while Prime Video was focused).
+    val art = if (vm.spotlight || !vm.prefs.heroEnabled) vm.wallpaperArt ?: vm.currentArt else vm.currentArt
     val gridMode = vm.isGridMode
 
     // Blur settings are applied only when they change: setting a new RenderEffect re-renders the blurred
