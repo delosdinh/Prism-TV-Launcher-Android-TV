@@ -605,7 +605,7 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
             VSpace(16.dp)
             // Settings' own frosted background is the preview here: a sample of Settings' rows stands on it.
             if (page == SettingsPage.SettingsBackground) BackgroundPreview(Modifier.size(600.dp, 232.dp), p)
-            else LookPreview(Modifier.size(600.dp, 232.dp))
+            else LookPreview(vm, Modifier.size(600.dp, 232.dp))
             VSpace(14.dp)
             SliderTrack(step, steps, trackW, p)
             // Each stop's name under its dot; the one in use stands out.
@@ -632,9 +632,27 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
  * banner, the time pill and the dock), drawn with the Home Screen's own theme and glass: what the slider sets.
  */
 @Composable
-private fun LookPreview(modifier: Modifier) {
+private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
     val home = com.prismtv.launcher.ui.theme.LocalHomeTheme.current ?: LocalPrism.current
-    val backdrop = com.prismtv.launcher.ui.glass.LocalBackdrop.current
+    val screen = com.prismtv.launcher.ui.glass.LocalBackdrop.current
+    // The preview's own backdrop: the wallpaper alone, full screen, so its glass shows the wallpaper (or the aerial's
+    // still) whatever is focused on Home. Home's own backdrop has the Top Shelf card in it, and over a video-layer
+    // aerial nothing else: the preview showed the focused app's card instead of the wallpaper.
+    val layers = List(9) { androidx.compose.ui.graphics.rememberGraphicsLayer() }
+    val own = androidx.compose.runtime.remember(layers) {
+        com.prismtv.launcher.ui.glass.BackdropState(layers[0], layers[1], layers[2], layers[3], layers[4], layers[5], layers[6], layers[7], layers[8])
+    }
+    val wall = vm.wallpaperArt ?: vm.currentArt
+    own.rootSize = screen.rootSize
+    own.fallbackHeavy = wall?.heavy
+    own.fallbackLight = wall?.light
+    val blurPx = with(androidx.compose.ui.platform.LocalDensity.current) { com.prismtv.launcher.ui.glass.blurRadiusFor(home.liquid).toPx() }
+    androidx.compose.runtime.SideEffect {
+        if (com.prismtv.launcher.ui.glass.SupportsLiveBlur) {
+            own.bgBlur.renderEffect = androidx.compose.ui.graphics.BlurEffect(blurPx, blurPx, androidx.compose.ui.graphics.TileMode.Clamp)
+            own.bgBlur.colorFilter = if (home.liquid) com.prismtv.launcher.ui.glass.LiquidSaturation else null
+        }
+    }
     val shape = RoundedCornerShape(24.dp)
     var origin by androidx.compose.runtime.remember { mutableStateOf(Offset.Zero) }
     Box(
@@ -642,26 +660,31 @@ private fun LookPreview(modifier: Modifier) {
             .onGloballyPositioned { origin = it.positionInRoot() }
             .shadow(24.dp, shape)
             .clip(shape)
-            // The wallpaper as it is behind Settings, unblurred, where it is on screen: the glass below samples
-            // the same picture at the same place, so it reads as the Home Screen through a window.
+            // Recorded here, before the glass inside draws: the wallpaper over the whole screen (cropped to fill it,
+            // as Home shows it), and its blurred twin. The window shows the part of it where the preview sits.
             .drawBehind {
-                drawRect(Color.Black)
-                translate(-origin.x, -origin.y) {
-                    // An aerial on the video layer isn't in Home's layers (they're clear there): its still instead.
-                    val still = backdrop.fallbackLight
-                    if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null && still != null) {
+                val root = own.rootSize
+                own.bg.record(size = root) {
+                    drawRect(Color.Black)
+                    val img = wall?.full
+                    if (img != null) {
+                        val scale = maxOf(root.width / img.width.toFloat(), root.height / img.height.toFloat())
+                        val sw = (root.width / scale).toInt().coerceIn(1, img.width)
+                        val sh = (root.height / scale).toInt().coerceIn(1, img.height)
                         drawImage(
-                            still, srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
-                            srcSize = androidx.compose.ui.unit.IntSize(still.width, still.height),
-                            dstOffset = androidx.compose.ui.unit.IntOffset.Zero, dstSize = backdrop.rootSize,
+                            img,
+                            srcOffset = androidx.compose.ui.unit.IntOffset((img.width - sw) / 2, (img.height - sh) / 2),
+                            srcSize = androidx.compose.ui.unit.IntSize(sw, sh),
+                            dstSize = root,
                         )
                     }
-                    drawLayer(backdrop.raw(GlassSource.Background))
                 }
+                own.bgBlur.record(size = root) { drawLayer(own.bg) }
+                translate(-origin.x, -origin.y) { drawLayer(own.bg) }
             }
             .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
     ) {
-        CompositionLocalProvider(LocalPrism provides home) {
+        CompositionLocalProvider(LocalPrism provides home, com.prismtv.launcher.ui.glass.LocalBackdrop provides own) {
             val hp = home.palette
             // Control Centre panel.
             Column(
