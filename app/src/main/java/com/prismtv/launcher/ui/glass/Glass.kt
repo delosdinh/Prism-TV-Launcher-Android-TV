@@ -374,6 +374,12 @@ fun Modifier.glass(
                             // pale panel whatever the aerial showed.
                             if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill(FrostedVideoStill)
                             drawLayer(backdrop.blurred(source))
+                        } else if (GlassPerf.aerialPlaying && !lite && source != GlassSource.Full) {
+                            // Android 11 and older (the SHIELD) can't blur live, and the aerial plays in a TextureView
+                            // inside Home's backdrop: the still alone showed a fixed panel whatever the aerial did.
+                            // The moving backdrop with half the blurred still over it reads as frosted, moving glass.
+                            drawLayer(backdrop.sharp(source))
+                            drawStill(FrostedVideoStill)
                         } else {
                             drawStill()
                         }
