@@ -295,6 +295,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "material" to glyph(Icons.Rounded.Opacity, 0xFF64D2FF, 0xFF1A8CFF),
     "colour" to glyph(Icons.Rounded.Palette, 0xFF7D7AFF, 0xFF4B48D6),
     "glassColour" to glyph(Icons.Rounded.ColorLens, 0xFFFF9F0A, 0xFFE06A00),
+    "uiBlur" to glyph(Icons.Rounded.Opacity, 0xFF5AA9FF, 0xFF1A6CE0),
     "home" to glyph(Icons.Rounded.Dashboard, 0xFF3D9BFF, 0xFF0A5FE0),
     "screensaver" to glyph(Icons.Rounded.Landscape, 0xFF4CD0DF, 0xFF1C8AA6),
     "sounds" to glyph(Icons.AutoMirrored.Rounded.VolumeUp, 0xFFFF6482, 0xFFE0264A),
@@ -415,6 +416,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Colour -> Glyphs.getValue("colour")
     SettingsPage.Material -> Glyphs.getValue("material")
     SettingsPage.MaterialColour -> Glyphs.getValue("glassColour")
+    SettingsPage.SettingsBackground -> Glyphs.getValue("uiBlur")
     SettingsPage.Wallpaper -> Glyphs.getValue("wallpaper")
     SettingsPage.Widgets, SettingsPage.WidgetApps, SettingsPage.WidgetOrder -> Glyphs.getValue("widgets")
     SettingsPage.Keyboard -> Glyphs.getValue("keyboard")
@@ -577,11 +579,13 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
     val labels = when (page) {
         SettingsPage.Colour -> com.prismtv.launcher.data.ColourStops.map { it.label }
         SettingsPage.Material -> com.prismtv.launcher.data.MaterialStyle.entries.map { it.label }
+        SettingsPage.SettingsBackground -> com.prismtv.launcher.data.UiTransparency.entries.map { it.label }
         else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
     }
     val intro = when (page) {
         SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System. Automatic is Light by day and Dark at night."
         SettingsPage.Material -> "What the Home Screen's glass is made of, from clear Liquid Glass to opaque."
+        SettingsPage.SettingsBackground -> "How much of the Home Screen shows through Settings and pop-ups. This page's own background changes as you move it."
         else -> "The tint of the Home Screen's glass. System follows Colour; Clear has no tint."
     }
     val trackW = 520f
@@ -599,7 +603,9 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
                 Modifier.width(600.dp), maxLines = 3, align = TextAlign.Center, lineHeight = 19.sp,
             )
             VSpace(16.dp)
-            LookPreview(Modifier.size(600.dp, 232.dp))
+            // Settings' own frosted background is the preview here: a sample of Settings' rows stands on it.
+            if (page == SettingsPage.SettingsBackground) BackgroundPreview(Modifier.size(600.dp, 232.dp), p)
+            else LookPreview(Modifier.size(600.dp, 232.dp))
             VSpace(14.dp)
             SliderTrack(step, steps, trackW, p)
             // Each stop's name under its dot; the one in use stands out.
@@ -716,6 +722,29 @@ private fun LookPreview(modifier: Modifier) {
                             .border(0.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Settings Background: a few Settings rows, as they stand on the page's own frosted background (nothing under them). */
+@Composable
+private fun BackgroundPreview(modifier: Modifier, p: PrismPalette) {
+    Column(modifier.padding(horizontal = 72.dp, vertical = 20.dp)) {
+        listOf("colour" to "Colour", "material" to "Material", "wallpaper" to "Wallpaper").forEachIndexed { i, (id, title) ->
+            if (i > 0) VSpace(10.dp)
+            val focused = i == 0
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(54.dp)
+                    .background(if (focused) Color.White.copy(alpha = if (p.isDark) 0.92f else 1f) else p.textPrimary.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Glyphs[id]?.let { GlyphTile(it, Modifier.size(30.dp), 8.dp, 18.dp) }
+                HSpace(12.dp)
+                PText(title, 17.sp, FontWeight.Medium, if (focused) Color(0xFF111318) else p.textPrimary)
             }
         }
     }
