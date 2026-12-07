@@ -32,6 +32,18 @@ internal object AerialNet {
         android.util.Log.i("PrismAerial", "HTTPS to the aerial host fails on this TV: using HTTP from now on")
     }
 
+    /**
+     * The network side of every aerial player and of the saved-aerials cache. Apple's host now answers
+     * plain HTTP with a 302 to the same file over HTTPS; Media3 refuses a redirect that changes protocol
+     * unless told to, so an HTTP stream failed with "redirect not followed" instead of playing.
+     */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun dataSource(context: Context): androidx.media3.datasource.DataSource.Factory =
+        androidx.media3.datasource.DefaultDataSource.Factory(
+            context.applicationContext,
+            androidx.media3.datasource.DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true),
+        )
+
     private fun isTls(error: Throwable?): Boolean {
         var e = error
         var depth = 0

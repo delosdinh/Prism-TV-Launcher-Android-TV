@@ -116,7 +116,7 @@ private fun HomeAerial(
         val saving = if (Resume.saved) AerialStore.writer(ctx) else null
         ExoPlayer.Builder(ctx)
             .setLoadControl(if (videoLayer) AerialBuffer.screensaver() else AerialBuffer.wallpaper())
-            .apply { if (saving != null) setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(saving)) }
+            .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(saving ?: AerialNet.dataSource(ctx)))
             .build().apply {
                 volume = 0f
                 repeatMode = Player.REPEAT_MODE_ALL
@@ -323,9 +323,9 @@ object AerialVideoLayer {
         val now = android.os.SystemClock.elapsedRealtime()
         if (posterId == video.id && poster != null && now - posterAt < maxAgeMs) return
         val atUs = p.currentPosition.coerceAtLeast(0L) * 1000L
-        // Always HTTP: MediaMetadataRetriever fetches in the media server, which doesn't use Prism's
-        // network_security_config, so it can't see the bundled Apple root and HTTPS would always fail there.
-        val url = video.posterUrl.replaceFirst("https://", "http://")
+        // Always HTTPS: Apple's host answers HTTP with a 302 to HTTPS anyway. The retriever's HTTP
+        // connection is made in Prism's own process, so the bundled Apple root applies to it.
+        val url = video.posterUrl
         grabbing = true
         scope.launch {
             try {
