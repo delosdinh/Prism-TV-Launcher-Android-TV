@@ -323,7 +323,9 @@ object AerialVideoLayer {
         val now = android.os.SystemClock.elapsedRealtime()
         if (posterId == video.id && poster != null && now - posterAt < maxAgeMs) return
         val atUs = p.currentPosition.coerceAtLeast(0L) * 1000L
-        val url = if (Resume.http) video.posterUrl.replaceFirst("https://", "http://") else video.posterUrl
+        // Always HTTP: MediaMetadataRetriever fetches in the media server, which doesn't use Prism's
+        // network_security_config, so it can't see the bundled Apple root and HTTPS would always fail there.
+        val url = video.posterUrl.replaceFirst("https://", "http://")
         grabbing = true
         scope.launch {
             try {
