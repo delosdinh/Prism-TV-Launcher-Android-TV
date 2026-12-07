@@ -95,6 +95,14 @@ class BackdropState(
         fullSharp.compositingStrategy = CompositingStrategy.Offscreen
     }
 
+    /**
+     * Android 11 and older, with Home's aerial playing (a TextureView in the background, which nothing can blur
+     * live there): the background shrunk to a quarter and then a sixteenth of the screen. Frosted glass draws the
+     * small copy stretched back up, a soft moving blur of the aerial. Set by the host; null elsewhere.
+     */
+    var lowQuarter: GraphicsLayer? = null
+    var lowSixteenth: GraphicsLayer? = null
+
     /** Debug builds: CI turns the copies off to time them against drawing the sources directly. */
     var sharpCopies by mutableStateOf(true)
 
@@ -172,12 +180,22 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     if (com.prismtv.launcher.BuildConfig.DEBUG) android.util.Log.d("PrismDraw", source.name)
     val layer = state.raw(source)
     val blurLayer = state.blurred(source)
+    val q = state.lowQuarter
+    val s16 = state.lowSixteenth
+    val lowCopy = source == GlassSource.Background && !SupportsLiveBlur && GlassPerf.aerialPlaying && q != null && s16 != null
     layer.record { this@drawWithContent.drawContent() }
     drawLayer(layer)
     blurLayer.record { drawLayer(layer) }
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
     if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
+    if (lowCopy) {
+        // Two steps down, so each one averages its neighbours instead of skipping most of them.
+        val qs = IntSize((size.width / 4f).roundToInt().coerceAtLeast(1), (size.height / 4f).roundToInt().coerceAtLeast(1))
+        q!!.record(size = qs) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
+        val ss = IntSize((qs.width / 4f).roundToInt().coerceAtLeast(1), (qs.height / 4f).roundToInt().coerceAtLeast(1))
+        s16!!.record(size = ss) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(q) } }
+    }
     // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
     // draws it (Frosted never does).
     state.copyOf(source)?.record { drawLayer(layer) }
@@ -374,12 +392,13 @@ fun Modifier.glass(
                             // pale panel whatever the aerial showed.
                             if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill(FrostedVideoStill)
                             drawLayer(backdrop.blurred(source))
-                        } else if (GlassPerf.aerialPlaying && !lite && source != GlassSource.Full) {
+                        } else if (!lite && source == GlassSource.Background && GlassPerf.aerialPlaying && backdrop.lowSixteenth != null) {
                             // Android 11 and older (the SHIELD) can't blur live, and the aerial plays in a TextureView
-                            // inside Home's backdrop: the still alone showed a fixed panel whatever the aerial did.
-                            // The moving backdrop with half the blurred still over it reads as frosted, moving glass.
-                            drawLayer(backdrop.sharp(source))
-                            drawStill(FrostedVideoStill)
+                            // inside Home's backdrop: the still alone showed a fixed panel whatever the aerial did, and
+                            // the sharp backdrop showed the city's lights through it. The sixteenth-size copy stretched
+                            // back up is a soft blur of the moving aerial; a little of the still smooths its steps.
+                            withTransform({ scale(16f, 16f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowSixteenth!!) }
+                            drawStill(LowCopyStill)
                         } else {
                             drawStill()
                         }
@@ -451,6 +470,9 @@ fun Modifier.glass(
 
 /** How much of the blurred still frosted glass draws over an aerial on the video layer (the rest is the moving video). */
 private const val FrostedVideoStill = 0.5f
+
+/** How much of the blurred still goes over the stretched small copy of a playing aerial (Android 11 and older). */
+private const val LowCopyStill = 0.25f
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f
