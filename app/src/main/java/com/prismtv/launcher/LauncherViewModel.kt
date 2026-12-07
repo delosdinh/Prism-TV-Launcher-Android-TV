@@ -4588,7 +4588,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("colour", "Colour", "COLOUR AND MATERIAL", prefs.appearance.label, chevron = true),
             SettingsRow("material", "Material", "COLOUR AND MATERIAL", prefs.materialStyle.label, chevron = true),
             SettingsRow("glassColour", "Material Colour", "COLOUR AND MATERIAL", prefs.glassColour.label, chevron = true),
-        } + UiTransparency.entries.map {
+        ) + UiTransparency.entries.map {
             SettingsRow("ui:${it.name}", it.label, "SETTINGS & POP-UPS TRANSPARENCY", selectable = true, checked = prefs.uiTransparency == it)
         } + listOf(
             SettingsRow("textSize", "Text Size", "ACCESSIBILITY", textSizeLabel(), chevron = true),
