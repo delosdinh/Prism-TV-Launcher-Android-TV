@@ -409,6 +409,17 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val sceneSharp = rememberGraphicsLayer()
     val fullSharp = rememberGraphicsLayer()
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
+    // Android 11 and older: small copies of the background for frosted glass over a playing aerial (BackdropState).
+    if (!SupportsLiveBlur) {
+        val lowQ = rememberGraphicsLayer()
+        val low16 = rememberGraphicsLayer()
+        SideEffect {
+            lowQ.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+            low16.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
+            backdrop.lowQuarter = lowQ
+            backdrop.lowSixteenth = low16
+        }
+    }
     SideEffect { backdrop.sharpCopies = vm.sharpCopies }
     val blurPx = with(density) { blurRadiusFor(theme.liquid).toPx() }
     // Settings and pop-ups: always frosted, as transparent as Settings & Pop-ups Transparency says.
