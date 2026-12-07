@@ -369,7 +369,10 @@ fun Modifier.glass(
                             // An aerial on the video layer leaves Home's backdrop clear (the app can't read or blur
                             // the video), so frosted glass would show the sharp screen through it. The blurred still
                             // goes under it there, as behind the app grid.
-                            if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill()
+                            // Half of it, as behind the app grid (HomeScreen's VideoLayerFrost): the moving aerial
+                            // reads through as soft colour. A full still hid it, so frosted glass looked like a fixed
+                            // pale panel whatever the aerial showed.
+                            if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill(FrostedVideoStill)
                             drawLayer(backdrop.blurred(source))
                         } else {
                             drawStill()
@@ -439,6 +442,9 @@ fun Modifier.glass(
             }
         }
 }
+
+/** How much of the blurred still frosted glass draws over an aerial on the video layer (the rest is the moving video). */
+private const val FrostedVideoStill = 0.5f
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f
