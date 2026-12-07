@@ -52,8 +52,8 @@ enum class MaterialStyle(val label: String, val frosted: Boolean = false, val cl
     Opaque("Opaque", frosted = true),
 }
 
-/** Settings › Appearance › Colour slider stops (Automatic is no longer offered; old choices become Balanced). */
-val ColourStops = listOf(AppearanceSetting.Light, AppearanceSetting.Balanced, AppearanceSetting.Dark)
+/** Settings › Appearance › Colour slider stops; Automatic (Light by day, Dark at night) is the last. */
+val ColourStops = listOf(AppearanceSetting.Light, AppearanceSetting.Balanced, AppearanceSetting.Dark, AppearanceSetting.Automatic)
 
 /** Colour of Prism TV's on-screen keyboard; Automatic follows Appearance. */
 /** Keyboard colour; Clear is clear Liquid Glass (over the Home Screen) or smoked see-through glass (other apps). */
@@ -256,9 +256,7 @@ class PrefsStore(context: Context) {
         val wasClear = storedMaterial == GlassMaterial.Clear || sp.getString("liquidTint", null) == "Clear"
         val storedColour = enumOr(sp.getString("glassColour", null), d.glassColour)
         val glassColour = if (wasClear && storedColour == GlassColour.Automatic && !sp.contains("uiTransparency")) GlassColour.Clear else storedColour
-        // Colour is Light / Balanced / Dark: Automatic (sunset to sunrise) isn't a stop on the slider.
         val appearance = enumOr(sp.getString("appearance", null), d.appearance)
-            .let { if (it == AppearanceSetting.Automatic) AppearanceSetting.Balanced else it }
         return LauncherPrefs(
             appearance = appearance,
             materialStyle = loadMaterialStyle(storedMaterial, glassColour) ?: d.materialStyle,

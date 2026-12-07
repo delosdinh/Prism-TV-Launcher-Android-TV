@@ -580,7 +580,7 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
         else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
     }
     val intro = when (page) {
-        SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System."
+        SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System. Automatic is Light by day and Dark at night."
         SettingsPage.Material -> "What the Home Screen's glass is made of, from clear Liquid Glass to opaque."
         else -> "The tint of the Home Screen's glass. System follows Colour; Clear has no tint."
     }
@@ -596,7 +596,7 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
             VSpace(6.dp)
             PText(
                 intro, 14.sp, FontWeight.Normal, p.textSecondary,
-                Modifier.width(600.dp), maxLines = 2, align = TextAlign.Center, lineHeight = 19.sp,
+                Modifier.width(600.dp), maxLines = 3, align = TextAlign.Center, lineHeight = 19.sp,
             )
             VSpace(16.dp)
             LookPreview(Modifier.size(600.dp, 232.dp))

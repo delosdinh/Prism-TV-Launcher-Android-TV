@@ -93,7 +93,7 @@ private val Exact: Map<String, String> = mapOf(
     "cl:root" to "On a rooted box, closes apps instantly with root. Your root manager asks once.",
 
     // Appearance
-    "colour" to "Light, Balanced or Dark Settings, menus and pop-ups.",
+    "colour" to "Light, Balanced or Dark Settings, menus and pop-ups, or Automatic: Light by day, Dark at night.",
     "material" to "From clear Liquid Glass to opaque: what the Home Screen's glass is made of.",
     "glassColour" to "The Home Screen glass's tint. System follows Colour.",
     "ui:High" to "Settings and pop-ups show the most of what's behind them.",

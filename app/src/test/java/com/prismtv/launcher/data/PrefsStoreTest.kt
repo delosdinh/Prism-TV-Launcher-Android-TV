@@ -54,9 +54,9 @@ class PrefsStoreTest {
         assertEquals(MaterialStyle.ClearFrosted, loadOld("material" to "Frosted", "glassColour" to "Clear", "uiTransparency" to "High").materialStyle)
         assertEquals(MaterialStyle.SolidFrosted, loadOld("material" to "Frosted", "glassColour" to "Automatic", "uiTransparency" to "High").materialStyle)
         assertEquals(MaterialStyle.Opaque, loadOld("material" to "Liquid", "reduceTransparency" to true).materialStyle)
-        // The colour itself is kept; Automatic (sunset to sunrise) isn't a stop on the Colour slider.
+        // The colour itself is kept, Automatic included (the Colour slider's last stop).
         assertEquals(GlassColour.Clear, loadOld("material" to "Liquid", "glassColour" to "Clear", "uiTransparency" to "High").glassColour)
-        assertEquals(AppearanceSetting.Balanced, loadOld("appearance" to "Automatic").appearance)
+        assertEquals(AppearanceSetting.Automatic, loadOld("appearance" to "Automatic").appearance)
         assertEquals(AppearanceSetting.Dark, loadOld("appearance" to "Dark").appearance)
         // A new install takes the default.
         assertEquals(LauncherPrefs().materialStyle, loadOld().materialStyle)
