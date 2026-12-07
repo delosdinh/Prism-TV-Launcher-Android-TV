@@ -18,24 +18,12 @@ import com.prismtv.launcher.system.PrismNotification
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.Landscape
-import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.layout.boundsInRoot
@@ -197,7 +185,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
 
                 Tile(f == CC.Power, Modifier.offset(0.dp, TilesTop.dp).size(Big.dp, Big.dp), RoundedCornerShape(28.dp)) { c ->
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                        PIcon(Icons.Rounded.PowerSettingsNew, c, 50.dp)
+                        PIcon(CcIcons.Power, c, 50.dp)
                         VSpace(6.dp)
                         PText("Power", 13.sp, FontWeight.SemiBold, c)
                     }
@@ -205,9 +193,9 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 PillTile(
                     f == CC.WiFi, Modifier.offset((Big + Gutter).dp, TilesTop.dp),
                     icon = when {
-                        net.ethernet -> Icons.Rounded.SettingsEthernet
-                        net.connected -> Icons.Rounded.Wifi
-                        else -> Icons.Rounded.WifiOff
+                        net.ethernet -> CcIcons.Ethernet
+                        net.connected -> CcIcons.wifi(net.bars)
+                        else -> CcIcons.WifiOff
                     },
                     iconColor = if (net.connected) Color(0xFF0A84FF) else null,
                     circled = true,
@@ -223,7 +211,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 val output = remember(vm.resumeTick, visible) { SystemActions.audioOutput(ctx) }
                 PillTile(
                     f == CC.Sound, Modifier.offset((Big + Gutter).dp, (TilesTop + Big + Gutter).dp),
-                    icon = Icons.AutoMirrored.Rounded.VolumeUp, iconColor = Color(0xFFFF375F), circled = true,
+                    icon = CcIcons.Speaker, iconColor = Color(0xFFFF375F), circled = true,
                     title = "Sound", subtitle = output,
                 )
                 PillTile(
@@ -411,7 +399,7 @@ private fun ClearAllButton(focused: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PIcon(Icons.Rounded.Close, fg, 12.dp)
+            PIcon(CcIcons.Close, fg, 12.dp)
             if (open > 0.02f) {
                 HSpace((4f * open).dp)
                 PText("Clear All", 10.5.sp, FontWeight.SemiBold, fg, Modifier.graphicsLayer { alpha = open }, maxLines = 1)
@@ -444,7 +432,7 @@ private fun NotificationTile(n: PrismNotification, focused: Boolean, clearing: B
                 soft = true,
             ) { c ->
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    PIcon(Icons.Rounded.Close, c, 16.dp)
+                    PIcon(CcIcons.Close, c, 16.dp)
                     PText("Clear", 11.sp, FontWeight.SemiBold, c)
                 }
             }
@@ -481,7 +469,7 @@ private fun NotificationCard(n: PrismNotification, focused: Boolean, modifier: M
                         .size(30.dp)
                         .background(Color(0xFFFF3B30), RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center,
-                ) { PIcon(Icons.Rounded.Notifications, Color.White, 18.dp) }
+                ) { PIcon(CcIcons.Bell, Color.White, 18.dp) }
             }
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
@@ -522,7 +510,7 @@ private fun NowPlayingTile(np: com.prismtv.launcher.system.NowPlaying, focus: In
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     )
                 } else {
-                    PIcon(Icons.Rounded.MusicNote, Color.White, 26.dp)
+                    PIcon(CcIcons.Music, Color.White, 26.dp)
                 }
             }
             HSpace(10.dp)
@@ -531,11 +519,11 @@ private fun NowPlayingTile(np: com.prismtv.launcher.system.NowPlaying, focus: In
                 PText(np.subtitle, 11.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 13.sp)
                 VSpace(4.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    MediaButton(Icons.Rounded.SkipPrevious, focus == CC.NowPrev)
+                    MediaButton(CcIcons.Previous, focus == CC.NowPrev)
                     HSpace(6.dp)
-                    MediaButton(if (np.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, focus == CC.NowPlay)
+                    MediaButton(if (np.playing) CcIcons.Pause else CcIcons.Play, focus == CC.NowPlay)
                     HSpace(6.dp)
-                    MediaButton(Icons.Rounded.SkipNext, focus == CC.NowNext)
+                    MediaButton(CcIcons.Next, focus == CC.NowNext)
                 }
             }
         }
