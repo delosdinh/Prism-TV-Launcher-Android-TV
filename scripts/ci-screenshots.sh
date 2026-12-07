@@ -204,6 +204,7 @@ shot 12e-slider-material-clear     "${B[@]}" --es appearance dark --es material 
 shot 12f-slider-material-frosted   "${B[@]}" --es appearance balanced --es material SolidFrosted --es screen settings --es page Material
 shot 12g-slider-material-opaque    "${B[@]}" --es appearance dark --es material Opaque --es screen settings --es page Material
 shot 12h-slider-glass-colour-clear "${B[@]}" --es appearance dark --es material ClearLiquid --es glassColour clear --es screen settings --es page MaterialColour
+shot 12i-slider-settings-background "${B[@]}" --es appearance dark --es glass liquid --es ui low --es screen settings --es page SettingsBackground
 shot 12c-cc-dark-ui-light-glass     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen controlcentre --ei focus 4
 shot 13-settings-dialog-light      "${B[@]}" --es appearance light --es glass liquid --es screen dialog
 shot 14-home-frosted-light         "${B[@]}" --es appearance light --es glass frosted --es screen home --ei col 1

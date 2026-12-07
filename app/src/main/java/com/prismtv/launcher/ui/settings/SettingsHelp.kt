@@ -96,6 +96,7 @@ private val Exact: Map<String, String> = mapOf(
     "colour" to "Light, Balanced or Dark Settings, menus and pop-ups, or Automatic: Light by day, Dark at night.",
     "material" to "From clear Liquid Glass to opaque: what the Home Screen's glass is made of.",
     "glassColour" to "The Home Screen glass's tint. System follows Colour.",
+    "uiBlur" to "How much of the Home Screen shows through Settings and pop-ups.",
     "ui:High" to "Settings and pop-ups show the most of what's behind them.",
     "ui:Medium" to "A balance between seeing through and reading easily.",
     "ui:Low" to "Settings and pop-ups are the most solid and easiest to read.",

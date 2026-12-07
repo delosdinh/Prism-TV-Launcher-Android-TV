@@ -166,10 +166,13 @@ enum class SettingsPage(val title: String) {
     Pro("Prism Pro"),
     // Appearance's sliders, each with a live preview (as Text Size).
     Colour("Colour"), Material("Material"), MaterialColour("Material Colour"),
+    SettingsBackground("Settings Background"),
 }
 
 /** Settings pages that are a single slider (Left / Right move it, Select or Back return). */
-val SliderPages = setOf(SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour)
+val SliderPages = setOf(
+    SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour, SettingsPage.SettingsBackground,
+)
 
 /** Settings › Appearance › Material Colour's stops, left to right (Automatic is shown as System). */
 val MaterialColourStops = listOf(GlassColour.Automatic, GlassColour.Light, GlassColour.Balanced, GlassColour.Dark, GlassColour.Clear)
@@ -4588,9 +4591,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("colour", "Colour", "COLOUR AND MATERIAL", prefs.appearance.label, chevron = true),
             SettingsRow("material", "Material", "COLOUR AND MATERIAL", prefs.materialStyle.label, chevron = true),
             SettingsRow("glassColour", "Material Colour", "COLOUR AND MATERIAL", prefs.glassColour.label, chevron = true),
-        ) + UiTransparency.entries.map {
-            SettingsRow("ui:${it.name}", it.label, "SETTINGS & POP-UPS TRANSPARENCY", selectable = true, checked = prefs.uiTransparency == it)
-        } + listOf(
+            SettingsRow("uiBlur", "Settings Background", "COLOUR AND MATERIAL", prefs.uiTransparency.label, chevron = true),
+        ) + listOf(
             SettingsRow("textSize", "Text Size", "ACCESSIBILITY", textSizeLabel(), chevron = true),
             SettingsRow("lite", "Lite Mode", "PERFORMANCE", onOff(prefs.liteMode)),
         )
@@ -4663,7 +4665,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("upd:channel", "Update Channel", "PRISM TV LAUNCHER", if (prefs.updateTesting) "Testing" else "Stable"),
             SettingsRow("upd:ver", "Installed Version", "PRISM TV LAUNCHER", BuildConfig.VERSION_NAME),
         )
-        SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour -> emptyList()
+        SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour,
+        SettingsPage.SettingsBackground -> emptyList()
         // With Shuffle on, the checkmarks are the wallpapers in the shuffle (pick as many as you like).
         SettingsPage.Wallpaper -> {
             val shuffling = prefs.wallpaperShuffle > 0
@@ -4840,6 +4843,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.Colour -> ColourStops.indexOf(prefs.appearance).let { if (it < 0) 1 else it } to ColourStops.size
         SettingsPage.Material -> prefs.materialStyle.ordinal to com.prismtv.launcher.data.MaterialStyle.entries.size
         SettingsPage.MaterialColour -> MaterialColourStops.indexOf(prefs.glassColour).coerceAtLeast(0) to MaterialColourStops.size
+        SettingsPage.SettingsBackground -> prefs.uiTransparency.ordinal to UiTransparency.entries.size
         else -> 0 to 1
     }
 
@@ -4856,6 +4860,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsPage.MaterialColour -> {
                 val c = MaterialColourStops[to]
                 if (!proActive && c != GlassColour.Automatic) openPro("Material Colour") else updatePrefs(p.copy(glassColour = c))
+            }
+            // High (the most see-through) to Low (the most solid); past High is Pro, as the list's rows were.
+            SettingsPage.SettingsBackground -> {
+                val u = UiTransparency.entries[to]
+                if (!proActive && u != UiTransparency.High) openPro("Settings Background") else updatePrefs(p.copy(uiTransparency = u))
             }
             else -> Unit
         }
@@ -4882,6 +4891,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "colour" -> pushPage(SettingsPage.Colour)
             r.id == "material" -> pushPage(SettingsPage.Material)
             r.id == "glassColour" -> pushPage(SettingsPage.MaterialColour)
+            r.id == "uiBlur" -> pushPage(SettingsPage.SettingsBackground)
             r.id == "keyboard" -> pushPage(SettingsPage.Keyboard)
             r.id == "profile" -> pushPage(SettingsPage.Profiles)
             r.id.startsWith("pr:switch:") -> profileList.firstOrNull { it.id == r.id.removePrefix("pr:switch:") }?.let { chooseProfile(it) }
