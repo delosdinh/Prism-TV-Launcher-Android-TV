@@ -108,8 +108,10 @@ data class PrismTheme(
     val reduceTransparency: Boolean,
     val focusEffect: FocusEffect,
     val labels: LabelMode,
-    /** Material Colour › Clear with Frosted Glass: the blur without most of the tint. */
+    /** Material Colour › Clear: the glass without most of its tint. */
     val clearTint: Boolean = false,
+    /** Material › Clear Liquid Glass / Clear Frosted Glass: the see-through stop of either glass. */
+    val clearGlass: Boolean = false,
     /** Settings & Pop-ups Transparency. */
     val ui: UiTransparency = UiTransparency.Medium,
     /** tvOS focus motion (springy settle, lean, edge nudge). */
@@ -121,13 +123,21 @@ data class PrismTheme(
 ) {
     /** Lens materials (Liquid and Clear) bend the backdrop instead of blurring it. */
     val liquid: Boolean get() = material == GlassMaterial.Liquid || material == GlassMaterial.Clear
+    /** Material Colour › Clear: untinted glass (menus and folders take their Clear look). */
     val clear: Boolean get() = material == GlassMaterial.Clear || clearTint
 
-    /** Veil strength for lens glass: Clear keeps very little of it. */
-    private fun veil(a: Float): Float = if (clear) a * 0.35f else a
+    /**
+     * How much of a tint is kept. Material's Clear stops ([clearGlass]) and Material Colour › Clear ([clear])
+     * each take some away; both together give the Clear Glass of before the sliders (lens veil 0.35, frost 0.5,
+     * overlay veil 0.45), so a TV that had it looks the same after the update.
+     */
+    private fun keep(glass: Float, tint: Float): Float = (if (clearGlass) glass else 1f) * (if (clear) tint else 1f)
 
-    /** Frosted tint strength: Clear halves it. */
-    private fun frost(a: Float): Float = if (clear) a * 0.5f else a
+    /** Veil strength for lens glass. */
+    private fun veil(a: Float): Float = a * keep(0.6f, 0.6f)
+
+    /** Frosted tint strength. */
+    private fun frost(a: Float): Float = a * keep(0.7f, 0.72f)
 
     /**
      * Settings' full-screen frosted backdrop: High shows the most of the Home Screen (lighter tint, a
@@ -200,7 +210,7 @@ data class PrismTheme(
         if (!liquid) return controlGlass()
         // The tint is lighter than black, so it needs a little more of it to carry the same dimming.
         val a = if (palette.isDark) (dark * 1.45f).coerceAtMost(0.85f) else light
-        return palette.liquidTint.copy(alpha = if (clear) a * 0.45f else a)
+        return palette.liquidTint.copy(alpha = a * keep(0.67f, 0.67f))
     }
 
     fun edgeBrush(strength: Float = 1f): Brush = if (liquid) {
@@ -233,3 +243,6 @@ fun uiSaturation(level: UiTransparency): Float = when (level) {
 val LocalPrism = staticCompositionLocalOf {
     PrismTheme(Palettes.Dark, GlassMaterial.Liquid, false, FocusEffect.GrowShrink, LabelMode.Focused)
 }
+
+/** The Home Screen's theme (Material and Material Colour), for Settings' live previews drawn inside uiTheme. */
+val LocalHomeTheme = staticCompositionLocalOf<PrismTheme?> { null }

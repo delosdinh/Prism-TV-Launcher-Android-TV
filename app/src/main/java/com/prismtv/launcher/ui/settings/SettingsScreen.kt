@@ -32,6 +32,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Apps
@@ -211,6 +218,10 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 TextSizePage(vm.prefs.textSize, p)
                 return@AnimatedContent
             }
+            if (pg in com.prismtv.launcher.SliderPages) {
+                LookSliderPage(vm, pg, p)
+                return@AnimatedContent
+            }
             Box(Modifier.fillMaxSize()) {
                 PText(
                     vm.pageTitle(pg), 26.sp, FontWeight.SemiBold, p.textPrimary,
@@ -282,6 +293,8 @@ private fun glyph(icon: ImageVector, top: Long, bottom: Long) = Glyph(icon, Colo
 private val Glyphs: Map<String, Glyph> = mapOf(
     "appearance" to glyph(Icons.Rounded.Palette, 0xFF7D7AFF, 0xFF4B48D6),
     "material" to glyph(Icons.Rounded.Opacity, 0xFF64D2FF, 0xFF1A8CFF),
+    "colour" to glyph(Icons.Rounded.Palette, 0xFF7D7AFF, 0xFF4B48D6),
+    "glassColour" to glyph(Icons.Rounded.ColorLens, 0xFFFF9F0A, 0xFFE06A00),
     "home" to glyph(Icons.Rounded.Dashboard, 0xFF3D9BFF, 0xFF0A5FE0),
     "screensaver" to glyph(Icons.Rounded.Landscape, 0xFF4CD0DF, 0xFF1C8AA6),
     "sounds" to glyph(Icons.AutoMirrored.Rounded.VolumeUp, 0xFFFF6482, 0xFFE0264A),
@@ -399,6 +412,9 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Apps -> Glyphs.getValue("apps")
     SettingsPage.SoftwareUpdate -> Glyphs.getValue("update")
     SettingsPage.TextSize -> Glyphs.getValue("textSize")
+    SettingsPage.Colour -> Glyphs.getValue("colour")
+    SettingsPage.Material -> Glyphs.getValue("material")
+    SettingsPage.MaterialColour -> Glyphs.getValue("glassColour")
     SettingsPage.Wallpaper -> Glyphs.getValue("wallpaper")
     SettingsPage.Widgets, SettingsPage.WidgetApps, SettingsPage.WidgetOrder -> Glyphs.getValue("widgets")
     SettingsPage.Keyboard -> Glyphs.getValue("keyboard")
@@ -504,45 +520,210 @@ private fun TextSizePage(step: Int, p: PrismPalette) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { PText("A", 14.sp, FontWeight.SemiBold, p.textPrimary) }
                 HSpace(18.dp)
-                val trackW = 460f
-                val knobX by animateFloatAsState(trackW * step / (steps - 1).toFloat(), spring(dampingRatio = 0.8f, stiffness = 420f), label = "knob")
-                Box(Modifier.size(trackW.dp, 56.dp)) {
-                    // Track: filled up to the knob.
-                    Box(
-                        Modifier
-                            .offset(0.dp, 25.dp)
-                            .size(trackW.dp, 6.dp)
-                            .background(p.textSecondary.copy(alpha = 0.32f), RoundedCornerShape(3.dp))
-                    )
-                    Box(
-                        Modifier
-                            .offset(0.dp, 25.dp)
-                            .size(knobX.dp.coerceAtLeast(6.dp), 6.dp)
-                            .background(p.textPrimary.copy(alpha = 0.85f), RoundedCornerShape(3.dp))
-                    )
-                    // Step dots.
-                    for (i in 0 until steps) {
-                        Box(
-                            Modifier
-                                .offset((trackW * i / (steps - 1) - 2f).dp, 44.dp)
-                                .size(4.dp)
-                                .background(p.textSecondary.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
-                        )
-                    }
-                    // Knob: a little glass capsule.
-                    Box(
-                        Modifier
-                            .offset((knobX - 24f).dp, 13.dp)
-                            .size(48.dp, 30.dp)
-                            .shadow(10.dp, RoundedCornerShape(15.dp))
-                            .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFE6E8EE))), RoundedCornerShape(15.dp))
-                            .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(15.dp))
-                    )
-                }
+                SliderTrack(step, steps, 460f, p)
                 HSpace(18.dp)
                 Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { PText("A", 30.sp, FontWeight.SemiBold, p.textPrimary) }
             }
         }
+    }
+}
+
+/** A tvOS-style slider: a track filled up to a glass capsule knob, with a dot under every stop. */
+@Composable
+private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
+    val knobX by animateFloatAsState(trackW * step / (steps - 1).coerceAtLeast(1).toFloat(), spring(dampingRatio = 0.8f, stiffness = 420f), label = "knob")
+    Box(Modifier.size(trackW.dp, 56.dp)) {
+        // Track: filled up to the knob.
+        Box(
+            Modifier
+                .offset(0.dp, 25.dp)
+                .size(trackW.dp, 6.dp)
+                .background(p.textSecondary.copy(alpha = 0.32f), RoundedCornerShape(3.dp))
+        )
+        Box(
+            Modifier
+                .offset(0.dp, 25.dp)
+                .size(knobX.dp.coerceAtLeast(6.dp), 6.dp)
+                .background(p.textPrimary.copy(alpha = 0.85f), RoundedCornerShape(3.dp))
+        )
+        // Step dots.
+        for (i in 0 until steps) {
+            Box(
+                Modifier
+                    .offset((trackW * i / (steps - 1).coerceAtLeast(1) - 2f).dp, 44.dp)
+                    .size(4.dp)
+                    .background(p.textSecondary.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
+            )
+        }
+        // Knob: a little glass capsule.
+        Box(
+            Modifier
+                .offset((knobX - 24f).dp, 13.dp)
+                .size(48.dp, 30.dp)
+                .shadow(10.dp, RoundedCornerShape(15.dp))
+                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFE6E8EE))), RoundedCornerShape(15.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(15.dp))
+        )
+    }
+}
+
+/**
+ * Settings › Appearance › Colour, Material and Material Colour (as on Prism for Kodi): a slider like Text Size's,
+ * each stop named under it, over a live preview of the Home Screen's glass on the wallpaper.
+ */
+@Composable
+private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPalette) {
+    val (step, steps) = vm.sliderStop(page)
+    val labels = when (page) {
+        SettingsPage.Colour -> com.prismtv.launcher.data.ColourStops.map { it.label }
+        SettingsPage.Material -> com.prismtv.launcher.data.MaterialStyle.entries.map { it.label }
+        else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
+    }
+    val intro = when (page) {
+        SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System."
+        SettingsPage.Material -> "What the Home Screen's glass is made of, from clear Liquid Glass to opaque."
+        else -> "The tint of the Home Screen's glass. System follows Colour; Clear has no tint."
+    }
+    val trackW = 520f
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 30.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PText(page.title, 30.sp, FontWeight.Bold, p.textPrimary)
+            VSpace(6.dp)
+            PText(
+                intro, 14.sp, FontWeight.Normal, p.textSecondary,
+                Modifier.width(600.dp), maxLines = 2, align = TextAlign.Center, lineHeight = 19.sp,
+            )
+            VSpace(16.dp)
+            LookPreview(Modifier.size(600.dp, 232.dp))
+            VSpace(14.dp)
+            SliderTrack(step, steps, trackW, p)
+            // Each stop's name under its dot; the one in use stands out.
+            Box(Modifier.size((trackW + 120f).dp, 40.dp)) {
+                labels.forEachIndexed { i, label ->
+                    val x = 60f + trackW * i / (steps - 1).coerceAtLeast(1)
+                    val on = i == step
+                    PText(
+                        label, 13.sp, if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        if (on) p.textPrimary else p.textSecondary.copy(alpha = 0.8f),
+                        Modifier
+                            .offset((x - 60f).dp, 0.dp)
+                            .width(120.dp),
+                        maxLines = 2, align = TextAlign.Center, lineHeight = 16.sp,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A window onto the wallpaper with a few of the Home Screen's glass surfaces on it (a Control Centre panel, a
+ * banner, the time pill and the dock), drawn with the Home Screen's own theme and glass: what the slider sets.
+ */
+@Composable
+private fun LookPreview(modifier: Modifier) {
+    val home = com.prismtv.launcher.ui.theme.LocalHomeTheme.current ?: LocalPrism.current
+    val backdrop = com.prismtv.launcher.ui.glass.LocalBackdrop.current
+    val shape = RoundedCornerShape(24.dp)
+    var origin by androidx.compose.runtime.remember { mutableStateOf(Offset.Zero) }
+    Box(
+        modifier
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            .shadow(24.dp, shape)
+            .clip(shape)
+            // The wallpaper as it is behind Settings, unblurred, where it is on screen: the glass below samples
+            // the same picture at the same place, so it reads as the Home Screen through a window.
+            .drawBehind {
+                drawRect(Color.Black)
+                translate(-origin.x, -origin.y) { drawLayer(backdrop.raw(GlassSource.Background)) }
+            }
+            .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
+    ) {
+        CompositionLocalProvider(LocalPrism provides home) {
+            val hp = home.palette
+            // Control Centre panel.
+            Column(
+                Modifier
+                    .offset(20.dp, 18.dp)
+                    .size(196.dp, 112.dp)
+                    .glass(RoundedCornerShape(22.dp), home.controlGlass(), GlassSource.Background, elevation = 6.dp)
+                    .padding(14.dp),
+            ) {
+                PreviewTile(Icons.Rounded.Wifi, "Wi-Fi", Color(0xFF0A84FF), hp)
+                VSpace(10.dp)
+                PreviewTile(Icons.Rounded.Timer, "Sleep Timer", Color(0xFFFF9F0A), hp)
+            }
+            // Time pill.
+            Box(
+                Modifier
+                    .offset(500.dp, 18.dp)
+                    .size(80.dp, 30.dp)
+                    .glass(RoundedCornerShape(15.dp), home.pillFill(), GlassSource.Background),
+                contentAlignment = Alignment.Center,
+            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary) }
+            // A banner.
+            Row(
+                Modifier
+                    .offset(236.dp, 60.dp)
+                    .size(316.dp, 62.dp)
+                    .glass(RoundedCornerShape(20.dp), home.bannerFill(), GlassSource.Background, elevation = 12.dp, rimStrength = 1.1f)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .background(Brush.verticalGradient(listOf(Color(0xFF7D7AFF), Color(0xFF4B48D6))), RoundedCornerShape(9.dp)),
+                    contentAlignment = Alignment.Center,
+                ) { PIcon(Icons.Rounded.Notifications, Color.White, 20.dp) }
+                HSpace(12.dp)
+                Column {
+                    PText("Prism TV", 14.sp, FontWeight.SemiBold, hp.textPrimary)
+                    PText("This is how your glass looks.", 12.sp, FontWeight.Normal, hp.textSecondary, maxLines = 1)
+                }
+            }
+            // The dock.
+            Row(
+                Modifier
+                    .offset(20.dp, 146.dp)
+                    .size(560.dp, 70.dp)
+                    .glass(RoundedCornerShape(26.dp), home.trayFill(), GlassSource.Background, rimStrength = 1.1f)
+                    .padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PreviewDockColours.forEachIndexed { i, (top, bottom) ->
+                    if (i > 0) HSpace(10.dp)
+                    Box(
+                        Modifier
+                            .size(78.dp, 46.dp)
+                            .background(Brush.verticalGradient(listOf(Color(top), Color(bottom))), RoundedCornerShape(10.dp))
+                            .border(0.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The preview dock's app tiles (Settings tile colour pairs). */
+private val PreviewDockColours = listOf(
+    0xFFFF6482 to 0xFFE0264A, 0xFF3D9BFF to 0xFF0A5FE0, 0xFF4CD964 to 0xFF239B3E,
+    0xFFFFB340 to 0xFFE07A0B, 0xFF5E5CE6 to 0xFF3634A3, 0xFF4CD0DF to 0xFF1C8AA6,
+)
+
+@Composable
+private fun PreviewTile(icon: ImageVector, label: String, colour: Color, hp: PrismPalette) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(32.dp).background(colour, CircleShape), contentAlignment = Alignment.Center) {
+            PIcon(icon, Color.White, 18.dp)
+        }
+        HSpace(10.dp)
+        PText(label, 14.sp, FontWeight.Medium, hp.textPrimary)
     }
 }
 

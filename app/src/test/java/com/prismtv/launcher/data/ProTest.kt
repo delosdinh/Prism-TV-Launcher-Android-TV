@@ -8,7 +8,7 @@ import org.junit.Test
 class ProTest {
     private val paid = LauncherPrefs(
         appearance = AppearanceSetting.Dark,
-        material = GlassMaterial.Frosted,
+        materialStyle = MaterialStyle.SolidFrosted,
         glassColour = GlassColour.Dark,
         uiTransparency = UiTransparency.Low,
         topShelfStyle = TopShelfStyle.Spotlight,
@@ -59,7 +59,7 @@ class ProTest {
     fun freeSettingsAreKept() {
         val free = Pro.freeOnly(paid)
         assertEquals(AppearanceSetting.Dark, free.appearance)
-        assertEquals(GlassMaterial.Frosted, free.material)
+        assertEquals(MaterialStyle.SolidFrosted, free.materialStyle)
         assertEquals(6, free.columns)
         assertEquals(true, free.liteMode)
         assertEquals("scene:dunes", Pro.freeOnly(paid.copy(wallpaper = "scene:dunes")).wallpaper)

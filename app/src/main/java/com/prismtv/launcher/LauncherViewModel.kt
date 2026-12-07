@@ -46,6 +46,7 @@ import androidx.lifecycle.viewModelScope
 import com.prismtv.launcher.aerial.AerialActivity
 import com.prismtv.launcher.aerial.AerialCatalog
 import com.prismtv.launcher.data.AerialQuality
+import com.prismtv.launcher.data.ColourStops
 import com.prismtv.launcher.data.AerialRange
 import com.prismtv.launcher.data.AerialSaving
 import com.prismtv.launcher.data.StartAfterChoices
@@ -163,7 +164,15 @@ enum class SettingsPage(val title: String) {
     Access("Privacy & Access"), Closing("Closing Apps"), Shizuku("Shizuku"), HomeApp("Home App"),
     RemoteButtons("Remote Buttons"), RemoteButton("Button"), RemoteAction("Action"), ScreenTime("Screen Time"),
     Pro("Prism Pro"),
+    // Appearance's sliders, each with a live preview (as Text Size).
+    Colour("Colour"), Material("Material"), MaterialColour("Material Colour"),
 }
+
+/** Settings pages that are a single slider (Left / Right move it, Select or Back return). */
+val SliderPages = setOf(SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour)
+
+/** Settings › Appearance › Material Colour's stops, left to right (Automatic is shown as System). */
+val MaterialColourStops = listOf(GlassColour.Automatic, GlassColour.Light, GlassColour.Balanced, GlassColour.Dark, GlassColour.Clear)
 
 /**
  * Settings › About › Acknowledgements: what Prism TV is made with, and under which licences. Each row's
@@ -3216,8 +3225,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val rows = listOf(
             SettingSearchResult("Lite Mode", "Appearance", SettingsPage.Appearance, "lite"),
             SettingSearchResult("Liquid Glass", "Appearance", SettingsPage.Appearance, "material"),
-            SettingSearchResult("Dark Mode", "Appearance", SettingsPage.Appearance),
-            SettingSearchResult("Light Mode", "Appearance", SettingsPage.Appearance),
+            SettingSearchResult("Frosted Glass", "Appearance", SettingsPage.Appearance, "material"),
+            SettingSearchResult("Reduce Transparency", "Appearance", SettingsPage.Appearance, "material"),
+            SettingSearchResult("Dark Mode", "Appearance", SettingsPage.Appearance, "colour"),
+            SettingSearchResult("Light Mode", "Appearance", SettingsPage.Appearance, "colour"),
+            SettingSearchResult("Material Colour", "Appearance", SettingsPage.Appearance, "glassColour"),
             SettingSearchResult("Focus Effect", "Home Screen", SettingsPage.HomeScreen),
             SettingSearchResult("Top Shelf", "Home Screen", SettingsPage.HomeScreen, "hero"),
             SettingSearchResult("Banners Over Apps", "Home Screen", SettingsPage.HomeScreen, "bannersOver"),
@@ -3667,7 +3679,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun pushPage(p: SettingsPage) {
         settingsStack = settingsStack + p
         settingsFocus[p] = when (p) {
-            SettingsPage.Appearance -> AppearanceSetting.entries.indexOf(prefs.appearance)
             SettingsPage.Wallpaper -> settingsRows(p).indexOfFirst { it.checked }.coerceAtLeast(0)
             else -> 0
         }
@@ -4571,30 +4582,16 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             // The same row as on the main page (Turn On for Me where Prism TV can run it): it sees remote presses.
             SettingsRow("a11y", "Power & Home Button", "REMOTE & POWER", if (PrismAccessibilityService.isEnabled) "Allowed" else "Not Allowed", chevron = !PrismAccessibilityService.isEnabled),
         ) }
-        // Colour Mode colours Settings and pop-ups (always frosted glass); Material and Material Colour
-        // are the Home Screen glass (Automatic follows Colour Mode, Clear drops the tint).
-        SettingsPage.Appearance -> AppearanceSetting.entries.map {
-            SettingsRow(
-                "ap:${it.name}", it.label, "COLOUR MODE",
-                value = if (it == AppearanceSetting.Automatic) automaticLabel() else null,
-                selectable = true, checked = prefs.appearance == it,
-            )
-        } + listOf(
-            SettingsRow("mat:Liquid", "Liquid Glass", "MATERIAL", selectable = true, checked = prefs.material != GlassMaterial.Frosted),
-            SettingsRow("mat:Frosted", "Frosted Glass", "MATERIAL", selectable = true, checked = prefs.material == GlassMaterial.Frosted),
-        ) + GlassColour.entries.map {
-            SettingsRow(
-                "gc:${it.name}",
-                if (it == GlassColour.Automatic) "Automatic (${prefs.appearance.label})" else it.label,
-                "MATERIAL COLOUR",
-                selectable = true,
-                checked = prefs.glassColour == it,
-            )
+        // Colour colours Settings and pop-ups (always frosted glass); Material and Material Colour are the
+        // Home Screen glass (System follows Colour, Clear drops the tint). Each opens a slider with a preview.
+        SettingsPage.Appearance -> listOf(
+            SettingsRow("colour", "Colour", "COLOUR AND MATERIAL", prefs.appearance.label, chevron = true),
+            SettingsRow("material", "Material", "COLOUR AND MATERIAL", prefs.materialStyle.label, chevron = true),
+            SettingsRow("glassColour", "Material Colour", "COLOUR AND MATERIAL", prefs.glassColour.label, chevron = true),
         } + UiTransparency.entries.map {
             SettingsRow("ui:${it.name}", it.label, "SETTINGS & POP-UPS TRANSPARENCY", selectable = true, checked = prefs.uiTransparency == it)
         } + listOf(
             SettingsRow("textSize", "Text Size", "ACCESSIBILITY", textSizeLabel(), chevron = true),
-            SettingsRow("reduce", "Reduce Transparency", "ACCESSIBILITY", onOff(prefs.reduceTransparency)),
             SettingsRow("lite", "Lite Mode", "PERFORMANCE", onOff(prefs.liteMode)),
         )
         SettingsPage.Keyboard -> resumeTick.let { _ -> listOf(
@@ -4666,7 +4663,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("upd:channel", "Update Channel", "PRISM TV LAUNCHER", if (prefs.updateTesting) "Testing" else "Stable"),
             SettingsRow("upd:ver", "Installed Version", "PRISM TV LAUNCHER", BuildConfig.VERSION_NAME),
         )
-        SettingsPage.TextSize -> emptyList()
+        SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour -> emptyList()
         // With Shuffle on, the checkmarks are the wallpapers in the shuffle (pick as many as you like).
         SettingsPage.Wallpaper -> {
             val shuffling = prefs.wallpaperShuffle > 0
@@ -4798,11 +4795,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun settingsKey(k: NavKey): Boolean {
         val page = settingsStack.last()
-        if (page == SettingsPage.TextSize) {
+        if (page in SliderPages) {
             val p = prefs
             when (k) {
-                NavKey.Left -> if (p.textSize > 0) updatePrefs(p.copy(textSize = p.textSize - 1))
-                NavKey.Right -> if (p.textSize < TextScales.size - 1) updatePrefs(p.copy(textSize = p.textSize + 1))
+                NavKey.Left -> moveSlider(page, -1)
+                NavKey.Right -> moveSlider(page, 1)
                 NavKey.Select -> settingsStack = settingsStack.dropLast(1)
                 NavKey.Menu -> closeOverlay()
                 else -> Unit
@@ -4837,6 +4834,33 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** The stop a slider page is on, and how many it has. */
+    fun sliderStop(page: SettingsPage): Pair<Int, Int> = when (page) {
+        SettingsPage.TextSize -> prefs.textSize to TextScales.size
+        SettingsPage.Colour -> ColourStops.indexOf(prefs.appearance).let { if (it < 0) 1 else it } to ColourStops.size
+        SettingsPage.Material -> prefs.materialStyle.ordinal to com.prismtv.launcher.data.MaterialStyle.entries.size
+        SettingsPage.MaterialColour -> MaterialColourStops.indexOf(prefs.glassColour).coerceAtLeast(0) to MaterialColourStops.size
+        else -> 0 to 1
+    }
+
+    /** Left / Right on a slider page: one stop, never past either end. Material Colour's stops past System are Pro. */
+    private fun moveSlider(page: SettingsPage, d: Int) {
+        val (at, n) = sliderStop(page)
+        val to = (at + d).coerceIn(0, n - 1)
+        if (to == at) return
+        val p = prefs
+        when (page) {
+            SettingsPage.TextSize -> updatePrefs(p.copy(textSize = to))
+            SettingsPage.Colour -> updatePrefs(p.copy(appearance = ColourStops[to]))
+            SettingsPage.Material -> updatePrefs(p.copy(materialStyle = com.prismtv.launcher.data.MaterialStyle.entries[to]))
+            SettingsPage.MaterialColour -> {
+                val c = MaterialColourStops[to]
+                if (!proActive && c != GlassColour.Automatic) openPro("Material Colour") else updatePrefs(p.copy(glassColour = c))
+            }
+            else -> Unit
+        }
+    }
+
     private fun settingsSelect(r: SettingsRow) {
         val p = prefs
         if (!proActive && needsPro(r.id, p)) {
@@ -4855,10 +4879,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 showBanner("Prism Pro", "Asking Google Play… If Prism Pro was bought with this TV's Google account, it unlocks in a moment.", Icons.Rounded.Info)
             }
             r.id == "appearance" -> pushPage(SettingsPage.Appearance)
-            r.id == "material" -> {
-                pushPage(SettingsPage.Appearance)
-                settingsFocus[SettingsPage.Appearance] = AppearanceSetting.entries.size + if (prefs.material == GlassMaterial.Frosted) 1 else 0
-            }
+            r.id == "colour" -> pushPage(SettingsPage.Colour)
+            r.id == "material" -> pushPage(SettingsPage.Material)
+            r.id == "glassColour" -> pushPage(SettingsPage.MaterialColour)
             r.id == "keyboard" -> pushPage(SettingsPage.Keyboard)
             r.id == "profile" -> pushPage(SettingsPage.Profiles)
             r.id.startsWith("pr:switch:") -> profileList.firstOrNull { it.id == r.id.removePrefix("pr:switch:") }?.let { chooseProfile(it) }
@@ -5035,7 +5058,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 layout = null
             }
             r.id.startsWith("ap:") -> updatePrefs(p.copy(appearance = AppearanceSetting.valueOf(r.id.removePrefix("ap:"))))
-            r.id.startsWith("mat:") -> updatePrefs(p.copy(material = GlassMaterial.valueOf(r.id.removePrefix("mat:"))))
             r.id == "kbLayout" -> updatePrefs(p.copy(keyboardLayout = KeyboardLayoutStyle.entries[(p.keyboardLayout.ordinal + 1) % KeyboardLayoutStyle.entries.size]))
             r.id == "kbColour" -> updatePrefs(p.copy(keyboardColour = KeyboardColour.entries[(p.keyboardColour.ordinal + 1) % KeyboardColour.entries.size]))
             r.id == "kbField" -> updatePrefs(p.copy(keyboardFieldColour = KeyboardColour.entries[(p.keyboardFieldColour.ordinal + 1) % KeyboardColour.entries.size]))
@@ -5112,7 +5134,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             r.id.startsWith("gc:") -> updatePrefs(p.copy(glassColour = GlassColour.valueOf(r.id.removePrefix("gc:"))))
-            r.id == "reduce" -> updatePrefs(p.copy(reduceTransparency = !p.reduceTransparency))
             r.id.startsWith("fx:") -> updatePrefs(p.copy(focusEffect = FocusEffect.valueOf(r.id.removePrefix("fx:"))))
             r.id == "labels" -> updatePrefs(p.copy(labels = LabelMode.entries[(p.labels.ordinal + 1) % LabelMode.entries.size]))
             r.id == "hero" -> updatePrefs(p.copy(heroEnabled = !p.heroEnabled))
@@ -5938,8 +5959,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         b.getString("appearance")?.let { v -> AppearanceSetting.entries.firstOrNull { it.name.equals(v, true) }?.let { p = p.copy(appearance = it) } }
         val glassArg = b.getString("glass")
         glassArg?.let { v ->
-            p = if (v.equals("frosted", true) || v.equals("classic", true)) p.copy(material = GlassMaterial.Frosted) else p.copy(material = GlassMaterial.Liquid)
+            p = p.copy(materialStyle = when {
+                v.equals("frosted", true) || v.equals("classic", true) -> com.prismtv.launcher.data.MaterialStyle.SolidFrosted
+                // The old Clear Glass is the Clear Liquid Glass stop with Material Colour › Clear (set below).
+                v.equals("clear", true) -> com.prismtv.launcher.data.MaterialStyle.ClearLiquid
+                else -> com.prismtv.launcher.data.MaterialStyle.SolidLiquid
+            })
         }
+        // CI: a Material stop by name (ClearLiquid, SolidLiquid, ClearFrosted, SolidFrosted, Opaque).
+        b.getString("material")?.let { v -> com.prismtv.launcher.data.MaterialStyle.entries.firstOrNull { it.name.equals(v, true) }?.let { p = p.copy(materialStyle = it) } }
         // Per-shot options fall back to their defaults so one CI shot can't leak into the next.
         p = p.copy(
             topShelfStyle = if (b.getString("topShelf").equals("spotlight", true)) TopShelfStyle.Spotlight else TopShelfStyle.FullScreen,

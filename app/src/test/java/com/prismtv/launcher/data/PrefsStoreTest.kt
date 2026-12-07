@@ -37,4 +37,37 @@ class PrefsStoreTest {
         store.save(defaults)
         assertEquals(defaults, store.load())
     }
+
+    /** Before the sliders: Material, Material Colour › Clear and Reduce Transparency become the stop that looks the same. */
+    private fun loadOld(vararg kv: Pair<String, Any>): LauncherPrefs {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val e = ctx.getSharedPreferences("prism_prefs", android.content.Context.MODE_PRIVATE).edit().clear()
+        for ((k, v) in kv) when (v) { is String -> e.putString(k, v); is Boolean -> e.putBoolean(k, v) }
+        e.commit()
+        return PrefsStore(ctx).load()
+    }
+
+    @Test
+    fun oldLooksBecomeSliderStops() {
+        assertEquals(MaterialStyle.ClearLiquid, loadOld("material" to "Liquid", "glassColour" to "Clear", "uiTransparency" to "High").materialStyle)
+        assertEquals(MaterialStyle.SolidLiquid, loadOld("material" to "Liquid", "glassColour" to "Dark", "uiTransparency" to "High").materialStyle)
+        assertEquals(MaterialStyle.ClearFrosted, loadOld("material" to "Frosted", "glassColour" to "Clear", "uiTransparency" to "High").materialStyle)
+        assertEquals(MaterialStyle.SolidFrosted, loadOld("material" to "Frosted", "glassColour" to "Automatic", "uiTransparency" to "High").materialStyle)
+        assertEquals(MaterialStyle.Opaque, loadOld("material" to "Liquid", "reduceTransparency" to true).materialStyle)
+        // The colour itself is kept; Automatic (sunset to sunrise) isn't a stop on the Colour slider.
+        assertEquals(GlassColour.Clear, loadOld("material" to "Liquid", "glassColour" to "Clear", "uiTransparency" to "High").glassColour)
+        assertEquals(AppearanceSetting.Balanced, loadOld("appearance" to "Automatic").appearance)
+        assertEquals(AppearanceSetting.Dark, loadOld("appearance" to "Dark").appearance)
+        // A new install takes the default.
+        assertEquals(LauncherPrefs().materialStyle, loadOld().materialStyle)
+    }
+
+    @Test
+    fun aSliderStopIsKept() {
+        val store = PrefsStore(ApplicationProvider.getApplicationContext())
+        for (m in MaterialStyle.entries) {
+            store.save(LauncherPrefs(materialStyle = m))
+            assertEquals(m, store.load().materialStyle)
+        }
+    }
 }

@@ -389,12 +389,13 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         focusEffect = vm.prefs.focusEffect,
         labels = vm.prefs.labels,
         clearTint = vm.prefs.glassColour == GlassColour.Clear,
+        clearGlass = vm.prefs.materialStyle.clear,
         ui = vm.prefs.uiTransparency,
         wobble = vm.prefs.focusWobble && !vm.prefs.liteMode,
         liquidControls = vm.prefs.material != GlassMaterial.Frosted && !vm.prefs.liteMode,
         lite = vm.prefs.liteMode,
     )
-    val uiTheme = theme.copy(palette = Palettes.of(appearance), material = GlassMaterial.Frosted, clearTint = false)
+    val uiTheme = theme.copy(palette = Palettes.of(appearance), material = GlassMaterial.Frosted, clearTint = false, clearGlass = false)
     // Banners Over Apps look like Prism TV's own banners: the Home Screen's Material and Material Colour.
     SideEffect { com.prismtv.launcher.system.BannerOverlay.style = overlayBannerStyle(theme) }
 
@@ -499,6 +500,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     CompositionLocalProvider(
         LocalDensity provides density,
         LocalPrism provides theme,
+        com.prismtv.launcher.ui.theme.LocalHomeTheme provides theme,
         LocalBackdrop provides backdrop,
         LocalAvatar provides vm.avatarLook,
         LocalFocusMotion provides vm.focusMotion,

@@ -93,22 +93,13 @@ private val Exact: Map<String, String> = mapOf(
     "cl:root" to "On a rooted box, closes apps instantly with root. Your root manager asks once.",
 
     // Appearance
-    "ap:Light" to "Light Settings, menus and pop-ups.",
-    "ap:Balanced" to "Soft lavender-grey, between Light and Dark.",
-    "ap:Dark" to "Dark Settings, menus and pop-ups.",
-    "ap:Automatic" to "Light during the day and Dark at night.",
-    "mat:Liquid" to "Glass that bends and refracts what's behind it, like tvOS 26.",
-    "mat:Frosted" to "Classic frosted glass that softly blurs what's behind it.",
-    "gc:Automatic" to "The Home Screen glass follows Colour Mode.",
-    "gc:Light" to "Light-tinted Home Screen glass.",
-    "gc:Balanced" to "Lavender-grey Home Screen glass.",
-    "gc:Dark" to "Smoked, dark Home Screen glass.",
-    "gc:Clear" to "Untinted glass that lets the Home Screen show through.",
+    "colour" to "Light, Balanced or Dark Settings, menus and pop-ups.",
+    "material" to "From clear Liquid Glass to opaque: what the Home Screen's glass is made of.",
+    "glassColour" to "The Home Screen glass's tint. System follows Colour.",
     "ui:High" to "Settings and pop-ups show the most of what's behind them.",
     "ui:Medium" to "A balance between seeing through and reading easily.",
     "ui:Low" to "Settings and pop-ups are the most solid and easiest to read.",
     "textSize" to "Makes Prism TV's text larger or smaller.",
-    "reduce" to "Makes the glass more solid, for easier reading.",
     "lite" to "Trades blur, refraction and some animation for speed on slower boxes.",
 
     // Home Screen
