@@ -1,0 +1,25 @@
+captured 65-shizuku-steps
+captured 65a-adb-allow-prompt
+tapped "Always allow from this computer"
+always allow ticked
+tapped "Allow"
+own adb client: 12-07 19:32:47.944 10769 10769 I PrismAdb: result=Ok(output=prism-adb-ok
+captured 65b-shizuku-downloading
+captured 65c-shizuku-installer
+no "Install" on screen
+captured 65d-shizuku-installed
+installed: 
+captured 65d2-shizuku-starting
+started by Prism TV: 
+server: 
+captured 65e-shizuku-running
+captured 65f-shizuku-allow-prompt
+no "Allow all the time" on screen
+captured 65g-shizuku-allowed
+before: pid=10473
+recents before:   * Recent #0: Task{fc9992 #40 type=standard A=10092:com.google.android.youtube.tv.main}
+after: pid=10473 stopped=false
+recents after: 1 card(s)
+all cards before clear: 5
+all cards after clear: 1 (A=10122:com.prismtv.launcher )
+12-07 19:35:58.796 10769 10769 I PrismClose: pkg=com.google.android.youtube.tv method=MemoryOnly stopped=[] closed=[] failed=[] isStopped=false
