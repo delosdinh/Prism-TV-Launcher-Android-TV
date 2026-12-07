@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -72,6 +73,23 @@ private object PanelShadow {
 }
 
 /**
+ * How solid the keyboard is over another app where Android can't blur the app behind it (the AM9, the
+ * SHIELD and most TVs). The see-through veil alone (40-42% at Settings & Pop-ups Transparency High) let
+ * an app's text show through as strongly as the bare ABC letters, which all but vanished over it.
+ */
+internal object KeyboardBacking {
+    /**
+     * A second layer in the keyboard colour, under the veil: together about 90% solid at High (92-93% at
+     * Medium, 94-96% at Low), so the app behind is a faint ghost of itself.
+     */
+    const val under = 0.84f
+    /** Clear's smoke, top to bottom (was 0.30 to 0.46): half as see-through as before, or less. */
+    const val clearTop = 0.64f
+    const val clearBottom = 0.78f
+    val clearSmoke: Brush get() = Brush.verticalGradient(listOf(Color.Black.copy(alpha = clearTop), Color.Black.copy(alpha = clearBottom)))
+}
+
+/**
  * Prism Keyboard for every app: the iOS-style keyboard, with suggestions, auto-correction, emoji and
  * dictation, driven by the remote's D-pad. Turn it on in Settings › Keyboard (or with
  * `ime enable com.prismtv.launcher/.ime.PrismKeyboardService` then `ime set …`).
@@ -93,6 +111,8 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
     private var glow by mutableStateOf(Color(0xFF71628E))
     /** How much of the Settings veil's opacity the bottom grid uses: all of it in Light, which read too see-through. */
     private var veilScale by mutableStateOf(0.8f)
+    /** The veil is a dark Colour Mode's (Dark, Balanced) rather than Light's. */
+    private var veilDark by mutableStateOf(true)
     /** True when Android blurs the app behind the ABC grid (Android 12+ with cross-window blur on). */
     private var frosted by mutableStateOf(false)
     private var plainBackground: android.graphics.drawable.Drawable? = null
@@ -210,7 +230,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
             val solid = c.panel.copy(alpha = 1f)
             // Clear: an app's screen can't be read by a keyboard, so there's no lens or blur here, just
             // smoked see-through glass with a bright top edge.
-            val fill = if (clear) Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.46f)))
+            val fill = if (clear) KeyboardBacking.clearSmoke
             else Brush.verticalGradient(listOf(lift(solid), solid))
             // ABC: a compact grid floating at the bottom centre, the app visible either side and through it
             // (see-through like Prism's own keyboard panel), lifted clear of any navigation bar (the AM9 has one).
@@ -226,16 +246,24 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
                 // The side keyboard's glass: the Settings veil over a frosted screen with a glow of its
                 // accent, bare letters, only the focused key a cap in the keyboard colour. Where Android
                 // can blur another app (frosted) the window itself is the frosted veil; elsewhere a lighter
-                // veil, so the app stays visible through it.
-                val tint = if (frosted) Color.Transparent else veil.copy(alpha = veil.alpha * veilScale)
+                // veil over a denser layer in the keyboard colour, so the app is only a faint ghost behind the
+                // letters (the veil alone left an app's text as strong as the keys).
+                val tint = when {
+                    frosted -> Color.Transparent
+                    // The veil is the Colour Mode's. Over keys in another colour (Dark keys in Light mode) it would
+                    // wash their letters out, so there the keyboard colour's own lighter shade takes its place.
+                    veilDark == (c.ink.luminance() > 0.5f) -> veil.copy(alpha = veil.alpha * veilScale)
+                    else -> lift(solid).copy(alpha = veil.alpha * veilScale)
+                }
+                val under = if (frosted) Color.Transparent else solid.copy(alpha = KeyboardBacking.under)
                 Box(
                     Modifier
                         // Over a white web page the light veil all but disappears, and the keys looked loose on
                         // the page (Downloader). A soft shadow round the panel (where the window has room for
                         // it) and a dark hairline edge keep its shape on any page; on dark ones they don't show.
                         .then(if (!frosted && android.os.Build.VERSION.SDK_INT >= 28) Modifier.panelShadow(26.dp) else Modifier)
-                        .then(if (clear) Modifier.background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.46f))), shape)
-                        else Modifier.background(tint, shape).background(
+                        .then(if (clear) Modifier.background(KeyboardBacking.clearSmoke, shape)
+                        else Modifier.background(under, shape).background(tint, shape).background(
                             Brush.radialGradient(listOf(glow.copy(alpha = 0.22f), Color.Transparent)), shape,
                         ))
                         .border(1.dp, PanelShadow.edge, shape)
@@ -389,6 +417,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         veil = androidx.compose.ui.graphics.lerp(veil.copy(alpha = 1f), Color.White, 0.35f).copy(alpha = veil.alpha)
         glow = pal.bgAccent
         veilScale = if (pal.isDark) 0.8f else 1f
+        veilDark = pal.isDark
         window?.window?.let { configureGlass(it) }
         val type = attribute?.inputType ?: InputType.TYPE_CLASS_TEXT
         val cls = type and InputType.TYPE_MASK_CLASS

@@ -83,19 +83,23 @@ val ClearKeyColours = KeyColours(
     field = Color.White.copy(alpha = 0.10f), fieldInk = Color.White, bar = Color.White.copy(alpha = 0.35f), clear = true,
 )
 
+/**
+ * [KeyColours.panel] tints the frosted panel of Prism's own keyboard: 88-90%, up from 78-80%, where a busy screen
+ * showed through the frost. The keyboard in other apps takes only its colour, at KeyboardBacking's strength.
+ */
 fun keyColoursFor(look: Appearance, clear: Boolean = false): KeyColours = if (clear) ClearKeyColours else when (look) {
     Appearance.Light -> KeyColours(
-        panel = Color(0xFFD3D6DE).copy(alpha = 0.78f), key = Color.White, function = Color(0xFFF3F4F7),
+        panel = Color(0xFFD3D6DE).copy(alpha = 0.88f), key = Color.White, function = Color(0xFFF3F4F7),
         ink = Color(0xFF0B0C0F), focus = Color(0xFF1C1D22), focusInk = Color.White,
         field = Color.White.copy(alpha = 0.86f), fieldInk = Color(0xFF0B0C0F), bar = Color(0xFFBFC3CE),
     )
     Appearance.Balanced -> KeyColours(
-        panel = Color(0xFF3E4370).copy(alpha = 0.80f), key = Color(0xFF6C71A3), function = Color(0xFF585D8E),
+        panel = Color(0xFF3E4370).copy(alpha = 0.90f), key = Color(0xFF6C71A3), function = Color(0xFF585D8E),
         ink = Color.White, focus = Color(0xFFE6E7FF), focusInk = Color(0xFF181B30),
         field = Color(0xFF555A88).copy(alpha = 0.90f), fieldInk = Color.White, bar = Color(0xFF8F8FB5),
     )
     Appearance.Dark -> KeyColours(
-        panel = Color(0xFF1E1E21).copy(alpha = 0.80f), key = Color(0xFF4A4A4F), function = Color(0xFF3A3A3E),
+        panel = Color(0xFF1E1E21).copy(alpha = 0.90f), key = Color(0xFF4A4A4F), function = Color(0xFF3A3A3E),
         ink = Color.White, focus = Color(0xFFE4E5E9), focusInk = Color(0xFF111318),
         field = Color(0xFF3A3A3E).copy(alpha = 0.92f), fieldInk = Color.White, bar = Color(0xFF6A6A70),
     )
@@ -583,8 +587,9 @@ fun KeyboardOverlay(
                         .size(m.width.dp, m.height.dp)
                         .then(
                             // Clear glass bends a softened copy of the screen (like an open folder), so the
-                            // keys stay legible over busy icons; there's no tint, just a light dimming.
-                            if (clear) Modifier.glass(RoundedCornerShape(30.dp), Color.Black.copy(alpha = 0.16f), GlassSource.Full, elevation = 26.dp, blurredLens = true, rimStrength = 1.3f)
+                            // keys stay legible over busy icons; there's no tint, just a dimming (0.16 before, twice as
+                            // deep now: bright patches behind washed out the white letters).
+                            if (clear) Modifier.glass(RoundedCornerShape(30.dp), Color.Black.copy(alpha = 0.30f), GlassSource.Full, elevation = 26.dp, blurredLens = true, rimStrength = 1.3f)
                             else Modifier.glass(RoundedCornerShape(30.dp), c.panel, GlassSource.Full, elevation = 26.dp, frosted = true)
                         )
                         .padding(m.pad.dp)
