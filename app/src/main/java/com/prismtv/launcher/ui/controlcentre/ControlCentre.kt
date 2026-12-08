@@ -1,5 +1,6 @@
 package com.prismtv.launcher.ui.controlcentre
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import com.prismtv.launcher.ui.components.atLeast
 import androidx.compose.animation.core.spring
@@ -26,6 +27,8 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.prismtv.launcher.ui.glass.LocalLensRest
@@ -114,6 +117,12 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
     // (whatever the Glass Colour) with a soft shadow, over a shade that darkens the corner behind them.
     val ink = Color.White
     val weather = if (vm.prefs.weather) vm.weather else null
+    // Wi-Fi's Connection panel unfolds out of its tile while the rest of Control Centre fades back. It
+    // starts from wherever focus is when Control Centre opens (closed, except in CI screenshots).
+    val netOpen = vm.ccFocus == CC.NetTest || vm.ccFocus == CC.NetSettings
+    val netAnim = remember { Animatable(if (netOpen) 1f else 0f) }
+    LaunchedEffect(netOpen) { netAnim.animateTo(if (netOpen) 1f else 0f, spring(dampingRatio = 0.86f, stiffness = 320f)) }
+    val netShown by remember { derivedStateOf { netAnim.value > 0.002f } }
 
     Box(Modifier.fillMaxSize()) {
         Box(
@@ -135,7 +144,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
         val zoomOrigin = remember { floatArrayOf(Float.NaN, Float.NaN) }
         val lensRest: ((Offset) -> Offset)? = if (PerfSwitches.ccSteadyLens) remember {
             { pos: Offset ->
-                val s = lerpF(0.86f, 1f, tState.value)
+                val s = lerpF(0.86f, 1f, tState.value) * lerpF(1f, 0.94f, netAnim.value.coerceIn(0f, 1f))
                 val ox = zoomOrigin[0]
                 val oy = zoomOrigin[1]
                 if (s == 1f || s <= 0f || ox.isNaN()) pos
@@ -154,8 +163,9 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         zoomOrigin[1] = b.top
                     }
                     .graphicsLayer {
-                        alpha = t
-                        val s = lerpF(0.86f, 1f, t)
+                        val n = netAnim.value.coerceIn(0f, 1f)
+                        alpha = t * (1f - n)
+                        val s = lerpF(0.86f, 1f, t) * lerpF(1f, 0.94f, n)
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(1f, 0f)
@@ -301,6 +311,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 }
             }
         }
+        if (netShown) ConnectionPanel(vm, alpha = { (t * netAnim.value).coerceIn(0f, 1f) }, grow = { netAnim.value.coerceIn(0f, 1.05f) })
     }
 }
 

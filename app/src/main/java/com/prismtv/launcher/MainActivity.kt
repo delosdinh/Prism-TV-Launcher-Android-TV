@@ -337,6 +337,8 @@ class MainActivity : ComponentActivity() {
         writer.println("${prefix}Setup tour: ${com.prismtv.launcher.data.SetupTour.describe(this)}")
         // `… MainActivity media`: the signed-in media servers and how their rows last loaded (no tokens).
         if (args?.any { it == "media" } == true) vm.mediaReport().forEach { writer.println("$prefix  media: $it") }
+        // `… MainActivity net`: Control Centre › Wi-Fi's network details, internet check and last speed test.
+        if (args?.any { it == "net" } == true) runCatching { vm.connection.dumpLines() }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }

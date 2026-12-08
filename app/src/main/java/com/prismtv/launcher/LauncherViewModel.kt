@@ -312,6 +312,9 @@ object CC {
     const val NowNext = 22
     /** The small ✕ above the notifications (Clear All, as on iOS). */
     const val ClearAll = 30
+    /** Wi-Fi's Connection panel (network details and the speed test): its Test Speed and Network Settings buttons. */
+    const val NetTest = 40
+    const val NetSettings = 41
     /** Notification rows in Control Centre: [Notification] + index. */
     const val Notification = 100
     /** A notification slid aside to show its Clear button: [NotificationClear] + index. */
@@ -2595,6 +2598,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             overlay == Overlay.Switcher -> closeSwitcherToHome()
             // Back slides a notification back first (its Clear button was showing).
             overlay == Overlay.ControlCentre && ccFocus >= CC.NotificationClear -> ccFocus -= CC.NotificationClear - CC.Notification
+            // Back folds the Connection panel into the Wi-Fi tile first.
+            connectionOpen -> closeConnection()
             overlay != Overlay.None -> closeOverlay()
             zone == Zone.Widget && !widgetFocusAbove && belowRows.isNotEmpty() && widgetIndex > aboveRows.size -> {
                 widgetIndex = aboveRows.size
@@ -3060,6 +3065,64 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         overlay = Overlay.ControlCentre
     }
 
+    /**
+     * Control Centre › Wi-Fi: the network's details, an internet check and a download speed test
+     * (system/ConnectionCheck.kt). A finished test chimes; one that couldn't measure plays the error cue.
+     */
+    val connection = com.prismtv.launcher.system.ConnectionCheck(app, viewModelScope) { ok -> sounds.play(if (ok) Cue.Confirm else Cue.Error) }
+
+    /** The Connection panel is open (focus is on one of its buttons). */
+    val connectionOpen: Boolean get() = overlay == Overlay.ControlCentre && (ccFocus == CC.NetTest || ccFocus == CC.NetSettings)
+    private var connectionJob: Job? = null
+
+    /**
+     * Opens Wi-Fi's Connection panel: reads the network and checks the internet now, then re-reads the
+     * signal every 2 seconds while it's open. Closing it (Back, Menu, Home, an app opening) stops a
+     * speed test that's still running, so it never downloads in the background.
+     */
+    private fun openConnection() {
+        ccFocus = CC.NetTest
+        connection.open()
+        connectionJob?.cancel()
+        connectionJob = viewModelScope.launch {
+            val ticker = launch {
+                // Not while another app (Network Settings) is in front; back from it, check the internet again.
+                var away = false
+                while (isActive) {
+                    delay(2000)
+                    when {
+                        !homeVisible -> away = true
+                        away -> { away = false; connection.checkInternet() }
+                        else -> connection.refresh()
+                    }
+                }
+            }
+            snapshotFlow { connectionOpen }.first { !it }
+            ticker.cancel()
+            connection.stopSpeedTest()
+        }
+    }
+
+    private fun closeConnection() {
+        ccFocus = CC.WiFi
+        connection.stopSpeedTest()
+    }
+
+    private fun connectionKey(k: NavKey) {
+        when (k) {
+            NavKey.Left -> ccFocus = CC.NetTest
+            NavKey.Right -> ccFocus = CC.NetSettings
+            NavKey.Select -> if (ccFocus == CC.NetTest) {
+                connection.toggleSpeedTest()
+            } else {
+                connection.stopSpeedTest()
+                SystemActions.open(ctx, Settings.ACTION_WIFI_SETTINGS)
+            }
+            NavKey.Menu -> closeOverlay()
+            else -> Unit
+        }
+    }
+
     private val ccNav: Map<Int, IntArray> = mapOf(
         // up, down, left, right  (-1 = none)
         CC.Profile to intArrayOf(-1, CC.WiFi, -1, -1),
@@ -3081,6 +3144,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (k == NavKey.PlayPause && playing) {
             com.prismtv.launcher.system.MediaWatcher.playPause()
             cue(Cue.Toggle)
+            return true
+        }
+        if (ccFocus == CC.NetTest || ccFocus == CC.NetSettings) {
+            connectionKey(k)
             return true
         }
         if (ccFocus in CC.NowPrev..CC.NowNext) {
@@ -3173,7 +3240,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             NavKey.Right -> nav[3]
             NavKey.Select -> { ccSelect(ccFocus); -1 }
             NavKey.Menu -> { closeOverlay(); -1 }
-            NavKey.LongSelect, NavKey.PlayPause -> -1
+            // Hold OK on Wi-Fi: straight to the TV's network settings, as Select did before the Connection panel.
+            NavKey.LongSelect -> { if (ccFocus == CC.WiFi) SystemActions.open(ctx, Settings.ACTION_WIFI_SETTINGS); -1 }
+            NavKey.PlayPause -> -1
         }
         // Below the circles: Now Playing's buttons when something's playing, then the notifications.
         if (next == CC.Notification && playing) {
@@ -3212,7 +3281,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 showProfilePicker()
             } else openProfilePage()
             CC.Power -> if (PrismAccessibilityService.powerDialog()) closeOverlay() else askForPowerAccess()
-            CC.WiFi -> SystemActions.open(ctx, Settings.ACTION_WIFI_SETTINGS)
+            CC.WiFi -> openConnection()
             CC.Bluetooth -> SystemActions.open(ctx, Settings.ACTION_BLUETOOTH_SETTINGS)
             CC.Sleep -> cycleSleepTimer()
             CC.Picture -> SystemActions.open(ctx, Settings.ACTION_DISPLAY_SETTINGS)
@@ -6946,6 +7015,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             else -> com.prismtv.launcher.system.NetStatus("Wi-Fi", "Connected", true, false, n.removePrefix("wifi").toIntOrNull()?.coerceIn(1, 3) ?: 3)
         }
         network = debugNetwork ?: SystemActions.network(ctx)
+        // Wi-Fi's Connection panel with fixed values (wifi, weak, ethernet, testing, offline, idle): open it with `--ei focus 40`.
+        connection.demo(b.getString("netCheck"))
         // Each shot starts clean: no picker or passcode left over from the last one.
         passcode = null
         passcodeEntry = ""
@@ -7105,7 +7176,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 movingId = items.getOrNull(r * prefs.columns + c)?.id
             }
             "sidebar" -> { row = r; col = 0; openSidebar(); if (b.containsKey("focus")) sidebarFocus = b.getInt("focus", 1) }
-            "controlcentre" -> { row = r; col = c; openControlCentre(); ccFocus = b.getInt("focus", CC.Power) }
+            "controlcentre" -> {
+                row = r; col = c; openControlCentre()
+                val focus = b.getInt("focus", CC.Power)
+                if (focus == CC.NetTest || focus == CC.NetSettings) openConnection()
+                ccFocus = focus
+            }
             "profiles" -> {
                 showProfilePicker()
                 if (b.containsKey("focus")) pickerFocus = b.getInt("focus", 0).coerceIn(0, profileList.size - 1)
