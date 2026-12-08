@@ -96,12 +96,19 @@ class BackdropState(
     }
 
     /**
-     * Android 11 and older, with Home's aerial playing (a TextureView in the background, which nothing can blur
-     * live there): the background shrunk to a quarter and then a sixteenth of the screen. Frosted glass draws the
-     * small copy stretched back up, a soft moving blur of the aerial. Set by the host; null elsewhere.
+     * Android 11 and older, which can't blur live: each source shrunk to a quarter and then a sixteenth of the
+     * screen (quarter, sixteenth). Frosted glass draws the small copy stretched back up, a soft blur of what is
+     * really behind it (the Top Shelf card, the apps, a playing aerial), where it used to show only a pre-blurred
+     * copy of the wallpaper picture. Set by the host; empty on Android 12+, where glass blurs live.
      */
-    var lowQuarter: GraphicsLayer? = null
-    var lowSixteenth: GraphicsLayer? = null
+    var low: Map<GlassSource, Pair<GraphicsLayer, GraphicsLayer>> = emptyMap()
+
+    /** Off in Lite Mode (glass keeps the pre-blurred picture, and nothing extra is rendered). */
+    var lowEnabled = true
+
+    /** The stretched-up copy frosted glass draws for [source] (Settings' backdrop is the scene's). */
+    fun lowOf(source: GlassSource): GraphicsLayer? =
+        if (!lowEnabled) null else low[if (source == GlassSource.SceneUi) GlassSource.Scene else source]?.second
 
     /** Debug builds: CI turns the copies off to time them against drawing the sources directly. */
     var sharpCopies by mutableStateOf(true)
@@ -180,21 +187,20 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     if (com.prismtv.launcher.BuildConfig.DEBUG) android.util.Log.d("PrismDraw", source.name)
     val layer = state.raw(source)
     val blurLayer = state.blurred(source)
-    val q = state.lowQuarter
-    val s16 = state.lowSixteenth
-    val lowCopy = source == GlassSource.Background && !SupportsLiveBlur && GlassPerf.aerialPlaying && q != null && s16 != null
+    val lowPair = if (state.lowEnabled) state.low[source] else null
     layer.record { this@drawWithContent.drawContent() }
     drawLayer(layer)
     blurLayer.record { drawLayer(layer) }
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
     if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
-    if (lowCopy) {
+    if (lowPair != null) {
         // Two steps down, so each one averages its neighbours instead of skipping most of them.
+        val (q, s16) = lowPair
         val qs = IntSize((size.width / 4f).roundToInt().coerceAtLeast(1), (size.height / 4f).roundToInt().coerceAtLeast(1))
-        q!!.record(size = qs) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
+        q.record(size = qs) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
         val ss = IntSize((qs.width / 4f).roundToInt().coerceAtLeast(1), (qs.height / 4f).roundToInt().coerceAtLeast(1))
-        s16!!.record(size = ss) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(q) } }
+        s16.record(size = ss) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(q) } }
     }
     // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
     // draws it (Frosted never does).
@@ -242,7 +248,9 @@ fun Modifier.glass(
     val lite = theme.lite
     val liquid = theme.liquid && !lite
     val liveBlur = SupportsLiveBlur && !lite
-    val reduce = theme.reduceTransparency || (!liquid && !liveBlur && source == GlassSource.Full)
+    // Without live blur, frosted pop-ups over everything were drawn solid; with a small copy of the screen to
+    // stretch they're frosted like the rest.
+    val reduce = theme.reduceTransparency || (!liquid && !liveBlur && source == GlassSource.Full && (lite || backdrop.lowOf(source) == null))
     val edge = theme.palette.liquidEdge
     val isDark = theme.palette.isDark
     // Android 13+ TVs measured too slow for the refraction shader draw a lighter approximation instead
@@ -392,13 +400,14 @@ fun Modifier.glass(
                             // pale panel whatever the aerial showed.
                             if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill(FrostedVideoStill)
                             drawLayer(backdrop.blurred(source))
-                        } else if (!lite && source == GlassSource.Background && GlassPerf.aerialPlaying && backdrop.lowSixteenth != null) {
-                            // Android 11 and older (the SHIELD) can't blur live, and the aerial plays in a TextureView
-                            // inside Home's backdrop: the still alone showed a fixed panel whatever the aerial did, and
-                            // the sharp backdrop showed the city's lights through it. The sixteenth-size copy stretched
-                            // back up is a soft blur of the moving aerial; a little of the still smooths its steps.
-                            withTransform({ scale(16f, 16f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowSixteenth!!) }
-                            drawStill(LowCopyStill)
+                        } else if (!lite && backdrop.lowOf(source) != null) {
+                            // Android 11 and older (the SHIELD) can't blur live. The pre-blurred wallpaper picture alone
+                            // showed none of what was really behind the glass (the Top Shelf card, the apps, Home under
+                            // Control Centre or Settings, a playing aerial). The sixteenth-size copy of the source
+                            // stretched back up is a soft blur of it; over the background a little of the still
+                            // smooths its steps.
+                            withTransform({ scale(16f, 16f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowOf(source)!!) }
+                            if (source == GlassSource.Background) drawStill(LowCopyStill)
                         } else {
                             drawStill()
                         }

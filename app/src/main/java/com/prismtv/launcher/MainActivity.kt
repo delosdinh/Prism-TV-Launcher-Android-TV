@@ -409,15 +409,17 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val sceneSharp = rememberGraphicsLayer()
     val fullSharp = rememberGraphicsLayer()
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
-    // Android 11 and older: small copies of the background for frosted glass over a playing aerial (BackdropState).
+    // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
-        val lowQ = rememberGraphicsLayer()
-        val low16 = rememberGraphicsLayer()
+        val lows = List(6) { rememberGraphicsLayer() }
         SideEffect {
-            lowQ.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
-            low16.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
-            backdrop.lowQuarter = lowQ
-            backdrop.lowSixteenth = low16
+            lows.forEach { it.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
+            if (backdrop.low.isEmpty()) backdrop.low = mapOf(
+                GlassSource.Background to (lows[0] to lows[1]),
+                GlassSource.Scene to (lows[2] to lows[3]),
+                GlassSource.Full to (lows[4] to lows[5]),
+            )
+            backdrop.lowEnabled = !vm.prefs.liteMode
         }
     }
     SideEffect { backdrop.sharpCopies = vm.sharpCopies }
