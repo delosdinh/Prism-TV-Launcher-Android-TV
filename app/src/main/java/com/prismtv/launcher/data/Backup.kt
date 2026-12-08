@@ -27,11 +27,22 @@ object Backup {
     private const val Folder = "Prism TV"
     private const val Prefix = "Prism TV Backup"
 
+    /** A backup as file contents (Phone Companion hands it to the phone). */
+    fun exportBytes(ctx: Context, version: String): ByteArray = export(ctx, version).toString(2).toByteArray()
+
+    /** "Prism TV Backup 2026-11-29 1530.json" */
+    fun fileName(): String = "$Prefix ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())}.json"
+
+    /** Whether [text] is a Prism TV backup (before asking to restore it). */
+    fun isBackup(text: String): Boolean = runCatching {
+        val root = JSONObject(text)
+        root.optString("app") == "Prism TV" && root.optJSONObject("prefs") != null
+    }.getOrDefault(false)
+
     /** Writes a new backup; returns where it went, or null when it couldn't be saved. */
     fun save(ctx: Context, version: String): String? = runCatching {
-        val json = export(ctx, version).toString(2).toByteArray()
-        val stamp = SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())
-        val name = "$Prefix $stamp.json"
+        val json = exportBytes(ctx, version)
+        val name = fileName()
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -78,6 +89,11 @@ object Backup {
     /** Reads a backup and writes it over the current settings. False if it isn't a Prism TV backup. */
     fun restore(ctx: Context, uri: Uri): Boolean = runCatching {
         val text = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } ?: return false
+        restore(ctx, text)
+    }.getOrDefault(false)
+
+    /** The same, from a backup's contents (sent from a phone). */
+    fun restore(ctx: Context, text: String): Boolean = runCatching {
         val root = JSONObject(text)
         if (root.optString("app") != "Prism TV") return false
         val prefs = root.getJSONObject("prefs")

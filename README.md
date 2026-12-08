@@ -159,6 +159,22 @@ launcher counterpart to the Prism TV skin for Kodi.
   folders, hidden apps and the keyboard's learned words to Download › Prism TV, and restores them
   (after an uninstall, or on another TV: copy the file across, or use Choose a File… where the TV
   has Android's file picker).
+- **Phone Companion** (Settings › Phone Companion): scan the code on screen with your phone's camera
+  and a page opens on the phone, served by the TV itself over your home Wi‑Fi (no app, no account,
+  nothing in the cloud). From it you can **type** into the TV's text box with the phone's own
+  keyboard, password managers and dictation (the page follows the box: email, number, PIN, search,
+  its return key, and the text already in it; passwords are never shown on the phone), **send
+  photos** to the wallpaper or the screensaver (Prism Pro; saved in Pictures › Prism TV), and **save
+  or restore a backup**. Typing works through Prism Keyboard in both editions, and in the GitHub
+  edition also with another keyboard, through Power & Home Button. Add the page to the phone's Home
+  Screen to keep it one tap away.
+  - **Security**: a code pairs one phone, and only while it's on screen. Every request and answer is end-to-end
+    encrypted (XSalsa20‑Poly1305 with a key that is only in the code: the part after `#` never
+    leaves the phone's browser), counter-numbered against replays, and checked for the TV's own
+    address (no DNS rebinding) and a local sender. The TV listens only while the code is on screen,
+    while Prism Keyboard is open with a paired phone, or within 5 minutes of a phone using it; never
+    while the TV sleeps, and not at all with the setting off. Up to 8 phones; unused ones expire
+    after 90 days; forget one or all in Settings. Paired phones are left out of Android's backup.
 - **Open at Startup**: pick an app (and an optional wait) to open each time the TV starts, such
   as Kodi. It opens once per start, only if nobody has pressed anything in the meantime.
 - **App Switcher**, laid out like tvOS: the Home Screen shrinks into a centred card, recent apps
@@ -427,9 +443,12 @@ Keyboard data: word frequencies from [wordfreq](https://github.com/rspeer/wordfr
 Books Ngram Corpus via [orgtre/google-books-ngram-frequency](https://github.com/orgtre/google-books-ngram-frequency)
 (CC BY 3.0).
 
-Software: Android Jetpack and Jetpack Compose, Media3 (Google), Kotlin (JetBrains) and the
+Software: Android Jetpack and Jetpack Compose, Media3 (Google), Kotlin (JetBrains),
+[ZXing](https://github.com/zxing/zxing) (QR codes) and the
 [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (RikkaApps), all under the
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Phone Companion's page encrypts
+with [TweetNaCl.js](https://github.com/dchest/tweetnacl-js) by Dmitry Chestnykh and Devi Mandiri
+(public domain).
 
 Navigation sounds: Prism TV Originals 1.6.2, procedurally synthesised (no recordings) and licensed
 GPL-2.0-or-later — the generator, licence and cue mapping are in

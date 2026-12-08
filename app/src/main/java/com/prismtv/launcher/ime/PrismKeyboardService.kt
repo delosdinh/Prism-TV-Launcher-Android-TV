@@ -117,6 +117,8 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
     private var frosted by mutableStateOf(false)
     private var plainBackground: android.graphics.drawable.Drawable? = null
     private var info: EditorInfo? = null
+    /** Phone Companion: this text box, for a paired phone to type into as well. */
+    private var phoneTarget: com.prismtv.launcher.companion.ImeTarget? = null
     private val handler = Handler(Looper.getMainLooper())
     private var unlisten: (() -> Unit)? = null
 
@@ -170,6 +172,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         sounds = UiSounds(this)
+        com.prismtv.launcher.companion.PhoneCompanion.init(this)
         kb = KeyboardController(
             this,
             sound = { if (soundsOn) sounds.play(it) },
@@ -442,9 +445,16 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         kb.actionLabel = actionLabel(attribute)
         if (!restarting) kb.reset(numbers = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME)
         else kb.refresh()
+        // The same box restarted by its app keeps its id, so a phone typing into it carries on.
+        val old = phoneTarget
+        val reuse = if (old?.sameBox(attribute) == true) old.id else null
+        phoneTarget = com.prismtv.launcher.companion.ImeTarget(this, attribute, { performAction() }, reuse)
+            .also { com.prismtv.launcher.companion.PhoneCompanion.fieldOpened(it) }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        phoneTarget?.let { com.prismtv.launcher.companion.PhoneCompanion.fieldClosed(it) }
+        phoneTarget = null
         if (::dictation.isInitialized) dictation.cancel()
         handler.removeCallbacks(longPress)
         selectDown = false
@@ -456,6 +466,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         // The app (or the remote's arrows in its field) moved the cursor: suggestions follow it.
         kb.updateAutoCap()
         kb.refresh()
+        phoneTarget?.let { com.prismtv.launcher.companion.PhoneCompanion.fieldChanged(it) }
     }
 
     override fun onDestroy() {

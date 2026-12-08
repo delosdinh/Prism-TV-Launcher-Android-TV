@@ -192,6 +192,8 @@ dependencies {
     // removes it there.
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // Settings › Phone Companion's QR code.
+    implementation(libs.zxing.core)
     // Prism Pro, bought once through Google Play (Play edition only).
     "playImplementation"(libs.billing)
 

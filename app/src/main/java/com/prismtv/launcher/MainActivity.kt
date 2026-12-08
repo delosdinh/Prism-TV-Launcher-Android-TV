@@ -95,8 +95,14 @@ class MainActivity : ComponentActivity() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
-                Intent.ACTION_SCREEN_OFF -> vm.onScreenOff()
-                Intent.ACTION_SCREEN_ON -> vm.onScreenOn()
+                Intent.ACTION_SCREEN_OFF -> {
+                    vm.onScreenOff()
+                    com.prismtv.launcher.companion.PhoneCompanion.screenOff()
+                }
+                Intent.ACTION_SCREEN_ON -> {
+                    vm.onScreenOn()
+                    com.prismtv.launcher.companion.PhoneCompanion.screenOn()
+                }
             }
         }
     }
@@ -355,6 +361,8 @@ class MainActivity : ComponentActivity() {
             com.prismtv.launcher.system.RemoteBattery.report(this, readNow = args?.any { it == "read" } == true)
                 .forEach { writer.println("$prefix  $it") }
         }
+        // `… MainActivity companion`: Phone Companion's server (listening or not, where) and the paired phones.
+        if (args?.any { it == "companion" } == true) com.prismtv.launcher.companion.PhoneCompanion.report().forEach { writer.println("$prefix  Companion: $it") }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }

@@ -93,6 +93,12 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.PhonelinkErase
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.FilterQuality
+import com.prismtv.launcher.companion.PhoneCompanion
 import com.prismtv.launcher.ui.components.Avatar
 import com.prismtv.launcher.ui.components.AvatarLook
 import androidx.compose.foundation.Image
@@ -235,6 +241,13 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 )
                 val rows = vm.settingsRows(pg)
                 val focus = (vm.settingsFocus[pg] ?: 0).coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+                // Phone Companion's code: the server listens and a code is valid only while this page shows.
+                if (pg == SettingsPage.PhoneCompanion) {
+                    DisposableEffect(Unit) {
+                        PhoneCompanion.showCode(true)
+                        onDispose { PhoneCompanion.showCode(false) }
+                    }
+                }
                 // Each tab has its own glyph; on the main list it follows focus, like tvOS.
                 val art: Any = when (pg) {
                     SettingsPage.Root, SettingsPage.Appearance, SettingsPage.HomeScreen, SettingsPage.Keyboard,
@@ -249,6 +262,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     SettingsPage.Profiles -> rows.getOrNull(focus)?.let { vm.profileListPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Wallpaper -> rows.getOrNull(focus)?.let { vm.wallpaperPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Profile -> rows.getOrNull(focus)?.let { vm.profilePreview(it.id) } ?: vm.avatarLook
+                    SettingsPage.PhoneCompanion -> PhoneCompanion.pairingUrl?.let { QrArt(it) } ?: pageGlyph(pg)
                     else -> pageGlyph(pg)
                 }
                 PageArt(
@@ -260,7 +274,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 )
                 // What the focused setting does, under its artwork (as on tvOS).
                 androidx.compose.animation.Crossfade(
-                    settingsHelp(pg, rows.getOrNull(focus)?.id),
+                    (if (pg == SettingsPage.PhoneCompanion) PhoneCompanion.problem else null) ?: settingsHelp(pg, rows.getOrNull(focus)?.id),
                     Modifier
                         .offset(80.dp, 404.dp)
                         .width(320.dp),
@@ -291,6 +305,9 @@ private data class Glyph(val icon: ImageVector, val top: Color, val bottom: Colo
 
 /** Marker for the Prism TV logo tile. */
 internal object LogoGlyph
+
+/** Phone Companion's pairing code, drawn as a QR code. */
+private data class QrArt(val url: String)
 
 private fun glyph(icon: ImageVector, top: Long, bottom: Long) = Glyph(icon, Color(top), Color(bottom))
 
@@ -416,6 +433,11 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "weather" to glyph(Icons.Rounded.WbSunny, 0xFF5AB8FF, 0xFF2B7BE4),
     "tempUnit" to glyph(Icons.Rounded.DeviceThermostat, 0xFFFF9F0A, 0xFFE06A00),
     "wifi" to glyph(Icons.Rounded.Wifi, 0xFF3D9BFF, 0xFF0A5FE0),
+    "companion" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:on" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:none" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:phone" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:forgetAll" to glyph(Icons.Rounded.PhonelinkErase, 0xFFFF6961, 0xFFD63A31),
 )
 
 internal fun glyphFor(id: String): Any? = when {
@@ -424,6 +446,7 @@ internal fun glyphFor(id: String): Any? = when {
     id.startsWith("rb:level:") -> Glyphs["rb:battery"]
     id.startsWith("ra:") -> Glyphs["remote"]
     id.startsWith("ms:") -> Glyphs["media"]
+    id.startsWith("cp:phone:") -> Glyphs["cp:phone"]
     else -> Glyphs[id]
 }
 
@@ -455,6 +478,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Closing -> Glyphs.getValue("closing")
     SettingsPage.Shizuku -> Glyphs.getValue("cl:shizuku")
     SettingsPage.Pro -> Glyphs.getValue("pro")
+    SettingsPage.PhoneCompanion -> Glyphs.getValue("companion")
     SettingsPage.HomeApp -> Glyphs.getValue("homeApp")
     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.RemoteAction -> Glyphs.getValue("remote")
     SettingsPage.ScreenTime -> Glyphs.getValue("pr:screentime")
@@ -518,7 +542,28 @@ private fun ArtContent(a: Any, p: PrismPalette, modifier: Modifier) {
                     contentScale = ContentScale.Crop,
                 )
             }
+            is QrArt -> QrCard(a.url)
             else -> LogoTile(Modifier.size(228.dp), p)
+        }
+    }
+}
+
+/** The pairing code: crisp black modules on a white card, sized for a phone camera across the room. */
+@Composable
+private fun QrCard(url: String) {
+    val bmp = remember(url) { com.prismtv.launcher.companion.CompanionQr.bitmap(url) }
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .size(228.dp)
+            .shadow(24.dp, shape)
+            .clip(shape)
+            .background(Color.White)
+            .padding(16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (bmp != null) {
+            Image(bmp, "Code to scan with your phone", Modifier.fillMaxSize(), filterQuality = FilterQuality.None)
         }
     }
 }

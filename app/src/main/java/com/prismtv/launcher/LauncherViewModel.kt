@@ -176,7 +176,7 @@ enum class SettingsPage(val title: String) {
     Banner("Banner"), Profiles("Profiles"), Restrictions("Restrictions"), ScreensaverPictures("Screensaver Pictures"),
     Access("Privacy & Access"), Closing("Closing Apps"), Shizuku("Shizuku"), HomeApp("Home App"),
     RemoteButtons("Remote Buttons"), RemoteButton("Button"), RemoteAction("Action"), ScreenTime("Screen Time"),
-    Pro("Prism Pro"), MediaServers("Media Servers"), MediaFind("Find a Server"),
+    Pro("Prism Pro"), MediaServers("Media Servers"), MediaFind("Find a Server"), PhoneCompanion("Phone Companion"),
     // Appearance's sliders, each with a live preview (as Text Size).
     Colour("Colour"), Material("Material"), MaterialColour("Material Colour"),
     SettingsBackground("Settings Background"),
@@ -202,6 +202,8 @@ private val AcknowledgementRows = listOf(
     SettingsRow("ack:androidx", "Android Jetpack and Compose", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:media3", "Media3", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:kotlin", "Kotlin", "SOFTWARE", "Apache 2.0"),
+    SettingsRow("ack:zxing", "ZXing", "SOFTWARE", "Apache 2.0"),
+    SettingsRow("ack:tweetnacl", "TweetNaCl.js", "SOFTWARE", "Public Domain"),
     SettingsRow("ack:shizuku", "Shizuku API", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:apple", "Apple TV and tvOS", "TRADEMARKS", "Apple Inc."),
 )
@@ -209,6 +211,7 @@ private val AcknowledgementRows = listOf(
 /** Settings › Prism Pro: what Pro adds (data/Pro.kt has the full rules). */
 private val ProFeatures = listOf(
     "Your Pictures, Shuffle and Aerials as Wallpaper",
+    "Photos from Your Phone",
     "Card Spotlight and Title Logos",
     "Widgets, with Plex, Jellyfin and Emby Rows",
     "Lift & Shine and Focus Wobble",
@@ -4641,6 +4644,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             "cc" -> if (overlay == Overlay.ControlCentre) closeOverlay() else openControlCentre()
             "search" -> if (!searchOpen) openSearch()
             "screensaver" -> startScreensaver()
+            "companion" -> unlockSettings {
+                showSettings()
+                pushPage(SettingsPage.PhoneCompanion)
+            }
             "timesup" -> activeProfileSpec.let { me ->
                 com.prismtv.launcher.data.ScreenTime.blocked(ctx, me)?.let { b -> if (dialog == null) showTimesUp(me, b) }
             }
@@ -5934,6 +5941,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("home", "Home Screen", "GENERAL", chevron = true),
             SettingsRow("screensaver", "Screensaver", "GENERAL", prefs.aerialSource.label, chevron = true),
             SettingsRow("keyboard", "Keyboard", "GENERAL", keyboardStatus(), chevron = true),
+            SettingsRow("companion", "Phone Companion", "GENERAL", companionLabel(), chevron = true),
             SettingsRow("sounds", "Navigation Sounds", "GENERAL", onOff(prefs.sounds)),
             SettingsRow("apps", "Apps", "APPS", if (prefs.hiddenApps.isEmpty()) null else "${prefs.hiddenApps.size} Hidden", chevron = true),
             SettingsRow("startupApp", "Open at Startup", "APPS", startupAppLabel(), chevron = true),
@@ -6171,6 +6179,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.ScreensaverPictures -> screensaverPictureRows()
         SettingsPage.Acknowledgements -> if (BuildConfig.PLAY) AcknowledgementRows.filter { it.id != "ack:shizuku" && it.id != "ack:apple" } else AcknowledgementRows
         SettingsPage.Pro -> proRows()
+        SettingsPage.PhoneCompanion -> companionRows()
         SettingsPage.About -> listOf(
             SettingsRow("i:name", "Name", "PRISM TV", "Prism TV Launcher"),
             SettingsRow("i:ver", "Version", "PRISM TV", BuildConfig.VERSION_NAME),
@@ -6463,6 +6472,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             r.id == "sounds" -> updatePrefs(p.copy(sounds = !p.sounds))
+            r.id == "companion" -> pushPage(SettingsPage.PhoneCompanion)
+            r.id.startsWith("cp:") -> selectCompanion(r.id)
             r.id == "sleep" -> cycleSleepTimer()
             r.id == "restart" -> confirm("Restart Prism TV?", "The launcher will close and reopen.", "Restart") { restartTick++ }
             r.id == "reset" -> confirm(
@@ -6842,12 +6853,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 showBanner("Restore", "That file isn't a Prism TV backup.", Icons.Rounded.Info, Cue.Error)
                 return@launch
             }
-            updatePrefs(store.load())
-            layout = loadLayout()
-            loadInputs()
-            refreshApps()
-            restartShuffle()
-            showBanner("Restored", "Your settings, layout and folders are back.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            afterRestore()
             // In the setup tour the backup brought its look: on to the Home button.
             if (tour == com.prismtv.launcher.data.SetupTour.Step.Restore) {
                 tourRestored = true
@@ -6856,6 +6862,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** Everything a restored backup changes, picked up again. */
+    private fun afterRestore() {
+        updatePrefs(store.load())
+        layout = loadLayout()
+        loadInputs()
+        refreshApps()
+        restartShuffle()
+        showBanner("Restored", "Your settings, layout and folders are back.", Icons.Rounded.CheckCircle, Cue.Confirm)
+    }
+
     private fun iconPackLabel(): String =
         prefs.iconPack.takeIf { it.isNotEmpty() }?.let { pkg -> iconPacks.firstOrNull { it.pkg == pkg }?.label ?: "On" } ?: "None"
 
@@ -7219,6 +7236,147 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         updatePrefs(LauncherPrefs())
         settingsStack = listOf(SettingsPage.Root)
         showBanner("Prism TV", "Settings have been reset.", Icons.Rounded.Info, Cue.Confirm)
+    }
+
+    // ================================================================= phone companion
+
+    private fun companionLabel(): String {
+        val c = com.prismtv.launcher.companion.PhoneCompanion
+        if (!c.enabled(ctx)) return "Off"
+        val n = c.phones.size
+        return if (n == 0) "On" else if (n == 1) "1 Phone" else "$n Phones"
+    }
+
+    private fun companionRows(): List<SettingsRow> {
+        val c = com.prismtv.launcher.companion.PhoneCompanion
+        val on = c.enabled(ctx)
+        val rows = mutableListOf(SettingsRow("cp:on", "Phone Companion", "PHONE COMPANION", onOff(on)))
+        if (!on) return rows
+        val phones = c.phones
+        if (phones.isEmpty()) rows += SettingsRow("cp:none", "Scan the Code with Your Phone's Camera", "PAIRED PHONES")
+        phones.forEach { ph ->
+            rows += SettingsRow("cp:phone:${ph.id}", ph.name, "PAIRED PHONES", lastUsedLabel(ph.lastSeen), chevron = true)
+        }
+        if (phones.isNotEmpty()) rows += SettingsRow("cp:forgetAll", "Forget All Phones", "SECURITY")
+        return rows
+    }
+
+    private fun lastUsedLabel(at: Long): String {
+        val mins = ((System.currentTimeMillis() - at) / 60_000L).coerceAtLeast(0)
+        return when {
+            mins < 2 -> "Just Now"
+            mins < 60 -> "$mins Min Ago"
+            mins < 48 * 60 -> "${mins / 60} Hr Ago"
+            else -> "${mins / (24 * 60)} Days Ago"
+        }
+    }
+
+    private fun selectCompanion(id: String) {
+        val c = com.prismtv.launcher.companion.PhoneCompanion
+        when {
+            id == "cp:on" -> c.setEnabled(!c.enabled(ctx)).also { resumeTick++ }
+            id == "cp:none" -> showBanner("Phone Companion", "Point your phone's camera at the code and tap the link. Your phone needs to be on the same Wi-Fi as this TV.", Icons.Rounded.Info)
+            id.startsWith("cp:phone:") -> {
+                val phoneId = id.removePrefix("cp:phone:")
+                val name = c.phones.firstOrNull { it.id == phoneId }?.name ?: "This phone"
+                confirm("Forget $name?", "It will no longer be able to type, send photos or back up on this TV. Scanning the code again connects it.", "Forget") {
+                    c.forget(phoneId)
+                    resumeTick++
+                }
+            }
+            id == "cp:forgetAll" -> confirm("Forget All Phones?", "No phone will be able to type, send photos or back up on this TV until it scans the code again.", "Forget All") {
+                c.forgetAll()
+                resumeTick++
+            }
+        }
+    }
+
+    /** What Phone Companion asks of the Home Screen. */
+    private val companionBridge = object : com.prismtv.launcher.companion.PhoneCompanion.Launcher {
+        override fun proActive(): Boolean = this@LauncherViewModel.proActive
+
+        override fun settingsLocked(): Boolean = activeProfileSpec.restricted && profileList.any { it.locked }
+
+        override fun photoArrived(uri: android.net.Uri, mediaId: Long?, wallpaper: Boolean, screensaver: Boolean, last: Boolean): String {
+            var p = prefs
+            val key = "photo:$uri"
+            val shuffling = wallpaper && p.wallpaperShuffle > 0
+            if (wallpaper) {
+                // Shuffling: the photo joins the shuffle and shows now; otherwise it's the wallpaper.
+                p = if (shuffling) p.copy(shuffleSet = shuffleKeys().toSet() + key) else p.copy(wallpaper = key)
+                shuffleKey = if (shuffling) key else null
+                if (shuffling) shuffleSp.edit().putString("key", key).putLong("at", System.currentTimeMillis()).apply()
+            }
+            if (screensaver && mediaId != null) {
+                val pick = "photo:$mediaId"
+                val showsPictures = p.aerialSource == AerialSource.Pictures || p.aerialSource == AerialSource.Shuffle
+                p = when {
+                    showsPictures && p.screensaverAllPictures -> p // already shows every picture, this one too
+                    showsPictures -> p.copy(screensaverPictures = p.screensaverPictures + pick)
+                    // Aerials or scenes until now: show the photos you sent.
+                    else -> p.copy(aerialSource = AerialSource.Pictures, screensaverAllPictures = false, screensaverPictures = setOf(pick))
+                }
+            }
+            if (p != prefs) updatePrefs(p)
+            if (shuffling) restartShuffle() // the next change counts from now
+            loadPhotos()
+            val where = when {
+                wallpaper && screensaver -> "your Home Screen wallpaper and in the screensaver"
+                wallpaper -> "your Home Screen wallpaper"
+                screensaver -> "in the screensaver"
+                else -> "saved in Pictures › Prism TV"
+            }
+            val hidden = wallpaper && !wallpaperShown
+            if (last) showBanner(
+                "Photos from Your Phone",
+                if (hidden) "Your photo is the wallpaper. It shows with Top Shelf Style set to Card Spotlight (Settings › Home Screen)."
+                else "Your photo is now ${where.removePrefix("saved ")}.",
+                Icons.Rounded.CheckCircle, Cue.Confirm,
+            )
+            return if (hidden) "Set as the wallpaper. On the TV, choose Card Spotlight in Settings › Home Screen › Top Shelf Style to see it."
+            else "It's now ${where.removePrefix("saved ")}."
+        }
+
+        override fun confirmRestore(phone: String, json: String, done: (Boolean, String) -> Unit) {
+            sounds.play(Cue.Notify)
+            var chosen = false
+            val spec = DialogSpec(
+                "Restore a Backup from $phone?",
+                "Your current settings, Home Screen layout and folders will be replaced with the backup's.",
+                listOf(
+                    DialogButton("Restore") {
+                        chosen = true
+                        viewModelScope.launch {
+                            val ok = withContext(Dispatchers.IO) { com.prismtv.launcher.data.Backup.restore(ctx, json) }
+                            if (ok) {
+                                afterRestore()
+                                done(true, "Restored on Your TV")
+                            } else {
+                                showBanner("Restore", "That file isn't a Prism TV backup.", Icons.Rounded.Info, Cue.Error)
+                                done(false, "Not a Prism TV Backup")
+                            }
+                        }
+                    },
+                    DialogButton("Cancel") {
+                        chosen = true
+                        done(false, "Cancelled on Your TV")
+                    },
+                ),
+            )
+            dialog = spec
+            dialogFocus = 0
+            // Closed with Back, Home or another dialog: the phone hears it was cancelled. (A button runs
+            // before this sees the dialog close, so it has already answered.)
+            viewModelScope.launch {
+                snapshotFlow { dialog }.first { it !== spec }
+                if (!chosen) done(false, "Cancelled on Your TV")
+            }
+        }
+
+        override fun phonePaired(phone: String) {
+            resumeTick++
+            showBanner("Phone Connected", "$phone can now type on this TV, send photos and back up Prism TV.", Icons.Rounded.CheckCircle, Cue.Confirm)
+        }
     }
 
     // ================================================================= dialogs & banners
@@ -7729,6 +7887,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     // Last in the class on purpose: Kotlin runs initialisers top to bottom, and this block starts
     // coroutines that read state declared throughout the ViewModel.
     init {
+        com.prismtv.launcher.companion.PhoneCompanion.init(app)
+        com.prismtv.launcher.companion.PhoneCompanion.launcher = companionBridge
         artRepo.lite = prefs.liteMode
         refreshApps()
         viewModelScope.launch {
@@ -7858,6 +8018,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        if (com.prismtv.launcher.companion.PhoneCompanion.launcher === companionBridge) com.prismtv.launcher.companion.PhoneCompanion.launcher = null
         stopDictationBus?.invoke()
         runCatching {
             (ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager)
