@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
-import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheKeyFactory
 import androidx.media3.datasource.cache.ContentMetadata
@@ -80,7 +79,7 @@ internal object AerialStore {
     private fun factory(app: Context, c: SimpleCache, write: Boolean): DataSource.Factory =
         CacheDataSource.Factory()
             .setCache(c)
-            .setUpstreamDataSourceFactory(DefaultDataSource.Factory(app))
+            .setUpstreamDataSourceFactory(AerialNet.dataSource(app))
             .setCacheKeyFactory(keys)
             // A file that can't be read or written plays from the network instead of failing the shot.
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
@@ -200,10 +199,10 @@ internal object AerialStore {
 
     /** Each shot's size from its server (a HEAD request each, together), or an estimate when it won't say. */
     private suspend fun sizes(app: Context, list: List<AerialVideo>): List<Long> = coroutineScope {
-        val http = AerialNet.preferHttp(app)
+        // HTTPS only: HTTP is just a 302 to HTTPS, which HttpURLConnection won't follow across protocols.
         list.map { v ->
             async(Dispatchers.IO) {
-                (if (http) head(v.fallbackUrl) else head(v.url) ?: head(v.fallbackUrl)) ?: estimate(v.key)
+                head(v.url) ?: estimate(v.key)
             }
         }.awaitAll()
     }

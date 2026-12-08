@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Apple's aerial video host. Some Android TV trust stores reject its certificate chain, so the
-         screensaver falls back to plain HTTP for this one domain only. -->
+    <!-- Apple's aerial video host. Its certificate chains to Apple's own "Apple Root CA" (2006, valid to
+         2035, SHA-256 B0:B1:73:0E:...:10:01:F0:24), which Android's trust store doesn't carry, so HTTPS
+         failed with "Trust anchor for certification path not found". The root is bundled here for this one
+         domain, beside the system roots, so aerials stay on HTTPS. Plain HTTP stays allowed for this host
+         only as the last-resort fallback (AerialNet) if HTTPS still fails. -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">sylvan.apple.com</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/apple_root_ca" />
+        </trust-anchors>
     </domain-config>
 </network-security-config>
