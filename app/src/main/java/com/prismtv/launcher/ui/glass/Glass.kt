@@ -96,19 +96,19 @@ class BackdropState(
     }
 
     /**
-     * Android 11 and older, which can't blur live: each source shrunk to a quarter and then a sixteenth of the
-     * screen (quarter, sixteenth). Frosted glass draws the small copy stretched back up, a soft blur of what is
-     * really behind it (the Top Shelf card, the apps, a playing aerial), where it used to show only a pre-blurred
-     * copy of the wallpaper picture. Set by the host; empty on Android 12+, where glass blurs live.
+     * Android 11 and older, which can't blur live: each source shrunk by halves to a sixteenth of the screen,
+     * then softened there. Frosted glass draws the soft copy stretched back up, a blur of what is really behind
+     * it (the Top Shelf card, the apps, a playing aerial), where it used to show only a pre-blurred copy of the
+     * wallpaper picture. Set by the host; empty on Android 12+, where glass blurs live.
      */
-    var low: Map<GlassSource, Pair<GraphicsLayer, GraphicsLayer>> = emptyMap()
+    var low: Map<GlassSource, LowCopy> = emptyMap()
 
     /** Off in Lite Mode (glass keeps the pre-blurred picture, and nothing extra is rendered). */
     var lowEnabled = true
 
-    /** The stretched-up copy frosted glass draws for [source] (Settings' backdrop is the scene's). */
+    /** The soft sixteenth-size copy frosted glass stretches for [source] (Settings' backdrop is the scene's). */
     fun lowOf(source: GlassSource): GraphicsLayer? =
-        if (!lowEnabled) null else low[if (source == GlassSource.SceneUi) GlassSource.Scene else source]?.second
+        if (!lowEnabled) null else low[if (source == GlassSource.SceneUi) GlassSource.Scene else source]?.soft
 
     /** Debug builds: CI turns the copies off to time them against drawing the sources directly. */
     var sharpCopies by mutableStateOf(true)
@@ -187,20 +187,32 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     if (com.prismtv.launcher.BuildConfig.DEBUG) android.util.Log.d("PrismDraw", source.name)
     val layer = state.raw(source)
     val blurLayer = state.blurred(source)
-    val lowPair = if (state.lowEnabled) state.low[source] else null
+    val low = if (state.lowEnabled) state.low[source] else null
     layer.record { this@drawWithContent.drawContent() }
     drawLayer(layer)
     blurLayer.record { drawLayer(layer) }
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
     if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
-    if (lowPair != null) {
-        // Two steps down, so each one averages its neighbours instead of skipping most of them.
-        val (q, s16) = lowPair
-        val qs = IntSize((size.width / 4f).roundToInt().coerceAtLeast(1), (size.height / 4f).roundToInt().coerceAtLeast(1))
-        q.record(size = qs) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
-        val ss = IntSize((qs.width / 4f).roundToInt().coerceAtLeast(1), (qs.height / 4f).roundToInt().coerceAtLeast(1))
-        s16.record(size = ss) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(q) } }
+    if (low != null) {
+        // Halving steps: each one averages its neighbours instead of skipping most of them.
+        var from: GraphicsLayer = layer
+        var w = size.width
+        var h = size.height
+        var small = IntSize(1, 1)
+        for (half in low.halves) {
+            w /= 2f; h /= 2f
+            small = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1))
+            val src = from
+            half.record(size = small) { withTransform({ scale(0.5f, 0.5f, pivot = Offset.Zero) }) { drawLayer(src) } }
+            from = half
+        }
+        val sixteenth = low.halves.last()
+        low.taps.forEach { it.record(size = small) { drawLayer(sixteenth) } }
+        low.soft.record(size = small) {
+            drawLayer(sixteenth)
+            low.taps.forEach { drawLayer(it) }
+        }
     }
     // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
     // draws it (Frosted never does).
@@ -404,8 +416,8 @@ fun Modifier.glass(
                             // Android 11 and older (the SHIELD) can't blur live. The pre-blurred wallpaper picture alone
                             // showed none of what was really behind the glass (the Top Shelf card, the apps, Home under
                             // Control Centre or Settings, a playing aerial). The sixteenth-size copy of the source
-                            // stretched back up is a soft blur of it; over the background a little of the still
-                            // smooths its steps.
+                            // stretched back up, softened at that size first (LowCopy), is a blur of it; over the
+                            // background a little of the still is laid on top.
                             withTransform({ scale(16f, 16f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowOf(source)!!) }
                             if (source == GlassSource.Background) drawStill(LowCopyStill)
                         } else {
@@ -482,6 +494,25 @@ private const val FrostedVideoStill = 0.5f
 
 /** How much of the blurred still goes over the stretched small copy of a playing aerial (Android 11 and older). */
 private const val LowCopyStill = 0.25f
+
+/**
+ * A source's small copies for Android 11 and older ([BackdropState.low]): [halves] at 1/2, 1/4, 1/8 and 1/16 of
+ * the screen (each step down averages 2 x 2 pixels, so text and edges don't alias into blocks), and [soft], the
+ * sixteenth blurred by a tent: itself plus four [taps] half a pixel off diagonally (each tap's bilinear read
+ * averages 2 x 2), stacked at alpha 1/2, 1/3, 1/4, 1/5 so all five weigh the same. Stretched up 16 times, the
+ * sixteenth alone showed its pixels as stair-steps and blocks along hard edges (measured on the SHIELD, 0.2.468).
+ */
+class LowCopy(val halves: List<GraphicsLayer>, val taps: List<GraphicsLayer>, val soft: GraphicsLayer) {
+    init {
+        require(halves.size == 4 && taps.size == 4)
+        val off = listOf(-0.5f to -0.5f, 0.5f to -0.5f, -0.5f to 0.5f, 0.5f to 0.5f)
+        taps.forEachIndexed { i, t ->
+            t.alpha = 1f / (i + 2)
+            t.translationX = off[i].first
+            t.translationY = off[i].second
+        }
+    }
+}
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f
