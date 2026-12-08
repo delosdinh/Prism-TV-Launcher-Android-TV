@@ -14,7 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 
-enum class KeyKind { Char, Shift, Delete, Clear, Layer, Space, Done, Emoji, Mic, EmojiCategory }
+enum class KeyKind { Char, Shift, Delete, Clear, Layer, Space, Done, Emoji, Mic, EmojiCategory, Globe }
 
 /** A key: [units] wide (10 per row); [target] is the layer (Layer) or category (EmojiCategory). */
 data class Key(val label: String, val kind: KeyKind = KeyKind.Char, val units: Float = 1f, val target: Int = 0)
@@ -28,33 +28,41 @@ object KeyboardLayout {
 
     private fun chars(s: String) = s.map { Key(it.toString()) }
 
-    /** 123 · emoji · space · mic · clear · return. Clear empties the field (Delete straight after puts it back). */
-    private fun bottom(switchLabel: String, switchTarget: Int) = listOf(
+    /**
+     * 123 · emoji · space · mic · clear · return. Clear empties the field (Delete straight after puts it back).
+     * With more than one language, a globe after 123 switches between them (the space bar a key narrower).
+     */
+    private fun bottom(switchLabel: String, switchTarget: Int, globe: Boolean) = listOfNotNull(
         Key(switchLabel, KeyKind.Layer, 1.25f, target = switchTarget),
+        if (globe) Key("globe", KeyKind.Globe, 1f) else null,
         Key("emoji", KeyKind.Emoji, 1f),
-        Key("space", KeyKind.Space, 4f),
+        Key("space", KeyKind.Space, if (globe) 3f else 4f),
         Key("mic", KeyKind.Mic, 1f),
         Key("clear", KeyKind.Clear, 1f),
         Key("return", KeyKind.Done, 1.75f),
     )
 
-    private val letterRows: List<List<Key>> = listOf(
-        chars("qwertyuiop"),
-        chars("asdfghjkl"),
-        listOf(Key("shift", KeyKind.Shift, 1.5f)) + chars("zxcvbnm") + Key("delete", KeyKind.Delete, 1.5f),
-        bottom("123", Numbers),
+    /** A row of letters: up to ten a key wide, more (German's eleven) sharing the width. */
+    private fun letters(s: String) = if (s.length > 10) s.map { Key(it.toString(), units = 10f / s.length) } else chars(s)
+
+    /** The language's letters (QWERTY, AZERTY, QWERTZ, with ñ or ç), as iOS lays them out. */
+    private fun letterRows(lang: KeyboardLanguage, globe: Boolean): List<List<Key>> = listOf(
+        letters(lang.rows[0]),
+        letters(lang.rows[1]),
+        listOf(Key("shift", KeyKind.Shift, 1.5f)) + chars(lang.rows[2]) + Key("delete", KeyKind.Delete, 1.5f),
+        bottom("123", Numbers, globe),
     )
-    private val numberRows: List<List<Key>> = listOf(
+    private fun numberRows(globe: Boolean): List<List<Key>> = listOf(
         chars("1234567890"),
         chars("-/:;()$&@\""),
         listOf(Key("#+=", KeyKind.Layer, 1.5f, target = Symbols)) + ".,?!'".map { Key(it.toString(), units = 1.4f) } + Key("delete", KeyKind.Delete, 1.5f),
-        bottom("ABC", Letters),
+        bottom("ABC", Letters, globe),
     )
-    private val symbolRows: List<List<Key>> = listOf(
+    private fun symbolRows(globe: Boolean): List<List<Key>> = listOf(
         chars("[]{}#%^*+="),
         chars("_\\|~<>€£¥•"),
         listOf(Key("123", KeyKind.Layer, 1.5f, target = Numbers)) + ".,?!'".map { Key(it.toString(), units = 1.4f) } + Key("delete", KeyKind.Delete, 1.5f),
-        bottom("ABC", Letters),
+        bottom("ABC", Letters, globe),
     )
 
     /** The emoji keyboard's bottom bar: ABC, the categories, delete. */
@@ -67,6 +75,16 @@ object KeyboardLayout {
      * instead of QWERTY; emoji is shared. Set from the saved setting wherever a keyboard opens.
      */
     var alphabetical by mutableStateOf(false)
+
+    /**
+     * Settings › Keyboard › Languages, in order (only English without Prism Pro), and the one typing now.
+     * Set wherever a keyboard opens ([KeyboardController.useLanguages]); the globe key moves along the list.
+     */
+    var languages by mutableStateOf(listOf(KeyboardLanguage.English))
+    var language by mutableStateOf(KeyboardLanguage.English)
+
+    /** More than one language: the globe key shows. */
+    val globe: Boolean get() = languages.size > 1
 
     private const val GridUnits = 10f / 6f
     private fun grid(s: String) = s.map { Key(it.toString(), units = GridUnits) }
@@ -85,32 +103,43 @@ object KeyboardLayout {
         Key("return", KeyKind.Done, GridUnits),
     )
 
-    /** Six across, then the last two characters with space, delete and clear. */
-    private fun gridRows(current: Int, chars: String): List<List<Key>> {
+    /**
+     * Six across, then the last two characters with space, delete and clear (with more than one language,
+     * the globe takes half of the space bar). Every language has the same a to z here, so the grid never
+     * changes shape: accents are a hold away, and typing without them is corrected (ecole → école).
+     */
+    private fun gridRows(current: Int, chars: String, globe: Boolean): List<List<Key>> {
         val full = chars.length - 2
         return listOf(gridTop(current)) +
             (0 until full step 6).map { grid(chars.substring(it, it + 6)) } +
             listOf(
-                grid(chars.substring(full)) + listOf(
-                    Key("space", KeyKind.Space, GridUnits * 2),
+                grid(chars.substring(full)) + listOfNotNull(
+                    Key("space", KeyKind.Space, if (globe) GridUnits else GridUnits * 2),
+                    if (globe) Key("globe", KeyKind.Globe, GridUnits) else null,
                     Key("delete", KeyKind.Delete, GridUnits),
                     Key("clear", KeyKind.Clear, GridUnits),
                 ),
             )
     }
 
-    private val abcRows = gridRows(Letters, "abcdefghijklmnopqrstuvwxyz")
-    private val abcNumberRows = gridRows(Numbers, "1234567890.,?!'\"-/@#$%&*:;")
-    private val abcSymbolRows = gridRows(Symbols, "()[]{}<>+=_~\\|^`¿¡€£¥¢°§…•")
+    /** Every layout made so far, by layer, ABC or not, globe or not and language (made once each). */
+    private val made = arrayOfNulls<List<List<Key>>>(4 * 2 * 2 * KeyboardLanguage.entries.size)
 
     /** The row of switches on the ABC grid (row 0 of every layer but emoji). */
     fun isSwitchRow(layer: Int, row: Int): Boolean = alphabetical && layer != Emoji && row == 0
 
-    fun of(layer: Int): List<List<Key>> = when (layer) {
-        Numbers -> if (alphabetical) abcNumberRows else numberRows
-        Symbols -> if (alphabetical) abcSymbolRows else symbolRows
-        Emoji -> listOf(emojiBar)
-        else -> if (alphabetical) abcRows else letterRows
+    fun of(layer: Int): List<List<Key>> {
+        val abc = alphabetical
+        val g = globe
+        // Numbers and symbols are the same in every language.
+        val lang = if (layer == Letters && !abc) language else KeyboardLanguage.English
+        val i = ((lang.ordinal * 2 + (if (g) 1 else 0)) * 2 + (if (abc) 1 else 0)) * 4 + layer.coerceIn(0, 3)
+        return made[i] ?: when (layer) {
+            Numbers -> if (abc) gridRows(Numbers, "1234567890.,?!'\"-/@#$%&*:;", g) else numberRows(g)
+            Symbols -> if (abc) gridRows(Symbols, "()[]{}<>+=_~\\|^`¿¡€£¥¢°§…•", g) else symbolRows(g)
+            Emoji -> listOf(emojiBar)
+            else -> if (abc) gridRows(Letters, "abcdefghijklmnopqrstuvwxyz", g) else letterRows(lang, g)
+        }.also { made[i] = it }
     }
 
     /** The most rows any layer has: the size the keyboard is drawn at. */
@@ -119,8 +148,9 @@ object KeyboardLayout {
     /** Where focus starts: g on QWERTY, a on ABC (as on tvOS). */
     fun startKey(): Pair<Int, Int> = if (alphabetical) 1 to 0 else 1 to 4
 
-    /** Row starts in key units: QWERTY's second letter row is indented half a key, like iOS. */
-    fun indent(layer: Int, row: Int): Float = if (layer == Letters && row == 1 && !alphabetical) 0.5f else 0f
+    /** Row starts in key units: QWERTY's nine-key second row is indented half a key, like iOS. */
+    fun indent(layer: Int, row: Int): Float =
+        if (layer == Letters && row == 1 && !alphabetical) ((10 - language.rows[1].length) / 2f).coerceAtLeast(0f) else 0f
 
     /** Horizontal centre (in units) of [col] in [row]. */
     fun centre(layer: Int, row: Int, col: Int): Float {
@@ -138,8 +168,9 @@ object KeyboardLayout {
 }
 
 /**
- * What holding a key offers, as on iOS's English keyboard: accented letters (é, ü, ñ…) and punctuation
- * relatives (… for ., ¿ for ?, “ ” for ", currencies for $).
+ * What holding a key offers, as on iOS: accented letters (é, ü, ñ…) and punctuation relatives (… for .,
+ * ¿ for ?, “ ” for ", currencies for $). The language typing now puts its own accents first (á before à in
+ * Spanish, ã in Portuguese).
  */
 object Accents {
     private val letters = mapOf(
@@ -153,10 +184,12 @@ object Accents {
     ).mapValues { it.value.split(' ') }
 
     /** The variants for [label] (in capitals when [upper], except ß), or null when it has none. */
-    fun of(label: String, upper: Boolean): List<String>? {
+    fun of(label: String, upper: Boolean, language: KeyboardLanguage = KeyboardLayout.language): List<String>? {
         marks[label]?.let { return it }
         val c = label.singleOrNull()?.lowercaseChar() ?: return null
-        val v = letters[c] ?: return null
+        val all = letters[c] ?: return null
+        val first = language.accentsFirst
+        val v = if (first.isEmpty()) all else all.sortedBy { a -> first.indexOf(a[0]).let { if (it < 0) Int.MAX_VALUE else it } }
         return if (upper) v.map { if (it == "ß") it else it.uppercase() } else v
     }
 }

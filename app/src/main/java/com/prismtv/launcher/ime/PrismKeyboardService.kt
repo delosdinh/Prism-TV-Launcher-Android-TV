@@ -443,6 +443,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         kb.autoCapOn = text && !password && !address
         kb.micOn = !password
         kb.actionLabel = actionLabel(attribute)
+        kb.useLanguages(com.prismtv.launcher.ui.keyboard.Predictors.chosen(this, prefs.keyboardLanguages))
         if (!restarting) kb.reset(numbers = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME)
         else kb.refresh()
         // The same box restarted by its app keeps its id, so a phone typing into it carries on.
