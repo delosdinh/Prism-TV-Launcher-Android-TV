@@ -128,6 +128,18 @@ launcher counterpart to the Prism TV skin for Kodi.
   itself), and a download speed test with ping and jitter that says what the speed is good for
   (4K HDR, HD…). The test uses Cloudflare's free speed test server and downloads 50 MB at most,
   less on connections under about 50 Mbit/s; it runs only when you ask and stops if you leave.
+- **Smart Home** (Prism Pro; Settings › Smart Home): your [Home Assistant](https://www.home-assistant.io/)
+  in Control Centre, in a column to the left of its controls, as on iOS. Up to 8 tiles (lights,
+  switches, fans, scenes, scripts, blinds, buttons): OK toggles or runs one, **hold OK** on a light to
+  set its brightness with the arrows. Up to 4 cameras, their pictures refreshing while Control Centre
+  is open; OK plays one full screen (live video where the camera streams, else its motion-JPEG feed,
+  else a picture every couple of seconds; Left and Right go through the others). Signing in: Prism TV
+  finds Home Assistant on your network, then shows a QR code; your phone opens Home Assistant's own
+  sign-in page (passwords and two-factor codes never touch the TV) and the TV is signed in. A
+  long-lived access token pasted on the phone works too. Choose what shows under Accessories and
+  Cameras (grouped by room); Sign Out also removes the TV's sign-in from Home Assistant. The TV only
+  talks to Home Assistant while Control Centre is open (and two minutes after), and keeps its sign-in
+  encrypted with an Android Keystore key, out of backups.
 - **Aerial screensaver**: Apple TV aerial videos streamed from Apple's own tvOS manifest (the
   same source as the Kodi Aerial add-on), 4K on 4K TVs with HEVC, with a dip to black between
   shots and the location shown at the start of each. Falls back to slowly drifting Prism scenes
@@ -218,7 +230,7 @@ launcher counterpart to the Prism TV skin for Kodi.
 - **Settings** in the tvOS Settings style: each tab has its own glyph, the large artwork on the
   left follows focus with a short description of the focused setting beneath it, and the Apps page
   shows each app's artwork; pop-up dialogs and banners.
-  Grouped like tvOS: General (Profiles, Appearance, Home Screen, Screensaver, Keyboard, Sounds),
+  Grouped like tvOS: General (Profiles, Appearance, Home Screen, Screensaver, Keyboard, Smart Home, Sounds),
   Apps (Apps, **Storage**, Open at Startup, Icon Pack, Inputs on TVs, **Closing Apps**), Remote & Power, and
   System (Software Update, Backup & Restore, **Privacy & Access** with every permission in one
   place, About). Lists wrap: Up on the first row goes to the last, Down on the last to the first

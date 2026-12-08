@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Media servers at home (Jellyfin, Emby, a Plex server on this network) are usually plain http://
-         addresses such as http://192.168.1.20:8096, which Android can't express as a list of hosts. What
-         Prism TV fetches from the internet itself (weather, artwork, plex.tv, updates) is https. -->
+    <!-- Media servers and Home Assistant at home (Jellyfin, Emby, a Plex server on this network,
+         http://homeassistant.local:8123) are usually plain http:// addresses such as
+         http://192.168.1.20:8096, which Android can't express as a list of hosts. Addresses that are
+         https stay https. What Prism TV fetches from the internet itself (weather, artwork, plex.tv,
+         updates) is https. -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />

@@ -109,6 +109,12 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
         onDispose { backdrop.ccShown = false }
     }
     if (com.prismtv.launcher.BuildConfig.DEBUG) androidx.compose.runtime.SideEffect { android.util.Log.d("PrismComp", "cc") }
+    // Smart Home keeps its tiles current only while Control Centre shows them.
+    val homeOn = vm.homeInControlCentre
+    androidx.compose.runtime.DisposableEffect(visible, homeOn) {
+        com.prismtv.launcher.home.SmartHome.controlCentre(visible && homeOn)
+        onDispose { com.prismtv.launcher.home.SmartHome.controlCentre(false) }
+    }
     val theme = LocalPrism.current
     val p = theme.palette
     val ctx = LocalContext.current
@@ -137,7 +143,8 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     Brush.radialGradient(
                         listOf(Color.Black.copy(alpha = 0.34f), Color.Transparent),
                         center = Offset(Float.POSITIVE_INFINITY, 0f),
-                        radius = 1100f,
+                        // Reaches further with the Home column, so the shade sits behind its tiles too.
+                        radius = if (homeOn) 1500f else 1100f,
                     )
                 )
         )
@@ -337,13 +344,23 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     }
                 }
             }
+            // Smart Home: Home Assistant's tiles and cameras in a column of their own, to the left. It zooms
+            // about the same corner as the cluster, so the steady lens above holds for its tiles too.
+            // It fades back with the rest of Control Centre while Wi-Fi's Connection panel is open.
+            if (homeOn) Box(Modifier.graphicsLayer { alpha = 1f - netAnim.value.coerceIn(0f, 1f) }) {
+                HomeColumn(
+                    f, t,
+                    left = ClusterLeft - com.prismtv.launcher.home.SmartHomeLayout.Gap - com.prismtv.launcher.home.SmartHomeLayout.ColumnW,
+                    clusterRight = ClusterLeft + ClusterW,
+                )
+            }
         }
         if (netShown) ConnectionPanel(vm, alpha = { (t * netAnim.value).coerceIn(0f, 1f) }, grow = { netAnim.value.coerceIn(0f, 1.05f) })
     }
 }
 
 @Composable
-private fun Tile(
+internal fun Tile(
     focused: Boolean,
     modifier: Modifier,
     shape: Shape,

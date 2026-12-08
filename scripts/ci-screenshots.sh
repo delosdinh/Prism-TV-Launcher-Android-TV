@@ -960,6 +960,37 @@ record motion-control-centre 8
 key KEYCODE_MENU 1.6; key KEYCODE_DPAD_RIGHT 0.9; key KEYCODE_DPAD_DOWN 0.9; key KEYCODE_DPAD_DOWN 0.9; key KEYCODE_DPAD_LEFT 1; key KEYCODE_BACK 1.5
 finish motion-control-centre
 
+# Smart Home: Control Centre's Home column and Settings › Smart Home, against the stand-in Home Assistant
+# (tools/ha-standin) on this machine, which the emulator reaches at its own 127.0.0.1:8123 through adb reverse.
+if command -v python3 >/dev/null && adb reverse tcp:8123 tcp:8123 >/dev/null 2>&1; then
+  python3 tools/ha-standin/ha_standin.py --port 8123 > "$OUT/ha-standin.txt" 2>&1 &
+  HA_PID=$!
+  sleep 2
+  HA=(--es ha http://127.0.0.1:8123 --es haToken prism-standin-token)
+  # Signs in (a banner says so) and picks the first lights and camera; the shots after it are settled.
+  WAIT=10 shot 80-smart-home-signed-in "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 0
+  WAIT=8 shot 81-smart-home-control-centre-dark "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1000
+  WAIT=8 shot 82-smart-home-control-centre-light "${B[@]}" --es appearance light --es glass liquid "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1003
+  # Hold OK on a light, then Up twice: its brightness.
+  adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 1.2
+  key KEYCODE_DPAD_UP 0.6; key KEYCODE_DPAD_UP 1.5; cap 83-smart-home-brightness
+  # OK on a tile: it toggles (the stand-in answers at once).
+  key KEYCODE_BACK 1; key KEYCODE_DPAD_LEFT 0.6; key KEYCODE_DPAD_CENTER 2; cap 84-smart-home-toggled
+  WAIT=8 shot 85-smart-home-camera-card "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1100
+  WAIT=8 shot 86-smart-home-camera-full-screen "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1100 --ei camera 0
+  WAIT=6 shot 87-smart-home-settings "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen settings --es page SmartHome --ei focus 0
+  WAIT=8 shot 88-smart-home-accessories "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen settings --es page SmartHomeTiles --ei focus 2
+  WAIT=8 shot 89-smart-home-cameras "${B[@]}" --es appearance light --es glass liquid "${HA[@]}" --es screen settings --es page SmartHomeCameras --ei focus 0
+  # Signed out: looking for Home Assistant on the network, then the QR code for the phone.
+  WAIT=8 shot 90-smart-home-signed-out "${B[@]}" "${DARK[@]}" --es ha off --es screen settings --es page SmartHome --ei focus 0
+  WAIT=6 shot 91-smart-home-sign-in-qr "${B[@]}" "${DARK[@]}" --es screen settings --es page SmartHomeSignIn --ei focus 0
+  WAIT=4 shot 92-control-centre-signed-out "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei col 2 --ei focus 0
+  kill "$HA_PID" 2>/dev/null
+  adb reverse --remove tcp:8123 >/dev/null 2>&1
+else
+  echo "no python3 or adb reverse: no Smart Home shots"
+fi
+
 # GitHub edition without an invite code (last: going without Pro puts paid settings back to free ones).
 WAIT=5 shot invite-00-tour-pro "${B[@]}" "${DARK[@]}" --es invite locked --es screen tour --es tourStep Pro --ez tourPro true
 WAIT=5 shot invite-01-settings-root-locked "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --ei focus 0

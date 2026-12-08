@@ -84,6 +84,16 @@
             android:screenOrientation="landscape"
             android:theme="@style/Theme.Prism" />
 
+        <!-- Smart Home: a Home Assistant camera full screen, from Control Centre. -->
+        <activity
+            android:name=".home.CameraActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Prism" />
+
         <!-- The same aerials as the system screensaver (Settings › Screen saver › Prism Aerials). -->
         <service
             android:name=".aerial.AerialDreamService"
