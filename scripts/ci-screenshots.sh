@@ -140,7 +140,7 @@ if [ -n "$PLAY_APK" ] && [ -f "$PLAY_APK" ]; then
     WAIT=5 pshot play-01-settings-root-trial "${B[@]}" "${DARK[@]}" --es pro trial --es screen settings --ei focus 0
     WAIT=5 pshot play-02-pro-page-trial      "${B[@]}" "${DARK[@]}" --es pro trial --es screen settings --es page Pro --ei focus 0
     WAIT=5 pshot play-03-pro-page-ended      "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es page Pro --ei focus 0
-    WAIT=5 pshot play-04-locked-appearance   "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es page Appearance --ei focus 4
+    WAIT=5 pshot play-04-locked-appearance   "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es page Appearance --ei focus 2
     WAIT=5 pshot play-05-locked-widgets-banner "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es proLocked Widgets
     WAIT=5 pshot play-06-pro-page-owned      "${B[@]}" "${DARK[@]}" --es pro owned --es screen settings --es page Pro --ei focus 0
     rm -f "$OUT/play-00-warm-up.png"
@@ -197,7 +197,14 @@ shot 10-app-switcher-swipe-up      "${B[@]}" "${DARK[@]}" --es screen switcher -
 fi
 shot 11-settings-dark              "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 0
 shot 12-settings-appearance-bal    "${B[@]}" --es appearance balanced --es glass liquid --es screen settings --es page Appearance --ei focus 1
-shot 12b-settings-glass-colour     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen settings --es page Appearance --ei focus 7
+shot 12b-settings-glass-colour     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen settings --es page Appearance --ei focus 2
+# Appearance's sliders, each with its live preview of the Home Screen glass.
+shot 12d-slider-colour-light       "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page Colour
+shot 12e-slider-material-clear     "${B[@]}" --es appearance dark --es material ClearLiquid --es screen settings --es page Material
+shot 12f-slider-material-frosted   "${B[@]}" --es appearance balanced --es material SolidFrosted --es screen settings --es page Material
+shot 12g-slider-material-opaque    "${B[@]}" --es appearance dark --es material Opaque --es screen settings --es page Material
+shot 12h-slider-glass-colour-clear "${B[@]}" --es appearance dark --es material ClearLiquid --es glassColour clear --es screen settings --es page MaterialColour
+shot 12i-slider-settings-background "${B[@]}" --es appearance dark --es glass liquid --es ui low --es screen settings --es page SettingsBackground
 shot 12c-cc-dark-ui-light-glass     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen controlcentre --ei focus 4
 shot 13-settings-dialog-light      "${B[@]}" --es appearance light --es glass liquid --es screen dialog
 shot 14-home-frosted-light         "${B[@]}" --es appearance light --es glass frosted --es screen home --ei col 1

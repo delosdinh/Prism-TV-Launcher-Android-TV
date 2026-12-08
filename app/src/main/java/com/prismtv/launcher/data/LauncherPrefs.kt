@@ -8,8 +8,8 @@ enum class AppearanceSetting(val label: String) {
 
 /** Material Colour: the Home Screen glass (dock, sidebar, Control Centre, menus, folders). */
 enum class GlassColour(val label: String) {
-    /** Follows Colour Mode. */
-    Automatic("Automatic"), Light("Light"), Balanced("Balanced"), Dark("Dark"),
+    /** System: follows Colour (stored as Automatic, its name before the sliders). */
+    Automatic("System"), Light("Light"), Balanced("Balanced"), Dark("Dark"),
     /** The most see-through glass: no tint, colours follow Colour Mode. */
     Clear("Clear"),
 }
@@ -39,6 +39,21 @@ enum class GlassMaterial(val label: String) {
 
 /** How the Top Shelf shows the focused app's titles. */
 enum class TopShelfStyle(val label: String) { FullScreen("Full Screen"), Spotlight("Card Spotlight") }
+
+/**
+ * Settings › Appearance › Material, a slider from the most see-through glass to none (as on Prism for Kodi):
+ * which glass the Home Screen is made of, and how solid it is. Opaque is the old Reduce Transparency.
+ */
+enum class MaterialStyle(val label: String, val frosted: Boolean = false, val clear: Boolean = false) {
+    ClearLiquid("Clear Liquid Glass", clear = true),
+    SolidLiquid("More Solid Liquid Glass"),
+    ClearFrosted("Clear Frosted Glass", frosted = true, clear = true),
+    SolidFrosted("More Solid Frosted Glass", frosted = true),
+    Opaque("Opaque", frosted = true),
+}
+
+/** Settings › Appearance › Colour slider stops; Automatic (Light by day, Dark at night) is the last. */
+val ColourStops = listOf(AppearanceSetting.Light, AppearanceSetting.Balanced, AppearanceSetting.Dark, AppearanceSetting.Automatic)
 
 /** Colour of Prism TV's on-screen keyboard; Automatic follows Appearance. */
 /** Keyboard colour; Clear is clear Liquid Glass (over the Home Screen) or smoked see-through glass (other apps). */
@@ -91,10 +106,10 @@ enum class HeroSource(val label: String) {
 
 data class LauncherPrefs(
     val appearance: AppearanceSetting = AppearanceSetting.Balanced,
-    val material: GlassMaterial = GlassMaterial.Liquid,
+    /** Settings › Appearance › Material (sets [material] and [reduceTransparency]). */
+    val materialStyle: MaterialStyle = MaterialStyle.ClearLiquid,
     val focusEffect: FocusEffect = FocusEffect.GrowShrink,
     val labels: LabelMode = LabelMode.Focused,
-    val reduceTransparency: Boolean = false,
     val heroEnabled: Boolean = true,
     val heroAutoRotate: Boolean = true,
     val heroSource: HeroSource = HeroSource.Recommendations,
@@ -122,7 +137,7 @@ data class LauncherPrefs(
     val temperatureUnit: TemperatureUnit = TemperatureUnit.Auto,
     /** Prism TV Originals navigation sounds (focus, select, back…). */
     val sounds: Boolean = true,
-    /** Material Colour; Automatic follows [appearance] (Colour Mode), Clear has no tint. */
+    /** Material Colour; Automatic (System) follows [appearance] (Colour), Clear has no tint. */
     val glassColour: GlassColour = GlassColour.Clear,
     /** Settings & Pop-ups Transparency. */
     val uiTransparency: UiTransparency = UiTransparency.High,
@@ -208,6 +223,12 @@ data class LauncherPrefs(
     val lastStillWallpaper: String = "",
     val lastShuffle: Int = 0,
 ) {
+    /** Liquid or Frosted, from [materialStyle] (Opaque is drawn as solid frosted panels). */
+    val material: GlassMaterial get() = if (materialStyle.frosted) GlassMaterial.Frosted else GlassMaterial.Liquid
+
+    /** Material › Opaque: every glass surface drawn solid (tvOS Reduce Transparency). */
+    val reduceTransparency: Boolean get() = materialStyle == MaterialStyle.Opaque
+
     /** The material glass is drawn with: Liquid Glass (Tinted or Clear) or Frosted. */
     val glass: GlassMaterial
         get() = when {
@@ -231,13 +252,15 @@ class PrefsStore(context: Context) {
     fun load(): LauncherPrefs {
         val d = LauncherPrefs()
         // Clear was once a material, then a Liquid Glass look; it's now a Material Colour.
-        val storedMaterial = enumOr(sp.getString("material", null), d.material)
+        val storedMaterial = enumOr(sp.getString("material", null), GlassMaterial.Liquid)
         val wasClear = storedMaterial == GlassMaterial.Clear || sp.getString("liquidTint", null) == "Clear"
         val storedColour = enumOr(sp.getString("glassColour", null), d.glassColour)
+        val glassColour = if (wasClear && storedColour == GlassColour.Automatic && !sp.contains("uiTransparency")) GlassColour.Clear else storedColour
+        val appearance = enumOr(sp.getString("appearance", null), d.appearance)
         return LauncherPrefs(
-            appearance = enumOr(sp.getString("appearance", null), d.appearance),
-            material = if (storedMaterial == GlassMaterial.Clear) GlassMaterial.Liquid else storedMaterial,
-            glassColour = if (wasClear && storedColour == GlassColour.Automatic && !sp.contains("uiTransparency")) GlassColour.Clear else storedColour,
+            appearance = appearance,
+            materialStyle = loadMaterialStyle(storedMaterial, glassColour) ?: d.materialStyle,
+            glassColour = glassColour,
             uiTransparency = enumOr(sp.getString("uiTransparency", null), d.uiTransparency),
             focusWobble = sp.getBoolean("focusWobble", d.focusWobble),
             autoCorrect = sp.getBoolean("autoCorrect", d.autoCorrect),
@@ -260,7 +283,6 @@ class PrefsStore(context: Context) {
             openAtStartup = sp.getBoolean("openAtStartup", d.openAtStartup),
             focusEffect = enumOr(sp.getString("focusEffect", null), d.focusEffect),
             labels = enumOr(sp.getString("labels", null), d.labels),
-            reduceTransparency = sp.getBoolean("reduceTransparency", d.reduceTransparency),
             heroEnabled = sp.getBoolean("heroEnabled", d.heroEnabled),
             heroAutoRotate = sp.getBoolean("heroAutoRotate", d.heroAutoRotate),
             heroSource = enumOr(sp.getString("heroSource", null), d.heroSource),
@@ -307,13 +329,32 @@ class PrefsStore(context: Context) {
         )
     }
 
+    /**
+     * The Material slider's stop. Before it, Material was Liquid or Frosted, the clear look was Material
+     * Colour › Clear and solid glass was Reduce Transparency: those become the stop that looks the same
+     * (Clear colour with a glass → that glass's Clear stop, the rest → More Solid, Reduce Transparency → Opaque).
+     * Null when nothing was ever chosen (a new install takes the default).
+     */
+    private fun loadMaterialStyle(storedMaterial: GlassMaterial, glassColour: GlassColour): MaterialStyle? {
+        sp.getString("materialStyle", null)?.let { v -> MaterialStyle.entries.firstOrNull { it.name == v }?.let { return it } }
+        if (!sp.contains("material") && !sp.contains("reduceTransparency")) return null
+        val clear = glassColour == GlassColour.Clear
+        return when {
+            sp.getBoolean("reduceTransparency", false) -> MaterialStyle.Opaque
+            storedMaterial == GlassMaterial.Frosted -> if (clear) MaterialStyle.ClearFrosted else MaterialStyle.SolidFrosted
+            else -> if (clear) MaterialStyle.ClearLiquid else MaterialStyle.SolidLiquid
+        }
+    }
+
     fun save(p: LauncherPrefs) {
         sp.edit()
             .putString("appearance", p.appearance.name)
+            .putString("materialStyle", p.materialStyle.name)
+            // Still written, so a build from before the sliders reads the nearest look.
             .putString("material", p.material.name)
+            .putBoolean("reduceTransparency", p.reduceTransparency)
             .putString("focusEffect", p.focusEffect.name)
             .putString("labels", p.labels.name)
-            .putBoolean("reduceTransparency", p.reduceTransparency)
             .putBoolean("heroEnabled", p.heroEnabled)
             .putBoolean("heroAutoRotate", p.heroAutoRotate)
             .putString("heroSource", p.heroSource.name)

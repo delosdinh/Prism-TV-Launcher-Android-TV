@@ -543,7 +543,7 @@ fun KeyboardOverlay(
             // The text field is Liquid Glass in its own colour (or the keyboard's): frosty, lavender, smoked or clear,
             // always bending a softened copy of the screen, as iOS's search field does.
             val base = LocalPrism.current
-            val fieldTheme = base.copy(palette = Palettes.of(fieldLook), material = GlassMaterial.Liquid, clearTint = fieldClear)
+            val fieldTheme = base.copy(palette = Palettes.of(fieldLook), material = GlassMaterial.Liquid, clearTint = fieldClear, clearGlass = fieldClear)
             val fieldInk = if (fieldLook == Appearance.Light && !fieldClear) Color(0xFF111318) else Color.White
             CompositionLocalProvider(LocalPrism provides fieldTheme) {
                 // As wide as the keyboard below it.
@@ -580,7 +580,7 @@ fun KeyboardOverlay(
             }
             Box(Modifier.height(16.dp))
             // Clear is a clear Liquid Glass lens over the Home Screen; the other colours are frosted.
-            val panelTheme = if (clear) base.copy(palette = Palettes.of(Appearance.Dark), material = GlassMaterial.Liquid, clearTint = true) else base
+            val panelTheme = if (clear) base.copy(palette = Palettes.of(Appearance.Dark), material = GlassMaterial.Liquid, clearTint = true, clearGlass = true) else base.copy(clearGlass = false)
             CompositionLocalProvider(LocalPrism provides panelTheme) {
                 Box(
                     Modifier
