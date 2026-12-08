@@ -219,10 +219,18 @@ launcher counterpart to the Prism TV skin for Kodi.
   left follows focus with a short description of the focused setting beneath it, and the Apps page
   shows each app's artwork; pop-up dialogs and banners.
   Grouped like tvOS: General (Profiles, Appearance, Home Screen, Screensaver, Keyboard, Sounds),
-  Apps (Apps, Open at Startup, Icon Pack, Inputs on TVs, **Closing Apps**), Remote & Power, and
+  Apps (Apps, **Storage**, Open at Startup, Icon Pack, Inputs on TVs, **Closing Apps**), Remote & Power, and
   System (Software Update, Backup & Restore, **Privacy & Access** with every permission in one
   place, About). Lists wrap: Up on the first row goes to the last, Down on the last to the first
   (holding the button stops at the end).
+- **Storage** (Settings › Storage): how much space is free, and every app with what it takes up and
+  when you last opened it, sorted by size, by the longest unopened or A to Z. Each app's page splits
+  it into the app, its data and its cache, and has **Clear Cache**, **Delete App** (Uninstall Updates
+  for apps built into the TV) and App Info. **Clear All Caches** empties every app's cache in one go
+  (apps keep their data and sign-ins; Prism TV's saved aerials stay), and **Free Up Memory** is there
+  too. Clearing caches uses Shizuku, root or USB debugging, like Closing Apps: Android lets only its
+  shell clear another app's cache. Data and cache sizes and last use need Usage Access (the same
+  permission as Recent Apps; the page offers it). The Play edition shows sizes, Delete and App Info.
 
 ## Remote controls
 
@@ -248,7 +256,8 @@ Any other button (app buttons, colour buttons, Guide…) can be changed in Setti
   Me** grants it through the TV's shell, or type
   `adb shell pm grant com.prismtv.launcher android.permission.READ_TV_LISTINGS`.
 - **Usage access** (Settings › Apps › Recent Apps Access) — lets the App Switcher list apps you
-  opened outside the launcher.
+  opened outside the launcher, and Settings › Storage measure each app's data and cache and say when
+  you last opened it.
 - **Dictation Microphone** (Settings › Keyboard) — lets Prism Keyboard listen through the remote.
 - **Accessibility › Prism TV Power & Home Button** — makes the remote's Home button open Prism TV
   (including Google TV boxes and Xiaomi remotes, which send `KEYCODE_ALL_APPS` for Home), and lets

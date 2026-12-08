@@ -253,6 +253,13 @@ object ShizukuShell {
 
     fun forceStop(pkg: String): Boolean = run(arrayOf("am", "force-stop", pkg)) == 0
 
+    /** Shizuku was started as root (on a rooted box), not through adb as Android's shell user. */
+    fun isRoot(): Boolean = try {
+        Shizuku.getUid() == 0
+    } catch (_: Throwable) {
+        false
+    }
+
     /** Runs a shell command as Shizuku's shell user: its exit code and output, or null if Shizuku couldn't. */
     fun exec(command: String): Pair<Int?, String>? = try {
         val m = Shizuku::class.java.getDeclaredMethod(

@@ -44,6 +44,11 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.Contrast
@@ -255,7 +260,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.ScreenTime ->
                         rows.getOrNull(focus)?.let { if (it.id == "profile") vm.avatarLook else glyphFor(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Apps, SettingsPage.WidgetApps, SettingsPage.Startup, SettingsPage.Restrictions, SettingsPage.Inputs,
-                    SettingsPage.RemoteAction ->
+                    SettingsPage.RemoteAction, SettingsPage.Storage ->
                         rows.getOrNull(focus)?.app ?: rows.getOrNull(focus)?.let { glyphFor(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Banner -> rows.getOrNull(focus)?.let { vm.bannerPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.ScreensaverPictures -> rows.getOrNull(focus)?.let { vm.picturePreview(it.id) } ?: pageGlyph(pg)
@@ -263,6 +268,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     SettingsPage.Wallpaper -> rows.getOrNull(focus)?.let { vm.wallpaperPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Profile -> rows.getOrNull(focus)?.let { vm.profilePreview(it.id) } ?: vm.avatarLook
                     SettingsPage.PhoneCompanion -> PhoneCompanion.pairingUrl?.let { QrArt(it) } ?: pageGlyph(pg)
+                    SettingsPage.StorageApp -> vm.storageArt() ?: pageGlyph(pg)
                     else -> pageGlyph(pg)
                 }
                 PageArt(
@@ -438,6 +444,16 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "cp:none" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
     "cp:phone" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
     "cp:forgetAll" to glyph(Icons.Rounded.PhonelinkErase, 0xFFFF6961, 0xFFD63A31),
+    "storage" to glyph(Icons.Rounded.Storage, 0xFF9C9CA3, 0xFF5E5E64),
+    "sg:space" to glyph(Icons.Rounded.Storage, 0xFF9C9CA3, 0xFF5E5E64),
+    "sg:memory" to glyph(Icons.Rounded.Memory, 0xFF4CD964, 0xFF239B3E),
+    "sg:clearAll" to glyph(Icons.Rounded.CleaningServices, 0xFFFF9F0A, 0xFFE06A00),
+    "sg:allow" to glyph(Icons.Rounded.History, 0xFFFFB340, 0xFFE07A0B),
+    "sg:sort" to glyph(Icons.AutoMirrored.Rounded.Sort, 0xFF3D9BFF, 0xFF0A5FE0),
+    "sg:app" to glyph(Icons.Rounded.Apps, 0xFF9C9CA3, 0xFF5E5E64),
+    "sga:clear" to glyph(Icons.Rounded.CleaningServices, 0xFFFF9F0A, 0xFFE06A00),
+    "sga:delete" to glyph(Icons.Rounded.Delete, 0xFFFF6961, 0xFFD63A31),
+    "sga:info" to glyph(Icons.Rounded.Info, 0xFF9C9CA3, 0xFF5E5E64),
 )
 
 internal fun glyphFor(id: String): Any? = when {
@@ -447,6 +463,7 @@ internal fun glyphFor(id: String): Any? = when {
     id.startsWith("ra:") -> Glyphs["remote"]
     id.startsWith("ms:") -> Glyphs["media"]
     id.startsWith("cp:phone:") -> Glyphs["cp:phone"]
+    id.startsWith("sg:app:") -> Glyphs["sg:app"]
     else -> Glyphs[id]
 }
 
@@ -483,6 +500,8 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.RemoteAction -> Glyphs.getValue("remote")
     SettingsPage.ScreenTime -> Glyphs.getValue("pr:screentime")
     SettingsPage.MediaServers, SettingsPage.MediaFind -> Glyphs.getValue("media")
+    SettingsPage.Storage -> Glyphs.getValue("storage")
+    SettingsPage.StorageApp -> Glyphs.getValue("sg:app")
 }
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */
@@ -1024,7 +1043,8 @@ private fun SettingsRowView(r: SettingsRow, focused: Boolean, modifier: Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val app = r.app
-        val g = Glyphs[r.id]
+        // Storage's apps that have no Home Screen tile (Google Play services…) get a plain app glyph.
+        val g = Glyphs[r.id] ?: if (r.app == null && r.id.startsWith("sg:app:")) Glyphs["sg:app"] else null
         when {
             app != null -> {
                 Box(Modifier.size(38.dp, 23.dp).clip(RoundedCornerShape(5.dp))) { AppArtwork(app) }

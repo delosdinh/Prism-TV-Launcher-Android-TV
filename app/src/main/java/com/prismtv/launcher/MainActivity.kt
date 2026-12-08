@@ -363,6 +363,13 @@ class MainActivity : ComponentActivity() {
         }
         // `… MainActivity companion`: Phone Companion's server (listening or not, where) and the paired phones.
         if (args?.any { it == "companion" } == true) com.prismtv.launcher.companion.PhoneCompanion.report().forEach { writer.println("$prefix  Companion: $it") }
+        // `… MainActivity storage`: what Settings › Storage measures; `storage clear <package>` clears that app's cache as Clear Cache does.
+        if (args != null && args.firstOrNull() == "storage") {
+            val clear = args.indexOf("clear").takeIf { it >= 0 }?.let { args.getOrNull(it + 1) }
+            runCatching { com.prismtv.launcher.system.AppStorage.report(this, clear, vm.rootAllowed()) }
+                .getOrElse { listOf("storage: $it") }.forEach { writer.println("$prefix  $it") }
+            return
+        }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }
