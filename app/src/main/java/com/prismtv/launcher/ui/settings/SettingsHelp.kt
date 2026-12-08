@@ -30,6 +30,8 @@ private val Exact: Map<String, String> = mapOf(
     "screensaver" to "What plays after a while without a button press: aerials, your pictures or both.",
     "keyboard" to "Prism Keyboard for every app: colours, auto-correction, predictions and dictation.",
     "sounds" to "Soft clicks and swishes as you move around, open and close things.",
+    "language" to "The language of Prism TV's menus. Automatic follows the TV's own language.",
+    "lang:auto" to "Prism TV speaks the TV's own language (Settings › System › Language), or English if it doesn't speak that one yet.",
     "apps" to "Choose which apps appear on the Home Screen.",
     "startupApp" to "Open an app automatically each time the TV starts, such as Kodi.",
     "iconPack" to "Use an installed icon pack's artwork for app banners.",
@@ -271,6 +273,7 @@ private val Prefixes: List<Pair<String, String>> = listOf(
     "ms:acct:" to "Signed in on this TV, kept encrypted. Select to sign out.",
     "ms:found:" to "Sign in to this server.",
     "cp:phone:" to "Select to forget this phone. It can scan the code again at any time.",
+    "lang:" to "Prism TV's menus in this language, whatever language the TV itself uses.",
     "app:" to "Show or hide this app on the Home Screen.",
     "sg:app:" to if (com.prismtv.launcher.BuildConfig.PLAY) "What the app takes up and when you last opened it. Select it for more, or to delete it."
         else "What the app takes up and when you last opened it. Select it to clear its cache or delete it.",

@@ -89,10 +89,10 @@ fun DialogHost(spec: DialogSpec?, focus: Int) {
                 .padding(horizontal = 20.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PText(shown.title, 20.sp, FontWeight.SemiBold, p.textPrimary, maxLines = 2, align = TextAlign.Center)
+            PText(shown.title, 20.sp, FontWeight.SemiBold, p.textPrimary, maxLines = 2, align = TextAlign.Center, raw = shown.raw)
             if (shown.subtitle.isNotEmpty()) {
                 VSpace(6.dp)
-                PText(shown.subtitle, 13.sp, FontWeight.Medium, p.textSecondary, maxLines = 2, align = TextAlign.Center)
+                PText(shown.subtitle, 13.sp, FontWeight.Medium, p.textSecondary, maxLines = 2, align = TextAlign.Center, raw = shown.raw)
             }
             if (shown.badges.isNotEmpty()) {
                 VSpace(8.dp)
@@ -105,7 +105,7 @@ fun DialogHost(spec: DialogSpec?, focus: Int) {
                 PText(
                     shown.message, 13.sp, FontWeight.Normal, p.textSecondary,
                     maxLines = 10, align = if (shown.message.contains("\n1.")) TextAlign.Start else TextAlign.Center,
-                    lineHeight = 18.sp, modifier = Modifier.fillMaxWidth(),
+                    lineHeight = 18.sp, modifier = Modifier.fillMaxWidth(), raw = shown.raw,
                 )
             }
             if (shown.code.isNotEmpty()) {

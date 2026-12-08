@@ -80,8 +80,10 @@ internal class ForceStopper(private val service: AccessibilityService) {
         showOverlay(
             still,
             when (task) {
-                Task.ForceStop -> if (one != null) "Closing $one…" else "Closing ${targets.size} Apps…"
-                Task.ClearCache -> if (one != null) "Clearing $one's Cache…" else "Clearing ${targets.size} Caches…"
+                Task.ForceStop -> if (one != null) com.prismtv.launcher.i18n.I18n.f("Closing %s…", one)
+                    else com.prismtv.launcher.i18n.I18n.f("Closing %d Apps…", targets.size)
+                Task.ClearCache -> if (one != null) com.prismtv.launcher.i18n.I18n.f("Clearing %s's Cache…", one)
+                    else com.prismtv.launcher.i18n.I18n.f("Clearing %d Caches…", targets.size)
             },
         )
         if (!next(j)) finish(j)

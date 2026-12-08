@@ -285,8 +285,8 @@ private fun SwitcherCard(vm: LauncherViewModel, e: RecentEntry, rel: Int, focusI
                     ) { AppArtwork(app) }
                 } else {
                     Column(Modifier.align(Alignment.BottomStart).padding(start = 30.dp, bottom = 26.dp)) {
-                        PText(app.label.uppercase(), 11.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.75f), letterSpacing = 1.4.sp)
-                        PText(e.title ?: app.label, 30.sp, FontWeight.Bold, Color.White, letterSpacing = (-0.6).sp, shadow = true)
+                        PText(app.label.uppercase(), 11.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.75f), letterSpacing = 1.4.sp, raw = true)
+                        PText(e.title ?: app.label, 30.sp, FontWeight.Bold, Color.White, letterSpacing = (-0.6).sp, shadow = true, raw = true)
                     }
                 }
             }
@@ -302,7 +302,7 @@ private fun SwitcherCard(vm: LauncherViewModel, e: RecentEntry, rel: Int, focusI
  */
 @Composable
 private fun CardLabel(text: String, ink: State<Float>) {
-    PText(text, 18.sp, FontWeight.Medium, Color.White.copy(alpha = ink.value), shadow = true)
+    PText(text, 18.sp, FontWeight.Medium, Color.White.copy(alpha = ink.value), shadow = true, raw = true)
 }
 
 /** [img] filling [dst] from the origin, centre-cropped like ContentScale.Crop (as Home draws its wallpaper). */

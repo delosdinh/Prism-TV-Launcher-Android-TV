@@ -26,7 +26,7 @@ fun shuffleLabel(seconds: Int): String = when (seconds) {
     60 -> "Every Minute"
     3600 -> "Every Hour"
     86400 -> "Daily"
-    else -> "Every ${seconds / 60} Minutes"
+    else -> com.prismtv.launcher.i18n.I18n.f("Every %d Minutes", seconds / 60)
 }
 
 enum class GlassMaterial(val label: String) {

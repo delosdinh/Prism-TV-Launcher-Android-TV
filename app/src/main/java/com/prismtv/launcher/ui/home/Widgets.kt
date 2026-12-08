@@ -174,6 +174,7 @@ private fun WidgetCard(vm: LauncherViewModel, item: HeroItem, focused: Boolean, 
                         .align(Alignment.BottomStart)
                         .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = if (progress > 0f) 20.dp else 10.dp),
                     maxLines = 2,
+                    raw = true,
                 )
             }
             if (focused) {
@@ -217,6 +218,7 @@ private fun WidgetCard(vm: LauncherViewModel, item: HeroItem, focused: Boolean, 
                     .graphicsLayer { alpha = label },
                 align = androidx.compose.ui.text.style.TextAlign.Center,
                 shadow = labelColor == Color.White,
+                raw = true,
             )
         }
     }

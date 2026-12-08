@@ -86,7 +86,7 @@ object RemoteButtons {
 
     /** A name for the button, as remotes label them. */
     fun name(code: Int, scan: Int): String = when (code) {
-        KeyEvent.KEYCODE_UNKNOWN -> "Button $scan"
+        KeyEvent.KEYCODE_UNKNOWN -> com.prismtv.launcher.i18n.I18n.f("Button %d", scan)
         KeyEvent.KEYCODE_PROG_RED -> "Red Button"
         KeyEvent.KEYCODE_PROG_GREEN -> "Green Button"
         KeyEvent.KEYCODE_PROG_YELLOW -> "Yellow Button"
@@ -110,7 +110,7 @@ object RemoteButtons {
         KeyEvent.KEYCODE_CHANNEL_DOWN -> "Channel Down"
         else -> {
             val raw = KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_")
-            if (raw.all { it.isDigit() }) "Button $raw"
+            if (raw.all { it.isDigit() }) com.prismtv.launcher.i18n.I18n.f("Button %s", raw)
             else raw.split('_').joinToString(" ") { w -> w.lowercase().replaceFirstChar { it.uppercase() } }
         }
     }

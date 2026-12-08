@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.Contrast
@@ -290,7 +291,8 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     if (text != null) {
                         PText(
                             text, 13.sp, FontWeight.Normal, p.textSecondary,
-                            Modifier.fillMaxWidth(), maxLines = 4, align = TextAlign.Center, lineHeight = 18.sp,
+                            // Six lines: German and French run about a third longer than English.
+                            Modifier.fillMaxWidth(), maxLines = 6, align = TextAlign.Center, lineHeight = 18.sp,
                         )
                     }
                 }
@@ -351,6 +353,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "wallpaper" to glyph(Icons.Rounded.Wallpaper, 0xFF4CD0DF, 0xFF1C8AA6),
     "topShelf" to glyph(Icons.Rounded.ViewCarousel, 0xFFFF9F0A, 0xFFE06A00),
     "keyboard" to glyph(Icons.Rounded.Keyboard, 0xFF9C9CA3, 0xFF5E5E64),
+    "language" to glyph(Icons.Rounded.Language, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:system" to glyph(Icons.Rounded.Keyboard, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:autocorrect" to glyph(Icons.Rounded.Spellcheck, 0xFF4CD964, 0xFF239B3E),
     "kb:predictive" to glyph(Icons.AutoMirrored.Rounded.ShortText, 0xFF5E5CE6, 0xFF3634A3),
@@ -502,6 +505,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.MediaServers, SettingsPage.MediaFind -> Glyphs.getValue("media")
     SettingsPage.Storage -> Glyphs.getValue("storage")
     SettingsPage.StorageApp -> Glyphs.getValue("sg:app")
+    SettingsPage.Language -> Glyphs.getValue("language")
 }
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */
@@ -667,7 +671,10 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
         SettingsPage.Colour -> com.prismtv.launcher.data.ColourStops.map { it.label }
         SettingsPage.Material -> com.prismtv.launcher.data.MaterialStyle.entries.map { it.label }
         SettingsPage.SettingsBackground -> com.prismtv.launcher.data.UiTransparency.entries.map { it.label }
-        else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
+        // The last stop is Clear the colour (no tint), not Clear the button.
+        else -> com.prismtv.launcher.MaterialColourStops.map {
+            if (it == com.prismtv.launcher.data.GlassColour.Clear) com.prismtv.launcher.i18n.I18n.tr("colour", it.label) else it.label
+        }
     }
     val intro = when (page) {
         SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System. Automatic is Light by day and Dark at night."
@@ -792,7 +799,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                     .size(80.dp, 30.dp)
                     .glass(RoundedCornerShape(15.dp), home.pillFill(), GlassSource.Background),
                 contentAlignment = Alignment.Center,
-            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary) }
+            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true) }
             // A banner.
             Row(
                 Modifier
@@ -810,7 +817,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                 ) { PIcon(Icons.Rounded.Notifications, Color.White, 20.dp) }
                 HSpace(12.dp)
                 Column {
-                    PText("Prism TV", 14.sp, FontWeight.SemiBold, hp.textPrimary)
+                    PText("Prism TV", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true)
                     PText("This is how your glass looks.", 12.sp, FontWeight.Normal, hp.textSecondary, maxLines = 1)
                 }
             }
