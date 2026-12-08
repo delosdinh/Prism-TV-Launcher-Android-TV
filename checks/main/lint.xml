@@ -152,7 +152,7 @@
     <issue
         id="GradleDependency"
         severity="Warning"
-        message="A newer version of androidx.compose:compose-bom than 2025.02.00 is available: 2026.11.01"
+        message="A newer version of androidx.compose:compose-bom than 2025.02.00 is available: 2026.12.00"
         category="Correctness"
         priority="4"
         summary="Obsolete Gradle Dependency"
@@ -168,7 +168,7 @@
     <issue
         id="GradleDependency"
         severity="Warning"
-        message="A newer version of androidx.compose:compose-bom than 2025.02.00 is available: 2026.11.01"
+        message="A newer version of androidx.compose:compose-bom than 2025.02.00 is available: 2026.12.00"
         category="Correctness"
         priority="4"
         summary="Obsolete Gradle Dependency"
@@ -184,7 +184,7 @@
     <issue
         id="GradleDependency"
         severity="Warning"
-        message="A newer version of androidx.compose:compose-bom than 2025.02.00 is available: 2026.11.01"
+        message="A newer version of androidx.compose:compose-bom than 2025.02.00 is available: 2026.12.00"
         category="Correctness"
         priority="4"
         summary="Obsolete Gradle Dependency"
@@ -1123,7 +1123,7 @@
         errorLine2="                       ~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt"
-            line="3129"
+            line="3141"
             column="24"/>
     </issue>
 
@@ -1139,7 +1139,7 @@
         errorLine2="                                  ~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt"
-            line="3490"
+            line="3505"
             column="35"/>
     </issue>
 
@@ -1155,7 +1155,7 @@
         errorLine2="                             ~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ime/PrismKeyboardService.kt"
-            line="95"
+            line="113"
             column="30"/>
     </issue>
 
@@ -1171,7 +1171,7 @@
         errorLine2="                                 ~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/aerial/AerialStore.kt"
-            line="75"
+            line="74"
             column="34"/>
     </issue>
 
@@ -1187,7 +1187,7 @@
         errorLine2="                                   ~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/aerial/AerialStore.kt"
-            line="129"
+            line="128"
             column="36"/>
     </issue>
 
@@ -1199,12 +1199,12 @@
         priority="3"
         summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
         explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
-        errorLine1="                            .offset((knobX - 24f).dp, 13.dp)"
-        errorLine2="                             ~~~~~~">
+        errorLine1="                .offset((knobX - 24f).dp, 13.dp)"
+        errorLine2="                 ~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/settings/SettingsScreen.kt"
-            line="535"
-            column="30"/>
+            line="563"
+            column="18"/>
     </issue>
 
     <issue
