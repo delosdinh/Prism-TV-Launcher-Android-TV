@@ -1,0 +1,51 @@
+captured 65-shizuku-steps
+captured 65a-adb-allow-prompt
+tapped "Always allow from this computer"
+always allow ticked
+tapped "Allow"
+own adb client: 12-08 06:30:33.010 11488 11488 I PrismAdb: result=Ok(output=prism-adb-ok
+captured 65b-shizuku-downloading
+captured 65c-shizuku-installer
+tapped "Install"
+captured 65d-shizuku-installed
+installed: package:/data/app/~~U-qjcQSdSNvtVbaO6V2uRA==/moe.shizuku.privileged.api-b1WrfS2Uga4RA6C0xFqmZQ==/base.apk
+captured 65d2-shizuku-starting
+started by Prism TV: 12-08 06:30:57.099 11488 11521 I PrismShizuku: info: starting server...
+12-08 06:30:57.099 11488 11521 I PrismShizuku: info: shizuku_server pid is 11973
+12-08 06:30:57.099 11488 11521 I PrismShizuku: info: shizuku_starter exit with 0
+server: 11973 shell        shizuku_server 11987 u0_a124      moe.shizuku.privileged.api 
+12-08 06:30:56.297 11968 11968 D Shizuku : start_server
+12-08 06:30:56.298 11973 11973 D Shizuku : child
+12-08 06:30:56.298 11973 11973 D Shizuku : exec app_process
+12-08 06:30:56.394 11973 11973 W shizuku_server: Could not reserve sentinel fault page
+12-08 06:30:56.395 11973 11973 I shizuku_server: Using CollectorTypeCC GC.
+12-08 06:30:56.498 11973 11973 D shizuku_server: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-08 06:30:56.498 11973 11973 D shizuku_server: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-08 06:30:56.505 11973 11973 W shizuku_server: Unexpected CPU variant for x86: x86.
+12-08 06:30:56.505 11973 11973 W shizuku_server: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-08 06:30:56.506 11973 11973 W shizuku_server: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar*3801209684]#PCL[/system_ext/framework/androidx.window.sidecar.jar*2709203797]} | PCL[])
+12-08 06:30:56.524 11973 11973 D AndroidRuntime: Calling main entry rikka.shizuku.server.ShizukuService
+12-08 06:30:56.531 11973 11973 I ConfigManager: no existing config file /data/user_de/0/com.android.shell/shizuku.json; starting empty
+12-08 06:30:56.568 11973 11973 W main    : type=1400 audit(0.0:92): avc:  denied  { watch } for  path="/data/app/~~U-qjcQSdSNvtVbaO6V2uRA==/moe.shizuku.privileged.api-b1WrfS2Uga4RA6C0xFqmZQ==" dev="dm-38" ino=41363 scontext=u:r:shell:s0 tcontext=u:object_r:apk_data_file:s0 tclass=dir permissive=0
+12-08 06:30:56.627 11488 11529 D ShizukuProvider: binder received
+12-08 06:30:56.628 11488 11529 I ShizukuApplication: attachApplication
+12-08 06:30:56.629 11973 11973 V Service : Add 0:moe.shizuku.privileged.api to power save temp whitelist for 30s
+12-08 06:30:56.637   482   511 I ActivityManager: Start proc 11987:moe.shizuku.privileged.api/u0a124 for content provider {moe.shizuku.privileged.api/moe.shizuku.manager.ShizukuManagerProvider}
+12-08 06:30:56.672 11973 11984 V Service : Add 0:moe.shizuku.privileged.api to power save temp whitelist for 30s
+12-08 06:30:56.679 11987 11987 D nativeloader: Configuring clns-6 for other apk /data/app/~~U-qjcQSdSNvtVbaO6V2uRA==/moe.shizuku.privileged.api-b1WrfS2Uga4RA6C0xFqmZQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~U-qjcQSdSNvtVbaO6V2uRA==/moe.shizuku.privileged.api-b1WrfS2Uga4RA6C0xFqmZQ==/lib/x86:/data/app/~~U-qjcQSdSNvtVbaO6V2uRA==/moe.shizuku.privileged.api-b1WrfS2Uga4RA6C0xFqmZQ==/base.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/moe.shizuku.privileged.api
+12-08 06:30:56.699 11987 11987 V GraphicsEnvironment: ANGLE GameManagerService for moe.shizuku.privileged.api: false
+12-08 06:30:56.699 11987 11987 V GraphicsEnvironment: moe.shizuku.privileged.api is not listed in per-application setting
+12-08 06:30:56.732 11973 11984 I Service : send binder to user app moe.shizuku.privileged.api in user 0
+12-08 06:30:56.733 11987 11998 I ShizukuApplication: attachApplication
+12-08 06:30:56.733 11973 11973 I Service : send binder to user app moe.shizuku.privileged.api in user 0
+captured 65e-shizuku-running
+captured 65f-shizuku-allow-prompt
+tapped "Allow all the time"
+captured 65g-shizuku-allowed
+before: pid=11109
+recents before:   * Recent #0: Task{16d1aa0 #40 type=standard A=10095:com.google.android.youtube.tv.main}
+after: pid= stopped=true
+recents after: 0 card(s)
+all cards before clear: 5
+all cards after clear: 1 (A=10122:com.prismtv.launcher )
+12-08 06:31:45.140 11488 11488 I PrismClose: pkg=com.google.android.youtube.tv method=Shizuku stopped=[com.google.android.youtube.tv] closed=[com.google.android.youtube.tv] failed=[] isStopped=true
