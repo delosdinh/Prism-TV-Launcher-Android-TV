@@ -335,6 +335,8 @@ class MainActivity : ComponentActivity() {
         // `… MainActivity tour`: open the setup tour from the start (as Settings › About › Setup Tour does).
         if (args?.any { it == "tour" } == true) runOnUiThread { vm.runSetupAgain() }
         writer.println("${prefix}Setup tour: ${com.prismtv.launcher.data.SetupTour.describe(this)}")
+        // `… MainActivity media`: the signed-in media servers and how their rows last loaded (no tokens).
+        if (args?.any { it == "media" } == true) vm.mediaReport().forEach { writer.println("$prefix  media: $it") }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }

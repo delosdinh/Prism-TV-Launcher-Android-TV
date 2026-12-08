@@ -481,14 +481,12 @@ class ArtRepository(private val context: Context) {
         is BannerArt -> brands[ref.appId]?.let { brandBackdrop(it.banner, it.icon, it.tint) }
         // A copy: what's decoded here gets cropped and recycled.
         is MemoryArt -> ref.bitmap.copy(Bitmap.Config.ARGB_8888, false)
+        NoArt -> null
+        is AuthArt -> web(ref.url, ref.headers).use { BitmapFactory.decodeStream(it) }
         is UriArt -> {
             val uri = Uri.parse(ref.uri)
             val stream = when (uri.scheme) {
-                "http", "https" -> (URL(ref.uri).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 6000
-                    readTimeout = 8000
-                    instanceFollowRedirects = true
-                }.inputStream
+                "http", "https" -> web(ref.uri)
                 else -> null
             }
             if (stream != null) {
@@ -504,6 +502,14 @@ class ArtRepository(private val context: Context) {
             }
         }
     }
+
+    private fun web(url: String, headers: Map<String, String> = emptyMap()): java.io.InputStream =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 6000
+            readTimeout = 8000
+            instanceFollowRedirects = true
+            headers.forEach { (k, v) -> setRequestProperty(k, v) }
+        }.inputStream
 
     /**
      * Top Shelf for apps that publish no artwork: the app's banner large and centred on a field

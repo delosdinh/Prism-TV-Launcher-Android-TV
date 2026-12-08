@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- Media servers at home (Jellyfin, Emby, a Plex server on this network) are usually plain http://
+         addresses such as http://192.168.1.20:8096, which Android can't express as a list of hosts. What
+         Prism TV fetches from the internet itself (weather, artwork, plex.tv, updates) is https. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
     <!-- Apple's aerial video host. Its certificate chains to Apple's own "Apple Root CA" (2006, valid to
          2035, SHA-256 B0:B1:73:0E:...:10:01:F0:24), which Android's trust store doesn't carry, so HTTPS
          failed with "Trust anchor for certification path not found". The root is bundled here for this one
