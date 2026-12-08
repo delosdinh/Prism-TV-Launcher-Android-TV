@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.BatteryStd
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -400,6 +402,8 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "rbe:press" to glyph(Icons.Rounded.TouchApp, 0xFFB66CFF, 0xFF7B2FD6),
     "rbe:hold" to glyph(Icons.Rounded.Timer, 0xFFC27BFF, 0xFF8A3FD1),
     "rbe:remove" to glyph(Icons.Rounded.Restore, 0xFFFF9F0A, 0xFFE06A00),
+    "rb:battery" to glyph(Icons.Rounded.BatteryStd, 0xFF34C759, 0xFF1E9E40),
+    "acc:bt" to glyph(Icons.Rounded.Bluetooth, 0xFF3D9BFF, 0xFF0A5FE0),
     "pr:screentime" to glyph(Icons.Rounded.HourglassBottom, 0xFF7D7AFF, 0xFF4B3FD6),
     "pr:kids" to glyph(Icons.Rounded.ChildCare, 0xFFFFC94D, 0xFFE08A00),
     "st:limit" to glyph(Icons.Rounded.HourglassBottom, 0xFF7D7AFF, 0xFF4B3FD6),
@@ -417,6 +421,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
 internal fun glyphFor(id: String): Any? = when {
     id == "about" -> LogoGlyph
     id.startsWith("rb:btn:") -> Glyphs["rb:btn"]
+    id.startsWith("rb:level:") -> Glyphs["rb:battery"]
     id.startsWith("ra:") -> Glyphs["remote"]
     id.startsWith("ms:") -> Glyphs["media"]
     else -> Glyphs[id]

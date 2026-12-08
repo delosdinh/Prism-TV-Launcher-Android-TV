@@ -195,6 +195,9 @@ shot 08-control-centre-hero        "${B[@]}" "${DARK[@]}" --es screen controlcen
 shot 08b-connection-wifi           "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei col 2 --ei focus 40 --es netCheck wifi
 shot 08c-connection-testing-light  "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei col 2 --ei focus 40 --es netCheck testing
 shot 08d-connection-weak-balanced  "${B[@]}" --es appearance balanced --es glass liquid --es screen controlcentre --ei col 2 --ei focus 41 --es netCheck weak
+# The remote's battery under Bluetooth: low (amber, caption with the remote's name), and fine in light mode.
+shot 08e-cc-remote-battery-low     "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei focus 9 --ei remoteBattery 15
+shot 08f-cc-remote-battery-light   "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei focus 3 --ei remoteBattery 80
 if [ "$QUICK" = 0 ]; then
 shot 09-app-switcher               "${B[@]}" "${DARK[@]}" --es screen switcher
 shot 09b-app-switcher-app          "${B[@]}" "${DARK[@]}" --es screen switcher --ei focus 3

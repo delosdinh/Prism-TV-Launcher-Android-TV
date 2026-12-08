@@ -60,6 +60,8 @@ private val Exact: Map<String, String> = mapOf(
     "rbe:press" to "What a quick press does. Usual Action leaves the button as it was.",
     "rbe:hold" to "What holding the button for a moment does. Keeping the usual press as well needs Shizuku.",
     "rbe:remove" to "The button goes back to doing what it did before.",
+    "rb:battery" to "Shows your remote's battery in Control Centre, and a banner when it's low. Reads it over Bluetooth, for remotes that report one.",
+    "acc:bt" to "Lets Prism TV read your remote's battery over Bluetooth (Android calls this Nearby Devices). It doesn't scan for or connect to anything new.",
     // Screen Time
     "pr:screentime" to "A daily limit and downtime for this profile. When time's up, apps close and a passcode gives more time.",
     "st:limit" to "How long apps can be used each day. Time on the Home Screen doesn't count.",
@@ -246,6 +248,7 @@ private val Prefixes: List<Pair<String, String>> = listOf(
     "ms:found:" to "Sign in to this server.",
     "app:" to "Show or hide this app on the Home Screen.",
     "rb:btn:" to "What this button does when pressed, and when held.",
+    "rb:level:" to "This remote's battery, as it last reported. Select to read it again now. Some remotes don't report one.",
     "ra:app:" to "The button opens this app.",
     "ra:" to "What the button does.",
     "su:app:" to "Opens this app each time the TV starts.",

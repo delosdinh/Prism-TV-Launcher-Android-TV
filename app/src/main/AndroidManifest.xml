@@ -31,6 +31,14 @@
     <!-- Prism Keyboard dictation (Settings › Keyboard › Dictation Microphone; asked only from there). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Remote Battery (system/RemoteBattery.kt): reads the paired remote's battery over Bluetooth, for
+         Control Centre and a low-battery banner. Android 12+ asks for Nearby Devices (BLUETOOTH_CONNECT),
+         only when you turn it on; older Androids grant BLUETOOTH at install. Nothing is scanned for, so no
+         BLUETOOTH_SCAN or location. Bluetooth is optional: TVs without it are still offered the app. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application
         android:allowBackup="true"

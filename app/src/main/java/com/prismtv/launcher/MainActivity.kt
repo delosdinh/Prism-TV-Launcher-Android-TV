@@ -257,6 +257,16 @@ class MainActivity : ComponentActivity() {
         askMic.launch(android.Manifest.permission.RECORD_AUDIO)
     }
 
+    private val askBluetooth = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        vm.onBluetoothPermission(granted)
+    }
+
+    /** Control Centre › Bluetooth (hold OK) or Settings › Remote Buttons › Remote Battery: Nearby Devices (Android 12+). */
+    fun requestBluetoothAccess() {
+        runCatching { askBluetooth.launch(com.prismtv.launcher.system.RemoteBattery.permission) }
+            .onFailure { vm.onBluetoothPermission(false) }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -339,6 +349,12 @@ class MainActivity : ComponentActivity() {
         if (args?.any { it == "media" } == true) vm.mediaReport().forEach { writer.println("$prefix  media: $it") }
         // `… MainActivity net`: Control Centre › Wi-Fi's network details, internet check and last speed test.
         if (args?.any { it == "net" } == true) runCatching { vm.connection.dumpLines() }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
+        // `… MainActivity remote [read]`: the remote's battery, where it came from, and the last reads (`read`: read again now).
+        if (args?.any { it == "remote" } == true) {
+            writer.println("${prefix}Prism remote battery:")
+            com.prismtv.launcher.system.RemoteBattery.report(this, readNow = args?.any { it == "read" } == true)
+                .forEach { writer.println("$prefix  $it") }
+        }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }
@@ -514,6 +530,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     }
     LaunchedEffect(vm.micPermissionTick) {
         if (vm.consumeTick("mic", vm.micPermissionTick)) (activity as? MainActivity)?.requestMicAccess()
+    }
+    LaunchedEffect(vm.bluetoothPermissionTick) {
+        if (vm.consumeTick("bluetooth", vm.bluetoothPermissionTick)) (activity as? MainActivity)?.requestBluetoothAccess()
     }
     // Settings › Prism Pro › Unlock (Play edition): Google Play's purchase sheet, over Prism TV.
     LaunchedEffect(vm.purchaseTick) {
