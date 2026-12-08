@@ -210,7 +210,10 @@ private val ProFeatures = listOf(
     "Screensaver Clocks, Weather and Now Playing",
 )
 
-/** Prism Search results: apps, titles from apps' rows, and places in Settings. */
+/** The heading over the "Search [app] for …" cards, after Prism's own results. */
+const val InAppSearchHeading = "Search in Apps"
+
+/** Prism Search results: apps, titles from apps' rows, places in Settings, then each app's own search. */
 sealed interface SearchResult {
     val key: String
     val label: String
@@ -225,6 +228,14 @@ data class TitleSearchResult(val item: HeroItem) : SearchResult {
 }
 data class SettingSearchResult(override val label: String, val where: String, val page: SettingsPage, val rowId: String? = null) : SearchResult {
     override val key: String get() = "setting:${page.name}:${rowId.orEmpty()}:$label"
+}
+/**
+ * "Search [app] for [query]", after Prism's own results: opens the app's own search. Keyed by the app
+ * alone, so the card stays put (and keeps its focus) as letters are typed. No [route]: a demo app.
+ */
+data class InAppSearchResult(val app: LauncherApp, val query: String, val route: com.prismtv.launcher.system.AppSearch.Route?) : SearchResult {
+    override val key: String get() = "in:${app.id}"
+    override val label: String get() = app.label
 }
 
 /**
@@ -3659,12 +3670,37 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (!searchOpen) emptyList() else search(keyboardText)
     }
 
-    val searchHeading: String get() = if (keyboardText.isBlank()) "Recently Used" else if (searchResults.isEmpty()) "No Results" else "Top Results"
+    val searchHeading: String get() = when {
+        keyboardText.isBlank() -> "Recently Used"
+        searchResults.isEmpty() -> "No Results"
+        // Nothing in Prism, but apps that can look for it themselves.
+        searchResults.first() is InAppSearchResult -> InAppSearchHeading
+        else -> "Top Results"
+    }
+
+    /** Apps on the TV that can search inside themselves (by package), read each time Search opens. */
+    private var appSearchRoutes by mutableStateOf<Map<String, com.prismtv.launcher.system.AppSearch.Route>>(emptyMap())
+    /** Google's search (Android TV's own, across apps), when the TV has it: not an app on Home, so made here. */
+    private var googleSearchApp by mutableStateOf<LauncherApp?>(null)
 
     fun openSearch() {
         dialog = null
         contextMenu = null
         if (overlay != Overlay.None && overlay != Overlay.Settings) overlay = Overlay.None
+        // Apps come and go: look again each time (one package query, off the main thread).
+        viewModelScope.launch {
+            val routes = withContext(Dispatchers.IO) {
+                runCatching { com.prismtv.launcher.system.AppSearch.routes(ctx) }.getOrDefault(emptyMap())
+            }
+            if (routes.containsKey(com.prismtv.launcher.system.AppSearch.GooglePkg) && googleSearchApp == null) {
+                googleSearchApp = withContext(Dispatchers.IO) { googleApp() }
+            }
+            appSearchRoutes = routes
+            android.util.Log.i(
+                "PrismSearch",
+                "apps that search inside: ${routes.values.joinToString { it.pkg + if (it.global) " (global)" else if (it.link != null) " (link)" else " (search)" }}",
+            )
+        }
         openKeyboard("", "", "Search Apps, Titles and Settings") { q -> search(q).firstOrNull()?.let { openSearchResult(it) } }
         keyboardController.actionLabel = "search"
         // Search isn't a sentence: lowercase from the first letter, as on Apple TV.
@@ -3718,6 +3754,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 startLaunch(r.app, if (idx >= 0) tileAnchor(idx) else SwitcherLayout.focusedRect())
             }
             is TitleSearchResult -> openWidgetItem(r.item)
+            is InAppSearchResult -> openInAppSearch(r)
             is SettingSearchResult -> unlockSettings {
                 showSettings()
                 if (r.page != SettingsPage.Root) pushPage(r.page)
@@ -3727,6 +3764,66 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    /** The app's own search, with what was typed; the app itself if its search won't open. */
+    private fun openInAppSearch(r: InAppSearchResult) {
+        val app = r.app
+        val route = r.route
+        if (app.demo != null || route == null) {
+            showBanner(app.label, "Demo app — install apps to see them here.", Icons.Rounded.Info)
+            return
+        }
+        if (screenTimeBlocks(app)) return
+        val ok = SystemActions.start(ctx, com.prismtv.launcher.system.AppSearch.intent(route, r.query), SystemActions.fadeOptions(ctx))
+        android.util.Log.i("PrismSearch", "search ${app.packageName} for \"${r.query}\" via ${route.link ?: route.activity}: ${if (ok) "opened" else "failed"}")
+        if (ok) {
+            noteRecent(app.packageName)
+        } else {
+            startLaunch(app, SwitcherLayout.focusedRect())
+        }
+    }
+
+    /** Google's search as a card: its own icon, named "Google". */
+    private fun googleApp(): LauncherApp? = try {
+        val pm = ctx.packageManager
+        val pkg = com.prismtv.launcher.system.AppSearch.GooglePkg
+        val icon = pm.getApplicationIcon(pkg).toBitmap(144, 144)
+        LauncherApp(id = "search:$pkg", label = "Google", packageName = pkg, activityName = null, icon = icon.asImageBitmap())
+    } catch (_: Throwable) {
+        null
+    }
+
+    /**
+     * "Search [app] for …": Google first (it looks across apps), then each app on Home that can search
+     * inside itself: the ones you used last, then the well-known ones, then A to Z, stores last. Up to 8.
+     */
+    private fun inAppSearches(query: String, visibleApps: List<LauncherApp>): List<InAppSearchResult> {
+        if (prefs.demoContent) {
+            return listOf("demo:cinema", "demo:films", "demo:music", "demo:podcasts", "demo:store")
+                .mapNotNull { id -> visibleApps.firstOrNull { it.id == id } }
+                .map { InAppSearchResult(it, query, null) }
+        }
+        val routes = appSearchRoutes
+        if (routes.isEmpty()) return emptyList()
+        val search = com.prismtv.launcher.system.AppSearch
+        val recent = recentPackagesCache.orEmpty()
+        val apps = visibleApps
+            .filter { it.demo == null && routes.containsKey(it.packageName) && !com.prismtv.launcher.data.TvInputs.isInput(it) }
+            .distinctBy { it.packageName }
+            .sortedWith(
+                compareBy<LauncherApp>(
+                    { a -> recent.indexOf(a.packageName).let { if (it < 0 || search.isStore(a.packageName)) Int.MAX_VALUE else it } },
+                    { search.rank(it.packageName) },
+                    { it.label.lowercase() },
+                )
+            )
+            .map { InAppSearchResult(it, query, routes[it.packageName]) }
+        // Google's results open any app, so a restricted profile (Kids) doesn't get it.
+        val google = googleSearchApp?.takeIf { !activeProfileSpec.restricted }?.let { g ->
+            routes[g.packageName]?.let { InAppSearchResult(g, query, it) }
+        }
+        return (listOfNotNull(google) + apps).take(8)
     }
 
     /** Places in Settings worth finding by name (the page, and the row on it). */
@@ -3796,7 +3893,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val settings = if (activeProfileSpec.restricted) emptyList() else settingsIndex
             .mapNotNull { st -> rank(st.label).takeIf { it >= 0 }?.let { it to st } }
             .sortedBy { it.first }.map { it.second }.distinctBy { it.label }.take(4)
-        return (apps + titles + settings).take(16)
+        // Then each app's own search, for what Prism can't see inside them.
+        return (apps + titles + settings).take(16) + inAppSearches(query.trim(), visibleApps)
     }
 
     // ================================================================= remote buttons
@@ -6744,7 +6842,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 viewModelScope.launch {
                     withContext(Dispatchers.IO) { com.prismtv.launcher.ui.keyboard.WordPredictor.get(ctx) }
                     keyboardController.debugState(0, kr, kc)
-                    searchFocus = b.getInt("focus", -1)
+                    // focusOn=inapp: the first "Search [app] for …" card.
+                    searchFocus = if (b.getString("focusOn") == "inapp") searchResults.indexOfFirst { it is InAppSearchResult }
+                    else b.getInt("focus", -1)
                 }
             }
             "timesup" -> showTimesUp(
