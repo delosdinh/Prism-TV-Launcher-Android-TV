@@ -54,6 +54,63 @@ object HomeLayout {
     }
 }
 
+/**
+ * Kids Home: three big tiles to a row under a greeting, on the same 960×540 canvas. A tile is 60% wider
+ * than a five-column Home Screen tile, and only a little bigger when focused, so its neighbours stay clear.
+ */
+object KidsLayout {
+    const val Cols = 3
+    const val Left = 72f
+    const val GridW = HomeLayout.ScreenW - Left * 2
+    const val Gap = 40f
+    const val TileW = (GridW - Gap * (Cols - 1)) / Cols
+    const val TileH = TileW * 0.6f
+    /** Under each tile: its name. */
+    const val LabelH = 40f
+    const val RowPitch = TileH + LabelH + 14f
+    const val HeaderTop = 36f
+    const val GridTop = 122f
+    const val FocusScale = 1.08f
+    const val Radius = 22f
+    private const val BottomMargin = 26f
+
+    fun rows(count: Int): Int = (count + Cols - 1) / Cols
+
+    /** How far Kids Home has scrolled up with row [focusRow] focused, so that row stays on screen. */
+    fun scroll(focusRow: Int): Float {
+        val bottom = GridTop + RowPitch * focusRow.coerceAtLeast(0) + TileH + LabelH
+        return max(0f, bottom - (HomeLayout.ScreenH - BottomMargin))
+    }
+
+    fun tileRect(index: Int, scroll: Float): Rect {
+        val r = index / Cols
+        val c = index % Cols
+        val x = Left + (TileW + Gap) * c
+        val y = GridTop + RowPitch * r - scroll
+        return Rect(x, y, x + TileW, y + TileH)
+    }
+
+    /**
+     * Focus after an arrow press ([dx], [dy] each -1, 0 or 1) among [count] tiles; the same index when it
+     * can't move. Down into a shorter last row lands on its last tile.
+     */
+    fun move(focus: Int, count: Int, dx: Int, dy: Int): Int {
+        if (count <= 0) return 0
+        val f = focus.coerceIn(0, count - 1)
+        return when {
+            dx < 0 -> if (f % Cols > 0) f - 1 else f
+            dx > 0 -> if (f % Cols < Cols - 1 && f + 1 < count) f + 1 else f
+            dy < 0 -> if (f >= Cols) f - Cols else f
+            dy > 0 -> when {
+                f + Cols < count -> f + Cols
+                f / Cols < rows(count) - 1 -> count - 1
+                else -> f
+            }
+            else -> f
+        }
+    }
+}
+
 /** Widget rows: a title over a row of 16:9 cards. */
 object WidgetLayout {
     const val CardW = 168f

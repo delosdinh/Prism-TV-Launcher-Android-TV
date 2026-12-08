@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
@@ -123,6 +124,8 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
     val netAnim = remember { Animatable(if (netOpen) 1f else 0f) }
     LaunchedEffect(netOpen) { netAnim.animateTo(if (netOpen) 1f else 0f, spring(dampingRatio = 0.86f, stiffness = 320f)) }
     val netShown by remember { derivedStateOf { netAnim.value > 0.002f } }
+    // Kids Home: Power, the Sleep Timer and Grown-Ups (Settings, with a grown-up's passcode) only.
+    val kids = vm.kidsHome
 
     Box(Modifier.fillMaxSize()) {
         Box(
@@ -200,7 +203,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         PText("Power", 13.sp, FontWeight.SemiBold, c)
                     }
                 }
-                PillTile(
+                if (!kids) PillTile(
                     f == CC.WiFi, Modifier.offset((Big + Gutter).dp, TilesTop.dp),
                     icon = when {
                         net.ethernet -> CcIcons.Ethernet
@@ -211,7 +214,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     circled = true,
                     title = net.title, subtitle = if (net.connected && !net.ethernet) "On" else net.subtitle,
                 )
-                PillTile(
+                if (!kids) PillTile(
                     f == CC.Bluetooth, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
                     icon = Icons.Rounded.Bluetooth,
                     iconColor = Color(0xFF0A84FF),
@@ -219,17 +222,24 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     title = "Bluetooth", subtitle = "Remotes & More",
                 )
                 val output = remember(vm.resumeTick, visible) { SystemActions.audioOutput(ctx) }
-                PillTile(
+                if (!kids) PillTile(
                     f == CC.Sound, Modifier.offset((Big + Gutter).dp, (TilesTop + Big + Gutter).dp),
                     icon = CcIcons.Speaker, iconColor = Color(0xFFFF375F), circled = true,
                     title = "Sound", subtitle = output,
                 )
                 PillTile(
-                    f == CC.Sleep, Modifier.offset(0.dp, (TilesTop + Big + Gutter).dp), width = Big,
+                    f == CC.Sleep,
+                    if (kids) Modifier.offset((Big + Gutter).dp, TilesTop.dp) else Modifier.offset(0.dp, (TilesTop + Big + Gutter).dp),
+                    width = if (kids) PillW else Big,
                     icon = Icons.Rounded.Timer,
                     iconColor = if (vm.sleepMinutes > 0) Color(0xFFFF9F0A) else null,
                     circled = true,
                     title = "Sleep", subtitle = if (vm.sleepMinutes > 0) vm.sleepLabel() else "Timer", subtitleStrong = vm.sleepMinutes == 0,
+                )
+                if (kids) PillTile(
+                    f == CC.GrownUps, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
+                    icon = Icons.Rounded.Lock, iconColor = Color(0xFFFF9F0A), circled = true,
+                    title = "Grown-Ups", subtitle = "Settings",
                 )
                 val circles = listOf(
                     CC.Picture to Icons.Rounded.Tv,
@@ -239,7 +249,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 )
                 // Four circles spread evenly under the tiles above.
                 val step = (ClusterW - Circle) / (circles.size - 1)
-                circles.forEachIndexed { i, (id, icon) ->
+                if (!kids) circles.forEachIndexed { i, (id, icon) ->
                     Tile(
                         f == id,
                         Modifier
@@ -256,18 +266,19 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 val caption = when (f) {
                     CC.Memory -> vm.memoryCaption ?: captions[f]
                     CC.Profile -> if (vm.profileList.size >= 2) "Switch Profile" else "Profile"
+                    CC.GrownUps -> "Asks for a Grown-Up's Passcode"
                     else -> captions[f]
                 }
                 PText(
                     caption ?: "", 13.sp, FontWeight.SemiBold, ink,
                     Modifier
-                        .offset(0.dp, (CirclesTop + Circle + 12f).dp)
+                        .offset(0.dp, (if (kids) TilesTop + Big + 12f else CirclesTop + Circle + 12f).dp)
                         .size(ClusterW.dp, 20.dp)
                         .graphicsLayer { alpha = if (caption != null) 1f else 0f },
                     align = TextAlign.Center, shadow = true,
                 )
                 // Now Playing: what another app is playing, with previous / play-pause / next.
-                val np = vm.nowPlaying
+                val np = if (kids) null else vm.nowPlaying
                 if (np != null) {
                     NowPlayingTile(
                         np, f,
@@ -278,7 +289,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 }
                 // Notifications: the latest few, newest first, under a header with a small ✕ (Clear All, as on
                 // iOS). Select opens one; Left or Right slides it aside to show Clear; hold OK clears it too.
-                val shown = vm.ccNotificationsShown
+                val shown = if (kids) 0 else vm.ccNotificationsShown
                 if (shown > 0) {
                     val headerTop = if (np != null) NowTop + NowH + Gutter else NotesTop
                     val notesTop = headerTop + NotesHeaderH

@@ -123,14 +123,14 @@ private val TileShape = RoundedCornerShape(13.dp)
 private val Pill = RoundedCornerShape(50)
 
 /** How bright Home treats a playing aerial for its labels: dark enough for white text. */
-private const val AerialLuma = 0.3f
+internal const val AerialLuma = 0.3f
 
 /**
  * App names and widget row titles follow what's actually behind them while browsing: the blurred
  * wallpaper, tinted by the glass colour. Dark ink only over a bright backdrop; white (with a shadow)
  * otherwise. One rule for both, so a row title never turns dark while the app names beside it stay white.
  */
-private fun homeLabelColor(gridMode: Boolean, backdropLuma: Float, palette: PrismPalette): Color {
+internal fun homeLabelColor(gridMode: Boolean, backdropLuma: Float, palette: PrismPalette): Color {
     val tintAlpha = palette.backgroundDim * 0.6f
     val bgLuma = backdropLuma * (1f - tintAlpha) + palette.bgBase.luminance() * tintAlpha
     return if (gridMode && bgLuma > 0.55f) Color(0xFF15171E) else Color.White
@@ -249,7 +249,8 @@ fun HomeScreen(vm: LauncherViewModel, clock: String) {
 @Composable
 fun TimePillAbove(vm: LauncherViewModel, clock: String) {
     val backdrop = LocalBackdrop.current
-    if (!PerfSwitches.ccPillAbove || !backdrop.ccShown) return
+    // Kids Home has no time pill (its clock is in the greeting), and Home's pillAlpha is left over from before.
+    if (!PerfSwitches.ccPillAbove || !backdrop.ccShown || vm.kidsHome) return
     val pillAlpha = backdrop.pillAlpha ?: return
     Box(Modifier.fillMaxSize()) {
         TimePill(
@@ -274,7 +275,7 @@ fun TimePillAbove(vm: LauncherViewModel, clock: String) {
 private const val VideoLayerFrost = 0.50f
 
 @Composable
-private fun HomeBackdrop(
+internal fun HomeBackdrop(
     art: HeroArt?,
     blurred: Boolean,
     palette: PrismPalette,

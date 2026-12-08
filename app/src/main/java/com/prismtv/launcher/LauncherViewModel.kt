@@ -111,6 +111,7 @@ import com.prismtv.launcher.update.UpdateInfo
 import com.prismtv.launcher.update.Updater
 import com.prismtv.launcher.ui.FolderLayout
 import com.prismtv.launcher.ui.HomeLayout
+import com.prismtv.launcher.ui.KidsLayout
 import com.prismtv.launcher.ui.SwitcherLayout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -212,7 +213,7 @@ private val ProFeatures = listOf(
     "Lift & Shine and Focus Wobble",
     "Material Colour by Hand and Transparency Levels",
     "Icon Packs and Custom Banners",
-    "Profiles, Restrictions and Screen Time",
+    "Profiles, Kids Home, Restrictions and Screen Time",
     "Banners Over Apps",
     "More Remote Buttons and Hold Actions",
     "Keyboard Colours, Predictions and Dictation",
@@ -306,6 +307,8 @@ object CC {
     const val Memory = 13
     const val Access = 14
     const val Screensaver = 15
+    /** Kids Home's Control Centre: Settings, after a grown-up's passcode. */
+    const val GrownUps = 16
     /** Now Playing's buttons: previous, play/pause, next. */
     const val NowPrev = 20
     const val NowPlay = 21
@@ -518,7 +521,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         id == "ss:nowPlaying" -> !p.screensaverNowPlaying
         id == "pr:add" -> true
         // Limits already set can still be seen and removed.
-        id == "pr:restrict" -> activeProfileSpec.blocked.isEmpty()
+        id == "pr:restrict" -> !activeProfileSpec.kids && activeProfileSpec.blocked.isEmpty()
+        // Turning Kids Home on; turning it off (and choosing its apps) stays free.
+        id == "pr:kids" -> !activeProfileSpec.kids
         id == "pr:screentime" -> !activeProfileSpec.timeLimited
         id == "rb:homeHold" || id == "rbe:hold" -> true
         id == "rb:add" -> remoteMappings().size >= com.prismtv.launcher.data.Pro.FreeRemoteButtons
@@ -1396,7 +1401,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private var lastRecsLoad = 0L
 
     val isGridMode: Boolean
-        get() = (zone == Zone.Grid && row > 0) || (zone == Zone.Widget && !widgetFocusAbove) || !prefs.heroEnabled
+        get() = kidsHome || (zone == Zone.Grid && row > 0) || (zone == Zone.Widget && !widgetFocusAbove) || !prefs.heroEnabled
     val isHeroExpanded: Boolean get() = zone == Zone.Hero || zone == Zone.TopBar
 
     val dockItem: GridItem? get() = items.getOrNull(heroAppIndex)
@@ -2485,7 +2490,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         widgetIndex, widgetCol,
         folderFocus, switcherFocus, settingsFocus[settingsStack.last()],
         movingId?.let { id -> items.indexOfFirst { it.id == id } },
-        pickerFocus, passcodeFocus, tourFocus,
+        pickerFocus, passcodeFocus, tourFocus, kidsFocus,
     )
 
     /** What's on screen: overlays, menus, dialogs, Settings pages, a card being dismissed. */
@@ -2601,6 +2606,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             // Back folds the Connection panel into the Wi-Fi tile first.
             connectionOpen -> closeConnection()
             overlay != Overlay.None -> closeOverlay()
+            // Kids Home has no sidebar: Back goes to the first tile.
+            kidsHome -> kidsFocus = 0
             zone == Zone.Widget && !widgetFocusAbove && belowRows.isNotEmpty() && widgetIndex > aboveRows.size -> {
                 widgetIndex = aboveRows.size
             }
@@ -2671,10 +2678,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         } else if (launchAnim == null && overlay == Overlay.None && dialog == null) {
             // Home pressed in an app Prism TV didn't open: it still shrinks into its icon if that's in the dock.
             val pkg = com.prismtv.launcher.system.Foreground.lastPackage
-            val idx = items.take(prefs.columns).indexOfFirst { it is AppItem && it.app.packageName == pkg }
-            val app = (items.getOrNull(idx) as? AppItem)?.app
+            // Kids Home: into the focused tile, when that's the app.
+            val idx = if (kidsHome) {
+                if (kidsApps.getOrNull(kidsFocus)?.packageName == pkg) kidsFocus else -1
+            } else {
+                items.take(prefs.columns).indexOfFirst { it is AppItem && it.app.packageName == pkg }
+            }
+            val app = if (kidsHome) kidsApps.getOrNull(idx) else (items.getOrNull(idx) as? AppItem)?.app
             if (app != null) shot.takeLive(pkg)?.let { bmp ->
-                launchAnim = LaunchAnim(app, tileAnchor(idx), null, reverse = true, still = bmp.asImageBitmap())
+                launchAnim = LaunchAnim(app, if (kidsHome) kidsLaunchRect(idx) else tileAnchor(idx), null, reverse = true, still = bmp.asImageBitmap())
             }
         }
         if (pendingClose.isNotEmpty() && !closeFlushing) scheduleClose()
@@ -2691,6 +2703,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun rowCount(): Int = (items.size + prefs.columns - 1) / prefs.columns
 
     private fun homeKey(k: NavKey): Boolean {
+        if (kidsHome) return kidsKey(k)
         val cols = prefs.columns
         if (movingId != null) {
             when (k) {
@@ -3025,6 +3038,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openSidebar() {
+        // Kids Home has no sidebar (it leads to Settings, Search and the app store).
+        if (kidsHome) return
         sidebarFocus = sidebarEntries.indexOf(SidebarEntry.Home).coerceAtLeast(0)
         overlay = Overlay.Sidebar
     }
@@ -3138,6 +3153,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     )
 
     private fun ccKey(k: NavKey): Boolean {
+        if (kidsHome) return kidsCcKey(k)
         val shown = ccNotificationsShown
         val playing = nowPlaying != null
         // The remote's play/pause key controls whatever is playing, from anywhere in Control Centre.
@@ -3853,8 +3869,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         profileList.let { list -> list.firstOrNull { it.id == activeId } ?: list.first() }
     }
 
-    /** Apps the profile in use can't see (Settings › Profiles › Restrictions). */
-    val blockedApps: Set<String> get() = activeProfileSpec.blocked
+    /**
+     * Apps the profile in use can't see (Settings › Profiles › Restrictions). In Kids Home that's every
+     * app it hasn't been allowed.
+     */
+    val blockedApps: Set<String> get() = if (activeProfileSpec.kids) kidsHidden else activeProfileSpec.blocked
+
+    /** Kids Home: every app (installed, or a TV input) it hasn't been allowed. Cached until either changes. */
+    private val kidsHidden: Set<String> by derivedStateOf {
+        val me = activeProfileSpec
+        if (!me.kids) emptySet() else allApps.map { it.id }.filterNot { it in me.allowed }.toSet()
+    }
 
     fun nameOf(p: com.prismtv.launcher.data.ProfileSpec): String =
         p.name.ifBlank { if (p.id == com.prismtv.launcher.data.Profiles.MainId) deviceName() else "Profile" }
@@ -3887,8 +3912,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             cue(Cue.Confirm)
             then()
         }
-        if (p.locked) askPasscode("Enter Passcode", "Enter ${nameOf(p)}'s passcode.", { code -> com.prismtv.launcher.data.Profiles.matches(p, code) }) { go() }
-        else go()
+        when {
+            p.locked -> askPasscode("Enter Passcode", "Enter ${nameOf(p)}'s passcode.", { code -> com.prismtv.launcher.data.Profiles.matches(p, code) }) { go() }
+            // Leaving Kids Home for a profile without a passcode still needs a grown-up's.
+            activeProfileSpec.kids && !p.kids -> askGrownUp("Leave Kids Home", "Enter a grown-up's passcode to switch to ${nameOf(p)}.") { go() }
+            else -> go()
+        }
     }
 
     /** tvOS's "Who's Watching?": shown on wake and from Control Centre's profile picture. */
@@ -3992,6 +4021,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** In a profile with restrictions, Settings needs a passcode (when any profile has one). */
     private fun unlockSettings(action: () -> Unit) {
         val me = activeProfileSpec
+        if (me.kids) {
+            askGrownUp("Settings Are Locked", "Enter a grown-up's passcode to change settings for ${nameOf(me)}.") { action() }
+            return
+        }
         if (!me.restricted || profileList.none { it.locked } || debugDriven) {
             action()
             return
@@ -4029,6 +4062,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun turnOffPasscode() {
         val me = activeProfileSpec
+        if (kidsLeftWithoutGrownUp(me.id)) return
         askPasscode("Turn Off Passcode", "Enter ${nameOf(me)}'s passcode.", { com.prismtv.launcher.data.Profiles.matches(me, it) }) {
             updateActive { pr -> pr.copy(passcode = "") }
             showBanner("Passcode", "${nameOf(me)} no longer needs a passcode.", Icons.Rounded.Info, Cue.Confirm)
@@ -4039,6 +4073,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val me = activeProfileSpec
         val rest = profileList.filter { it.id != me.id }
         if (rest.isEmpty()) return
+        if (kidsLeftWithoutGrownUp(me.id)) return
         confirm(
             "Delete ${nameOf(me)}?",
             "Their name, picture, passcode, restrictions and Home Screen layout are removed. Your apps stay installed.",
@@ -4054,6 +4089,177 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 showProfilePicker(forced = true)
             }
         }
+    }
+
+    // ================================================================= Kids Home
+
+    /** Kids Home is showing: the profile in use has Settings › Profiles › Kids Home on. */
+    val kidsHome: Boolean get() = activeProfileSpec.kids
+
+    /** Kids Home's tiles: this profile's Home Screen in order, with its folders opened out. */
+    val kidsApps: List<LauncherApp> by derivedStateOf {
+        if (!activeProfileSpec.kids) emptyList()
+        else items.flatMap { item ->
+            when (item) {
+                is AppItem -> listOf(item.app)
+                is FolderItem -> item.apps
+            }
+        }
+    }
+
+    /** The focused Kids Home tile. */
+    var kidsFocus by mutableIntStateOf(0)
+        private set
+
+    private fun kidsKey(k: NavKey): Boolean {
+        val n = kidsApps.size
+        val f = kidsFocus.coerceIn(0, (n - 1).coerceAtLeast(0))
+        when (k) {
+            NavKey.Left -> kidsFocus = KidsLayout.move(f, n, -1, 0)
+            NavKey.Right -> kidsFocus = KidsLayout.move(f, n, 1, 0)
+            NavKey.Up -> kidsFocus = KidsLayout.move(f, n, 0, -1)
+            NavKey.Down -> kidsFocus = KidsLayout.move(f, n, 0, 1)
+            NavKey.Select -> kidsApps.getOrNull(f)?.let { startLaunch(it, kidsLaunchRect(f)) }
+            NavKey.Menu -> openControlCentre()
+            // Nothing to rearrange, hide or delete here.
+            NavKey.LongSelect, NavKey.PlayPause -> Unit
+        }
+        return true
+    }
+
+    /**
+     * Where an app zooms out of (and back into) Kids Home tile [i]. The zoom starts at Home's focus size,
+     * so the rect is scaled to start at the size the focused Kids Home tile really is.
+     */
+    private fun kidsLaunchRect(i: Int): Rect {
+        val r = KidsLayout.tileRect(i, KidsLayout.scroll(i / KidsLayout.Cols))
+        val s = KidsLayout.FocusScale / HomeLayout.FocusScale
+        val c = r.center
+        return Rect(c.x - r.width * s / 2f, c.y - r.height * s / 2f, c.x + r.width * s / 2f, c.y + r.height * s / 2f)
+    }
+
+    /** Kids Home's Control Centre: the profile picture, Power, Sleep Timer and Grown-Ups. Up, down, left, right. */
+    private val kidsCcNav: Map<Int, IntArray> = mapOf(
+        CC.Profile to intArrayOf(-1, CC.Sleep, -1, -1),
+        CC.Power to intArrayOf(CC.Profile, -1, -1, CC.Sleep),
+        CC.Sleep to intArrayOf(CC.Profile, CC.GrownUps, CC.Power, -1),
+        CC.GrownUps to intArrayOf(CC.Sleep, -1, CC.Power, -1),
+    )
+
+    /** Control Centre in Kids Home: no Wi-Fi, Bluetooth, picture or accessibility settings, notifications or Now Playing. */
+    private fun kidsCcKey(k: NavKey): Boolean {
+        if (ccFocus !in kidsCcNav) ccFocus = CC.Power
+        val nav = kidsCcNav.getValue(ccFocus)
+        val next = when (k) {
+            NavKey.Up -> nav[0]
+            NavKey.Down -> nav[1]
+            NavKey.Left -> nav[2]
+            NavKey.Right -> nav[3]
+            NavKey.Select -> {
+                when (ccFocus) {
+                    CC.Profile -> if (profileList.size >= 2) {
+                        closeOverlay()
+                        showProfilePicker()
+                    } else openSettings()
+                    CC.Power -> if (PrismAccessibilityService.powerDialog()) closeOverlay()
+                    else showBanner("Power", "Ask a grown-up to turn on Power & Home Button in Settings.", Icons.Rounded.Info)
+                    CC.Sleep -> cycleSleepTimer()
+                    CC.GrownUps -> openSettings()
+                }
+                -1
+            }
+            NavKey.Menu -> { closeOverlay(); -1 }
+            NavKey.LongSelect, NavKey.PlayPause -> -1
+        }
+        if (next >= 0) ccFocus = next
+        return true
+    }
+
+    /**
+     * A grown-up's passcode (one set on a profile that isn't in Kids Home; a child's own doesn't count),
+     * then [action]. With no grown-up's passcode on the TV there's nothing to check, and [action] runs.
+     */
+    private fun askGrownUp(title: String, message: String, action: () -> Unit) {
+        val list = profileList
+        if (com.prismtv.launcher.data.Profiles.grownUps(list).isEmpty() || debugDriven) {
+            action()
+            return
+        }
+        askPasscode(title, message, { code -> com.prismtv.launcher.data.Profiles.matchesGrownUp(list, code) }) { action() }
+    }
+
+    /** Settings › Profiles › Restrictions, on the row: how many apps are blocked, or allowed in Kids Home. */
+    private fun restrictionLabel(me: com.prismtv.launcher.data.ProfileSpec): String = when {
+        me.kids -> "${allApps.count { it.id in me.allowed }} Allowed"
+        me.blocked.isEmpty() -> "None"
+        else -> "${me.blocked.size} Blocked"
+    }
+
+    /**
+     * True (and says why) when taking away profile [id]'s passcode would leave a Kids Home profile with no
+     * grown-up's passcode to leave it with.
+     */
+    private fun kidsLeftWithoutGrownUp(id: String): Boolean {
+        val me = profileList.firstOrNull { it.id == id } ?: return false
+        if (me.kids || !me.locked) return false
+        val kid = profileList.firstOrNull { it.kids } ?: return false
+        val others = com.prismtv.launcher.data.Profiles.grownUps(profileList).filter { it.id != id }
+        if (others.isNotEmpty()) return false
+        val name = nameOf(kid)
+        dialog = DialogSpec(
+            "$name Uses Kids Home",
+            "Leaving Kids Home needs a grown-up's passcode, and this is the only one. Turn off Kids Home for $name first.",
+            listOf(DialogButton("OK") {}),
+        )
+        dialogFocus = 0
+        cue(Cue.Error)
+        return true
+    }
+
+    /** Settings › Profiles › Kids Home: on (after a confirmation) or off, for the profile in use. */
+    private fun toggleKidsHome() {
+        val me = activeProfileSpec
+        val name = nameOf(me)
+        if (me.kids) {
+            // Settings is open, so a grown-up's passcode was entered. The profile goes on seeing the same apps.
+            updateActive { pr ->
+                pr.copy(kids = false, allowed = emptySet(), blocked = allApps.map { it.id }.filterNot { it in pr.allowed }.toSet())
+            }
+            showBanner("Kids Home", "$name has the usual Home Screen again, with the same apps.", Icons.Rounded.Info, Cue.Toggle)
+            return
+        }
+        if (profileList.none { it.id != me.id && !it.kids && it.locked }) {
+            dialog = DialogSpec(
+                "First, a Grown-Up's Passcode",
+                "Leaving Kids Home needs a grown-up's passcode. Switch to your own profile and turn on its Passcode " +
+                    "here in Profiles, then switch back to $name and turn on Kids Home.",
+                listOf(DialogButton("OK") {}),
+            )
+            dialogFocus = 0
+            return
+        }
+        confirm(
+            "Turn On Kids Home for $name?",
+            "Big tiles with only the apps you allow, no sidebar or Settings, and a simpler Control Centre. " +
+                "Leaving it, or opening Settings, needs a grown-up's passcode.",
+            "Turn On",
+        ) {
+            updateActive { pr -> pr.copy(kids = true, allowed = kidsStartingApps(pr)) }
+            kidsFocus = 0
+            pushPage(SettingsPage.Restrictions)
+            showBanner("Kids Home", "Choose the apps $name can use. Kids Home shows them once you leave Settings.", Icons.Rounded.CheckCircle, Cue.Confirm)
+        }
+    }
+
+    /**
+     * The apps Kids Home starts with: the ones this profile already sees, apart from settings and app
+     * stores (ways round it). A grown-up can still allow those in Restrictions.
+     */
+    private fun kidsStartingApps(pr: com.prismtv.launcher.data.ProfileSpec): Set<String> {
+        val stores = setOf("com.android.vending", "com.amazon.venezia", "cm.aptoidetv.pt")
+        return allApps.filter { a ->
+            a.id !in pr.blocked && a.id !in prefs.hiddenApps && a.packageName !in stores && !a.packageName.contains("settings", ignoreCase = true)
+        }.map { it.id }.toSet()
     }
 
     // ================================================================= Prism Search
@@ -4084,6 +4290,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private var googleSearchApp by mutableStateOf<LauncherApp?>(null)
 
     fun openSearch() {
+        // Kids Home: only its own tiles (Search also finds titles in other apps, and Settings).
+        if (kidsHome) return
         dialog = null
         contextMenu = null
         if (overlay != Overlay.None && overlay != Overlay.Settings) overlay = Overlay.None
@@ -4318,7 +4526,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val pkgs = recentPackagesCache ?: recentsRepo.recentPackages()
                 val current = com.prismtv.launcher.system.Foreground.lastPackage
                 val target = pkgs.firstOrNull { it != current && it != ctx.packageName }
-                realApps.firstOrNull { it.packageName == target }?.let { startLaunch(it, SwitcherLayout.focusedRect()) }
+                // Not an app the profile in use can't see.
+                realApps.firstOrNull { it.packageName == target && it.id !in blockedApps }?.let { startLaunch(it, SwitcherLayout.focusedRect()) }
             }
         }
     }
@@ -4661,8 +4870,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun askForMoreTime(me: com.prismtv.launcher.data.ProfileSpec, block: com.prismtv.launcher.data.ScreenTime.Block) {
         askPasscode(
             "Ask for More Time",
-            "Enter a passcode to give ${nameOf(me)} more time.",
-            { code -> profileList.any { com.prismtv.launcher.data.Profiles.matches(it, code) } },
+            if (me.kids) "Enter a grown-up's passcode to give ${nameOf(me)} more time." else "Enter a passcode to give ${nameOf(me)} more time.",
+            // In Kids Home, the child's own passcode doesn't give more time.
+            { code ->
+                if (me.kids) com.prismtv.launcher.data.Profiles.matchesGrownUp(profileList, code)
+                else profileList.any { com.prismtv.launcher.data.Profiles.matches(it, code) }
+            },
         ) {
             val st = com.prismtv.launcher.data.ScreenTime
             fun grant(label: String, ms: Long) = DialogButton(label) {
@@ -5961,12 +6174,18 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             r.id == "pr:delete" -> deleteActiveProfile()
             r.id == "rs:all" -> updateActive { pr ->
-                pr.copy(blocked = if (pr.blocked.isEmpty()) allApps.map { it.id }.toSet() else emptySet())
+                // Kids Home keeps the apps it shows (an allow list); everyone else the ones they can't see.
+                if (pr.kids) pr.copy(allowed = if (allApps.all { it.id in pr.allowed }) emptySet() else allApps.map { it.id }.toSet())
+                else pr.copy(blocked = if (pr.blocked.isEmpty()) allApps.map { it.id }.toSet() else emptySet())
             }
             r.id.startsWith("rs:") -> {
                 val id = r.id.removePrefix("rs:")
-                updateActive { pr -> pr.copy(blocked = if (id in pr.blocked) pr.blocked - id else pr.blocked + id) }
+                updateActive { pr ->
+                    if (pr.kids) pr.copy(allowed = if (id in pr.allowed) pr.allowed - id else pr.allowed + id)
+                    else pr.copy(blocked = if (id in pr.blocked) pr.blocked - id else pr.blocked + id)
+                }
             }
+            r.id == "pr:kids" -> toggleKidsHome()
             r.id == "pf:name" -> openKeyboard("Profile Name", p.profileName, deviceName()) { name ->
                 updatePrefs(prefs.copy(profileName = name.trim().take(30)))
                 cue(Cue.Confirm)
@@ -6533,8 +6752,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("pr:start", "Who's Watching at Start-Up", "PROFILES", onOff(prefs.profilePickerOnStart)),
             SettingsRow("pr:edit", "Name & Picture", mine, chevron = true),
             SettingsRow("pr:passcode", "Passcode", mine, onOff(me.locked)),
-            SettingsRow("pr:restrict", "Restrictions", mine, if (me.blocked.isEmpty()) "None" else "${me.blocked.size} Blocked", chevron = true),
+            SettingsRow("pr:restrict", "Restrictions", mine, restrictionLabel(me), chevron = true),
             SettingsRow("pr:screentime", "Screen Time", mine, screenTimeLabel(me), chevron = true),
+            SettingsRow("pr:kids", "Kids Home", mine, onOff(me.kids)),
         ) + if (list.size > 1) listOf(SettingsRow("pr:delete", "Delete Profile", mine)) else emptyList()
     }
 
@@ -6542,9 +6762,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val me = activeProfileSpec
         val section = "ALLOWED FOR ${nameOf(me).uppercase()}"
         // All Apps on top: on when nothing is blocked; select it to block or allow everything at once.
-        return listOf(SettingsRow("rs:all", "All Apps", section, toggle = me.blocked.isEmpty())) +
+        val allOn = if (me.kids) allApps.all { it.id in me.allowed } else me.blocked.isEmpty()
+        return listOf(SettingsRow("rs:all", "All Apps", section, toggle = allOn)) +
             appsByName.map {
-                SettingsRow("rs:${it.id}", it.label, section, app = it, toggle = it.id !in me.blocked)
+                SettingsRow("rs:${it.id}", it.label, section, app = it, toggle = !me.hides(it.id))
             }
     }
 
@@ -7065,6 +7286,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             profiles = if (b.getBoolean("demoProfiles", false)) demoProfiles() else emptyList(),
             activeProfile = b.getString("activeProfile") ?: "",
         )
+        // Kids Home for the demo Kids profile, with six of the demo apps.
+        if (b.getBoolean("kidsHome", false)) {
+            val allowedDemo = listOf("kids", "cinema", "music", "arcade", "photos", "films").map { "demo:$it" }.toSet()
+            p = p.copy(profiles = p.profiles.map { if (it.id == "p-kids") it.copy(kids = true, allowed = allowedDemo, blocked = emptySet()) else it })
+        }
         // The demo profile in use brings its own name and picture.
         p.profiles.firstOrNull { it.id == p.activeProfile.ifEmpty { com.prismtv.launcher.data.Profiles.MainId } }?.let { a ->
             p = p.copy(profileName = a.name, avatar = a.avatar)
@@ -7154,6 +7380,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         col = if (b.containsKey("col")) c else heroAppIndex
         if (r == 0 && b.containsKey("col")) heroAppIndex = c
         heroIndex = b.getInt("heroIndex", 0)
+        kidsFocus = b.getInt("kidsFocus", 0)
         when (b.getString("screen") ?: "home") {
             "hero" -> { zone = Zone.Hero; heroButton = b.getInt("button", 0) }
             "heroinfo" -> { zone = Zone.Hero; heroButton = 1; showHeroInfo() }
@@ -7188,6 +7415,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             "passcode" -> {
                 askPasscode("Enter Passcode", "Enter Alex's passcode.", { false }) {}
+                passcodeEntry = "1".repeat(b.getInt("entered", 0).coerceIn(0, 3))
+                passcodeFocus = b.getInt("focus", 4).coerceIn(0, PasscodeKeys.size - 1)
+            }
+            // Kids Home's Grown-Ups (Settings) and leaving it ask for a grown-up's passcode.
+            "grownups" -> {
+                askPasscode("Settings Are Locked", "Enter a grown-up's passcode to change settings for ${profileName()}.", { false }) {}
                 passcodeEntry = "1".repeat(b.getInt("entered", 0).coerceIn(0, 3))
                 passcodeFocus = b.getInt("focus", 4).coerceIn(0, PasscodeKeys.size - 1)
             }

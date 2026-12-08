@@ -325,6 +325,18 @@ shot 58b-passcode                  "${B[@]}" "${DARK[@]}" --ez demoProfiles true
 shot 58c-settings-profiles         "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es screen settings --es page Profiles --ei focus 3
 shot 58d-settings-restrictions     "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen settings --es page Restrictions --ei focus 1
 shot 58e-kids-home                 "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen sidebar --ei focus 1
+# Kids Home (Settings › Profiles › Kids Home): big tiles, a simpler Control Centre, a grown-up's passcode.
+KIDS=(--ez demoProfiles true --ez kidsHome true --es activeProfile p-kids)
+shot 58f-kids-home-tiles           "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen home --ei kidsFocus 1
+shot 58g-kids-home-light           "${B[@]}" --es appearance light --es glass liquid "${KIDS[@]}" --es wallpaper prism-light --es screen home --ei kidsFocus 4
+shot 58h-kids-control-centre       "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen controlcentre --ei focus 16
+shot 58i-kids-grown-up-passcode    "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen grownups --ei entered 2 --ei focus 6
+shot 58j-settings-profiles-kids    "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen settings --es page Profiles --ei focus 10
+shot 58k-kids-allowed-apps         "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen settings --es page Restrictions --ei focus 2
+# Real presses: Down to the second row, then Back (to the first tile; no sidebar) and Left at the edge.
+start "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen home --ei kidsFocus 0; sleep 4
+key KEYCODE_DPAD_DOWN 1.5; cap 58l-kids-down
+key KEYCODE_BACK 1.5; key KEYCODE_DPAD_LEFT 1.5; cap 58m-kids-back-left-no-sidebar
 shot 59-screensaver-pictures       "${B[@]}" "${DARK[@]}" --es aerial pictures --ez demoLibrary true --es screen settings --es page ScreensaverPictures --ei focus 2
 shot 59b-keyboard-field-light      "${B[@]}" "${DARK[@]}" --es keyboardColour clear --es fieldColour light --es screen keyboard --es text Delos --ei keyRow 1 --ei keyCol 2
 shot 59c-restrictions-all          "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen settings --es page Restrictions --ei focus 0
