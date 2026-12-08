@@ -213,6 +213,7 @@ private val Exact: Map<String, String> = mapOf(
     "i:memory" to "How much memory Prism TV is using now.",
     "i:crash" to "Details of the last problem, to help fix it.",
     "i:legal" to "The typeface, word lists, sounds and software Prism TV is made with, and their licences.",
+    "i:tour" to "Walks through setting up this TV again: the Home button, notifications, cards from your apps, a look and Prism Pro.",
     // Acknowledgements
     "ack:inter" to "Typeface by Rasmus Andersson (rsms.me/inter). Licence: SIL Open Font License 1.1 (openfontlicense.org).",
     "ack:wordfreq" to "Word frequencies from wordfreq by Robyn Speer (github.com/rspeer/wordfreq), CC BY-SA 4.0. Prism TV's word list, adapted from it, is shared under the same licence.",

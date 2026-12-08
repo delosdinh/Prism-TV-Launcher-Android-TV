@@ -143,6 +143,8 @@ if [ -n "$PLAY_APK" ] && [ -f "$PLAY_APK" ]; then
     WAIT=5 pshot play-04-locked-appearance   "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es page Appearance --ei focus 2
     WAIT=5 pshot play-05-locked-widgets-banner "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es proLocked Widgets
     WAIT=5 pshot play-06-pro-page-owned      "${B[@]}" "${DARK[@]}" --es pro owned --es screen settings --es page Pro --ei focus 0
+    WAIT=5 pshot play-07-tour-power          "${B[@]}" "${DARK[@]}" --es pro trial --es screen tour --es tourStep Power
+    WAIT=5 pshot play-08-tour-pro-trial      "${B[@]}" "${DARK[@]}" --es pro trial --es screen tour --es tourStep Pro --ez tourPro true
     rm -f "$OUT/play-00-warm-up.png"
     adb uninstall "$PLAY_PKG" >/dev/null 2>&1 || true
   else
@@ -225,6 +227,14 @@ shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass li
 shot 27f-settings-about             "${B[@]}" "${DARK[@]}" --es screen settings --es page About --ei focus 2
 shot 27g-settings-acknowledgements  "${B[@]}" "${DARK[@]}" --es screen settings --es page Acknowledgements --ei focus 1
 shot 27d-settings-software-update  "${B[@]}" "${DARK[@]}" --es screen settings --es page SoftwareUpdate --ei focus 0
+# The setup tour, a new install's first start (CI's emulators never open it on their own).
+WAIT=5 shot 70-tour-welcome        "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Welcome
+shot 71-tour-home                  "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Home
+shot 72-tour-power                 "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Power
+shot 73-tour-access                "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Access
+shot 74-tour-look-light            "${B[@]}" --es appearance light --es glass liquid --es screen tour --es tourStep Look --ei focus 7
+shot 75-tour-restore               "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Restore
+shot 76-tour-done                  "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Done
 # Spotlight Top Shelf, widget rows, keyboard, Text Size, notifications, wallpapers, Balanced menu.
 shot 33-home-spotlight             "${B[@]}" "${DARK[@]}" --es topShelf spotlight --es wallpaper prism-dusk --es screen home --ei col 0
 shot 33b-spotlight-expanded        "${B[@]}" "${DARK[@]}" --es topShelf spotlight --es wallpaper prism-dusk --es screen hero --ei col 1
@@ -869,6 +879,7 @@ key KEYCODE_MENU 1.6; key KEYCODE_DPAD_RIGHT 0.9; key KEYCODE_DPAD_DOWN 0.9; key
 finish motion-control-centre
 
 # GitHub edition without an invite code (last: going without Pro puts paid settings back to free ones).
+WAIT=5 shot invite-00-tour-pro "${B[@]}" "${DARK[@]}" --es invite locked --es screen tour --es tourStep Pro --ez tourPro true
 WAIT=5 shot invite-01-settings-root-locked "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --ei focus 0
 WAIT=5 shot invite-02-pro-page-locked      "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --es page Pro --ei focus 0
 key KEYCODE_DPAD_CENTER 2; cap invite-03-code-keyboard
