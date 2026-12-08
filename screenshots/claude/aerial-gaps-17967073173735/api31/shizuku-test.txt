@@ -1,0 +1,54 @@
+captured 65-shizuku-steps
+captured 65a-adb-allow-prompt
+tapped "Always allow from this computer"
+always allow ticked
+tapped "Allow"
+own adb client: 12-08 06:52:16.886 15165 15165 I PrismAdb: result=Ok(output=prism-adb-ok
+captured 65b-shizuku-downloading
+captured 65c-shizuku-installer
+tapped "Install"
+captured 65d-shizuku-installed
+installed: package:/data/app/~~phpx1O-27K4VsPQGt9E3aA==/moe.shizuku.privileged.api-8F3Q9gWA87B7e_26I85RVg==/base.apk
+captured 65d2-shizuku-starting
+captured 65d1-adb-prompt-again
+tapped "Always allow from this computer"
+always allow ticked
+tapped "Allow"
+(asked again)
+started by Prism TV: 12-08 06:52:53.415 15165 15204 I PrismShizuku: info: starting server...
+12-08 06:52:53.415 15165 15204 I PrismShizuku: info: shizuku_server pid is 15708
+12-08 06:52:53.415 15165 15204 I PrismShizuku: info: shizuku_starter exit with 0
+server: 15708 shell        shizuku_server 15722 u0_a82       moe.shizuku.privileged.api 
+12-08 06:52:52.538 15703 15703 D Shizuku : start_server
+12-08 06:52:52.539 15708 15708 D Shizuku : child
+12-08 06:52:52.539 15708 15708 D Shizuku : exec app_process
+12-08 06:52:52.617 15708 15708 W shizuku_server: ART APEX data files are untrusted.
+12-08 06:52:52.617 15708 15708 W shizuku_server: Could not reserve sentinel fault page
+12-08 06:52:52.604 15708 15708 W shizuku_server: type=1400 audit(0.0:121): avc: denied { read } for name="u:object_r:odsign_prop:s0" dev="tmpfs" ino=205 scontext=u:r:shell:s0 tcontext=u:object_r:odsign_prop:s0 tclass=file permissive=0
+12-08 06:52:52.680 15708 15708 D shizuku_server: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-08 06:52:52.680 15708 15708 D shizuku_server: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt68l.dat
+12-08 06:52:52.687 15708 15708 W shizuku_server: Unexpected CPU variant for X86 using defaults: x86
+12-08 06:52:52.688 15708 15708 W shizuku_server: ClassLoaderContext shared library size mismatch. Expected=1, found=0 (PCL[]{PCL[/system_ext/framework/androidx.window.sidecar.jar*3539530913]} | PCL[])
+12-08 06:52:52.701 15708 15708 D AndroidRuntime: Calling main entry rikka.shizuku.server.ShizukuService
+12-08 06:52:52.709 15708 15708 I ConfigManager: no existing config file /data/user_de/0/com.android.shell/shizuku.json; starting empty
+12-08 06:52:52.749 15165 15178 D ShizukuProvider: binder received
+12-08 06:52:52.750 15165 15178 I ShizukuApplication: attachApplication
+12-08 06:52:52.752 15708 15708 V Service : Add 0:moe.shizuku.privileged.api to power save temp whitelist for 30s
+12-08 06:52:52.762   489   531 I ActivityManager: Start proc 15722:moe.shizuku.privileged.api/u0a82 for content provider {moe.shizuku.privileged.api/moe.shizuku.manager.ShizukuManagerProvider}
+12-08 06:52:52.783 15708 15719 V Service : Add 0:moe.shizuku.privileged.api to power save temp whitelist for 30s
+12-08 06:52:52.788 15722 15722 V GraphicsEnvironment: ANGLE Developer option for 'moe.shizuku.privileged.api' set to: 'default'
+12-08 06:52:52.841 15708 15719 I Service : send binder to user app moe.shizuku.privileged.api in user 0
+12-08 06:52:52.843 15722 15732 I ShizukuApplication: attachApplication
+12-08 06:52:52.844 15708 15708 I Service : send binder to user app moe.shizuku.privileged.api in user 0
+captured 65e-shizuku-running
+captured 65f-shizuku-allow-prompt
+tapped "Allow all the time"
+captured 65g-shizuku-allowed
+before: pid=14798
+recents before:   * Recent #0: Task{f6268cc #39 type=standard A=10064:com.google.android.youtube.tv.main U=0 visible=true mode=fullscreen translucent=false sz=1}
+  * Recent #1: Task{3e2a494 #46 type=standard A=10064:com.google.android.youtube.tv U=0 visible=false mode=fullscreen translucent=true sz=0}
+after: pid= stopped=true
+recents after: 0 card(s)
+all cards before clear: 5
+all cards after clear: 1 (A=10080:com.prismtv.launcher )
+12-08 06:53:35.234 15165 15165 I PrismClose: pkg=com.google.android.youtube.tv method=Shizuku stopped=[com.google.android.youtube.tv] closed=[com.google.android.youtube.tv] failed=[] isStopped=true
