@@ -1,15 +1,19 @@
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at android.security.net.config.RootTrustManager.checkServerTrusted(RootTrustManager.java:90)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngineSocket$2.checkServerTrusted(ConscryptEngineSocket.java:161)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.Platform.checkServerTrusted(Platform.java:250)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngine.verifyCertificateChain(ConscryptEngine.java:1644)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.NativeCrypto.ENGINE_SSL_read_direct(Native Method)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.NativeSsl.readDirectByteBuffer(NativeSsl.java:568)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngine.readPlaintextDataDirect(ConscryptEngine.java:1095)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	at com.android.org.conscrypt.ConscryptEngine.readPlaintextData(ConscryptEngine.java:1079)
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	... 32 more
-12-07 08:23:59.335 11273 11410 W PrismAerial: Caused by: java.security.cert.CertPathValidatorException: Trust anchor for certification path not found.
-12-07 08:23:59.335 11273 11410 W PrismAerial: 	... 46 more
-12-07 08:23:59.871 11273 11273 I PrismAerial: Home wallpaper: 0 aerials
-memory: .Heap     4064     4064        0        0     4064                           
-memory: .LOS      346      312        0        0     1948                           
-memory: TOTAL PSS:   124155            TOTAL RSS:   235492      TOTAL SWAP (KB):       28
+--------- beginning of system
+--------- beginning of main
+12-08 05:49:57.492 11414 11548 I PrismAerial: Aerials: Auto/Auto, panel 1920 px wide, hardware HEVC false, Dolby Vision DolbyVisionSupport(decoder=false, display=false, trusted=true); tried [url-1080-H264, url-1080-SDR, url-4K-SDR]; got {url-1080-H264=114}
+12-08 05:49:58.976 11414 11414 I PrismAerial: Screensaver: playing 1920×1080
+12-08 05:50:58.311 11414 11544 I PrismAerial: Aerials: Auto/Auto, panel 1920 px wide, hardware HEVC false, Dolby Vision DolbyVisionSupport(decoder=false, display=false, trusted=true); tried [url-1080-H264, url-1080-SDR, url-4K-SDR]; got {url-1080-H264=114}
+12-08 05:50:59.970 11414 11414 I PrismAerial: Screensaver: playing 1920×1080
+12-08 05:51:31.758 11414 11548 I PrismAerial: Aerials: HD/SDR, panel 1920 px wide, hardware HEVC false, Dolby Vision DolbyVisionSupport(decoder=false, display=false, trusted=true); tried [url-1080-H264, url-1080-SDR, url-4K-SDR]; got {url-1080-H264=114}
+12-08 05:51:32.945 11414 14254 I PrismAerial: Saved aerials: 7 of 12 fit in 1359 MB (about 1355 MB), 0 MB saved so far
+12-08 05:51:32.946 11414 11414 I PrismAerial: Home wallpaper: 7 aerials, saved on the TV
+12-08 05:51:32.986 11414 11414 I PrismAerial: Home wallpaper: TextureView
+12-08 05:51:33.103 11414 14285 I PrismAerial: Home wallpaper: drawn through OpenGL (1920×1080, blur at 240×135)
+12-08 05:51:33.565 11414 11414 I PrismAerial: Home wallpaper: playing
+memory: .Heap     5176     5176        0        0     5176                           
+memory: .LOS    27234    27200        0        0    28836                           
+memory: TOTAL PSS:   159299            TOTAL RSS:   284132       TOTAL SWAP PSS:       11
+12-08 05:49:58.976 11414 11414 I PrismAerial: Screensaver: playing 1920×1080
+12-08 05:50:59.970 11414 11414 I PrismAerial: Screensaver: playing 1920×1080
+12-08 05:51:33.103 11414 14285 I PrismAerial: Home wallpaper: drawn through OpenGL (1920×1080, blur at 240×135)
+12-08 05:51:33.565 11414 11414 I PrismAerial: Home wallpaper: playing

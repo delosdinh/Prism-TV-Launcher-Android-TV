@@ -1,24 +1,21 @@
 captured 65-shizuku-steps
-own adb client: 12-07 08:26:42.061 12594 12594 I PrismAdb: result=Unreachable
+own adb client: 12-08 05:54:43.611 17239 17239 I PrismAdb: result=Unreachable
 captured 65b-shizuku-downloading
 captured 65c-shizuku-installer
-tapped "Install"
+no "Install" on screen
 captured 65d-shizuku-installed
-installed: package:/data/app/~~u7SFOJC5hwDC_yuxEJEPTg==/moe.shizuku.privileged.api-D5HXULAfZR0UyOUS3sHGgw==/base.apk
-info: killing old process...
-info: apk path is /data/app/~~u7SFOJC5hwDC_yuxEJEPTg==/moe.shizuku.privileged.api-D5HXULAfZR0UyOUS3sHGgw==/base.apk
-info: starting server...
-info: shizuku_server pid is 12937
-info: shizuku_starter exit with 0
+installed: 
+starter: 
+cp: bad '': No such file or directory
 captured 65e-shizuku-running
 captured 65f-shizuku-allow-prompt
-tapped "Allow all the time"
+no "Allow all the time" on screen
 captured 65g-shizuku-allowed
-before: pid=12114
-recents before:   * Recent #0: Task{9819bc5 #38 visible=false type=standard mode=fullscreen translucent=true A=10060:com.google.android.youtube.tv.main U=0 StackId=38 sz=1}
-  * Recent #1: Task{cfa4ef6 #43 visible=false type=standard mode=fullscreen translucent=true A=10060:com.google.android.youtube.tv U=0 StackId=43 sz=0}
-after: pid= stopped=true
-recents after: 1 card(s)
+before: pid=16754
+recents before:   * Recent #0: Task{59774a6 #38 visible=false type=standard mode=fullscreen translucent=true A=10060:com.google.android.youtube.tv.main U=0 StackId=38 sz=1}
+  * Recent #1: Task{a8d5e3d #41 visible=false type=standard mode=fullscreen translucent=true A=10060:com.google.android.youtube.tv U=0 StackId=41 sz=0}
+after: pid= stopped=false
+recents after: 2 card(s)
 all cards before clear: 5
-all cards after clear: 4 (A=10060:com.google.android.youtube.tv A=10036:com.google.android.packageinstaller A=10076:com.prismtv.launcher A=1000:com.android.tv.settings )
-12-07 08:27:42.834 12594 12594 I PrismClose: pkg=com.google.android.youtube.tv method=Shizuku stopped=[com.google.android.youtube.tv] closed=[com.google.android.youtube.tv] failed=[] isStopped=true
+all cards after clear: 3 (A=10060:com.google.android.youtube.tv A=10076:com.prismtv.launcher A=1000:com.android.tv.settings )
+12-08 05:57:43.290 17239 17239 I PrismClose: pkg=com.google.android.youtube.tv method=MemoryOnly stopped=[] closed=[] failed=[] isStopped=false
