@@ -30,6 +30,7 @@ class CompanionServer(
         const val MaxUploadBytes = 24 * 1024 * 1024
         const val MaxConnections = 12
         private const val ReadTimeoutMs = 15_000
+        private const val StopWaitMs = 250L
 
         /** Page security: only its own scripts, styles and API; no framing, no forms, no plugins. */
         const val PagePolicy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; " +
@@ -46,6 +47,7 @@ class CompanionServer(
     }
 
     @Volatile private var socket: ServerSocket? = null
+    @Volatile private var acceptThread: Thread? = null
     @Volatile var address: InetAddress? = null
         private set
     @Volatile var port: Int = 0
@@ -78,7 +80,7 @@ class CompanionServer(
                 socket = s
                 address = addr
                 port = s.localPort
-                Thread({ acceptLoop(s) }, "PrismCompanion").apply { isDaemon = true }.start()
+                acceptThread = Thread({ acceptLoop(s) }, "PrismCompanion").apply { isDaemon = true }.also { it.start() }
                 return port
             } catch (e: Exception) {
                 last = e
@@ -91,6 +93,17 @@ class CompanionServer(
     fun stop() {
         socket?.let { runCatching { it.close() } }
         socket = null
+        // close() only wakes the thread blocked in accept(), and the port keeps taking connections until that
+        // thread lets go of it. Waiting for it (well under a millisecond, normally) makes "stopped" mean nothing
+        // listens, and lets a quick restart take the same port again (phones that paired find the TV there).
+        acceptThread?.takeIf { it !== Thread.currentThread() }?.let { t ->
+            try {
+                t.join(StopWaitMs)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
+        acceptThread = null
         core.close()
     }
 
