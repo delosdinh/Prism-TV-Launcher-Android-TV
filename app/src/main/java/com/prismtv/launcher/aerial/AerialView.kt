@@ -68,6 +68,13 @@ class AerialView(context: Context) : FrameLayout(context) {
     }
 
     private var player: ExoPlayer? = null
+    // Timing log (`adb logcat -s PrismAerial`): when the screensaver started, when the current shot began,
+    // whether its first frame is out yet, and when a rebuffer began, so black gaps can be measured.
+    private var startedAt = 0L
+    private var shotAt = 0L
+    private var shotFirstFrame = false
+    private var bufferingAt = 0L
+    private var firstEver = true
     private var videos: List<AerialVideo> = emptyList()
     private var useHttp = AerialNet.preferHttp(context)
     private var errors = 0
@@ -123,6 +130,7 @@ class AerialView(context: Context) : FrameLayout(context) {
     fun start() {
         if (started) return
         started = true
+        startedAt = android.os.SystemClock.uptimeMillis()
         val source = prefs.aerialSource
         if (source == AerialSource.Prism) {
             startStills(sceneStills())
@@ -195,11 +203,38 @@ class AerialView(context: Context) : FrameLayout(context) {
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val now = android.os.SystemClock.uptimeMillis()
+                val p = player
+                Log.i("PrismAerial", "Screensaver: shot '${mediaItem?.mediaMetadata?.title}' begins (reason $reason), " +
+                    "${p?.totalBufferedDuration ?: -1} ms buffered, state ${p?.playbackState}, " +
+                    "previous shot's first frame ${if (shotFirstFrame || shotAt == 0L) "was out" else "never came"}")
+                shotAt = now
+                shotFirstFrame = false
                 onNewShot(mediaItem)
             }
 
             override fun onRenderedFirstFrame() {
+                val now = android.os.SystemClock.uptimeMillis()
+                if (!shotFirstFrame) {
+                    shotFirstFrame = true
+                    val sinceShot = if (shotAt > 0) now - shotAt else -1
+                    Log.i("PrismAerial", "Screensaver: first frame ${sinceShot} ms into the shot" +
+                        if (firstEver) ", ${now - startedAt} ms after the screensaver started" else "")
+                    firstEver = false
+                }
                 reveal()
+            }
+
+            override fun onPlaybackStateChanged(state: Int) {
+                val now = android.os.SystemClock.uptimeMillis()
+                val p = player ?: return
+                if (state == Player.STATE_BUFFERING) {
+                    bufferingAt = now
+                    Log.i("PrismAerial", "Screensaver: buffering at ${p.currentPosition} ms of ${p.duration} ms")
+                } else if (state == Player.STATE_READY && bufferingAt > 0) {
+                    Log.i("PrismAerial", "Screensaver: ready after ${now - bufferingAt} ms of buffering")
+                    bufferingAt = 0L
+                }
             }
 
             override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
@@ -324,6 +359,9 @@ class AerialView(context: Context) : FrameLayout(context) {
             val duration = p.duration
             if (duration > 0 && !fadedOut && p.currentMediaItemIndex != noDipIndex && duration - p.currentPosition < 1500) {
                 fadedOut = true
+                // How much of the next shot is already loaded as this one fades out.
+                Log.i("PrismAerial", "Screensaver: dipping to black, ${p.totalBufferedDuration - (duration - p.currentPosition)} ms " +
+                    "of the next shot loaded")
                 curtain.animate().alpha(1f).setDuration(1100).setStartDelay(0).start()
                 location.animate().cancel()
                 location.animate().alpha(0f).setStartDelay(0).setDuration(600).start()
