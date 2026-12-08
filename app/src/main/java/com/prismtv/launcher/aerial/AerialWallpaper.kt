@@ -143,20 +143,25 @@ private fun HomeAerial(
                 // Playing again: the error budget below is for failures in a row, not for the whole session
                 // (it never reset, so after a few screensaver -> Home trips on the AM9 the aerial stopped for good).
                 Resume.errors = 0
+                Resume.busyRetries = 0
                 onShown(true)
             }
 
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 android.util.Log.w("PrismAerial", "Home wallpaper: ${error.errorCodeName}")
-                if (Resume.errors++ >= 6) return
-                // The decoder wasn't free yet: on the AM9 the screensaver's 4K decoder is still being released as
-                // Home comes back (DECODER_INIT_FAILED). That's not the network, so the same shot again in a
-                // moment, instead of switching to HTTP and skipping it.
-                if (isDecoderBusy(error) && Resume.errors <= 2) {
+                // The decoder wasn't free yet: the screensaver's 4K decoder is still being released as Home
+                // comes back (AM9), or the old codec is still connected to the TextureView's SurfaceTexture
+                // ("BufferQueueProducer ... already connected", SHIELD). That's not the network, so the same
+                // shot again after a growing pause (1, 2, 3, 4 s), without spending the skip budget below:
+                // before, the 3rd busy error fell through to an instant skip and five failed in 200 ms, then
+                // the aerial stopped for good (black).
+                if (isDecoderBusy(error) && Resume.busyRetries < 4) {
+                    Resume.busyRetries++
                     retryHandler.removeCallbacks(retry)
-                    retryHandler.postDelayed(retry, 1000)
+                    retryHandler.postDelayed(retry, 1000L * Resume.busyRetries)
                     return
                 }
+                if (Resume.errors++ >= 6) return
                 // As the screensaver does: first try the same files over HTTP (some TVs don't trust Apple's
                 // CDN certificate), then skip a clip that won't play, and stop trying if none will.
                 val index = player.currentMediaItemIndex.coerceAtLeast(0)
@@ -399,6 +404,8 @@ private object Resume {
     var index = 0
     var position = 0L
     var errors = 0
+    /** Decoder-busy retries in a row; kept apart from [errors] so they don't spend the skip budget. */
+    var busyRetries = 0
     var http = false
     /** OpenGL wouldn't start on this TV: the still stands in behind the grid, as before. */
     var glFailed = false
