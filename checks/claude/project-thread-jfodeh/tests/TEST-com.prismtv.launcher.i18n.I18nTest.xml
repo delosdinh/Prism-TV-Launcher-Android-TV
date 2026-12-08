@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.prismtv.launcher.i18n.I18nTest" tests="10" skipped="0" failures="1" errors="0" timestamp="2026-12-08T05:26:59.238Z" hostname="runnervm5g69j" time="0.671">
+  <properties/>
+  <testcase name="theTvsLanguageMatchesOneOfOurs" classname="com.prismtv.launcher.i18n.I18nTest" time="0.027"/>
+  <testcase name="androidsLabelsMatchTheMenus" classname="com.prismtv.launcher.i18n.I18nTest" time="0.147"/>
+  <testcase name="aTranslationIsUsedWhenChosen" classname="com.prismtv.launcher.i18n.I18nTest" time="0.066"/>
+  <testcase name="everyLanguageTranslatesTheSameEnglish" classname="com.prismtv.launcher.i18n.I18nTest" time="0.052"/>
+  <testcase name="translatingTwiceChangesNothing" classname="com.prismtv.launcher.i18n.I18nTest" time="0.081"/>
+  <testcase name="translationsKeepTheirParts" classname="com.prismtv.launcher.i18n.I18nTest" time="0.173"/>
+  <testcase name="thePlayEditionsWordsAreTranslatedToo" classname="com.prismtv.launcher.i18n.I18nTest" time="0.027">
+    <failure message="java.lang.AssertionError: de has no translation of the Play edition's &quot;Clear Prism Glass&quot;" type="java.lang.AssertionError">java.lang.AssertionError: de has no translation of the Play edition's &quot;Clear Prism Glass&quot;
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.prismtv.launcher.i18n.I18nTest.thePlayEditionsWordsAreTranslatedToo(I18nTest.kt:99)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.internal.runners.statements.RunAfters.evaluate(RunAfters.java:27)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <testcase name="translationsDontAddApplesNames" classname="com.prismtv.launcher.i18n.I18nTest" time="0.049"/>
+  <testcase name="englishStaysAsItIs" classname="com.prismtv.launcher.i18n.I18nTest" time="0.017"/>
+  <testcase name="everyLanguageHasAFile" classname="com.prismtv.launcher.i18n.I18nTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
