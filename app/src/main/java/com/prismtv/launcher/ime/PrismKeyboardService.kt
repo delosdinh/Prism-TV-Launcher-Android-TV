@@ -83,9 +83,13 @@ internal object KeyboardBacking {
      * Medium, 94-96% at Low), so the app behind is a faint ghost of itself.
      */
     const val under = 0.84f
-    /** Clear's smoke, top to bottom (was 0.30 to 0.46): half as see-through as before, or less. */
-    const val clearTop = 0.64f
-    const val clearBottom = 0.78f
+    /**
+     * Clear's smoke, top to bottom: as solid as the Dark keyboard, so an app's text barely shows (at 64-78%,
+     * and 30-46% before that, it could still be read through the keys). Clear keeps its neutral grey, see-through
+     * key caps and bright edge.
+     */
+    const val clearTop = 0.86f
+    const val clearBottom = 0.90f
     val clearSmoke: Brush get() = Brush.verticalGradient(listOf(Color.Black.copy(alpha = clearTop), Color.Black.copy(alpha = clearBottom)))
 }
 
@@ -232,7 +236,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
             val m = if (grid) KeyboardMetrics.SystemGrid else KeyboardMetrics.System
             val solid = c.panel.copy(alpha = 1f)
             // Clear: an app's screen can't be read by a keyboard, so there's no lens or blur here, just
-            // smoked see-through glass with a bright top edge.
+            // dark smoked glass with a bright top edge.
             val fill = if (clear) KeyboardBacking.clearSmoke
             else Brush.verticalGradient(listOf(lift(solid), solid))
             // ABC: a compact grid floating at the bottom centre, the app visible either side and through it
