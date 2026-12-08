@@ -95,8 +95,14 @@ class MainActivity : ComponentActivity() {
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
-                Intent.ACTION_SCREEN_OFF -> vm.onScreenOff()
-                Intent.ACTION_SCREEN_ON -> vm.onScreenOn()
+                Intent.ACTION_SCREEN_OFF -> {
+                    vm.onScreenOff()
+                    com.prismtv.launcher.companion.PhoneCompanion.screenOff()
+                }
+                Intent.ACTION_SCREEN_ON -> {
+                    vm.onScreenOn()
+                    com.prismtv.launcher.companion.PhoneCompanion.screenOn()
+                }
             }
         }
     }
@@ -122,6 +128,8 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
+        // New install or not: decided before anything below writes Prism's own files.
+        com.prismtv.launcher.data.SetupTour.decide(this)
         super.onCreate(savedInstanceState)
         hideSystemBars()
         intent?.let { i -> i.extras?.let { if (isDebugIntent(i)) vm.applyDebug(it) } }
@@ -179,6 +187,8 @@ class MainActivity : ComponentActivity() {
     /** First launch: ask once for access to other apps' recommendation cards. */
     private fun askForRecommendationsOnce() {
         if (vm.hasRecommendationAccess()) return
+        // A new install's setup tour asks, on its own page.
+        if (vm.tourComing) return
         val sp = getSharedPreferences("prism_prefs", MODE_PRIVATE)
         if (sp.getBoolean("askedTvListings", false)) return
         sp.edit().putBoolean("askedTvListings", true).apply()
@@ -226,6 +236,20 @@ class MainActivity : ComponentActivity() {
         askTvListings.launch(TV_LISTINGS)
     }
 
+    /** The setup tour's Home step: Android's own "Set Prism TV as your Home app?" (Android 10 and later). */
+    fun requestHomeRole() {
+        val intent = if (Build.VERSION.SDK_INT >= 29) {
+            runCatching {
+                getSystemService(android.app.role.RoleManager::class.java)
+                    ?.takeIf { it.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME) }
+                    ?.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME)
+            }.getOrNull()
+        } else null
+        if (intent == null || runCatching { askHomeRole.launch(intent) }.isFailure) vm.homeRoleAnswered()
+    }
+
+    private val askHomeRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { vm.homeRoleAnswered() }
+
     // Android's own permission questions (Activity Result API): what happens after each answer.
     private val askTvListings = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         getSharedPreferences("prism_prefs", MODE_PRIVATE).edit().putBoolean("deniedTvListings", !granted).apply()
@@ -237,6 +261,16 @@ class MainActivity : ComponentActivity() {
     /** Settings › Keyboard › Dictation Microphone: Prism Keyboard listens through the remote's mic. */
     fun requestMicAccess() {
         askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+    }
+
+    private val askBluetooth = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        vm.onBluetoothPermission(granted)
+    }
+
+    /** Control Centre › Bluetooth (hold OK) or Settings › Remote Buttons › Remote Battery: Nearby Devices (Android 12+). */
+    fun requestBluetoothAccess() {
+        runCatching { askBluetooth.launch(com.prismtv.launcher.system.RemoteBattery.permission) }
+            .onFailure { vm.onBluetoothPermission(false) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -313,7 +347,53 @@ class MainActivity : ComponentActivity() {
         }
         // `… MainActivity aerials`: Home's saved aerials (Settings › Screensaver › Save on This TV).
         if (args?.any { it == "aerials" } == true) writer.println("$prefix  ${com.prismtv.launcher.aerial.AerialStore.report()}")
+        // `… MainActivity keyboard`: each keyboard language's load time, memory and time to correct a word, on this TV.
+        if (args?.any { it == "keyboard" } == true) {
+            runCatching { com.prismtv.launcher.ui.keyboard.Predictors.bench(this) }.getOrElse { "unavailable: $it" }
+                .lines().filter { it.isNotBlank() }.forEach { writer.println("$prefix  keyboard $it") }
+        }
         if (args?.any { it == "hwtest" } == true) writer.println("$prefix  ${com.prismtv.launcher.system.HardwareProbe.run()}")
+        // `… MainActivity tour`: open the setup tour from the start (as Settings › About › Setup Tour does).
+        if (args?.any { it == "tour" } == true) runOnUiThread { vm.runSetupAgain() }
+        writer.println("${prefix}Setup tour: ${com.prismtv.launcher.data.SetupTour.describe(this)}")
+        // `… MainActivity media`: the signed-in media servers and how their rows last loaded (no tokens).
+        if (args?.any { it == "media" } == true) vm.mediaReport().forEach { writer.println("$prefix  media: $it") }
+        // `… MainActivity net`: Control Centre › Wi-Fi's network details, internet check and last speed test.
+        if (args?.any { it == "net" } == true) runCatching { vm.connection.dumpLines() }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
+        // `… MainActivity remote [read]`: the remote's battery, where it came from, and the last reads (`read`: read again now).
+        if (args?.any { it == "remote" } == true) {
+            writer.println("${prefix}Prism remote battery:")
+            com.prismtv.launcher.system.RemoteBattery.report(this, readNow = args?.any { it == "read" } == true)
+                .forEach { writer.println("$prefix  $it") }
+        }
+        // `… MainActivity companion`: Phone Companion's server (listening or not, where) and the paired phones.
+        if (args?.any { it == "companion" } == true) com.prismtv.launcher.companion.PhoneCompanion.report().forEach { writer.println("$prefix  Companion: $it") }
+        // `… MainActivity storage`: what Settings › Storage measures; `storage clear <package>` clears that app's cache as Clear Cache does.
+        if (args != null && args.firstOrNull() == "storage") {
+            val clear = args.indexOf("clear").takeIf { it >= 0 }?.let { args.getOrNull(it + 1) }
+            runCatching { com.prismtv.launcher.system.AppStorage.report(this, clear, vm.rootAllowed()) }
+                .getOrElse { listOf("storage: $it") }.forEach { writer.println("$prefix  $it") }
+            return
+        }
+        // `… MainActivity i18n [de|ja|auto…]`: the language (chosen first, if one's given) and what's still English.
+        val i18n = args?.indexOf("i18n") ?: -1
+        if (i18n >= 0) {
+            args?.getOrNull(i18n + 1)?.let { want ->
+                val tag = if (want == "auto") "" else com.prismtv.launcher.i18n.I18n.Languages.firstOrNull { it.tag.equals(want, true) }?.tag
+                if (tag != null) {
+                    val done = java.util.concurrent.CountDownLatch(1)
+                    runOnUiThread { runCatching { com.prismtv.launcher.i18n.I18n.choose(this, tag) }; done.countDown() }
+                    done.await(3, java.util.concurrent.TimeUnit.SECONDS)
+                } else writer.println("$prefix  i18n: no language $want (${com.prismtv.launcher.i18n.I18n.Languages.joinToString { it.tag }}, auto)")
+            }
+            com.prismtv.launcher.i18n.I18n.report().forEach { writer.println("$prefix  $it") }
+            return
+        }
+        // `… MainActivity home`: Smart Home's connection, tiles and cameras.
+        if (args?.any { it == "home" } == true) {
+            writer.println("${prefix}Smart Home:")
+            runCatching { com.prismtv.launcher.home.SmartHome.report() }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
+        }
         runCatching { vm.memoryReport(collect) }.getOrElse { listOf("unavailable: $it") }.forEach { writer.println("$prefix  $it") }
         writer.println("${prefix}Prism memory history (a line a minute when anything happened):")
         com.prismtv.launcher.system.MemTrace.history().forEach { writer.println("$prefix  $it") }
@@ -478,6 +558,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     LaunchedEffect(vm.permissionRequestTick) {
         if (vm.consumeTick("recs", vm.permissionRequestTick)) (activity as? MainActivity)?.requestRecommendationAccess()
     }
+    LaunchedEffect(vm.homeRoleTick) {
+        if (vm.consumeTick("homeRole", vm.homeRoleTick)) (activity as? MainActivity)?.requestHomeRole()
+    }
     LaunchedEffect(vm.backupPickTick) {
         if (vm.consumeTick("backup", vm.backupPickTick)) (activity as? MainActivity)?.pickBackupFile()
     }
@@ -486,6 +569,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     }
     LaunchedEffect(vm.micPermissionTick) {
         if (vm.consumeTick("mic", vm.micPermissionTick)) (activity as? MainActivity)?.requestMicAccess()
+    }
+    LaunchedEffect(vm.bluetoothPermissionTick) {
+        if (vm.consumeTick("bluetooth", vm.bluetoothPermissionTick)) (activity as? MainActivity)?.requestBluetoothAccess()
     }
     // Settings › Prism Pro › Unlock (Play edition): Google Play's purchase sheet, over Prism TV.
     LaunchedEffect(vm.purchaseTick) {
@@ -547,8 +633,8 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                 // drawing (each tile, image and glass surface) under it. On the AM9 that was most of a
                 // Control Centre frame. Home renders into it again only when something on it changes. It stays
                 // cached until the overlay has finished closing: dropping it as soon as closing began drew all of
-                // Home again on every frame of the closing animation.
-                val sceneCached = vm.overlay != Overlay.None ||
+                // Home again on every frame of the closing animation. The setup tour counts as an overlay too.
+                val sceneCached = vm.overlay != Overlay.None || vm.tour != null ||
                     (com.prismtv.launcher.ui.glass.PerfSwitches.cacheUntilClosed && backdrop.overlaysShown > 0)
                 Box(
                     Modifier
@@ -560,7 +646,8 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                         )
                         .backdropSource(backdrop, GlassSource.Scene)
                 ) {
-                    HomeScreen(vm, clock)
+                    // Kids Home (Settings › Profiles › Kids Home) takes the Home Screen's place.
+                    if (vm.kidsHome) com.prismtv.launcher.ui.home.KidsHome(vm, clock) else HomeScreen(vm, clock)
                 }
                 com.prismtv.launcher.ui.home.TimePillAbove(vm, clock)
                 FolderOverlay(vm)
@@ -568,6 +655,8 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                 ControlCentre(vm, clock)
                 AppSwitcher(vm)
                 CompositionLocalProvider(LocalPrism provides uiTheme) { SettingsScreen(vm) }
+                // Inside the backdrop, so the dialogs its steps open frost the tour, not the Home Screen under it.
+                CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.settings.SetupTourScreen(vm) }
             }
             ContextMenuHost(vm)
             CompositionLocalProvider(LocalPrism provides uiTheme) { DialogLayer(vm) }

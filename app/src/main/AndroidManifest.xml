@@ -31,8 +31,17 @@
     <!-- Prism Keyboard dictation (Settings › Keyboard › Dictation Microphone; asked only from there). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Remote Battery (system/RemoteBattery.kt): reads the paired remote's battery over Bluetooth, for
+         Control Centre and a low-battery banner. Android 12+ asks for Nearby Devices (BLUETOOTH_CONNECT),
+         only when you turn it on; older Androids grant BLUETOOTH at install. Nothing is scanned for, so no
+         BLUETOOTH_SCAN or location. Bluetooth is optional: TVs without it are still offered the app. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application
+        android:name=".PrismApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -68,6 +77,16 @@
         <!-- Aerial screensaver, shown on demand from Control Centre / the sidebar. -->
         <activity
             android:name=".aerial.AerialActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Prism" />
+
+        <!-- Smart Home: a Home Assistant camera full screen, from Control Centre. -->
+        <activity
+            android:name=".home.CameraActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale"
             android:excludeFromRecents="true"
             android:exported="false"

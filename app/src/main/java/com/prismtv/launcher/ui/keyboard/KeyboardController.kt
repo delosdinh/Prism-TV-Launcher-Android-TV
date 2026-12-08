@@ -107,7 +107,40 @@ class KeyboardController(
     private var keepWord: String? = null
     /** What the Clear key just removed: the next Delete puts it back. */
     private var lastCleared: String? = null
-    private val predictor: WordPredictor? get() = WordPredictor.peek()
+    private val predictor: WordPredictor? get() = WordPredictor.peek(KeyboardLayout.language)
+
+    /**
+     * Settings › Keyboard › Languages for a keyboard opening: the globe key goes through [list], starting
+     * with the language you typed in last (as iOS remembers it). Loads its words if they aren't yet.
+     */
+    fun useLanguages(list: List<KeyboardLanguage>) {
+        val langs = list.ifEmpty { listOf(KeyboardLanguage.English) }
+        if (KeyboardLayout.languages != langs) KeyboardLayout.languages = langs
+        val last = KeyboardLanguage.of(sp.getString("language", null))
+        val now = if (last != null && last in langs) last else langs.first()
+        if (KeyboardLayout.language != now) KeyboardLayout.language = now
+        WordPredictor.keepOnly(langs)
+        Predictors.preload(app, now) { refresh() }
+    }
+
+    /** The globe key: the next language in the list, its letters and words. */
+    private fun nextLanguage() {
+        val langs = KeyboardLayout.languages
+        if (langs.size < 2) return
+        val next = langs[(langs.indexOf(KeyboardLayout.language) + 1) % langs.size]
+        KeyboardLayout.language = next
+        sp.edit().putString("language", next.tag).apply()
+        accents = null
+        lastCorrection = null
+        keepWord = null
+        // The bottom row is the same in every language, so focus stays on the globe; elsewhere it stays in range.
+        if (row >= 0 && layer != KeyboardLayout.Emoji) col = col.coerceIn(0, KeyboardLayout.of(layer)[row].size - 1)
+        showNotice(next.label)
+        sound(Cue.Toggle)
+        updateAutoCap()
+        Predictors.preload(app, next) { refresh() }
+        refresh()
+    }
 
     /** A new field (or Prism's own entry) starts: [numbers] opens on 123. */
     fun reset(numbers: Boolean = false) {
@@ -347,6 +380,7 @@ class KeyboardController(
             KeyKind.Layer -> switchLayer(k.target, fromLayerKey = true)
             KeyKind.Emoji -> switchLayer(KeyboardLayout.Emoji)
             KeyKind.Mic -> toggleDictation()
+            KeyKind.Globe -> nextLanguage()
             KeyKind.EmojiCategory -> {
                 emojiCategory = k.target
                 emojiIndex = 0
@@ -633,7 +667,13 @@ class KeyboardController(
         val before = ed.textBefore(48)
         var i = before.length
         while (i > 0 && (before[i - 1].isLetterOrDigit() || before[i - 1] == '\'')) i--
-        return before.substring(i).trimStart('\'')
+        val w = before.substring(i).trimStart('\'')
+        // French: "l'éc" is l' and the word "éc" (aujourd'hui stays one word).
+        if (KeyboardLayout.language == KeyboardLanguage.French) {
+            val a = w.indexOf('\'')
+            if (a > 0 && w.substring(0, a).lowercase() in FrenchElisions) return w.substring(a + 1)
+        }
+        return w
     }
 
     private fun matchCase(s: String, typed: String): String = when {
@@ -694,6 +734,9 @@ class KeyboardController(
     }
 
     companion object {
+        /** l'école, d'accord, qu'il, j'ai… */
+        private val FrenchElisions = setOf("l", "d", "j", "m", "n", "s", "t", "c", "qu")
+
         /** Length (in chars) of the last character as you see it (an emoji can be several). */
         fun lastGraphemeLength(s: String): Int {
             if (s.isEmpty()) return 0

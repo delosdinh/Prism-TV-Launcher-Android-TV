@@ -1,5 +1,6 @@
 package com.prismtv.launcher.ui.controlcentre
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import com.prismtv.launcher.ui.components.atLeast
 import androidx.compose.animation.core.spring
@@ -22,10 +23,13 @@ import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.prismtv.launcher.ui.glass.LocalLensRest
@@ -105,6 +109,12 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
         onDispose { backdrop.ccShown = false }
     }
     if (com.prismtv.launcher.BuildConfig.DEBUG) androidx.compose.runtime.SideEffect { android.util.Log.d("PrismComp", "cc") }
+    // Smart Home keeps its tiles current only while Control Centre shows them.
+    val homeOn = vm.homeInControlCentre
+    androidx.compose.runtime.DisposableEffect(visible, homeOn) {
+        com.prismtv.launcher.home.SmartHome.controlCentre(visible && homeOn)
+        onDispose { com.prismtv.launcher.home.SmartHome.controlCentre(false) }
+    }
     val theme = LocalPrism.current
     val p = theme.palette
     val ctx = LocalContext.current
@@ -114,6 +124,14 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
     // (whatever the Glass Colour) with a soft shadow, over a shade that darkens the corner behind them.
     val ink = Color.White
     val weather = if (vm.prefs.weather) vm.weather else null
+    // Wi-Fi's Connection panel unfolds out of its tile while the rest of Control Centre fades back. It
+    // starts from wherever focus is when Control Centre opens (closed, except in CI screenshots).
+    val netOpen = vm.ccFocus == CC.NetTest || vm.ccFocus == CC.NetSettings
+    val netAnim = remember { Animatable(if (netOpen) 1f else 0f) }
+    LaunchedEffect(netOpen) { netAnim.animateTo(if (netOpen) 1f else 0f, spring(dampingRatio = 0.86f, stiffness = 320f)) }
+    val netShown by remember { derivedStateOf { netAnim.value > 0.002f } }
+    // Kids Home: Power, the Sleep Timer and Grown-Ups (Settings, with a grown-up's passcode) only.
+    val kids = vm.kidsHome
 
     Box(Modifier.fillMaxSize()) {
         Box(
@@ -125,7 +143,8 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     Brush.radialGradient(
                         listOf(Color.Black.copy(alpha = 0.34f), Color.Transparent),
                         center = Offset(Float.POSITIVE_INFINITY, 0f),
-                        radius = 1100f,
+                        // Reaches further with the Home column, so the shade sits behind its tiles too.
+                        radius = if (homeOn) 1500f else 1100f,
                     )
                 )
         )
@@ -135,7 +154,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
         val zoomOrigin = remember { floatArrayOf(Float.NaN, Float.NaN) }
         val lensRest: ((Offset) -> Offset)? = if (PerfSwitches.ccSteadyLens) remember {
             { pos: Offset ->
-                val s = lerpF(0.86f, 1f, tState.value)
+                val s = lerpF(0.86f, 1f, tState.value) * lerpF(1f, 0.94f, netAnim.value.coerceIn(0f, 1f))
                 val ox = zoomOrigin[0]
                 val oy = zoomOrigin[1]
                 if (s == 1f || s <= 0f || ox.isNaN()) pos
@@ -154,8 +173,9 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         zoomOrigin[1] = b.top
                     }
                     .graphicsLayer {
-                        alpha = t
-                        val s = lerpF(0.86f, 1f, t)
+                        val n = netAnim.value.coerceIn(0f, 1f)
+                        alpha = t * (1f - n)
+                        val s = lerpF(0.86f, 1f, t) * lerpF(1f, 0.94f, n)
                         scaleX = s
                         scaleY = s
                         transformOrigin = TransformOrigin(1f, 0f)
@@ -168,7 +188,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         .padding(start = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PText(clock, 16.sp, FontWeight.SemiBold, ink, shadow = true)
+                    PText(clock, 16.sp, FontWeight.SemiBold, ink, shadow = true, raw = true)
                     if (weather != null) {
                         HSpace(10.dp)
                         WeatherGlyph(weather, 17.dp)
@@ -176,7 +196,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         PText(weather.label(vm.prefs.temperatureUnit), 15.sp, FontWeight.SemiBold, ink, shadow = true)
                         if (weather.place.isNotBlank()) {
                             HSpace(6.dp)
-                            PText(weather.place, 12.sp, FontWeight.Medium, ink.copy(alpha = 0.78f), shadow = true)
+                            PText(weather.place, 12.sp, FontWeight.Medium, ink.copy(alpha = 0.78f), shadow = true, raw = true)
                         }
                     }
                     Box(Modifier.weight(1f))
@@ -190,7 +210,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         PText("Power", 13.sp, FontWeight.SemiBold, c)
                     }
                 }
-                PillTile(
+                if (!kids) PillTile(
                     f == CC.WiFi, Modifier.offset((Big + Gutter).dp, TilesTop.dp),
                     icon = when {
                         net.ethernet -> CcIcons.Ethernet
@@ -201,25 +221,41 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     circled = true,
                     title = net.title, subtitle = if (net.connected && !net.ethernet) "On" else net.subtitle,
                 )
-                PillTile(
+                // The remote's battery under Bluetooth, when it reports one: amber when low, red when very low.
+                val battery = vm.remoteBatteryShown
+                if (!kids) PillTile(
                     f == CC.Bluetooth, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
                     icon = Icons.Rounded.Bluetooth,
                     iconColor = Color(0xFF0A84FF),
                     circled = true,
-                    title = "Bluetooth", subtitle = "Remotes & More",
+                    title = "Bluetooth",
+                    subtitle = if (battery != null) "Remote ${battery.percent}%" else "Remotes & More",
+                    subtitleColor = when {
+                        battery == null -> null
+                        battery.percent <= com.prismtv.launcher.system.RemoteBattery.VeryLowPercent -> Color(0xFFFF453A)
+                        battery.percent <= com.prismtv.launcher.system.RemoteBattery.LowPercent -> Color(0xFFFF9F0A)
+                        else -> null
+                    },
                 )
                 val output = remember(vm.resumeTick, visible) { SystemActions.audioOutput(ctx) }
-                PillTile(
+                if (!kids) PillTile(
                     f == CC.Sound, Modifier.offset((Big + Gutter).dp, (TilesTop + Big + Gutter).dp),
                     icon = CcIcons.Speaker, iconColor = Color(0xFFFF375F), circled = true,
                     title = "Sound", subtitle = output,
                 )
                 PillTile(
-                    f == CC.Sleep, Modifier.offset(0.dp, (TilesTop + Big + Gutter).dp), width = Big,
+                    f == CC.Sleep,
+                    if (kids) Modifier.offset((Big + Gutter).dp, TilesTop.dp) else Modifier.offset(0.dp, (TilesTop + Big + Gutter).dp),
+                    width = if (kids) PillW else Big,
                     icon = Icons.Rounded.Timer,
                     iconColor = if (vm.sleepMinutes > 0) Color(0xFFFF9F0A) else null,
                     circled = true,
                     title = "Sleep", subtitle = if (vm.sleepMinutes > 0) vm.sleepLabel() else "Timer", subtitleStrong = vm.sleepMinutes == 0,
+                )
+                if (kids) PillTile(
+                    f == CC.GrownUps, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
+                    icon = Icons.Rounded.Lock, iconColor = Color(0xFFFF9F0A), circled = true,
+                    title = "Grown-Ups", subtitle = "Settings",
                 )
                 val circles = listOf(
                     CC.Picture to Icons.Rounded.Tv,
@@ -229,7 +265,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 )
                 // Four circles spread evenly under the tiles above.
                 val step = (ClusterW - Circle) / (circles.size - 1)
-                circles.forEachIndexed { i, (id, icon) ->
+                if (!kids) circles.forEachIndexed { i, (id, icon) ->
                     Tile(
                         f == id,
                         Modifier
@@ -246,18 +282,26 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 val caption = when (f) {
                     CC.Memory -> vm.memoryCaption ?: captions[f]
                     CC.Profile -> if (vm.profileList.size >= 2) "Switch Profile" else "Profile"
+                    // Bluetooth: the remote's full name and level, or how to turn Remote Battery on (hold OK).
+                    CC.Bluetooth -> when {
+                        battery != null -> "${battery.name} · ${battery.percent}%"
+                        vm.remoteBatteryNeedsAccess -> "Hold OK to Show Remote Battery"
+                        vm.prefs.remoteBattery -> vm.remoteBatterySilent.firstOrNull()?.let { "$it Doesn't Report Its Battery" }
+                        else -> null
+                    }
+                    CC.GrownUps -> "Asks for a Grown-Up's Passcode"
                     else -> captions[f]
                 }
                 PText(
                     caption ?: "", 13.sp, FontWeight.SemiBold, ink,
                     Modifier
-                        .offset(0.dp, (CirclesTop + Circle + 12f).dp)
+                        .offset(0.dp, (if (kids) TilesTop + Big + 12f else CirclesTop + Circle + 12f).dp)
                         .size(ClusterW.dp, 20.dp)
                         .graphicsLayer { alpha = if (caption != null) 1f else 0f },
                     align = TextAlign.Center, shadow = true,
                 )
                 // Now Playing: what another app is playing, with previous / play-pause / next.
-                val np = vm.nowPlaying
+                val np = if (kids) null else vm.nowPlaying
                 if (np != null) {
                     NowPlayingTile(
                         np, f,
@@ -268,7 +312,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 }
                 // Notifications: the latest few, newest first, under a header with a small ✕ (Clear All, as on
                 // iOS). Select opens one; Left or Right slides it aside to show Clear; hold OK clears it too.
-                val shown = vm.ccNotificationsShown
+                val shown = if (kids) 0 else vm.ccNotificationsShown
                 if (shown > 0) {
                     val headerTop = if (np != null) NowTop + NowH + Gutter else NotesTop
                     val notesTop = headerTop + NotesHeaderH
@@ -283,7 +327,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                         PText("Notifications", 13.sp, FontWeight.SemiBold, ink, shadow = true)
                         if (more > 0) {
                             HSpace(6.dp)
-                            PText("$more more", 11.sp, FontWeight.Medium, ink.copy(alpha = 0.72f), shadow = true)
+                            PText(com.prismtv.launcher.i18n.I18n.f("%d more", more), 11.sp, FontWeight.Medium, ink.copy(alpha = 0.72f), shadow = true)
                         }
                         Box(Modifier.weight(1f))
                         ClearAllButton(f == CC.ClearAll)
@@ -300,12 +344,23 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     }
                 }
             }
+            // Smart Home: Home Assistant's tiles and cameras in a column of their own, to the left. It zooms
+            // about the same corner as the cluster, so the steady lens above holds for its tiles too.
+            // It fades back with the rest of Control Centre while Wi-Fi's Connection panel is open.
+            if (homeOn) Box(Modifier.graphicsLayer { alpha = 1f - netAnim.value.coerceIn(0f, 1f) }) {
+                HomeColumn(
+                    f, t,
+                    left = ClusterLeft - com.prismtv.launcher.home.SmartHomeLayout.Gap - com.prismtv.launcher.home.SmartHomeLayout.ColumnW,
+                    clusterRight = ClusterLeft + ClusterW,
+                )
+            }
         }
+        if (netShown) ConnectionPanel(vm, alpha = { (t * netAnim.value).coerceIn(0f, 1f) }, grow = { netAnim.value.coerceIn(0f, 1.05f) })
     }
 }
 
 @Composable
-private fun Tile(
+internal fun Tile(
     focused: Boolean,
     modifier: Modifier,
     shape: Shape,
@@ -347,6 +402,8 @@ private fun PillTile(
     width: Float = PillW,
     circled: Boolean = false,
     subtitleStrong: Boolean = false,
+    /** A warning colour for the subtitle (the remote's battery running low); the focused tile keeps its ink. */
+    subtitleColor: Color? = null,
 ) {
     Tile(focused, modifier.size(width.dp, PillH.dp), RoundedCornerShape(50)) { fg ->
         Row(
@@ -372,8 +429,13 @@ private fun PillTile(
                 PText(title, 12.sp, FontWeight.Medium, fg, lineHeight = 14.sp)
                 if (subtitle != null) {
                     PText(
-                        subtitle, 11.5.sp, if (subtitleStrong) FontWeight.Medium else FontWeight.Normal,
-                        if (subtitleStrong) fg else fg.copy(alpha = 0.68f), lineHeight = 14.sp,
+                        subtitle, 11.5.sp, if (subtitleStrong || subtitleColor != null) FontWeight.Medium else FontWeight.Normal,
+                        when {
+                            subtitleColor != null && !focused -> subtitleColor
+                            subtitleStrong || subtitleColor != null -> fg
+                            else -> fg.copy(alpha = 0.68f)
+                        },
+                        lineHeight = 14.sp,
                     )
                 }
             }
@@ -473,8 +535,8 @@ private fun NotificationCard(n: PrismNotification, focused: Boolean, modifier: M
             }
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
-                PText(n.title, 12.sp, FontWeight.SemiBold, c)
-                PText(n.text.ifBlank { n.appLabel }, 11.sp, FontWeight.Normal, c.copy(alpha = 0.72f))
+                PText(n.title, 12.sp, FontWeight.SemiBold, c, raw = true)
+                PText(n.text.ifBlank { n.appLabel }, 11.sp, FontWeight.Normal, c.copy(alpha = 0.72f), raw = true)
             }
         }
     }
@@ -515,8 +577,8 @@ private fun NowPlayingTile(np: com.prismtv.launcher.system.NowPlaying, focus: In
             }
             HSpace(10.dp)
             Column(Modifier.weight(1f)) {
-                PText(np.title, 12.sp, FontWeight.SemiBold, fg, lineHeight = 14.sp)
-                PText(np.subtitle, 11.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 13.sp)
+                PText(np.title, 12.sp, FontWeight.SemiBold, fg, lineHeight = 14.sp, raw = true)
+                PText(np.subtitle, 11.sp, FontWeight.Normal, fg.copy(alpha = 0.68f), lineHeight = 13.sp, raw = true)
                 VSpace(4.dp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MediaButton(CcIcons.Previous, focus == CC.NowPrev)

@@ -26,7 +26,7 @@ fun shuffleLabel(seconds: Int): String = when (seconds) {
     60 -> "Every Minute"
     3600 -> "Every Hour"
     86400 -> "Daily"
-    else -> "Every ${seconds / 60} Minutes"
+    else -> com.prismtv.launcher.i18n.I18n.f("Every %d Minutes", seconds / 60)
 }
 
 enum class GlassMaterial(val label: String) {
@@ -84,6 +84,14 @@ enum class AerialSource(val label: String) {
 
 enum class AerialQuality(val label: String) {
     Auto("Automatic"), HD("1080p"), UHD("4K")
+}
+
+/**
+ * The screensaver's clock: Small is the time in the top corner (free); Large (top left, with the date) and
+ * Centred (top middle, under the date, like a lock screen) are Prism Pro.
+ */
+enum class ScreensaverClock(val label: String) {
+    Off("Off"), Small("Small"), Large("Large"), Centred("Centred")
 }
 
 enum class TemperatureUnit(val label: String) {
@@ -149,6 +157,12 @@ data class LauncherPrefs(
     val screensaverAllPictures: Boolean = true,
     /** Chosen albums ("album:<id>") and pictures ("photo:<id>") for the screensaver. */
     val screensaverPictures: Set<String> = emptySet(),
+    /** Settings › Screensaver › Clock. */
+    val screensaverClock: ScreensaverClock = ScreensaverClock.Small,
+    /** The temperature and conditions beside the screensaver's clock (Prism Pro). */
+    val screensaverWeather: Boolean = true,
+    /** What's playing, with its artwork, over the screensaver (Prism Pro; needs Notification access). */
+    val screensaverNowPlaying: Boolean = true,
     /** Index into [TextScales]. */
     val textSize: Int = DefaultTextSize,
     val topShelfStyle: TopShelfStyle = TopShelfStyle.Spotlight,
@@ -165,6 +179,11 @@ data class LauncherPrefs(
     /** Prism Keyboard: fix misspelt words on space, and show suggestions above the keys. */
     val autoCorrect: Boolean = true,
     val predictive: Boolean = true,
+    /**
+     * Settings › Keyboard › Languages, in the globe key's order ("es,en"; see KeyboardLanguage). Empty until
+     * chosen: the TV's language (with English) then. Languages other than English are Prism Pro.
+     */
+    val keyboardLanguages: String = "",
     /** Widget row keys in the order the user arranged them (others follow in their own order). */
     val widgetOrder: List<String> = emptyList(),
     /** Rows gathered from every app ("all:…"): only these packages; empty = every app. */
@@ -216,6 +235,8 @@ data class LauncherPrefs(
     val appSnapshots: Boolean = true,
     /** New notifications slide in over the app you're watching (through Power & Home Button). */
     val bannersOverApps: Boolean = true,
+    /** Control Centre shows the remote's battery, and a banner says when it runs low (system/RemoteBattery.kt). */
+    val remoteBattery: Boolean = true,
     /** Settings › Remote Buttons (see RemoteButtons.encode), and what holding Home does. */
     val remoteButtons: String = "",
     val homeHold: String = "default",
@@ -265,6 +286,7 @@ class PrefsStore(context: Context) {
             focusWobble = sp.getBoolean("focusWobble", d.focusWobble),
             autoCorrect = sp.getBoolean("autoCorrect", d.autoCorrect),
             predictive = sp.getBoolean("predictive", d.predictive),
+            keyboardLanguages = sp.getString("keyboardLanguages", null) ?: d.keyboardLanguages,
             widgetOrder = sp.getString("widgetOrder", null)?.split('\n')?.filter { it.isNotBlank() } ?: d.widgetOrder,
             widgetApps = parseWidgetApps(sp.getString("widgetApps", null)),
             wallpaperShuffle = sp.getInt("wallpaperShuffle", d.wallpaperShuffle).takeIf { it in ShuffleChoices } ?: d.wallpaperShuffle,
@@ -306,6 +328,9 @@ class PrefsStore(context: Context) {
             screensaverWaitForMedia = sp.getBoolean("screensaverWaitForMedia", d.screensaverWaitForMedia),
             screensaverAllPictures = sp.getBoolean("screensaverAllPictures", d.screensaverAllPictures),
             screensaverPictures = sp.getStringSet("screensaverPictures", null)?.toSet() ?: d.screensaverPictures,
+            screensaverClock = enumOr(sp.getString("screensaverClock", null), d.screensaverClock),
+            screensaverWeather = sp.getBoolean("screensaverWeather", d.screensaverWeather),
+            screensaverNowPlaying = sp.getBoolean("screensaverNowPlaying", d.screensaverNowPlaying),
             startupApp = sp.getString("startupApp", d.startupApp).orEmpty(),
             startupDelay = sp.getInt("startupDelay", d.startupDelay).takeIf { it in StartupDelays } ?: d.startupDelay,
             inputNames = parseStringMap(sp.getString("inputNames", null)),
@@ -322,6 +347,7 @@ class PrefsStore(context: Context) {
             hiddenLauncher = sp.getString("hiddenLauncher", d.hiddenLauncher).orEmpty(),
             appSnapshots = sp.getBoolean("appSnapshots", d.appSnapshots),
             bannersOverApps = sp.getBoolean("bannersOverApps", d.bannersOverApps),
+            remoteBattery = sp.getBoolean("remoteBattery", d.remoteBattery),
             remoteButtons = sp.getString("remoteButtons", d.remoteButtons).orEmpty(),
             homeHold = sp.getString("homeHold", d.homeHold) ?: d.homeHold,
             lastStillWallpaper = sp.getString("lastStillWallpaper", d.lastStillWallpaper).orEmpty(),
@@ -379,6 +405,9 @@ class PrefsStore(context: Context) {
             .putBoolean("screensaverWaitForMedia", p.screensaverWaitForMedia)
             .putBoolean("screensaverAllPictures", p.screensaverAllPictures)
             .putStringSet("screensaverPictures", p.screensaverPictures)
+            .putString("screensaverClock", p.screensaverClock.name)
+            .putBoolean("screensaverWeather", p.screensaverWeather)
+            .putBoolean("screensaverNowPlaying", p.screensaverNowPlaying)
             .putString("startupApp", p.startupApp)
             .putInt("startupDelay", p.startupDelay)
             .putString("inputNames", encodeStringMap(p.inputNames))
@@ -395,6 +424,7 @@ class PrefsStore(context: Context) {
             .putString("hiddenLauncher", p.hiddenLauncher)
             .putBoolean("appSnapshots", p.appSnapshots)
             .putBoolean("bannersOverApps", p.bannersOverApps)
+            .putBoolean("remoteBattery", p.remoteBattery)
             .putString("remoteButtons", p.remoteButtons)
             .putString("homeHold", p.homeHold)
             .putString("lastStillWallpaper", p.lastStillWallpaper)
@@ -404,6 +434,7 @@ class PrefsStore(context: Context) {
             .putBoolean("focusWobble", p.focusWobble)
             .putBoolean("autoCorrect", p.autoCorrect)
             .putBoolean("predictive", p.predictive)
+            .putString("keyboardLanguages", p.keyboardLanguages)
             .putString("widgetOrder", p.widgetOrder.joinToString("\n"))
             .putString("widgetApps", p.widgetApps.entries.joinToString("\n") { "${it.key}\t${it.value.joinToString(",")}" })
             .putInt("wallpaperShuffle", p.wallpaperShuffle)

@@ -37,3 +37,27 @@ candidates over common English text, with Prism's wrap-around navigation and the
 Prism's ABC layout follows tvOS (switches on top, six across, space · delete · clear after y and z) and
 comes out level with QWERTY at about 2.9 moves per character; a seven-across grid with space after m
 would be about 2.7.
+
+## Other languages
+
+Spanish, French, German and Portuguese (Settings › Keyboard › Languages) each have a word list and
+next-word predictions in the same formats: `app/src/main/res/raw/<es|fr|de|pt>_words.txt` and
+`_next.txt`. Rebuild them with:
+
+```
+pip install wordfreq
+cd tools/keyboard && python3 build_language.py es fr de pt
+```
+
+`build_language.py` explains each step. In short: the 60,000 most common words from wordfreq (CC BY-SA
+4.0), written as they usually are (German nouns with a capital, `ß` where it belongs), with `~` before
+a capital that isn't certain (Leben, also the verb leben) and quiet words from `quiet_<lang>.txt`.
+A spelling without its accents that's ten times rarer than the accented one is left out (tambien,
+nao), so typing it corrects to the accented word. Words that are mostly another language's (the, you,
+love) come after the native ones: known, but never offered as a correction.
+
+Phrases come from the Google Books Ngram lists above for Spanish, French and German, plus Mozilla
+Common Voice sentences (CC0) for all four, and Universal Dependencies treebanks: Portuguese GSD and
+Bosque (CC BY-SA 4.0) and Porttinari (CC BY 4.0), and German GSD (CC BY-SA 4.0). German capitals come
+from Google Books' 1-grams since 2005 (CC BY 3.0), which the script streams from Google once (about
+6 GB, a few minutes) and caches.

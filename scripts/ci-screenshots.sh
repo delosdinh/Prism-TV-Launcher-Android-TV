@@ -38,6 +38,9 @@ if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   adb shell am start -W -n "$ACT" >/dev/null 2>&1
   sleep 8
   adb exec-out screencap -p > "$OUT/00-release-real-apps.png"
+  # Settings › Storage › Clear Cache starts CacheCleaner from Prism TV's APK as root: check it survives R8,
+  # and that as the shell (where Android 9+ ignores the call) it says "error: needs root" at once instead of waiting.
+  echo "cache cleaner, release APK, as the shell: $(adb shell "CLASSPATH=\$(pm path $PKG | head -n 1 | cut -d: -f2) app_process /system/bin com.prismtv.launcher.system.CacheCleaner com.android.vending 2>&1" | tr '\r\n' '  ')" | tee "$OUT/storage-cleaner.txt"
   adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 2
   adb exec-out screencap -p > "$OUT/00-release-real-apps-grid.png"
   adb shell input keyevent KEYCODE_DPAD_UP; sleep 1
@@ -143,6 +146,8 @@ if [ -n "$PLAY_APK" ] && [ -f "$PLAY_APK" ]; then
     WAIT=5 pshot play-04-locked-appearance   "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es page Appearance --ei focus 2
     WAIT=5 pshot play-05-locked-widgets-banner "${B[@]}" "${DARK[@]}" --es pro ended --es screen settings --es proLocked Widgets
     WAIT=5 pshot play-06-pro-page-owned      "${B[@]}" "${DARK[@]}" --es pro owned --es screen settings --es page Pro --ei focus 0
+    WAIT=5 pshot play-07-tour-power          "${B[@]}" "${DARK[@]}" --es pro trial --es screen tour --es tourStep Power
+    WAIT=5 pshot play-08-tour-pro-trial      "${B[@]}" "${DARK[@]}" --es pro trial --es screen tour --es tourStep Pro --ez tourPro true
     rm -f "$OUT/play-00-warm-up.png"
     adb uninstall "$PLAY_PKG" >/dev/null 2>&1 || true
   else
@@ -189,6 +194,13 @@ shot 05-grid-folder-focus          "${B[@]}" "${DARK[@]}" --es screen grid --ei 
 shot 06-folder-open                "${B[@]}" "${DARK[@]}" --es screen folder --ei row 1 --ei col 3 --ei focus 0
 shot 07-control-centre-grid        "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei row 1 --ei col 2 --ei focus 6
 shot 08-control-centre-hero        "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei col 3 --ei focus 13
+# Control Centre › Wi-Fi's Connection panel (fixed values: netCheck wifi|weak|ethernet|testing|offline|idle).
+shot 08b-connection-wifi           "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei col 2 --ei focus 40 --es netCheck wifi
+shot 08c-connection-testing-light  "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei col 2 --ei focus 40 --es netCheck testing
+shot 08d-connection-weak-balanced  "${B[@]}" --es appearance balanced --es glass liquid --es screen controlcentre --ei col 2 --ei focus 41 --es netCheck weak
+# The remote's battery under Bluetooth: low (amber, caption with the remote's name), and fine in light mode.
+shot 08e-cc-remote-battery-low     "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei focus 9 --ei remoteBattery 15
+shot 08f-cc-remote-battery-light   "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei focus 3 --ei remoteBattery 80
 if [ "$QUICK" = 0 ]; then
 shot 09-app-switcher               "${B[@]}" "${DARK[@]}" --es screen switcher
 shot 09b-app-switcher-app          "${B[@]}" "${DARK[@]}" --es screen switcher --ei focus 3
@@ -221,10 +233,19 @@ shot 25-home-liquid-light          "${B[@]}" --es appearance light --es glass li
 shot 26-settings-apps              "${B[@]}" "${DARK[@]}" --es screen settings --es page Apps --ei focus 2
 shot 27-settings-screensaver       "${B[@]}" "${DARK[@]}" --es screen settings --es page Screensaver --ei focus 1
 shot 27b-settings-root-screensaver "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 3
-shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 19
+shot 27c-settings-screensaver-clock "${B[@]}" "${DARK[@]}" --es aerial prism --es ssClock large --es screen settings --es page Screensaver --ei focus 5
+shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 23
 shot 27f-settings-about             "${B[@]}" "${DARK[@]}" --es screen settings --es page About --ei focus 2
 shot 27g-settings-acknowledgements  "${B[@]}" "${DARK[@]}" --es screen settings --es page Acknowledgements --ei focus 1
 shot 27d-settings-software-update  "${B[@]}" "${DARK[@]}" --es screen settings --es page SoftwareUpdate --ei focus 0
+# The setup tour, a new install's first start (CI's emulators never open it on their own).
+WAIT=5 shot 70-tour-welcome        "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Welcome
+shot 71-tour-home                  "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Home
+shot 72-tour-power                 "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Power
+shot 73-tour-access                "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Access
+shot 74-tour-look-light            "${B[@]}" --es appearance light --es glass liquid --es screen tour --es tourStep Look --ei focus 7
+shot 75-tour-restore               "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Restore
+shot 76-tour-done                  "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Done
 # Spotlight Top Shelf, widget rows, keyboard, Text Size, notifications, wallpapers, Balanced menu.
 shot 33-home-spotlight             "${B[@]}" "${DARK[@]}" --es topShelf spotlight --es wallpaper prism-dusk --es screen home --ei col 0
 shot 33b-spotlight-expanded        "${B[@]}" "${DARK[@]}" --es topShelf spotlight --es wallpaper prism-dusk --es screen hero --ei col 1
@@ -275,6 +296,13 @@ shot 44l-keyboard-abc-123-balanced "${B[@]}" --es appearance balanced --es glass
 shot 44m-keyboard-qwerty-clear-key "${B[@]}" "${DARK[@]}" --es screen keyboard --es text "'Hello world'" --ei keyRow 3 --ei keyCol 4
 shot 44n-search-abc-side           "${B[@]}" "${DARK[@]}" --es kbLayout abc --es screen search --es text Pri --ei keyRow 1 --ei keyCol 5
 shot 44o-search-abc-side-result    "${B[@]}" --es appearance balanced --es glass liquid --es kbLayout abc --es screen search --es text Pri --ei keyRow 1 --ei keyCol 5 --ei focus 0
+# Keyboard languages: Spanish QWERTY with ñ and the globe (también put back), German QWERTZ (Haus gets its
+# capital), French AZERTY with next words, the ABC grid's globe, and Settings › Keyboard › Languages.
+shot 44p-keyboard-spanish          "${B[@]}" "${DARK[@]}" --es kbLangs es,en --es kbLang es --es screen keyboard --es text "'Que tambien'" --ei keyRow -1 --ei keyCol 1
+shot 44q-keyboard-german-light     "${B[@]}" --es appearance light --es glass liquid --es kbLangs de,en --es kbLang de --es screen keyboard --es text "'Das haus'" --ei keyRow 3 --ei keyCol 1
+shot 44r-keyboard-french-balanced  "${B[@]}" --es appearance balanced --es glass liquid --es kbLangs fr,en --es kbLang fr --es screen keyboard --es text "'Je suis '" --ei keyRow 1 --ei keyCol 9
+shot 44s-keyboard-abc-globe        "${B[@]}" "${DARK[@]}" --es kbLayout abc --es kbLangs pt,en --es kbLang pt --es screen keyboard --es text nao --ei keyRow 5 --ei keyCol 3
+shot 44t-settings-keyboard-langs   "${B[@]}" "${DARK[@]}" --es kbLangs es,en --es screen settings --es page KeyboardLanguages --ei focus 1
 # Driven: hold e, Right to é, Select — "café", and no auto-correction back to "cafe".
 start "${B[@]}" "${DARK[@]}" --es screen keyboard --es text caf --ei keyRow 0 --ei keyCol 2; sleep 3
 adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 1.2
@@ -310,25 +338,37 @@ shot 58b-passcode                  "${B[@]}" "${DARK[@]}" --ez demoProfiles true
 shot 58c-settings-profiles         "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es screen settings --es page Profiles --ei focus 3
 shot 58d-settings-restrictions     "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen settings --es page Restrictions --ei focus 1
 shot 58e-kids-home                 "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen sidebar --ei focus 1
+# Kids Home (Settings › Profiles › Kids Home): big tiles, a simpler Control Centre, a grown-up's passcode.
+KIDS=(--ez demoProfiles true --ez kidsHome true --es activeProfile p-kids)
+shot 58f-kids-home-tiles           "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen home --ei kidsFocus 1
+shot 58g-kids-home-light           "${B[@]}" --es appearance light --es glass liquid "${KIDS[@]}" --es wallpaper prism-light --es screen home --ei kidsFocus 4
+shot 58h-kids-control-centre       "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen controlcentre --ei focus 16
+shot 58i-kids-grown-up-passcode    "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen grownups --ei entered 2 --ei focus 6
+shot 58j-settings-profiles-kids    "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen settings --es page Profiles --ei focus 10
+shot 58k-kids-allowed-apps         "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen settings --es page Restrictions --ei focus 2
+# Real presses: Down to the second row, then Back (to the first tile; no sidebar) and Left at the edge.
+start "${B[@]}" "${DARK[@]}" "${KIDS[@]}" --es screen home --ei kidsFocus 0; sleep 4
+key KEYCODE_DPAD_DOWN 1.5; cap 58l-kids-down
+key KEYCODE_BACK 1.5; key KEYCODE_DPAD_LEFT 1.5; cap 58m-kids-back-left-no-sidebar
 shot 59-screensaver-pictures       "${B[@]}" "${DARK[@]}" --es aerial pictures --ez demoLibrary true --es screen settings --es page ScreensaverPictures --ei focus 2
 shot 59b-keyboard-field-light      "${B[@]}" "${DARK[@]}" --es keyboardColour clear --es fieldColour light --es screen keyboard --es text Delos --ei keyRow 1 --ei keyCol 2
 shot 59c-restrictions-all          "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen settings --es page Restrictions --ei focus 0
-shot 60-settings-root-new          "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 16
+shot 60-settings-root-new          "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 20
 shot 60b-settings-access           "${B[@]}" "${DARK[@]}" --es screen settings --es page Access --ei focus 0
 shot 60c-settings-home-screen      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 6
 # Closing Apps (Settings › Apps), and each Screensaver / Privacy row's own glyph.
-shot 61-settings-root-closing      "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 9
+shot 61-settings-root-closing      "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 13
 shot 61b-settings-closing          "${B[@]}" "${DARK[@]}" --es screen settings --es page Closing --ei focus 0
 shot 61c-settings-closing-a11y     "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page Closing --ei focus 3
 shot 61d-settings-screensaver-row  "${B[@]}" "${DARK[@]}" --es screen settings --es page Screensaver --ei focus 4
 # Home App (make Prism TV the Home app, hide or restore the stock launcher), Now Playing on the Top Shelf.
-shot 65-settings-root-home-app     "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 10
+shot 65-settings-root-home-app     "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 14
 shot 65b-settings-home-app         "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeApp --ei focus 0
 shot 65c-settings-home-app-restore "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page HomeApp --ei focus 2
 shot 66-top-shelf-now-playing      "${B[@]}" "${DARK[@]}" --es nowPlaying "'Golden Hour'" --es screen hero --ei col 2
 shot 66b-top-shelf-paused-light    "${B[@]}" --es appearance light --es glass liquid --es nowPlaying "'Golden Hour'" --ez paused true --es screen home --ei col 2
 # Remote Buttons, Screen Time, Prism Search, Banners Over Apps and App Snapshots.
-shot 67-settings-root-remote       "${B[@]}" "${DARK[@]}" --ez demoRemote false --es screen settings --ei focus 12
+shot 67-settings-root-remote       "${B[@]}" "${DARK[@]}" --ez demoRemote false --es screen settings --ei focus 16
 shot 67b-settings-remote-buttons   "${B[@]}" "${DARK[@]}" --ez demoRemote true --es screen settings --es page RemoteButtons --ei focus 2
 shot 67c-settings-remote-button    "${B[@]}" "${DARK[@]}" --ez demoRemote true --es remoteEditing k183 --es screen settings --es page RemoteButton --ei focus 1
 shot 67d-settings-remote-action    "${B[@]}" --es appearance light --es glass liquid --ez demoRemote true --es remoteEditing k183 --es remoteSlot press --es screen settings --es page RemoteAction --ei focus 3
@@ -340,10 +380,14 @@ shot 69-search-recent              "${B[@]}" "${DARK[@]}" --es screen search
 shot 69b-search-typed              "${B[@]}" "${DARK[@]}" --es screen search --es text ci --ei keyRow 1 --ei keyCol 2
 shot 69c-search-results-focus      "${B[@]}" "${DARK[@]}" --es screen search --es text s --ei focus 1
 shot 69d-search-settings-light     "${B[@]}" --es appearance light --es glass liquid --es screen search --es text lite --ei focus 0
+# Search in Apps: each app's own search after Prism's results ("ci" finds Cinema), and on its own when Prism finds nothing.
+shot 69e-search-in-apps            "${B[@]}" "${DARK[@]}" --es screen search --es text ci --es focusOn inapp
+shot 69f-search-in-apps-only       "${B[@]}" "${DARK[@]}" --es screen search --es text "'planet earth'" --ei focus 1
+shot 69g-search-in-apps-abc        "${B[@]}" --es appearance balanced --es glass liquid --es kbLayout abc --es screen search --es text ci --es focusOn inapp
 shot 70-settings-banners-over      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 16
 shot 70b-settings-snapshots        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 17
 # Set-up dialogs: Power & Home Button (Turn On for Me), wallpaper with a Full Screen Top Shelf.
-start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 11; sleep 3
+start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 15; sleep 3
 key KEYCODE_DPAD_CENTER 2; cap 75-power-home-turn-on
 key KEYCODE_BACK 1.5
 start "${B[@]}" "${DARK[@]}" --es topShelf fullscreen --es screen settings --es page HomeScreen --ei focus 10; sleep 3
@@ -500,6 +544,11 @@ adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 2; cap 29-long-p
 key KEYCODE_BACK 1
 # Aerial screensaver: Prism scenes (offline) and Apple TV aerials (network).
 start "${B[@]}" "${DARK[@]}" --es aerial prism --es screen aerial; sleep 6; cap 30-aerial-prism-scenes
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# The screensaver's Large and Centred clocks with weather, and Now Playing (no artwork: the note symbol).
+start "${B[@]}" "${DARK[@]}" --es aerial prism --es ssClock large --es nowPlaying "'Golden Hour'" --es screen aerial; sleep 6; cap 30b-aerial-clock-large-now-playing
+adb shell input keyevent KEYCODE_BACK; sleep 2
+start "${B[@]}" "${DARK[@]}" --es aerial prism --es ssClock centred --es screen aerial; sleep 6; cap 30c-aerial-clock-centred
 adb shell input keyevent KEYCODE_BACK; sleep 2
 if [ "$QUICK" = 0 ]; then
   start "${B[@]}" "${DARK[@]}" --es aerial apple --es screen aerial; sleep 20; cap 31-aerial-apple
@@ -802,7 +851,50 @@ memsnap() { # label
   case "$TVL_BEFORE" in *granted=true*) adb shell pm grant "$PKG" "$TVL" ;; esac
 } 2>&1 | tee "$OUT/tvlistings-test.txt"
 
+# Settings › Storage: the apps by size without and with Usage Access (put back as it was afterwards), one
+# app's page, and its Clear Cache: without root Prism TV presses Clear Cache (and OK) in Android's Settings with
+# Power & Home Button, behind a still, then comes back and measures the app again.
+storage_report() { adb shell dumpsys activity "$ACT" storage 2>/dev/null | sed -n '/Prism memory/,$p' | sed 's/^ *//'; }
+vending_cache() { storage_report | grep -m1 "^com.android.vending " | cut -c1-160; }
+# Clear All Caches (pm trim-caches through Shizuku or USB debugging): last, since it empties every app's cache.
+clearalltest() {
+  {
+    echo "before: $(storage_report | grep -m1 "^apps total")"
+    adb logcat -c || true
+    WAIT=8 shot 78f-settings-storage-clear-all "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --es focusId sg:clearAll
+    key KEYCODE_DPAD_CENTER 2; cap 78g-settings-storage-clear-all-confirm
+    key KEYCODE_DPAD_CENTER 10; cap 78h-settings-storage-clear-all-done
+    adb logcat -d -s PrismStorage:I | tail -4
+    echo "after: $(storage_report | grep -m1 "^apps total")"
+  } 2>&1 | tee "$OUT/storage-clear-all-test.txt"
+}
+{
+  USAGE_BEFORE=$(adb shell appops get "$PKG" GET_USAGE_STATS | tr -d '\r')
+  adb shell appops set "$PKG" GET_USAGE_STATS default
+  WAIT=8 shot 78-settings-storage-no-usage "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --ei focus 3
+  adb shell appops set "$PKG" GET_USAGE_STATS allow
+  adb logcat -c || true
+  WAIT=8 shot 78b-settings-storage "${B[@]}" "${DARK[@]}" --es screen settings --es page Storage --ei focus 4
+  T=com.android.vending
+  adb shell pm path "$T" >/dev/null 2>&1 || T="$PKG"
+  A11Y_BEFORE=$(adb shell settings get secure enabled_accessibility_services | tr -d '\r')
+  adb shell settings put secure enabled_accessibility_services "$PKG/$PKG.system.PrismAccessibilityService"
+  adb shell settings put secure accessibility_enabled 1
+  sleep 3
+  echo "before: $(vending_cache)"
+  WAIT=6 shot 78c-settings-storage-app "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page StorageApp --es pkg "$T" --es focusId sga:clear
+  echo "shizuku: $(adb shell ps -A -o NAME | grep -ci shizuku) process(es)"
+  adb logcat -c || true
+  key KEYCODE_DPAD_CENTER 2.5; cap 78d-settings-storage-clearing-in-settings
+  sleep 9; cap 78e-settings-storage-cache-cleared
+  adb logcat -d -s PrismStorage:I PrismClose:I | tail -12
+  echo "after: $(vending_cache)"
+  case "$A11Y_BEFORE" in ''|null) adb shell settings delete secure enabled_accessibility_services ;; *) adb shell settings put secure enabled_accessibility_services "$A11Y_BEFORE" ;; esac
+  case "$USAGE_BEFORE" in *allow*) adb shell appops set "$PKG" GET_USAGE_STATS allow ;; *) adb shell appops set "$PKG" GET_USAGE_STATS default ;; esac
+} 2>&1 | tee "$OUT/storage-test.txt"
+
 if [ "$QUICK" = 1 ]; then
+  adb shell appops set "$PKG" GET_USAGE_STATS allow; clearalltest
   timeout 60 adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1 || true
   # The switcher last: on the software-rendered API 34 emulator it has stalled the device.
   shot 09-app-switcher "${B[@]}" "${DARK[@]}" --es screen switcher
@@ -868,11 +960,45 @@ record motion-control-centre 8
 key KEYCODE_MENU 1.6; key KEYCODE_DPAD_RIGHT 0.9; key KEYCODE_DPAD_DOWN 0.9; key KEYCODE_DPAD_DOWN 0.9; key KEYCODE_DPAD_LEFT 1; key KEYCODE_BACK 1.5
 finish motion-control-centre
 
+# Smart Home: Control Centre's Home column and Settings › Smart Home, against the stand-in Home Assistant
+# (tools/ha-standin) on this machine, which the emulator reaches at its own 127.0.0.1:8123 through adb reverse.
+if command -v python3 >/dev/null && adb reverse tcp:8123 tcp:8123 >/dev/null 2>&1; then
+  python3 tools/ha-standin/ha_standin.py --port 8123 > "$OUT/ha-standin.txt" 2>&1 &
+  HA_PID=$!
+  sleep 2
+  HA=(--es ha http://127.0.0.1:8123 --es haToken prism-standin-token)
+  # Signs in (a banner says so) and picks the first lights and camera; the shots after it are settled.
+  WAIT=10 shot 80-smart-home-signed-in "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 0
+  WAIT=8 shot 81-smart-home-control-centre-dark "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1000
+  WAIT=8 shot 82-smart-home-control-centre-light "${B[@]}" --es appearance light --es glass liquid "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1003
+  # Hold OK on a light, then Up twice: its brightness.
+  adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 1.2
+  key KEYCODE_DPAD_UP 0.6; key KEYCODE_DPAD_UP 1.5; cap 83-smart-home-brightness
+  # OK on a tile: it toggles (the stand-in answers at once).
+  key KEYCODE_BACK 1; key KEYCODE_DPAD_LEFT 0.6; key KEYCODE_DPAD_CENTER 2; cap 84-smart-home-toggled
+  WAIT=8 shot 85-smart-home-camera-card "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1100
+  WAIT=8 shot 86-smart-home-camera-full-screen "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen controlcentre --ei col 2 --ei focus 1100 --ei camera 0
+  WAIT=6 shot 87-smart-home-settings "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen settings --es page SmartHome --ei focus 0
+  WAIT=8 shot 88-smart-home-accessories "${B[@]}" "${DARK[@]}" "${HA[@]}" --es screen settings --es page SmartHomeTiles --ei focus 2
+  WAIT=8 shot 89-smart-home-cameras "${B[@]}" --es appearance light --es glass liquid "${HA[@]}" --es screen settings --es page SmartHomeCameras --ei focus 0
+  # Signed out: looking for Home Assistant on the network, then the QR code for the phone.
+  WAIT=8 shot 90-smart-home-signed-out "${B[@]}" "${DARK[@]}" --es ha off --es screen settings --es page SmartHome --ei focus 0
+  WAIT=6 shot 91-smart-home-sign-in-qr "${B[@]}" "${DARK[@]}" --es screen settings --es page SmartHomeSignIn --ei focus 0
+  WAIT=4 shot 92-control-centre-signed-out "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei col 2 --ei focus 0
+  kill "$HA_PID" 2>/dev/null
+  adb reverse --remove tcp:8123 >/dev/null 2>&1
+else
+  echo "no python3 or adb reverse: no Smart Home shots"
+fi
+
 # GitHub edition without an invite code (last: going without Pro puts paid settings back to free ones).
+WAIT=5 shot invite-00-tour-pro "${B[@]}" "${DARK[@]}" --es invite locked --es screen tour --es tourStep Pro --ez tourPro true
 WAIT=5 shot invite-01-settings-root-locked "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --ei focus 0
 WAIT=5 shot invite-02-pro-page-locked      "${B[@]}" "${DARK[@]}" --es invite locked --es screen settings --es page Pro --ei focus 0
 key KEYCODE_DPAD_CENTER 2; cap invite-03-code-keyboard
+key KEYCODE_BACK 1.5
 
+adb shell appops set "$PKG" GET_USAGE_STATS allow; clearalltest
 adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1 || true
 grep -E "FATAL|AndroidRuntime|prismtv" "$OUT/logcat.txt" | tail -60 > "$OUT/logcat-app.txt" || true
 adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
