@@ -185,7 +185,6 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.hls)
-    implementation(libs.zxing.core)
     // Settings › Screensaver › Save on This TV: Home's aerials kept on the TV (already part of ExoPlayer's own dependencies).
     implementation(libs.media3.datasource)
     implementation(libs.media3.database)
@@ -194,7 +193,7 @@ dependencies {
     // removes it there.
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
-    // Settings › Phone Companion's QR code.
+    // The QR codes of Settings › Phone Companion and Smart Home's sign-in.
     implementation(libs.zxing.core)
     // Prism Pro, bought once through Google Play (Play edition only).
     "playImplementation"(libs.billing)

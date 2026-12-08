@@ -211,7 +211,6 @@ private val AcknowledgementRows = listOf(
     SettingsRow("ack:media3", "Media3", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:zxing", "ZXing", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:kotlin", "Kotlin", "SOFTWARE", "Apache 2.0"),
-    SettingsRow("ack:zxing", "ZXing", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:tweetnacl", "TweetNaCl.js", "SOFTWARE", "Public Domain"),
     SettingsRow("ack:shizuku", "Shizuku API", "SOFTWARE", "Apache 2.0"),
     SettingsRow("ack:apple", "Apple TV and tvOS", "TRADEMARKS", "Apple Inc."),

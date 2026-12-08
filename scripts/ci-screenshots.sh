@@ -234,7 +234,7 @@ shot 26-settings-apps              "${B[@]}" "${DARK[@]}" --es screen settings -
 shot 27-settings-screensaver       "${B[@]}" "${DARK[@]}" --es screen settings --es page Screensaver --ei focus 1
 shot 27b-settings-root-screensaver "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 3
 shot 27c-settings-screensaver-clock "${B[@]}" "${DARK[@]}" --es aerial prism --es ssClock large --es screen settings --es page Screensaver --ei focus 5
-shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 19
+shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 23
 shot 27f-settings-about             "${B[@]}" "${DARK[@]}" --es screen settings --es page About --ei focus 2
 shot 27g-settings-acknowledgements  "${B[@]}" "${DARK[@]}" --es screen settings --es page Acknowledgements --ei focus 1
 shot 27d-settings-software-update  "${B[@]}" "${DARK[@]}" --es screen settings --es page SoftwareUpdate --ei focus 0
@@ -353,22 +353,22 @@ key KEYCODE_BACK 1.5; key KEYCODE_DPAD_LEFT 1.5; cap 58m-kids-back-left-no-sideb
 shot 59-screensaver-pictures       "${B[@]}" "${DARK[@]}" --es aerial pictures --ez demoLibrary true --es screen settings --es page ScreensaverPictures --ei focus 2
 shot 59b-keyboard-field-light      "${B[@]}" "${DARK[@]}" --es keyboardColour clear --es fieldColour light --es screen keyboard --es text Delos --ei keyRow 1 --ei keyCol 2
 shot 59c-restrictions-all          "${B[@]}" "${DARK[@]}" --ez demoProfiles true --es activeProfile p-kids --es screen settings --es page Restrictions --ei focus 0
-shot 60-settings-root-new          "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 17
+shot 60-settings-root-new          "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 20
 shot 60b-settings-access           "${B[@]}" "${DARK[@]}" --es screen settings --es page Access --ei focus 0
 shot 60c-settings-home-screen      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 6
 # Closing Apps (Settings › Apps), and each Screensaver / Privacy row's own glyph.
-shot 61-settings-root-closing      "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 10
+shot 61-settings-root-closing      "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 13
 shot 61b-settings-closing          "${B[@]}" "${DARK[@]}" --es screen settings --es page Closing --ei focus 0
 shot 61c-settings-closing-a11y     "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page Closing --ei focus 3
 shot 61d-settings-screensaver-row  "${B[@]}" "${DARK[@]}" --es screen settings --es page Screensaver --ei focus 4
 # Home App (make Prism TV the Home app, hide or restore the stock launcher), Now Playing on the Top Shelf.
-shot 65-settings-root-home-app     "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 11
+shot 65-settings-root-home-app     "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 14
 shot 65b-settings-home-app         "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeApp --ei focus 0
 shot 65c-settings-home-app-restore "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page HomeApp --ei focus 2
 shot 66-top-shelf-now-playing      "${B[@]}" "${DARK[@]}" --es nowPlaying "'Golden Hour'" --es screen hero --ei col 2
 shot 66b-top-shelf-paused-light    "${B[@]}" --es appearance light --es glass liquid --es nowPlaying "'Golden Hour'" --ez paused true --es screen home --ei col 2
 # Remote Buttons, Screen Time, Prism Search, Banners Over Apps and App Snapshots.
-shot 67-settings-root-remote       "${B[@]}" "${DARK[@]}" --ez demoRemote false --es screen settings --ei focus 13
+shot 67-settings-root-remote       "${B[@]}" "${DARK[@]}" --ez demoRemote false --es screen settings --ei focus 16
 shot 67b-settings-remote-buttons   "${B[@]}" "${DARK[@]}" --ez demoRemote true --es screen settings --es page RemoteButtons --ei focus 2
 shot 67c-settings-remote-button    "${B[@]}" "${DARK[@]}" --ez demoRemote true --es remoteEditing k183 --es screen settings --es page RemoteButton --ei focus 1
 shot 67d-settings-remote-action    "${B[@]}" --es appearance light --es glass liquid --ez demoRemote true --es remoteEditing k183 --es remoteSlot press --es screen settings --es page RemoteAction --ei focus 3
@@ -387,7 +387,7 @@ shot 69g-search-in-apps-abc        "${B[@]}" --es appearance balanced --es glass
 shot 70-settings-banners-over      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 16
 shot 70b-settings-snapshots        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 17
 # Set-up dialogs: Power & Home Button (Turn On for Me), wallpaper with a Full Screen Top Shelf.
-start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 12; sleep 3
+start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 15; sleep 3
 key KEYCODE_DPAD_CENTER 2; cap 75-power-home-turn-on
 key KEYCODE_BACK 1.5
 start "${B[@]}" "${DARK[@]}" --es topShelf fullscreen --es screen settings --es page HomeScreen --ei focus 10; sleep 3
