@@ -176,7 +176,7 @@ class AerialView(context: Context) : FrameLayout(context) {
         sceneB.visibility = GONE
         val p = ExoPlayer.Builder(context)
             .setLoadControl(AerialBuffer.screensaver())
-            .apply { if (saved != null) setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(saved)) }
+            .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(saved ?: AerialNet.dataSource(context)))
             .build()
         player = p
         p.setVideoSurfaceView(surface)
