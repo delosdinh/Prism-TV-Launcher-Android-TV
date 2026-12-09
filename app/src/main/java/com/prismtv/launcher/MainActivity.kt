@@ -524,6 +524,14 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
             }
             backdrop.lowEnabled = !vm.prefs.liteMode
         }
+        androidx.compose.runtime.DisposableEffect(backdrop) {
+            val pictures = com.prismtv.launcher.ui.glass.SurfacePicture()
+            backdrop.surfacePicture = pictures
+            onDispose {
+                backdrop.surfacePicture = null
+                pictures.release()
+            }
+        }
         LaunchedEffect(backdrop) {
             launch { backdrop.runSnaps(GlassSource.Scene) }
             launch { backdrop.runSnaps(GlassSource.Full) }

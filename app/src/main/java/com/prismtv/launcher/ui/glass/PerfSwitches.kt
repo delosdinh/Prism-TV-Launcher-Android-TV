@@ -84,9 +84,17 @@ object PerfSwitches {
 
     /**
      * An overlay over the Home Screen waits (a few frames at most) for its pictures, taken before it opens, instead
-     * of taking them during its opening ([frostReady]).
+     * of taking them during its opening ([frostReady]). Off: measured on the SHIELD (0.2.492) it opened Control
+     * Centre about 90 ms later and dropped no fewer frames.
      */
-    var frostPrepare by mutableStateOf(true)
+    var frostPrepare by mutableStateOf(false)
+
+    /**
+     * Pictures are drawn through one surface kept between them, and read back on a thread of their own
+     * ([SurfacePicture]), instead of GraphicsLayer.toImageBitmap, which set up a new surface each time and held
+     * the main thread 15 to 22 ms on the SHIELD (0.2.492).
+     */
+    var frostSurfacePictures by mutableStateOf(true)
 
     /** A second picture once an overlay's opening has settled (tiles shrinking back, a title fading out under it). */
     var frostSettlePicture by mutableStateOf(true)
@@ -105,6 +113,7 @@ object PerfSwitches {
         "frostBgPicture" to ({ frostBgPicture } to { v: Boolean -> frostBgPicture = v }),
         "frostWindowCopy" to ({ frostWindowCopy } to { v: Boolean -> frostWindowCopy = v }),
         "frostPrepare" to ({ frostPrepare } to { v: Boolean -> frostPrepare = v }),
+        "frostSurfacePictures" to ({ frostSurfacePictures } to { v: Boolean -> frostSurfacePictures = v }),
         "frostSettlePicture" to ({ frostSettlePicture } to { v: Boolean -> frostSettlePicture = v }),
         "frostQuietPictures" to ({ frostQuietPictures } to { v: Boolean -> frostQuietPictures = v }),
     )

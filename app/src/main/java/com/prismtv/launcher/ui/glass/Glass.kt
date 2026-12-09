@@ -201,6 +201,9 @@ class BackdropState(
      */
     var windowCopy: (suspend (android.graphics.Bitmap) -> Boolean)? = null
 
+    /** Set by the host (Android 8 to 11): draws pictures through a surface kept between them ([SurfacePicture]). */
+    internal var surfacePicture: SurfacePicture? = null
+
     /** Set by the host: the layer [prepare] renders its pictures from, and the density to record it at. */
     var prepLayer: GraphicsLayer? = null
     var density: androidx.compose.ui.unit.Density = androidx.compose.ui.unit.Density(1f)
@@ -362,7 +365,24 @@ class BackdropState(
      * thread again.
      */
     private suspend fun renderPicture(source: GlassSource, layer: GraphicsLayer): android.graphics.Bitmap? {
-        if (layer.size.width <= 0 || layer.size.height <= 0) return null
+        val from = raw(source)
+        if (from.size.width <= 0 || from.size.height <= 0) return null
+        val surface = surfacePicture
+        if (surface != null && PerfSwitches.frostSurfacePictures) {
+            val started = android.os.SystemClock.uptimeMillis()
+            val picture = surface.render(from, 0.25f, density) ?: return null
+            val blurred = withContext(Dispatchers.Default) {
+                runCatching { com.prismtv.launcher.data.Blur.blur(picture, SnapWidth, SnapRadius) }.getOrNull().also { picture.recycle() }
+            }
+            val main = surface.lastMainMs
+            FrostStats.layer(source, main, android.os.SystemClock.uptimeMillis() - started - main)
+            return blurred
+        }
+        // The source at a quarter of its size, recorded now (the layer itself is never drawn on screen).
+        val quarter = IntSize(ceil(from.size.width / 4f).toInt().coerceAtLeast(1), ceil(from.size.height / 4f).toInt().coerceAtLeast(1))
+        layer.record(density, androidx.compose.ui.unit.LayoutDirection.Ltr, quarter) {
+            withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(from) }
+        }
         val started = android.os.SystemClock.uptimeMillis()
         val shot = runCatching { layer.toImageBitmap() }.getOrNull() ?: return null
         val shotAt = android.os.SystemClock.uptimeMillis()
@@ -483,15 +503,12 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
     if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
-    // Android 11 and older, while frosted glass shows this source: its small copy, or its picture's layer (a
-    // quarter of the size; drawn only when a picture is taken) and a new picture.
+    // Android 11 and older, while frosted glass shows this source: its small copy, and a new picture if glass
+    // shows one (the picture is drawn from this layer when it's taken). Whether one is wanted is read without
+    // redrawing on its change: an overlay opening made the background record itself and its copy again, for nothing.
     if (state.lowEnabled && state.lowUsed(source)) {
         if (PerfSwitches.frostLiveBackground) state.low[source]?.record(this, layer, size)
-        if (state.snapWanted(source)) state.snapLayers[source]?.let { snap ->
-            val quarter = IntSize(ceil(size.width / 4f).toInt().coerceAtLeast(1), ceil(size.height / 4f).toInt().coerceAtLeast(1))
-            snap.record(size = quarter) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
-            state.askSnap(source)
-        }
+        if (androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { state.snapWanted(source) }) state.askSnap(source)
     }
     // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
     // draws it (Frosted never does).
