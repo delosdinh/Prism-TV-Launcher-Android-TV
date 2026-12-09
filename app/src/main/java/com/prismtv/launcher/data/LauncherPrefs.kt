@@ -112,6 +112,9 @@ enum class HeroSource(val label: String) {
     Recommendations("Recommendations"), AppArtwork("App Artwork")
 }
 
+/** Do Not Disturb's key in prism_prefs: the notification listener reads it too (banners over apps). */
+const val DoNotDisturbKey = "doNotDisturb"
+
 data class LauncherPrefs(
     val appearance: AppearanceSetting = AppearanceSetting.Balanced,
     /** Settings › Appearance › Material (sets [material] and [reduceTransparency]). */
@@ -145,6 +148,8 @@ data class LauncherPrefs(
     val temperatureUnit: TemperatureUnit = TemperatureUnit.Auto,
     /** Prism TV Originals navigation sounds (focus, select, back…). */
     val sounds: Boolean = true,
+    /** Control Centre's Do Not Disturb (as Prism TV for Kodi's): no banners for new notifications; they still gather in Control Centre. */
+    val doNotDisturb: Boolean = false,
     /** Material Colour; Automatic (System) follows [appearance] (Colour), Clear has no tint. */
     val glassColour: GlassColour = GlassColour.Clear,
     /** Settings & Pop-ups Transparency. */
@@ -324,6 +329,7 @@ class PrefsStore(context: Context) {
             wifiStatus = sp.getBoolean("wifiStatus", d.wifiStatus),
             temperatureUnit = enumOr(sp.getString("temperatureUnit", null), d.temperatureUnit),
             sounds = sp.getBoolean("sounds", d.sounds),
+            doNotDisturb = sp.getBoolean(DoNotDisturbKey, d.doNotDisturb),
             screensaverAfter = sp.getInt("screensaverAfter", d.screensaverAfter).takeIf { it in StartAfterChoices } ?: d.screensaverAfter,
             screensaverWaitForMedia = sp.getBoolean("screensaverWaitForMedia", d.screensaverWaitForMedia),
             screensaverAllPictures = sp.getBoolean("screensaverAllPictures", d.screensaverAllPictures),
@@ -400,6 +406,7 @@ class PrefsStore(context: Context) {
             .putBoolean("wifiStatus", p.wifiStatus)
             .putString("temperatureUnit", p.temperatureUnit.name)
             .putBoolean("sounds", p.sounds)
+            .putBoolean(DoNotDisturbKey, p.doNotDisturb)
             .putString("glassColour", p.glassColour.name)
             .putInt("screensaverAfter", p.screensaverAfter)
             .putBoolean("screensaverWaitForMedia", p.screensaverWaitForMedia)

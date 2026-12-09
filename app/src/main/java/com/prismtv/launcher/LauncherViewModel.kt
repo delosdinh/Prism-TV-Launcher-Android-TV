@@ -313,12 +313,14 @@ object CC {
     const val Profile = 2
     const val Power = 3
     const val WiFi = 4
-    const val Sound = 6
+    /** Do Not Disturb (Prism TV for Kodi's pill): no banners for new notifications while on. */
+    const val DoNotDisturb = 6
     const val Sleep = 7
     const val Bluetooth = 9
-    const val Picture = 12
+    /** The four circles, in Kodi's order: Free Up Memory, navigation sounds on/off, Screensaver, TV Settings. */
+    const val Sounds = 12
     const val Memory = 13
-    const val Access = 14
+    const val Settings = 14
     const val Screensaver = 15
     /** Kids Home's Control Centre: Settings, after a grown-up's passcode. */
     const val GrownUps = 16
@@ -3357,16 +3359,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private val ccNav: Map<Int, IntArray> = mapOf(
         // up, down, left, right  (-1 = none)
+        // Kodi's layout: Power | Network over Do Not Disturb; Bluetooth | Sleep Timer; then the four circles.
         CC.Profile to intArrayOf(-1, CC.WiFi, -1, -1),
-        CC.Power to intArrayOf(CC.Profile, CC.Sleep, -1, CC.WiFi),
-        CC.WiFi to intArrayOf(CC.Profile, CC.Bluetooth, CC.Power, -1),
-        CC.Bluetooth to intArrayOf(CC.WiFi, CC.Sound, CC.Power, -1),
-        CC.Sleep to intArrayOf(CC.Power, CC.Picture, -1, CC.Sound),
-        CC.Sound to intArrayOf(CC.Bluetooth, CC.Access, CC.Sleep, -1),
-        CC.Picture to intArrayOf(CC.Sleep, CC.Notification, -1, CC.Memory),
-        CC.Memory to intArrayOf(CC.Sleep, CC.Notification, CC.Picture, CC.Access),
-        CC.Access to intArrayOf(CC.Sound, CC.Notification, CC.Memory, CC.Screensaver),
-        CC.Screensaver to intArrayOf(CC.Sound, CC.Notification, CC.Access, -1),
+        CC.Power to intArrayOf(CC.Profile, CC.Bluetooth, -1, CC.WiFi),
+        CC.WiFi to intArrayOf(CC.Profile, CC.DoNotDisturb, CC.Power, -1),
+        CC.DoNotDisturb to intArrayOf(CC.WiFi, CC.Sleep, CC.Power, -1),
+        CC.Bluetooth to intArrayOf(CC.Power, CC.Memory, -1, CC.Sleep),
+        CC.Sleep to intArrayOf(CC.DoNotDisturb, CC.Screensaver, CC.Bluetooth, -1),
+        CC.Memory to intArrayOf(CC.Bluetooth, CC.Notification, -1, CC.Sounds),
+        CC.Sounds to intArrayOf(CC.Bluetooth, CC.Notification, CC.Memory, CC.Screensaver),
+        CC.Screensaver to intArrayOf(CC.Sleep, CC.Notification, CC.Sounds, CC.Settings),
+        CC.Settings to intArrayOf(CC.Sleep, CC.Notification, CC.Screensaver, -1),
     )
 
     private fun ccKey(k: NavKey): Boolean {
@@ -3390,7 +3393,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 return true
             }
             when (k) {
-                NavKey.Up -> ccFocus = when (ccFocus) { CC.NowPrev -> CC.Picture; CC.NowNext -> CC.Screensaver; else -> CC.Memory }
+                NavKey.Up -> ccFocus = when (ccFocus) { CC.NowPrev -> CC.Memory; CC.NowNext -> CC.Settings; else -> CC.Sounds }
                 NavKey.Down -> if (shown > 0) ccFocus = CC.Notification
                 NavKey.Left -> if (ccFocus > CC.NowPrev) ccFocus-- else enterHome(NowPlayingY)
                 NavKey.Right -> if (ccFocus < CC.NowNext) ccFocus++
@@ -3417,7 +3420,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         // The ✕ above the notifications: Clear All.
         if (ccFocus == CC.ClearAll) {
             when (k) {
-                NavKey.Up -> ccFocus = if (playing) CC.NowNext else CC.Screensaver
+                NavKey.Up -> ccFocus = if (playing) CC.NowNext else CC.Settings
                 NavKey.Down -> if (shown > 0) ccFocus = CC.Notification
                 NavKey.Select -> clearAllNotifications()
                 NavKey.Menu -> closeOverlay()
@@ -3489,7 +3492,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (next == -1 && k == NavKey.Left) clusterY[ccFocus]?.let { y -> enterHome(y); return true }
         // Below the circles: Now Playing's buttons when something's playing, then the notifications.
         if (next == CC.Notification && playing) {
-            ccFocus = when (ccFocus) { CC.Picture -> CC.NowPrev; CC.Screensaver -> CC.NowNext; else -> CC.NowPlay }
+            ccFocus = when (ccFocus) { CC.Memory -> CC.NowPrev; CC.Settings -> CC.NowNext; else -> CC.NowPlay }
             return true
         }
         if (next == CC.Notification && shown == 0) return true
@@ -3577,6 +3580,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val title = "Remote Battery Low"
             val message = "${r.name} is at ${r.percent}%. Charge it or change its batteries soon."
             val shown = when {
+                prefs.doNotDisturb -> false // warned later, once Do Not Disturb is off
                 isResumed -> {
                     showBanner(title, message, Icons.Rounded.BatteryAlert, Cue.Notify)
                     true
@@ -3596,7 +3600,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         get() = proActive && !kidsHome && com.prismtv.launcher.home.SmartHome.signedIn && com.prismtv.launcher.home.SmartHome.show
 
     /** Where Control Centre's own controls are (dp, as HomeLayout), for moving across to the Home column. */
-    private val clusterY = mapOf(CC.Power to 99f, CC.Profile to 60f, CC.Sleep to 186f, CC.Picture to 243f)
+    private val clusterY = mapOf(CC.Power to 99f, CC.Profile to 60f, CC.Bluetooth to 186f, CC.Memory to 243f)
     private val NowPlayingY = 340f
 
     private fun enterHome(y: Float) {
@@ -3637,8 +3641,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 // Right from the column's right-hand side: back to the control level with it.
                 dir == SmartHomeLayout.Dir.Right -> ccFocus = when {
                     cur.cy < 154f -> CC.Power
-                    cur.cy < 215f -> CC.Sleep
-                    cur.cy < 300f || (nowPlaying == null && ccNotificationsShown == 0) -> CC.Picture
+                    cur.cy < 215f -> CC.Bluetooth
+                    cur.cy < 300f || (nowPlaying == null && ccNotificationsShown == 0) -> CC.Memory
                     nowPlaying != null -> CC.NowPrev
                     else -> CC.Notification
                 }
@@ -3710,12 +3714,27 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             CC.WiFi -> openConnection()
             CC.Bluetooth -> SystemActions.open(ctx, Settings.ACTION_BLUETOOTH_SETTINGS)
             CC.Sleep -> cycleSleepTimer()
-            CC.Picture -> SystemActions.open(ctx, Settings.ACTION_DISPLAY_SETTINGS)
-            CC.Sound -> SystemActions.open(ctx, Settings.ACTION_SOUND_SETTINGS)
+            CC.DoNotDisturb -> toggleDoNotDisturb()
+            CC.Sounds -> {
+                updatePrefs(prefs.copy(sounds = !prefs.sounds))
+                cue(Cue.Toggle) // heard only when they're back on
+            }
             CC.Memory -> freeUpMemory()
-            CC.Access -> SystemActions.open(ctx, Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            CC.Settings -> SystemActions.open(ctx, Settings.ACTION_SETTINGS)
             CC.Screensaver -> startScreensaver()
         }
+    }
+
+    /**
+     * Control Centre › Do Not Disturb, as Prism TV for Kodi's: while on, new notifications don't show a
+     * banner (on Home or over apps) and Prism TV sends none of its own; they still gather in Control
+     * Centre. Turning it off says so in one banner.
+     */
+    private fun toggleDoNotDisturb() {
+        val on = !prefs.doNotDisturb
+        updatePrefs(prefs.copy(doNotDisturb = on))
+        cue(Cue.Toggle)
+        if (!on) showBanner("Do Not Disturb Off", "Notifications show as banners again.", Icons.Rounded.Notifications, null)
     }
 
     /**
@@ -8162,6 +8181,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 sounds.play(sound)
             }
         }
+        // Do Not Disturb: only what you just asked for (a key press) shows; nothing arrives unasked.
+        if (prefs.doNotDisturb && !inKey) return
         val spec = BannerSpec(Edition.text(title), Edition.text(message), icon)
         banner = spec
         bannerJob?.cancel()
@@ -8433,6 +8454,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (b.containsKey("snapshots")) p = p.copy(appSnapshots = b.getBoolean("snapshots"))
         if (b.containsKey("bannersOver")) p = p.copy(bannersOverApps = b.getBoolean("bannersOver"))
+        if (b.containsKey("dnd")) p = p.copy(doNotDisturb = b.getBoolean("dnd"))
+        if (b.containsKey("sounds")) p = p.copy(sounds = b.getBoolean("sounds"))
         // Screen Time for the profile in use.
         if (b.containsKey("screenLimit") || b.containsKey("downtime")) {
             val id = p.activeProfile.ifEmpty { com.prismtv.launcher.data.Profiles.MainId }

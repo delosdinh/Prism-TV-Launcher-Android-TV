@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -184,14 +183,8 @@ private fun HomeTile(id: String, e: HaEntity?, focused: Boolean, adjusting: Bool
                 .graphicsLayer { alpha = if (e?.unavailable == true) 0.55f else 1f },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .size(26.dp)
-                    .background(if (lit) accent else if (focused || adjusting) Color.Black.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.9f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                PIcon(iconFor(domain), if (lit) Color.White else Color(0xFF1C1C1E), 16.dp)
-            }
+            // As the Kodi skin draws a toggle: the icon bare, in its colour while on, on a disc only under focus.
+            ToggleIcon(iconFor(domain), if (lit) accent else null, focused || adjusting, fg, 26.dp)
             HSpace(6.dp)
             Column {
                 // A name too long for the tile scrolls a few times while it has focus, then rests.
@@ -250,9 +243,7 @@ private fun SetupTile(focused: Boolean, modifier: Modifier) {
     }
     Tile(focused, modifier, RoundedCornerShape(50)) { fg ->
         Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(26.dp).background(SceneOn, CircleShape), contentAlignment = Alignment.Center) {
-                PIcon(Icons.Rounded.Home, Color.White, 16.dp)
-            }
+            ToggleIcon(Icons.Rounded.Home, null, focused, fg, 26.dp)
             HSpace(6.dp)
             Column {
                 PText(title, 12.sp, FontWeight.Medium, fg, lineHeight = 14.sp)
