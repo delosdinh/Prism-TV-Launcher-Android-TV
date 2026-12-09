@@ -64,7 +64,7 @@ object DemoContent {
         tint = colors.last(),
     )
 
-    private val prismTv = app("prism", "Prism TV", null, c(0xFF23252C, 0xFF0C0D11), prism = true)
+    private val prismTv = app("prism", "Prism TV Launcher", null, c(0xFF23252C, 0xFF0C0D11), prism = true)
     private val cinema = app("cinema", "Cinema", Icons.Rounded.Theaters, c(0xFFFF5A5F, 0xFFD62C34))
     private val music = app("music", "Music", Icons.Rounded.MusicNote, c(0xFFFF4E6A, 0xFFE0243F))
     private val arcade = app("arcade", "Arcade", Icons.Rounded.SportsEsports, c(0xFF2E3038, 0xFF15161B), fg = Color(0xFFFF5E5B))
@@ -115,7 +115,7 @@ object DemoContent {
     val heroes: Map<String, List<HeroItem>> = mapOf(
         prismTv.id to listOf(
             HeroItem(
-                key = "demo-hero-glacier", appId = prismTv.id, appLabel = "Prism TV",
+                key = "demo-hero-glacier", appId = prismTv.id, appLabel = "Prism TV Launcher",
                 title = "The Last Ice",
                 meta = "Documentary · 2026 · 1 hr 48 min",
                 badges = listOf("4K", "Dolby Vision", "Dolby Atmos"),
@@ -123,7 +123,7 @@ object DemoContent {
                 art = ResArt(R.drawable.hero_glacier),
             ),
             HeroItem(
-                key = "demo-hero-aurora", appId = prismTv.id, appLabel = "Prism TV",
+                key = "demo-hero-aurora", appId = prismTv.id, appLabel = "Prism TV Launcher",
                 title = "Northern Signal",
                 meta = "Sci-Fi Thriller · Season 2 · New Episode Friday",
                 badges = listOf("4K", "HDR10+", "5.1"),

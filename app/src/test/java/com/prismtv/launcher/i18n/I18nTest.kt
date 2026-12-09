@@ -105,12 +105,12 @@ class I18nTest {
     fun androidsLabelsMatchTheMenus() {
         // Android's Accessibility settings list the service by its own label (res/values-<language>), and Prism TV's
         // menus tell people to look for it by that name, so the two have to agree.
-        val find = "Find Prism TV Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"
+        val find = "Find Prism TV Launcher Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"
         for (l in others) {
             val conf = Configuration(ctx.resources.configuration).apply { setLocale(Locale.forLanguageTag(l.tag)) }
             val label = ctx.createConfigurationContext(conf).getString(R.string.accessibility_label)
             val words = read(l.tag).getValue(find)
-            assertTrue("${l.tag}: \"$label\" isn't in \"$words\"", label != "Prism TV Power & Home Button" && label in words)
+            assertTrue("${l.tag}: \"$label\" isn't in \"$words\"", label != "Prism TV Launcher Power & Home Button" && label in words)
         }
     }
 
@@ -136,7 +136,7 @@ class I18nTest {
         assertEquals("Settings", I18n.tr("Settings"))
         assertEquals("Clear", I18n.tr("colour", "Clear"))
         assertEquals("3 Apps", I18n.f("%d Apps", 3))
-        assertEquals("Prism TV 1.2 is available. You have 1.1.", I18n.f("Prism TV %1\$s is available. You have %2\$s.", "1.2", "1.1"))
+        assertEquals("Prism TV Launcher 1.2 is available. You have 1.1.", I18n.f("Prism TV Launcher %1\$s is available. You have %2\$s.", "1.2", "1.1"))
     }
 
     @Test

@@ -194,7 +194,7 @@ class ShizukuInstallReceiver : BroadcastReceiver() {
                     when (status) {
                         PackageInstaller.STATUS_FAILURE_ABORTED -> "Shizuku wasn't installed."
                         PackageInstaller.STATUS_FAILURE_STORAGE -> "There isn't enough storage for Shizuku."
-                        PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android blocked the install. Allow Prism TV to install unknown apps."
+                        PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android blocked the install. Allow Prism TV Launcher to install unknown apps."
                         else -> intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Shizuku couldn't be installed."
                     },
                 ),

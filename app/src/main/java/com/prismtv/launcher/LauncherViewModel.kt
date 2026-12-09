@@ -683,7 +683,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 viewModelScope.launch {
                     val ok = withContext(Dispatchers.IO) { ha.probe(base) }
-                    if (!ok) showBanner("Smart Home", "Prism TV can't reach Home Assistant at ${ha.shortAddress(base)}.", Icons.Rounded.Info, Cue.Error)
+                    if (!ok) showBanner("Smart Home", "Prism TV Launcher can't reach Home Assistant at ${ha.shortAddress(base)}.", Icons.Rounded.Info, Cue.Error)
                     else smartHomeSignIn(com.prismtv.launcher.home.HaServer(sh.name.ifEmpty { "Home Assistant" }, base))
                 }
             }
@@ -757,7 +757,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 showBanner(
                     "Prism Pro",
                     if (com.prismtv.launcher.data.Invite.configured) I18n.f("That code isn't for this TV (%s). Check it and try again.", id)
-                    else "This build can't check invite codes. Update Prism TV, then try again.",
+                    else "This build can't check invite codes. Update Prism TV Launcher, then try again.",
                     Icons.Rounded.Info,
                     Cue.Error,
                 )
@@ -774,9 +774,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         com.prismtv.launcher.data.Invite.prompted(ctx)
         val id = com.prismtv.launcher.data.Invite.deviceId(ctx)
         dialog = DialogSpec(
-            "Welcome to Prism TV",
+            "Welcome to Prism TV Launcher",
             "Prism Pro is unlocked with an invite code made for this TV. Send this TV's ID to the person who " +
-                "shared Prism TV with you, then enter the code they send back. Without one, Prism TV works with its free features.",
+                "shared Prism TV Launcher with you, then enter the code they send back. Without one, Prism TV Launcher works with its free features.",
             listOf(
                 DialogButton("Enter Code") { enterInviteCode() },
                 DialogButton("Not Now") {},
@@ -1042,12 +1042,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val home = settles(3000) { currentHomePackage() == ctx.packageName }
             resumeTick++
             if (home) {
-                showBanner("Home App", "Prism TV is now the Home app.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                showBanner("Home App", "Prism TV Launcher is now the Home app.", Icons.Rounded.CheckCircle, Cue.Confirm)
             } else {
                 showBanner(
                     "Home App",
-                    if (BuildConfig.PLAY) "Android didn't change the Home app. Select Make Prism TV the Home App again for other ways."
-                    else "Android didn't change the Home app. Select Make Prism TV the Home App again, and Prism TV will do it another way.",
+                    if (BuildConfig.PLAY) "Android didn't change the Home app. Select Make Prism TV Launcher the Home App again for other ways."
+                    else "Android didn't change the Home app. Select Make Prism TV Launcher the Home App again, and Prism TV Launcher will do it another way.",
                     Icons.Rounded.Info,
                 )
             }
@@ -1059,11 +1059,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val page = Intent(Settings.ACTION_HOME_SETTINGS)
         val hasPage = SystemActions.canHandle(ctx, page)
         dialog = DialogSpec(
-            "Make Prism TV the Home App",
-            "Press Home on your remote. If Android asks which app to use, choose Prism TV, then Always." +
-                (if (hasPage) " Or choose Prism TV in Android's Home app settings." else "") +
+            "Make Prism TV Launcher the Home App",
+            "Press Home on your remote. If Android asks which app to use, choose Prism TV Launcher, then Always." +
+                (if (hasPage) " Or choose Prism TV Launcher in Android's Home app settings." else "") +
                 "\n\nSome TVs keep their own launcher whatever you choose. On those, the next step, Power & Home Button, " +
-                "makes the Home button open Prism TV.",
+                "makes the Home button open Prism TV Launcher.",
             listOfNotNull(
                 if (hasPage) DialogButton("Open Home Settings") { SystemActions.start(ctx, page); Unit } else null,
                 DialogButton("OK") {},
@@ -1093,7 +1093,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 com.prismtv.launcher.system.MediaWatcher.start(ctx)
                 status().notif && hasRecommendationAccess() && status().usage
             },
-            doneMessage = "Done. Notifications, cards from your apps and recent apps now show in Prism TV.",
+            doneMessage = "Done. Notifications, cards from your apps and recent apps now show in Prism TV Launcher.",
         )
     }
 
@@ -1126,7 +1126,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         fun allowed(on: Boolean) = if (on) "Allowed" else "Allow"
         return when (step) {
             com.prismtv.launcher.data.SetupTour.Step.Welcome -> TourPage(
-                "Welcome to Prism TV",
+                "Welcome to Prism TV Launcher",
                 "Let's get this TV ready: the Home button, notifications, cards from your apps and a look you like. " +
                     "It takes about a minute, and Settings can change all of it later.",
                 "logo",
@@ -1140,7 +1140,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val fmt = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
                 TourPage(
                     "Restore from a Backup",
-                    "A backup brings back your settings, Home Screen layout and folders. Prism TV saves them in " +
+                    "A backup brings back your settings, Home Screen layout and folders. Prism TV Launcher saves them in " +
                         "Download › Prism TV, and a file manager can copy one there from another TV.",
                     "backup",
                     (if (backups.isEmpty()) listOf(SettingsRow("bk:none", "No backups on this TV yet", "BACKUPS"))
@@ -1161,30 +1161,30 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     else -> "Right now, ${appName(home)} opens when you press Home."
                 }
                 TourPage(
-                    if (isPrism) "Prism TV Is Your Home Screen" else "Make Prism TV Your Home Screen",
-                    if (isPrism) "Prism TV opens when you press Home on your remote, and when the TV starts. " +
+                    if (isPrism) "Prism TV Launcher Is Your Home Screen" else "Make Prism TV Launcher Your Home Screen",
+                    if (isPrism) "Prism TV Launcher opens when you press Home on your remote, and when the TV starts. " +
                         "Settings › Home App switches back at any time."
-                    else "$now Make Prism TV the Home app so it opens instead, and when the TV starts. " +
-                        "If this TV keeps its own launcher, the next step makes the Home button open Prism TV anyway.",
+                    else "$now Make Prism TV Launcher the Home app so it opens instead, and when the TV starts. " +
+                        "If this TV keeps its own launcher, the next step makes the Home button open Prism TV Launcher anyway.",
                     "homeApp",
-                    if (isPrism) listOf(SettingsRow("homeApp", "Prism TV Is the Home App", selectable = true, checked = true), next)
+                    if (isPrism) listOf(SettingsRow("homeApp", "Prism TV Launcher Is the Home App", selectable = true, checked = true), next)
                     else listOfNotNull(
                         wizard?.let { SettingsRow("ha:wizard", "Finish ${appName(it.packageName)}", chevron = true) },
-                        SettingsRow("tour:home", "Make Prism TV the Home App", chevron = true),
+                        SettingsRow("tour:home", "Make Prism TV Launcher the Home App", chevron = true),
                         notNow,
                     ),
                 )
             }
             com.prismtv.launcher.data.SetupTour.Step.Power -> {
                 val on = PrismAccessibilityService.isEnabled
-                val what = if (BuildConfig.PLAY) "It lets the remote's Home button open Prism TV, even on TVs that keep their own launcher, " +
+                val what = if (BuildConfig.PLAY) "It lets the remote's Home button open Prism TV Launcher, even on TVs that keep their own launcher, " +
                     "and runs Remote Buttons, the power menu, the Sleep Timer and Banners Over Apps."
-                else "It lets the remote's Home button open Prism TV, even on TVs that keep their own launcher, and runs the power " +
+                else "It lets the remote's Home button open Prism TV Launcher, even on TVs that keep their own launcher, and runs the power " +
                     "menu, Remote Buttons, App Snapshots, Banners Over Apps and closing apps."
                 val shell = !BuildConfig.PLAY && com.prismtv.launcher.system.ShellRunner.available(ctx, prefs.rootClose)
                 TourPage(
                     if (on) "Power & Home Button Is On" else "Turn On Power & Home Button",
-                    if (on) "$what Settings › Power & Home Button turns it off." else "Prism TV's accessibility service. $what",
+                    if (on) "$what Settings › Power & Home Button turns it off." else "Prism TV Launcher's accessibility service. $what",
                     "a11y",
                     when {
                         on -> listOf(SettingsRow("a11y", "Power & Home Button Is On", selectable = true, checked = true), next)
@@ -1204,7 +1204,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val all = st.notif && recs && st.usage
                 val shell = !BuildConfig.PLAY && com.prismtv.launcher.system.ShellRunner.available(ctx, prefs.rootClose)
                 TourPage(
-                    "Let Prism TV Show More",
+                    "Let Prism TV Launcher Show More",
                     "Notifications and what's playing in Control Centre, the cards your apps publish (like Continue Watching) on " +
                         "the Top Shelf and in widgets, and the apps you've used in the App Switcher. Each is optional, and stays on this TV.",
                     "access",
@@ -1256,7 +1256,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     if (proActive) "Prism Pro Is Unlocked" else "Unlock Prism Pro",
                     if (proActive) "Enjoy everything in Prism Pro on this TV."
                     else "Prism Pro adds more wallpapers and Apple TV aerials, Card Spotlight, widgets, profiles and more. It's " +
-                        "unlocked with an invite code made for this TV: send this TV's ID to the person who shared Prism TV " +
+                        "unlocked with an invite code made for this TV: send this TV's ID to the person who shared Prism TV Launcher " +
                         "with you, then enter the code they send back. Without one, the free features work as they are.",
                     "pro",
                     if (proActive) listOf(SettingsRow("pro:status", "Prism Pro", value = "Unlocked"), next)
@@ -1272,10 +1272,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 fun yes(on: Boolean) = if (on) "On" else "Off"
                 TourPage(
                     "You're All Set",
-                    "Prism TV is ready. Everything here is in Settings too, whenever you want to change it.",
+                    "Prism TV Launcher is ready. Everything here is in Settings too, whenever you want to change it.",
                     "logo",
                     listOf(
-                        SettingsRow("tour:done", "Start Using Prism TV"),
+                        SettingsRow("tour:done", "Start Using Prism TV Launcher"),
                         SettingsRow("tour:goto:Home", "Home App", "SUMMARY", homeAppLabel(), chevron = true),
                         SettingsRow("tour:goto:Power", "Power & Home Button", "SUMMARY", yes(PrismAccessibilityService.isEnabled), chevron = true),
                         // Each line has an id of its own (rows are drawn by id): the step, then what the line is.
@@ -1631,7 +1631,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (last == 0 || now < last || debugDriven || isEmulator) return
         val notes = updateSp.getString("notes:$now", null)?.trim()?.takeIf { it.isNotEmpty() && it.length <= 90 }
         showBanner(
-            "Prism TV Updated",
+            "Prism TV Launcher Updated",
             notes?.let { "${BuildConfig.VERSION_NAME}: $it" } ?: I18n.f("You're now on version %s.", BuildConfig.VERSION_NAME),
             Icons.Rounded.CheckCircle,
             Cue.Confirm,
@@ -1667,7 +1667,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 availableUpdate = info
                 if (info == null) {
                     updateStatus = "Up to Date"
-                    if (manual) showBanner("Software Update", I18n.f("Prism TV %s is up to date.", BuildConfig.VERSION_NAME), Icons.Rounded.CheckCircle, Cue.Confirm)
+                    if (manual) showBanner("Software Update", I18n.f("Prism TV Launcher %s is up to date.", BuildConfig.VERSION_NAME), Icons.Rounded.CheckCircle, Cue.Confirm)
                 } else {
                     updateStatus = I18n.f("%s Available", info.versionName)
                     if (manual || info.versionCode != prefs.skippedUpdate) offerUpdate(info)
@@ -1686,7 +1686,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val notes = info.notes.takeIf { it.isNotBlank() }?.let { "\n\n" + I18n.f("What's new: %s", it) } ?: ""
         dialog = DialogSpec(
             "Software Update",
-            I18n.f("Prism TV %1\$s is available. You have %2\$s.", info.versionName, BuildConfig.VERSION_NAME) + notes,
+            I18n.f("Prism TV Launcher %1\$s is available. You have %2\$s.", info.versionName, BuildConfig.VERSION_NAME) + notes,
             listOf(
                 DialogButton("Update Now") { startUpdate(info) },
                 DialogButton("Later") { updatePrefs(prefs.copy(skippedUpdate = info.versionCode)) },
@@ -1702,11 +1702,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             // Android's own switch, or granted through the shell in one press (Do It for Me).
             shellDialog(
                 title = "Allow Updates",
-                intro = "To update itself, Prism TV needs permission to install apps. Select Open Settings and turn on Prism TV, " +
+                intro = "To update itself, Prism TV Launcher needs permission to install apps. Select Open Settings and turn on Prism TV Launcher, " +
                     "then press Back (the update continues automatically). Or select Do It for Me, or type this command yourself:",
                 command = "appops set ${ctx.packageName} REQUEST_INSTALL_PACKAGES allow",
                 done = { Updater.canInstall(ctx).also { if (it) viewModelScope.launch { startUpdate(info) } } },
-                doneMessage = "Done. Updating Prism TV…",
+                doneMessage = "Done. Updating Prism TV Launcher…",
                 open = "Open Settings" to {
                     pendingAfterPermission = info
                     if (!SystemActions.start(ctx, Updater.permissionIntent(ctx))) {
@@ -1723,7 +1723,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val bannerId = System.nanoTime()
             bannerJob?.cancel()
             fun progressBanner(pct: Int) {
-                banner = BannerSpec(I18n.tr("Downloading Update"), "Prism TV ${info.versionName} · $pct%", Icons.Rounded.Download, bannerId)
+                banner = BannerSpec(I18n.tr("Downloading Update"), "Prism TV Launcher ${info.versionName} · $pct%", Icons.Rounded.Download, bannerId)
                 updateStatus = I18n.f("Downloading %d%%", pct)
             }
             progressBanner(0)
@@ -1746,8 +1746,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     updateStatus = "Reinstall Needed"
                     dialog = DialogSpec(
                         "Reinstall Needed",
-                        "This update is signed with Prism TV's permanent key, but the version you have was signed with a temporary one. " +
-                            "Uninstall Prism TV and install it again from Downloader once — after that, updates install right here.",
+                        "This update is signed with Prism TV Launcher's permanent key, but the version you have was signed with a temporary one. " +
+                            "Uninstall Prism TV Launcher and install it again from Downloader once — after that, updates install right here.",
                         listOf(DialogButton("OK") {}),
                     )
                     dialogFocus = 0
@@ -1755,7 +1755,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 Updater.Verdict.NotAnUpdate -> {
                     updateStatus = "Up to Date"
-                    showBanner("Software Update", "Prism TV is up to date.", Icons.Rounded.CheckCircle)
+                    showBanner("Software Update", "Prism TV Launcher is up to date.", Icons.Rounded.CheckCircle)
                 }
                 Updater.Verdict.Unreadable -> {
                     updateStatus = "Update Failed"
@@ -2056,7 +2056,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val ms = withContext(Dispatchers.IO) { mediaServers }
             val pin = withContext(Dispatchers.IO) { runCatching { ms.plex.createPin() }.getOrNull() }
             if (pin == null) {
-                showBanner("Plex", "Prism TV can't reach plex.tv. Check the TV's internet connection, then try again.", Icons.Rounded.Info, Cue.Error)
+                showBanner("Plex", "Prism TV Launcher can't reach plex.tv. Check the TV's internet connection, then try again.", Icons.Rounded.Info, Cue.Error)
                 return@launch
             }
             val spec = DialogSpec(
@@ -2076,7 +2076,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val account = withContext(Dispatchers.IO) { runCatching { ms.plexAccount(token) }.getOrNull() }
                 if (dialog === spec) dialog = null
                 if (account == null) {
-                    showBanner("Plex", "Plex signed in, but Prism TV couldn't read your account. Try again in a moment.", Icons.Rounded.Info, Cue.Error)
+                    showBanner("Plex", "Plex signed in, but Prism TV Launcher couldn't read your account. Try again in a moment.", Icons.Rounded.Info, Cue.Error)
                 } else {
                     finishMediaSignIn(account)
                 }
@@ -2098,7 +2098,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (info == null) {
                 showBanner(
                     mediaAddKind.label,
-                    "Prism TV can't find a server at ${address.removePrefix("http://")}. Check the address, and that the server is on.",
+                    "Prism TV Launcher can't find a server at ${address.removePrefix("http://")}. Check the address, and that the server is on.",
                     Icons.Rounded.Info, Cue.Error,
                 )
                 return@launch
@@ -2190,7 +2190,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val wrong = (e as? MediaHttpError)?.code == 401
                 showBanner(
                     info.kind.label,
-                    if (wrong) "That user name or password isn't right for ${info.name}." else "Prism TV couldn't sign in to ${info.name}. Check that it's on, then try again.",
+                    if (wrong) "That user name or password isn't right for ${info.name}." else "Prism TV Launcher couldn't sign in to ${info.name}. Check that it's on, then try again.",
                     Icons.Rounded.Info, Cue.Error,
                 )
             }
@@ -2211,7 +2211,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             showBanner(
                 a.kind.label,
                 if (secure) "Signed in to $name as ${a.user}. Continue Watching is on, below the dock; Widgets has its other rows."
-                else "Signed in to $name. This TV can't store sign-ins securely, so you'll sign in again after Prism TV restarts.",
+                else "Signed in to $name. This TV can't store sign-ins securely, so you'll sign in again after Prism TV Launcher restarts.",
                 Icons.Rounded.CheckCircle, Cue.Confirm,
             )
         }
@@ -3533,8 +3533,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         // Android 12+: Nearby Devices, Android's own question, or granted through the shell (some TVs stop asking after a No).
         shellDialog(
             title = "Show Remote Battery",
-            intro = "Prism TV reads your remote's battery over Bluetooth, for Control Centre and a low-battery banner. " +
-                "Android calls this Nearby Devices. Prism TV doesn't scan for or connect to anything new. " +
+            intro = "Prism TV Launcher reads your remote's battery over Bluetooth, for Control Centre and a low-battery banner. " +
+                "Android calls this Nearby Devices. Prism TV Launcher doesn't scan for or connect to anything new. " +
                 "Select Ask Android or Do It for Me, or type this command yourself:",
             command = "pm grant ${ctx.packageName} ${rb.permission}",
             done = { rb.allowed(ctx).also { if (it) { rb.start(ctx); rb.refresh(ctx, "allowed", 0) } } },
@@ -3582,7 +3582,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     true
                 }
                 prefs.bannersOverApps && PrismAccessibilityService.isEnabled ->
-                    PrismAccessibilityService.banner("Prism TV", title, message, null, prefs.appearance == AppearanceSetting.Light)
+                    PrismAccessibilityService.banner("Prism TV Launcher", title, message, null, prefs.appearance == AppearanceSetting.Light)
                 else -> false
             }
             if (shown) sp.edit().putInt(r.address, step).apply()
@@ -3992,7 +3992,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun askForPowerAccess() {
         dialog = DialogSpec(
             "Turn On Power Controls",
-            "To show the power menu and put your TV to sleep, turn on Prism TV Power & Home Button in Accessibility settings.",
+            "To show the power menu and put your TV to sleep, turn on Prism TV Launcher Power & Home Button in Accessibility settings.",
             listOf(
                 DialogButton("Set Up") { setUpPowerAndHome() },
                 DialogButton("Not Now") {},
@@ -5179,7 +5179,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         updatePrefs(prefs.copy(appSnapshots = on))
         if (!on) com.prismtv.launcher.system.AppSnapshots.clear(ctx)
         else if (!PrismAccessibilityService.isEnabled) {
-            showBanner("App Snapshots", "Turn on Power & Home Button so Prism TV can take a snapshot as you press Home.", Icons.Rounded.Info)
+            showBanner("App Snapshots", "Turn on Power & Home Button so Prism TV Launcher can take a snapshot as you press Home.", Icons.Rounded.Info)
         }
     }
 
@@ -5198,12 +5198,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             !PrismAccessibilityService.isEnabled ->
                 showBanner("Banners Over Apps", "Turn on Power & Home Button too: banners are shown through it, over whatever's playing.", Icons.Rounded.Info)
             !status().notif ->
-                showBanner("Banners Over Apps", "Allow Notifications for Prism TV too (the row above), so it can see what arrives.", Icons.Rounded.Info)
+                showBanner("Banners Over Apps", "Allow Notifications for Prism TV Launcher too (the row above), so it can see what arrives.", Icons.Rounded.Info)
             else -> viewModelScope.launch {
                 // A sample over Settings, so you can see where they appear.
                 delay(600)
                 com.prismtv.launcher.system.PrismAccessibilityService.banner(
-                    "Prism TV", "Banners Over Apps", "New notifications appear here while you watch.", null,
+                    "Prism TV Launcher", "Banners Over Apps", "New notifications appear here while you watch.", null,
                     prefs.appearance == AppearanceSetting.Light,
                 )
             }
@@ -5643,7 +5643,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     "Clear All Caches?",
                     "Clears the cache of every app, the way Android does when it runs out of space. Apps keep their data, " +
                         "settings and sign-ins, and rebuild their caches as you use them, so each may open a little slower " +
-                        "the first time. Prism TV's saved aerials go too and download again as they're shown.",
+                        "the first time. Prism TV Launcher's saved aerials go too and download again as they're shown.",
                     "Clear All Caches",
                 ) { clearAllCaches() }
             }
@@ -5652,7 +5652,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val hasPage = SystemActions.canHandle(ctx, page)
                 shellDialog(
                     title = "Allow Usage Access",
-                    intro = (if (hasPage) "Open Usage Access and turn on Prism TV. If it isn't listed there, select Do It for Me, or type this command yourself:"
+                    intro = (if (hasPage) "Open Usage Access and turn on Prism TV Launcher. If it isn't listed there, select Do It for Me, or type this command yourself:"
                         else "This TV has no Usage access page in its Settings. Select Do It for Me, or type this command yourself:"),
                     command = "appops set ${ctx.packageName} GET_USAGE_STATS allow",
                     done = { recentsRepo.hasUsageAccess().also { if (it) refreshStorage() } },
@@ -5703,7 +5703,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SystemActions.appInfo(ctx, e.pkg)
             showBanner(
                 e.label,
-                "Select Clear Cache on its page in Android's Settings. With Power & Home Button turned on, Prism TV presses it for you.",
+                "Select Clear Cache on its page in Android's Settings. With Power & Home Button turned on, Prism TV Launcher presses it for you.",
                 Icons.Rounded.Info, null,
             )
             return
@@ -5855,7 +5855,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (PrismAccessibilityService.isEnabled) {
             dialog = DialogSpec(
                 "Power & Home Button Is On",
-                "It opens Prism TV from the remote's Home button and runs the power menu, Remote Buttons, App Snapshots, " +
+                "It opens Prism TV Launcher from the remote's Home button and runs the power menu, Remote Buttons, App Snapshots, " +
                     "Banners Over Apps and closing apps.",
                 listOfNotNull(
                     if (shell) DialogButton("Turn Off") { turnOffPowerAndHome() } else open,
@@ -5867,9 +5867,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         dialog = DialogSpec(
             "Turn On Power & Home Button",
-            I18n.tr("It lets the remote's Home button open Prism TV, and runs the power menu, Remote Buttons, App Snapshots, " +
+            I18n.tr("It lets the remote's Home button open Prism TV Launcher, and runs the power menu, Remote Buttons, App Snapshots, " +
                 "Banners Over Apps and closing apps.") + " " +
-                I18n.tr(if (shell) "Select Turn On for Me." else "Find Prism TV Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"),
+                I18n.tr(if (shell) "Select Turn On for Me." else "Find Prism TV Launcher Power & Home Button in the TV's Settings › System › Accessibility, or type these commands in a shell on the TV:"),
             listOfNotNull(
                 DialogButton("Turn On for Me") { turnOnPowerAndHome() },
                 open,
@@ -5896,8 +5896,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (PrismAccessibilityService.isEnabled) {
             dialog = DialogSpec(
                 "Power & Home Button Is On",
-                "It lets the remote's Home button open Prism TV, and runs Remote Buttons, the power menu, the Sleep Timer " +
-                    "and Banners Over Apps. To turn it off, open Accessibility settings and turn off Prism TV Power & Home Button.",
+                "It lets the remote's Home button open Prism TV Launcher, and runs Remote Buttons, the power menu, the Sleep Timer " +
+                    "and Banners Over Apps. To turn it off, open Accessibility settings and turn off Prism TV Launcher Power & Home Button.",
                 listOf(DialogButton("Open Accessibility Settings") { open() }, DialogButton("Keep On") {}),
             )
             dialogFocus = 1
@@ -5905,8 +5905,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         dialog = DialogSpec(
             "Use the Accessibility service?",
-            "Prism TV uses Android's Accessibility service, \"Prism TV Power & Home Button\", so that:\n" +
-                "• your remote's Home button opens Prism TV, even on TVs that keep another home screen,\n" +
+            "Prism TV Launcher uses Android's Accessibility service, \"Prism TV Launcher Power & Home Button\", so that:\n" +
+                "• your remote's Home button opens Prism TV Launcher, even on TVs that keep another home screen,\n" +
                 "• Remote Buttons can give your remote's buttons new actions,\n" +
                 "• Control Centre can open the power menu and the Sleep Timer can put the TV to sleep,\n" +
                 "• notification banners can appear over other apps, if you turn them on.\n\n" +
@@ -6009,7 +6009,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }.getOrDefault(pkg)
 
     private fun homeAppLabel(): String = when (val pkg = currentHomePackage()) {
-        ctx.packageName -> "Prism TV"
+        ctx.packageName -> "Prism TV Launcher"
         null -> "Not Chosen"
         else -> appName(pkg)
     }
@@ -6055,7 +6055,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (wizard != null) {
                 SettingsRow("ha:wizard", I18n.f("Finish %s", appName(wizard.packageName)), "THE TV'S SETUP WIZARD IS STILL HOME", chevron = true)
             } else null,
-            SettingsRow("ha:prism", "Prism TV", "HOME APP", selectable = true, checked = isPrism),
+            SettingsRow("ha:prism", "Prism TV Launcher", "HOME APP", selectable = true, checked = isPrism),
             if (stock != null) {
                 SettingsRow("ha:stock", stockName, "HOME APP", if (hidden) "Hidden" else null, selectable = true, checked = isStock)
             } else null,
@@ -6080,15 +6080,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 currentHomePackage() == stock.packageName && !launcherHidden(stock) ->
                     showBanner(
                         "Home App",
-                        if (id == "ha:restore") I18n.f("%s is the Home app, so you can uninstall Prism TV safely.", stockName) else I18n.f("%s is the Home app.", stockName),
+                        if (id == "ha:restore") I18n.f("%s is the Home app, so you can uninstall Prism TV Launcher safely.", stockName) else I18n.f("%s is the Home app.", stockName),
                         Icons.Rounded.CheckCircle, Cue.Confirm,
                     )
                 else -> {
                     dialog = DialogSpec(
                         I18n.f("Switch Back to %s?", stockName),
                         I18n.f(
-                            if (launcherHidden(stock)) "%s becomes the Home app again (and is shown again). Do this before uninstalling Prism TV, so the TV always has a launcher to start to. You can choose Prism TV here again at any time."
-                            else "%s becomes the Home app again. Do this before uninstalling Prism TV, so the TV always has a launcher to start to. You can choose Prism TV here again at any time.",
+                            if (launcherHidden(stock)) "%s becomes the Home app again (and is shown again). Do this before uninstalling Prism TV Launcher, so the TV always has a launcher to start to. You can choose Prism TV Launcher here again at any time."
+                            else "%s becomes the Home app again. Do this before uninstalling Prism TV Launcher, so the TV always has a launcher to start to. You can choose Prism TV Launcher here again at any time.",
                             stockName,
                         ),
                         listOf(DialogButton("Switch Back") { switchToStock(stock, stockName) }, DialogButton("Cancel") {}),
@@ -6115,19 +6115,19 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (currentHomePackage() == ctx.packageName) {
             showBanner(
                 "Home App",
-                if (launcherHidden(stock)) I18n.f("Prism TV is the Home app. %s is hidden: switch back here before you uninstall Prism TV.", stockName)
-                else "Prism TV is the Home app.",
+                if (launcherHidden(stock)) I18n.f("Prism TV Launcher is the Home app. %s is hidden: switch back here before you uninstall Prism TV Launcher.", stockName)
+                else "Prism TV Launcher is the Home app.",
                 Icons.Rounded.CheckCircle, Cue.Confirm,
             )
             return
         }
         val main = "${ctx.packageName}/com.prismtv.launcher.MainActivity"
-        runShellSteps("Make Prism TV the Home App", "cmd package set-home-activity --user 0 $main") { ok ->
+        runShellSteps("Make Prism TV Launcher the Home App", "cmd package set-home-activity --user 0 $main") { ok ->
             if (!ok) return@runShellSteps
             viewModelScope.launch {
                 if (settles(6000) { currentHomePackage() == ctx.packageName }) {
                     resumeTick++
-                    showBanner("Home App", "Prism TV is now the Home app.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Home App", "Prism TV Launcher is now the Home app.", Icons.Rounded.CheckCircle, Cue.Confirm)
                     return@launch
                 }
                 resumeTick++
@@ -6136,15 +6136,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 if (stock == null) {
-                    showBanner("Home App", "Android didn't change the Home app. Press Home and choose Prism TV if Android asks.", Icons.Rounded.Info)
+                    showBanner("Home App", "Android didn't change the Home app. Press Home and choose Prism TV Launcher if Android asks.", Icons.Rounded.Info)
                     return@launch
                 }
                 // Google TV accepts the command but keeps its own launcher: offer to hide it.
                 dialog = DialogSpec(
                     I18n.f("%s Stayed as Home", stockName),
                     I18n.f(
-                        "Android accepted the change, but %1\$s is still the Home app (Google TV does this). Prism TV can hide " +
-                            "%1\$s so Prism TV becomes the Home app. Switch back here before you uninstall Prism TV.",
+                        "Android accepted the change, but %1\$s is still the Home app (Google TV does this). Prism TV Launcher can hide " +
+                            "%1\$s so Prism TV Launcher becomes the Home app. Switch back here before you uninstall Prism TV Launcher.",
                         stockName,
                     ),
                     listOf(DialogButton(I18n.f("Hide %s", stockName)) { hideLauncher(stock, stockName) }, DialogButton("Not Now") {}),
@@ -6161,7 +6161,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             I18n.f("Finish %s?", name),
             I18n.f(
                 "%1\$s is still set to open when you press Home, so Android keeps it as the Home app whatever you choose. " +
-                    "Prism TV can finish it: mark setup as done, turn %1\$s off and make Prism TV the Home app. " +
+                    "Prism TV Launcher can finish it: mark setup as done, turn %1\$s off and make Prism TV Launcher the Home app. " +
                     "Your apps and accounts aren't touched. To undo it, run pm enable %2\$s.",
                 name, wizardPackage,
             ),
@@ -6178,9 +6178,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val done = settles(6000) { currentHomePackage() == ctx.packageName }
                 resumeTick++
                 when {
-                    done -> showBanner("Home App", I18n.f("%s is finished and Prism TV is now the Home app.", name), Icons.Rounded.CheckCircle, Cue.Confirm)
-                    stuckSetupWizard() == null -> showBanner("Home App", I18n.f("%s is finished. Press Home and choose Prism TV if Android asks.", name), Icons.Rounded.Info)
-                    else -> showBanner("Home App", I18n.f("Android kept %s as Home. Restart the TV, then choose Prism TV here again.", name), Icons.Rounded.Info)
+                    done -> showBanner("Home App", I18n.f("%s is finished and Prism TV Launcher is now the Home app.", name), Icons.Rounded.CheckCircle, Cue.Confirm)
+                    stuckSetupWizard() == null -> showBanner("Home App", I18n.f("%s is finished. Press Home and choose Prism TV Launcher if Android asks.", name), Icons.Rounded.Info)
+                    else -> showBanner("Home App", I18n.f("Android kept %s as Home. Restart the TV, then choose Prism TV Launcher here again.", name), Icons.Rounded.Info)
                 }
             }
         }
@@ -6198,9 +6198,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val done = settles(6000) { currentHomePackage() == ctx.packageName }
                 resumeTick++
                 if (done) {
-                    showBanner("Home App", I18n.f("Prism TV is now the Home app and %s is hidden. Switch back here before you uninstall Prism TV.", name), Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Home App", I18n.f("Prism TV Launcher is now the Home app and %s is hidden. Switch back here before you uninstall Prism TV Launcher.", name), Icons.Rounded.CheckCircle, Cue.Confirm)
                 } else {
-                    showBanner("Home App", I18n.f("%s is hidden. If Android asks which app to use for Home, choose Prism TV.", name), Icons.Rounded.Info)
+                    showBanner("Home App", I18n.f("%s is hidden. If Android asks which app to use for Home, choose Prism TV Launcher.", name), Icons.Rounded.Info)
                 }
             }
         }
@@ -6217,9 +6217,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val done = settles(6000) { currentHomePackage() == stock.packageName && !launcherHidden(stock) }
                 resumeTick++
                 val homeButton = if (PrismAccessibilityService.isEnabled && prefs.homeOverride)
-                    " " + I18n.tr("The remote's Home button still opens Prism TV while Home Button Opens Prism TV is on.") else ""
+                    " " + I18n.tr("The remote's Home button still opens Prism TV Launcher while Home Button Opens Prism TV Launcher is on.") else ""
                 if (done) {
-                    showBanner("Home App", I18n.f("%s is the Home app again, so you can uninstall Prism TV safely.", name) + homeButton, Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Home App", I18n.f("%s is the Home app again, so you can uninstall Prism TV Launcher safely.", name) + homeButton, Icons.Rounded.CheckCircle, Cue.Confirm)
                 } else if (!launcherHidden(stock)) {
                     showBanner("Home App", I18n.f("%1\$s is shown again. If Android asks which app to use for Home, choose %1\$s.", name), Icons.Rounded.Info)
                 } else {
@@ -6256,8 +6256,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (!ok) {
                 val why = when (r) {
                     is com.prismtv.launcher.system.LocalAdb.Result.Ok -> r.output.lines().firstOrNull { it.isNotBlank() } ?: "It didn't work."
-                    com.prismtv.launcher.system.LocalAdb.Result.Unreachable -> "Prism TV can't reach this TV's debugging."
-                    com.prismtv.launcher.system.LocalAdb.Result.NotAllowed -> "The TV didn't allow debugging for Prism TV."
+                    com.prismtv.launcher.system.LocalAdb.Result.Unreachable -> "Prism TV Launcher can't reach this TV's debugging."
+                    com.prismtv.launcher.system.LocalAdb.Result.NotAllowed -> "The TV didn't allow debugging for Prism TV Launcher."
                     com.prismtv.launcher.system.LocalAdb.Result.Off -> "USB debugging is off."
                     is com.prismtv.launcher.system.LocalAdb.Result.Failed -> r.why
                 }
@@ -6333,7 +6333,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 chevron = !running && !shizukuStarting,
             ),
             SettingsRow(
-                "sz:allow", "Allow Prism TV", "SET UP SHIZUKU",
+                "sz:allow", "Allow Prism TV Launcher", "SET UP SHIZUKU",
                 when (status) {
                     com.prismtv.launcher.system.ShizukuShell.Status.Ready -> "Allowed"
                     com.prismtv.launcher.system.ShizukuShell.Status.Denied -> "Not Allowed"
@@ -6385,7 +6385,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             "sz:start" -> startShizuku()
             "sz:allow" -> when (com.prismtv.launcher.system.ShizukuShell.status(ctx)) {
                 com.prismtv.launcher.system.ShizukuShell.Status.Ready ->
-                    showBanner("Shizuku", "Prism TV is allowed. Apps you swipe away now close completely.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Shizuku", "Prism TV Launcher is allowed. Apps you swipe away now close completely.", Icons.Rounded.CheckCircle, Cue.Confirm)
                 com.prismtv.launcher.system.ShizukuShell.Status.NotInstalled, com.prismtv.launcher.system.ShizukuShell.Status.NotRunning ->
                     showBanner("Shizuku", "Start Shizuku first.", Icons.Rounded.Info)
                 com.prismtv.launcher.system.ShizukuShell.Status.NeedsPermission ->
@@ -6395,11 +6395,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                             if (granted) {
                                 showBanner("Shizuku", "All set. Apps you swipe away now close completely.", Icons.Rounded.CheckCircle, Cue.Confirm)
                             } else {
-                                showBanner("Shizuku", "Prism TV wasn't allowed. Open Shizuku to allow it in its app list.", Icons.Rounded.Info)
+                                showBanner("Shizuku", "Prism TV Launcher wasn't allowed. Open Shizuku to allow it in its app list.", Icons.Rounded.Info)
                             }
                         }
                     }
-                else -> openShizukuApp("Allow Prism TV in Shizuku's app list, then come back.")
+                else -> openShizukuApp("Allow Prism TV Launcher in Shizuku's app list, then come back.")
             }
             "sz:boot" -> updatePrefs(p.copy(shizukuAutoStart = !p.shizukuAutoStart))
             "sz:open" -> openShizukuApp(null)
@@ -6426,7 +6426,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (shizukuDownload != null) return
         if (!Updater.canInstall(ctx)) {
             if (!SystemActions.start(ctx, Updater.permissionIntent(ctx))) SystemActions.open(ctx, Settings.ACTION_SECURITY_SETTINGS)
-            showBanner("Install Shizuku", "Allow Prism TV to install apps, then come back and select Install Shizuku again.", Icons.Rounded.Info)
+            showBanner("Install Shizuku", "Allow Prism TV Launcher to install apps, then come back and select Install Shizuku again.", Icons.Rounded.Info)
             return
         }
         shizukuDownload = 0
@@ -6447,7 +6447,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun startShizuku() {
         if (shizukuStarting) return
         if (shizukuRunning()) {
-            showBanner("Shizuku", "Shizuku is running. Next, allow Prism TV.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            showBanner("Shizuku", "Shizuku is running. Next, allow Prism TV Launcher.", Icons.Rounded.CheckCircle, Cue.Confirm)
             focusNextShizukuStep()
             return
         }
@@ -6460,17 +6460,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             resumeTick++
             when (r) {
                 com.prismtv.launcher.system.ShizukuSetup.StartResult.Started -> {
-                    showBanner("Shizuku", "Shizuku is running. Next, allow Prism TV.", Icons.Rounded.CheckCircle, Cue.Confirm)
+                    showBanner("Shizuku", "Shizuku is running. Next, allow Prism TV Launcher.", Icons.Rounded.CheckCircle, Cue.Confirm)
                     if (overlay == Overlay.Settings && settingsStack.last() == SettingsPage.Shizuku) focusNextShizukuStep()
                 }
                 com.prismtv.launcher.system.ShizukuSetup.StartResult.NotInstalled -> showBanner("Shizuku", "Install Shizuku first.", Icons.Rounded.Info)
                 com.prismtv.launcher.system.ShizukuSetup.StartResult.DebuggingOff -> showBanner("Shizuku", "Turn on USB debugging first.", Icons.Rounded.Info)
                 com.prismtv.launcher.system.ShizukuSetup.StartResult.NotAllowed ->
-                    showBanner("Shizuku", "The TV didn't allow debugging for Prism TV. Select Start Shizuku to ask again.", Icons.Rounded.Info)
+                    showBanner("Shizuku", "The TV didn't allow debugging for Prism TV Launcher. Select Start Shizuku to ask again.", Icons.Rounded.Info)
                 com.prismtv.launcher.system.ShizukuSetup.StartResult.Unreachable -> {
                     dialog = DialogSpec(
                         "Start Shizuku",
-                        "Prism TV couldn't reach this TV's debugging. If Developer options has Network debugging (or ADB over " +
+                        "Prism TV Launcher couldn't reach this TV's debugging. If Developer options has Network debugging (or ADB over " +
                             "network), turn it on and try again.\n\nOtherwise open Shizuku once, then type this in ATV Connect's Shell " +
                             "(or another shell connected to the TV):",
                         listOf(DialogButton("OK") {}),
@@ -6567,9 +6567,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 r is com.prismtv.launcher.system.LocalAdb.Result.Ok ->
                     showBanner(title, r.output.lines().firstOrNull { it.isNotBlank() }?.let { I18n.f("That didn't take: %s", it) } ?: I18n.tr("That didn't take."), Icons.Rounded.Info)
                 r == com.prismtv.launcher.system.LocalAdb.Result.Unreachable ->
-                    showBanner(title, "Prism TV can't reach this TV's debugging. Type the command in a shell instead.", Icons.Rounded.Info)
+                    showBanner(title, "Prism TV Launcher can't reach this TV's debugging. Type the command in a shell instead.", Icons.Rounded.Info)
                 r == com.prismtv.launcher.system.LocalAdb.Result.NotAllowed ->
-                    showBanner(title, "The TV didn't allow debugging for Prism TV. Try again and select Allow.", Icons.Rounded.Info)
+                    showBanner(title, "The TV didn't allow debugging for Prism TV Launcher. Try again and select Allow.", Icons.Rounded.Info)
                 r == com.prismtv.launcher.system.LocalAdb.Result.Off ->
                     showBanner(title, "Turn on USB debugging in Developer options first.", Icons.Rounded.Info)
                 r is com.prismtv.launcher.system.LocalAdb.Result.Failed ->
@@ -6588,7 +6588,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     com.prismtv.launcher.system.AppCloser.Method.Shizuku -> "Shizuku force stops apps you swipe away, straight away."
                     com.prismtv.launcher.system.AppCloser.Method.Root -> "Root access force stops apps you swipe away, straight away."
                     com.prismtv.launcher.system.AppCloser.Method.Accessibility ->
-                        "Prism TV presses Force Stop in Settings for you, behind a still of the screen. It takes a moment."
+                        "Prism TV Launcher presses Force Stop in Settings for you, behind a still of the screen. It takes a moment."
                     com.prismtv.launcher.system.AppCloser.Method.MemoryOnly ->
                         if (BuildConfig.PLAY) "Apps you swipe away have their memory freed. Android may keep a few of them ready in the background."
                         else if (p.closeCompletely) "Turn on Shizuku or Power & Home Button below to close apps completely."
@@ -6600,7 +6600,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             "cl:recents" -> runShellSteps("Clear Android's Recent Apps", com.prismtv.launcher.system.SystemRecents.ClearAll) { ok ->
                 if (ok) showBanner(
                     "Closing Apps",
-                    if (Build.VERSION.SDK_INT >= 31) "Android's own app switcher is clear. Apps you close in Prism TV leave it too, with Shizuku or root."
+                    if (Build.VERSION.SDK_INT >= 31) "Android's own app switcher is clear. Apps you close in Prism TV Launcher leave it too, with Shizuku or root."
                     else "Open apps are gone from Android's own app switcher. Android 11 keeps cards of apps that had already stopped: dismiss those there once.",
                     Icons.Rounded.CheckCircle, Cue.Confirm,
                 )
@@ -6663,8 +6663,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("homeApp", "Home App", "REMOTE & POWER", shownHomeAppLabel(), chevron = true),
             SettingsRow("a11y", "Power & Home Button", "REMOTE & POWER", onOff(PrismAccessibilityService.isEnabled), chevron = true),
             SettingsRow("remote", "Remote Buttons", "REMOTE & POWER", remoteButtonsLabel(), chevron = true),
-            SettingsRow("homeOverride", "Home Button Opens Prism TV", "REMOTE & POWER", onOff(prefs.homeOverride)),
-            SettingsRow("startup", "Open Prism TV at Startup", "REMOTE & POWER", onOff(prefs.openAtStartup)),
+            SettingsRow("homeOverride", "Home Button Opens Prism TV Launcher", "REMOTE & POWER", onOff(prefs.homeOverride)),
+            SettingsRow("startup", "Open Prism TV Launcher at Startup", "REMOTE & POWER", onOff(prefs.openAtStartup)),
             SettingsRow("sleep", "Sleep Timer", "REMOTE & POWER", sleepLabel()),
             // Google Play updates the Play edition.
             if (BuildConfig.PLAY) null else SettingsRow("update", "Software Update", "SYSTEM", if (availableUpdate != null) "Update Available" else null, chevron = true),
@@ -7107,7 +7107,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "kb:autocorrect" -> updatePrefs(p.copy(autoCorrect = !p.autoCorrect))
             r.id == "kb:predictive" -> updatePrefs(p.copy(predictive = !p.predictive))
             r.id == "acc:bt" -> if (com.prismtv.launcher.system.RemoteBattery.allowed(ctx)) {
-                showBanner("Remote Battery", "Prism TV can already read your remote's battery. Turn it off in Settings › Remote Buttons.", Icons.Rounded.Info)
+                showBanner("Remote Battery", "Prism TV Launcher can already read your remote's battery. Turn it off in Settings › Remote Buttons.", Icons.Rounded.Info)
             } else {
                 turnOnRemoteBattery()
             }
@@ -7166,7 +7166,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "i:privacy" -> {
                 dialog = DialogSpec(
                     "Privacy Policy",
-                    I18n.tr("Prism TV has no account, ads or analytics, and keeps your settings, pictures and app use on this TV.") + " " +
+                    I18n.tr("Prism TV Launcher has no account, ads or analytics, and keeps your settings, pictures and app use on this TV.") + " " +
                         I18n.tr(
                             if (BuildConfig.PLAY) "It goes online only for what you see: the weather (your approximate location, from the TV's internet " +
                                 "address), title logos and artwork, and Prism Pro purchases through Google Play."
@@ -7196,7 +7196,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 dialogFocus = 0
             }
             r.id == "usage" -> if (status().usage) {
-                showBanner("Recent Apps", "Prism TV can already see the apps you've used. To turn this off, open Android's Settings › Apps › Special app access › Usage access.", Icons.Rounded.Info)
+                showBanner("Recent Apps", "Prism TV Launcher can already see the apps you've used. To turn this off, open Android's Settings › Apps › Special app access › Usage access.", Icons.Rounded.Info)
             } else {
                 // Some boxes (the Ugoos AM9's Android TV firmware) have no Usage access page: opening it landed
                 // on Settings' main menu. Offer the page where there is one, Do It for Me and the command.
@@ -7204,7 +7204,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val hasPage = SystemActions.canHandle(ctx, page)
                 shellDialog(
                     title = "Allow Recent Apps",
-                    intro = if (hasPage) "Open Usage Access and turn on Prism TV. If it isn't listed there, select Do It for Me, or type this command yourself:"
+                    intro = if (hasPage) "Open Usage Access and turn on Prism TV Launcher. If it isn't listed there, select Do It for Me, or type this command yourself:"
                         else "This TV has no Usage access page in its Settings. Select Do It for Me, or type this command yourself:",
                     command = "appops set ${ctx.packageName} GET_USAGE_STATS allow",
                     done = { recentsRepo.hasUsageAccess() },
@@ -7217,16 +7217,16 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "startup" -> {
                 updatePrefs(p.copy(openAtStartup = !p.openAtStartup))
                 if (prefs.openAtStartup && !PrismAccessibilityService.isEnabled) {
-                    showBanner("Open at Startup", "Turn on Power & Home Button too, so Prism TV can open when the TV starts.", Icons.Rounded.Info)
+                    showBanner("Open at Startup", "Turn on Power & Home Button too, so Prism TV Launcher can open when the TV starts.", Icons.Rounded.Info)
                 }
             }
             r.id == "sounds" -> updatePrefs(p.copy(sounds = !p.sounds))
             r.id == "companion" -> pushPage(SettingsPage.PhoneCompanion)
             r.id.startsWith("cp:") -> selectCompanion(r.id)
             r.id == "sleep" -> cycleSleepTimer()
-            r.id == "restart" -> confirm("Restart Prism TV?", "The launcher will close and reopen.", "Restart") { restartTick++ }
+            r.id == "restart" -> confirm("Restart Prism TV Launcher?", "The launcher will close and reopen.", "Restart") { restartTick++ }
             r.id == "reset" -> confirm(
-                "Reset Prism TV?",
+                "Reset Prism TV Launcher?",
                 "This restores the default appearance, layout and hidden apps. Your installed apps aren't affected.",
                 "Reset",
             ) { resetPrefs() }
@@ -7305,17 +7305,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 updatePrefs(p.copy(widgets = if (next == WidgetPlace.Off) p.widgets - key else p.widgets + (key to next)))
             }
             r.id == "notif" -> if (PrismNotificationListener.isEnabled(ctx)) {
-                showBanner("Notifications", "Prism TV can already show your notifications.", Icons.Rounded.Notifications)
+                showBanner("Notifications", "Prism TV Launcher can already show your notifications.", Icons.Rounded.Notifications)
             } else {
                 val page = PrismNotificationListener.settingsIntent()
                 val hasPage = SystemActions.canHandle(ctx, page)
                 shellDialog(
                     title = "Allow Notifications",
-                    intro = if (hasPage) "Open Notification Access and turn on Prism TV. If it isn't listed there, select Do It for Me, or type this command yourself:"
+                    intro = if (hasPage) "Open Notification Access and turn on Prism TV Launcher. If it isn't listed there, select Do It for Me, or type this command yourself:"
                         else "This TV has no Notification access page. Select Do It for Me, or type this command yourself:",
                     command = "cmd notification allow_listener ${ctx.packageName}/com.prismtv.launcher.system.PrismNotificationListener",
                     done = { PrismNotificationListener.isEnabled(ctx) },
-                    doneMessage = "Done. Notifications and Now Playing now show in Prism TV.",
+                    doneMessage = "Done. Notifications and Now Playing now show in Prism TV Launcher.",
                     open = if (hasPage) "Open Notification Access" to { SystemActions.start(ctx, page); Unit } else null,
                 )
             }
@@ -7324,7 +7324,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             r.id == "labels" -> updatePrefs(p.copy(labels = LabelMode.entries[(p.labels.ordinal + 1) % LabelMode.entries.size]))
             r.id == "hero" -> updatePrefs(p.copy(heroEnabled = !p.heroEnabled))
             r.id == "recs" -> if (hasRecommendationAccess()) {
-                showBanner("Recommendations", "Prism TV can already show cards from your apps.", Icons.Rounded.Info)
+                showBanner("Recommendations", "Prism TV Launcher can already show cards from your apps.", Icons.Rounded.Info)
             } else {
                 allowRecommendations()
             }
@@ -7394,7 +7394,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             r.id == "access" -> pushPage(SettingsPage.Access)
             r.id == "acc:photos" -> if (hasPhotoAccess()) {
-                showBanner("Your Pictures", "Prism TV can already see your pictures.", Icons.Rounded.CheckCircle)
+                showBanner("Your Pictures", "Prism TV Launcher can already see your pictures.", Icons.Rounded.CheckCircle)
             } else photoPermissionTick++
             r.id == "ss:pictures" -> {
                 pushPage(SettingsPage.ScreensaverPictures)
@@ -7601,7 +7601,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) { com.prismtv.launcher.data.Backup.restore(ctx, uri) }
             if (!ok) {
-                showBanner("Restore", "That file isn't a Prism TV backup.", Icons.Rounded.Info, Cue.Error)
+                showBanner("Restore", "That file isn't a Prism TV Launcher backup.", Icons.Rounded.Info, Cue.Error)
                 return@launch
             }
             afterRestore()
@@ -7988,7 +7988,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         layout = null
         updatePrefs(LauncherPrefs())
         settingsStack = listOf(SettingsPage.Root)
-        showBanner("Prism TV", "Settings have been reset.", Icons.Rounded.Info, Cue.Confirm)
+        showBanner("Prism TV Launcher", "Settings have been reset.", Icons.Rounded.Info, Cue.Confirm)
     }
 
     // ================================================================= phone companion
@@ -8105,8 +8105,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                                 afterRestore()
                                 done(true, "Restored on Your TV")
                             } else {
-                                showBanner("Restore", "That file isn't a Prism TV backup.", Icons.Rounded.Info, Cue.Error)
-                                done(false, "Not a Prism TV Backup")
+                                showBanner("Restore", "That file isn't a Prism TV Launcher backup.", Icons.Rounded.Info, Cue.Error)
+                                done(false, "Not a Prism TV Launcher Backup")
                             }
                         }
                     },
@@ -8128,7 +8128,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
         override fun phonePaired(phone: String) {
             resumeTick++
-            showBanner("Phone Connected", "$phone can now type on this TV, send photos and back up Prism TV.", Icons.Rounded.CheckCircle, Cue.Confirm)
+            showBanner("Phone Connected", "$phone can now type on this TV, send photos and back up Prism TV Launcher.", Icons.Rounded.CheckCircle, Cue.Confirm)
         }
     }
 
@@ -8413,7 +8413,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
         // A banner that stays up for the screenshot.
         bannerJob?.cancel()
-        banner = b.getString("banner")?.let { BannerSpec("Prism TV Updated", it, Icons.Rounded.CheckCircle) }
+        banner = b.getString("banner")?.let { BannerSpec("Prism TV Launcher Updated", it, Icons.Rounded.CheckCircle) }
         b.getString("focusEffect")?.let { v -> FocusEffect.entries.firstOrNull { it.name.equals(v, true) }?.let { p = p.copy(focusEffect = it) } }
         b.getString("aerial")?.let { v -> AerialSource.entries.firstOrNull { it.name.equals(v, true) }?.let { p = p.copy(aerialSource = it) } }
         // The screensaver's clock, weather and Now Playing: as given, or the defaults (per shot).
@@ -8571,7 +8571,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 overlay = Overlay.Settings
                 settingsFocus[SettingsPage.Root] = settingsRows(SettingsPage.Root).indexOfFirst { it.id == "reset" }.coerceAtLeast(0)
                 confirm(
-                    "Reset Prism TV?",
+                    "Reset Prism TV Launcher?",
                     "This restores the default appearance, layout and hidden apps. Your installed apps aren't affected.",
                     "Reset",
                 ) { resetPrefs() }
@@ -8791,7 +8791,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 when (e) {
                     InstallEvent.Installing -> {
                         updateStatus = "Installing…"
-                        showBanner("Installing Update", "Prism TV will restart in a moment.", com.prismtv.launcher.ui.components.PrismIcons.TvUpdate)
+                        showBanner("Installing Update", "Prism TV Launcher will restart in a moment.", com.prismtv.launcher.ui.components.PrismIcons.TvUpdate)
                     }
                     is InstallEvent.NeedsConfirmation -> {
                         updateStatus = "Waiting to Install"

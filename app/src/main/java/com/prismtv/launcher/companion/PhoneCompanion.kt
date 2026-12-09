@@ -321,7 +321,7 @@ object PhoneCompanion {
 
     private fun tvName(): String =
         runCatching { Settings.Global.getString(app.contentResolver, "device_name") }.getOrNull()?.takeIf { it.isNotBlank() }
-            ?: Build.MODEL.ifBlank { "Prism TV" }
+            ?: Build.MODEL.ifBlank { "Prism TV Launcher" }
 
     private fun proActive(): Boolean = launcher?.proActive() ?: Pro.active(app)
     private fun locked(): Boolean = launcher?.settingsLocked() ?: false
@@ -351,7 +351,7 @@ object PhoneCompanion {
             "photo" -> photo(args, payload)
             "backup" -> backup()
             "restore" -> restore(phone, payload)
-            else -> CompanionReply.error("unknown", "This TV doesn't know how to do that yet. Update Prism TV.")
+            else -> CompanionReply.error("unknown", "This TV doesn't know how to do that yet. Update Prism TV Launcher.")
         }
 
         override fun paired(phone: PairedPhone) {
@@ -402,7 +402,7 @@ object PhoneCompanion {
         val screensaver = args.optBoolean("screensaver") && id != null
         val last = args.optInt("index") >= args.optInt("count", 1) - 1
         val message = onMain("Saved on the TV.") {
-            launcher?.photoArrived(uri, id, wallpaper, screensaver, last) ?: "Saved on the TV. Open Prism TV to use it."
+            launcher?.photoArrived(uri, id, wallpaper, screensaver, last) ?: "Saved on the TV. Open Prism TV Launcher to use it."
         }
         return CompanionReply(JSONObject().put("ok", true).put("message", message))
     }
@@ -443,7 +443,7 @@ object PhoneCompanion {
     private fun restore(phone: PairedPhone, bytes: ByteArray): CompanionReply {
         if (locked()) return CompanionReply.error("locked", "Settings are locked on the TV.")
         val text = bytes.decodeToString()
-        if (!Backup.isBackup(text)) return CompanionReply.error("notbackup", "That isn't a Prism TV backup.")
+        if (!Backup.isBackup(text)) return CompanionReply.error("notbackup", "That isn't a Prism TV Launcher backup.")
         val l = launcher ?: return CompanionReply.error("away", "Go to the Home Screen on your TV, then try again.")
         main.post {
             l.confirmRestore(phone.name, text) { ok, message ->

@@ -288,11 +288,11 @@ jobs:
             exit 0
           fi
           export GH_TOKEN="$RELEASES_TOKEN" GH_REPO="$RELEASES_REPO"
-          NOTES="Prism TV test build ${PRISM_VN} (\`${GITHUB_REF_NAME}\`, ${GITHUB_SHA::7}). For TVs on Update Channel › Testing; may have problems."
+          NOTES="Prism TV Launcher test build ${PRISM_VN} (\`${GITHUB_REF_NAME}\`, ${GITHUB_SHA::7}). For TVs on Update Channel › Testing; may have problems."
           if gh release view testing >/dev/null 2>&1; then
-            gh release edit testing --prerelease --title "Prism TV (testing)" --notes "$NOTES"
+            gh release edit testing --prerelease --title "Prism TV Launcher (testing)" --notes "$NOTES"
           else
-            gh release create testing --prerelease --title "Prism TV (testing)" --notes "$NOTES"
+            gh release create testing --prerelease --title "Prism TV Launcher (testing)" --notes "$NOTES"
           fi
           gh release upload testing dist/prismtv.apk dist/prismtv-debug.apk dist/update.json --clobber
 
@@ -312,15 +312,15 @@ jobs:
             exit 0
           fi
           export GH_TOKEN="$RELEASES_TOKEN" GH_REPO="$RELEASES_REPO"
-          NOTES="Prism TV for Android TV, version ${PRISM_VN}.
+          NOTES="Prism TV Launcher for Android TV, version ${PRISM_VN}.
 
           Install with Downloader: \`https://github.com/${RELEASES_REPO}/releases/download/preview/prismtv.apk\`
 
-          Prism TV updates itself after that (Settings › Software Update)."
+          Prism TV Launcher updates itself after that (Settings › Software Update)."
           if gh release view preview >/dev/null 2>&1; then
-            gh release edit preview --prerelease --title "Prism TV" --notes "$NOTES"
+            gh release edit preview --prerelease --title "Prism TV Launcher" --notes "$NOTES"
           else
-            gh release create preview --prerelease --title "Prism TV" --notes "$NOTES"
+            gh release create preview --prerelease --title "Prism TV Launcher" --notes "$NOTES"
           fi
           gh release upload preview dist/prismtv.apk dist/prismtv-debug.apk dist/update.json --clobber
 

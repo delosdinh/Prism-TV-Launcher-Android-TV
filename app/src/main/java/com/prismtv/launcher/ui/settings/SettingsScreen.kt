@@ -615,7 +615,7 @@ private fun TextSizePage(step: Int, p: PrismPalette) {
             PText("Text Size", 38.sp, FontWeight.Bold, p.textPrimary)
             VSpace(12.dp)
             PText(
-                "Prism TV's text adjusts to your preferred reading size below.",
+                "Prism TV Launcher's text adjusts to your preferred reading size below.",
                 16.sp, FontWeight.Normal, p.textSecondary,
                 Modifier.width(520.dp), maxLines = 2, align = TextAlign.Center, lineHeight = 22.sp,
             )
@@ -827,7 +827,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                 ) { PIcon(Icons.Rounded.Notifications, Color.White, 20.dp) }
                 HSpace(12.dp)
                 Column {
-                    PText("Prism TV", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true)
+                    PText("Prism TV Launcher", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true)
                     PText("This is how your glass looks.", 12.sp, FontWeight.Normal, hp.textSecondary, maxLines = 1)
                 }
             }
