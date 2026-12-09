@@ -38,6 +38,18 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import kotlin.math.roundToInt
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.layer.toImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.ceil
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -96,38 +108,101 @@ class BackdropState(
     }
 
     /**
-     * Android 11 and older, which can't blur live: each source shrunk to a sixteenth of the screen, then softened
-     * there ([LowCopy]). Frosted glass draws the soft copy stretched back up, a blur of what is really behind it
-     * (the Top Shelf card, the apps, Home under Control Centre or the sidebar, a playing aerial), where it used to
-     * show only a pre-blurred copy of the wallpaper picture. Set by the host; empty on Android 12+, where glass
-     * blurs live.
+     * Android 11 and older, which can't blur live. Frosted glass used to show only a pre-blurred copy of the
+     * wallpaper picture there, whatever was really behind it. Now:
+     * - over the background (the dock and the pills: the wallpaper, the Top Shelf card, a playing aerial), a small
+     *   copy of it, rendered every frame it changes ([LowCopy]), so the glass follows a moving aerial;
+     * - over the Home Screen (Control Centre, the sidebar, folders, Settings) and over everything (menus, dialogs,
+     *   the keyboard, banners), a picture of it taken when the glass appears and again when it changes, blurred
+     *   off the main thread ([snapOf], [runSnaps]).
+     * A shared copy drawn by every glass surface made Android re-walk all of Home's drawing once per surface and
+     * per step of the copy, each frame: 0.2.476 froze the SHIELD for seconds (ANRs). A picture is a plain image.
+     * Set by the host; empty on Android 12+, where glass blurs live.
      */
     var low: Map<GlassSource, LowCopy> = emptyMap()
+
+    /** The small layers the Home Screen and the whole canvas are rendered into for their pictures. */
+    var snapLayers: Map<GlassSource, GraphicsLayer> = emptyMap()
 
     /** Off in Lite Mode (glass keeps the pre-blurred picture, and nothing extra is rendered). */
     var lowEnabled = true
 
-    /** The soft sixteenth-size copy frosted glass stretches for [source] (Settings' backdrop is the scene's). */
+    /** The background's small copy, which frosted glass stretches 4 times. */
     fun lowOf(source: GlassSource): GraphicsLayer? =
-        if (!lowEnabled) null else low[lowKey(source)]?.soft
+        if (!lowEnabled) null else low[lowKey(source)]?.top
+
+    /** The blurred picture of the Home Screen or the whole canvas, in root pixels' proportions (null: none yet). */
+    fun snapOf(source: GlassSource): ImageBitmap? =
+        if (!lowEnabled) null else snaps[lowKey(source)]?.value
+
+    /** Whether frosted glass over [source] has something better than the wallpaper picture to draw. */
+    fun frostsLive(source: GlassSource): Boolean =
+        lowEnabled && (low.containsKey(lowKey(source)) || snapLayers.containsKey(lowKey(source)))
 
     private fun lowKey(source: GlassSource) = if (source == GlassSource.SceneUi) GlassSource.Scene else source
 
-    /**
-     * How many glass surfaces on screen draw each source's small copy. A source renders its copy only while
-     * one does: re-rendering it on every frame of Home (or of Home under Control Centre) cost the SHIELD frames.
-     */
+    /** How many glass surfaces on screen draw each source's copy or picture; nothing is made while none does. */
     private val lowUse = mapOf(
         GlassSource.Background to mutableIntStateOf(0),
         GlassSource.Scene to mutableIntStateOf(0),
         GlassSource.Full to mutableIntStateOf(0),
     )
 
-    /** Whether a glass surface on screen draws [source]'s small copy (read while drawing: a change redraws). */
+    /** Whether a glass surface on screen draws [source]'s copy (read while drawing: a change redraws). */
     fun lowUsed(source: GlassSource): Boolean = (lowUse[lowKey(source)]?.intValue ?: 0) > 0
 
     internal fun useLow(source: GlassSource, by: Int) {
         lowUse[lowKey(source)]?.let { it.intValue += by }
+    }
+
+    private val snaps = mapOf(
+        GlassSource.Scene to mutableStateOf<ImageBitmap?>(null),
+        GlassSource.Full to mutableStateOf<ImageBitmap?>(null),
+    )
+    private val snapAsks = mapOf(
+        GlassSource.Scene to Channel<Unit>(Channel.CONFLATED),
+        GlassSource.Full to Channel<Unit>(Channel.CONFLATED),
+    )
+
+    /** The source changed while glass shows its picture: take a new one (at most every [SnapGapMs]). */
+    internal fun askSnap(source: GlassSource) {
+        snapAsks[lowKey(source)]?.trySend(Unit)
+    }
+
+    /**
+     * Keeps [source]'s picture current while glass shows it, on the main thread (the host runs one per source).
+     * Pictures are taken as the glass appears (and while its opening settles: tiles shrinking back, a title fading
+     * out under the sidebar change Home through their own layers, which don't redraw the source) and whenever the
+     * source redraws; each is shrunk and blurred off the main thread.
+     */
+    suspend fun runSnaps(source: GlassSource) = coroutineScope {
+        val asks = snapAsks[source] ?: return@coroutineScope
+        val layer = snapLayers[source] ?: return@coroutineScope
+        launch {
+            snapshotFlow { lowUsed(source) }.collectLatest { used ->
+                if (!used) {
+                    snaps[source]?.value = null
+                } else for (wait in longArrayOf(0, 150, 250, 400, 700)) {
+                    delay(wait)
+                    asks.trySend(Unit)
+                }
+            }
+        }
+        while (true) {
+            asks.receive()
+            if (!lowEnabled || !lowUsed(source) || layer.size.width <= 0 || layer.size.height <= 0) continue
+            val started = android.os.SystemClock.uptimeMillis()
+            val shot = runCatching { layer.toImageBitmap() }.getOrNull() ?: continue
+            val blurred = withContext(Dispatchers.Default) {
+                runCatching {
+                    val raw = shot.asAndroidBitmap()
+                    val soft = if (Build.VERSION.SDK_INT >= 26 && raw.config == android.graphics.Bitmap.Config.HARDWARE) raw.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else raw
+                    com.prismtv.launcher.data.Blur.blur(soft, SnapWidth, SnapRadius).also { if (soft !== raw) soft.recycle() }
+                }.getOrNull()
+            }
+            if (blurred != null && lowUsed(source)) snaps[source]?.value = blurred.asImageBitmap()
+            delay((SnapGapMs - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
+        }
     }
 
     /** Debug builds: CI turns the copies off to time them against drawing the sources directly. */
@@ -207,20 +282,25 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     if (com.prismtv.launcher.BuildConfig.DEBUG) android.util.Log.d("PrismDraw", source.name)
     val layer = state.raw(source)
     val blurLayer = state.blurred(source)
-    val copy = state.copyOf(source)
-    val low = if (state.lowEnabled && state.lowUsed(source)) state.low[source] else null
     layer.record { this@drawWithContent.drawContent() }
-    // The copy Liquid Glass draws through: rendered only in frames where something draws it.
-    copy?.record { drawLayer(layer) }
-    // While frosted glass on Android 11 draws this source's small copy, the source is drawn on screen from its
-    // rendered copy, and the small copy is made from that same picture: drawn from the source itself, the whole
-    // Home Screen was drawn twice in each frame that changed it (and drawn again from scratch for the copy).
-    drawLayer(if (low != null && copy != null) copy else layer)
+    drawLayer(layer)
     blurLayer.record { drawLayer(layer) }
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
     if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
-    if (low != null) low.record(this, copy ?: layer, size)
+    // Android 11 and older, while frosted glass shows this source: its small copy, or its picture's layer (a
+    // quarter of the size; drawn only when a picture is taken) and a new picture.
+    if (state.lowEnabled && state.lowUsed(source)) {
+        state.low[source]?.record(this, layer, size)
+        state.snapLayers[source]?.let { snap ->
+            val quarter = IntSize(ceil(size.width / 4f).toInt().coerceAtLeast(1), ceil(size.height / 4f).toInt().coerceAtLeast(1))
+            snap.record(size = quarter) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
+            state.askSnap(source)
+        }
+    }
+    // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
+    // draws it (Frosted never does).
+    state.copyOf(source)?.record { drawLayer(layer) }
 }
 
 /** Liquid Glass picks up more colour from what's behind it. */
@@ -266,7 +346,7 @@ fun Modifier.glass(
     val liveBlur = SupportsLiveBlur && !lite
     // Without live blur, frosted pop-ups over everything were drawn solid; with a small copy of the screen to
     // stretch they're frosted like the rest.
-    val reduce = theme.reduceTransparency || (!liquid && !liveBlur && source == GlassSource.Full && (lite || backdrop.lowOf(source) == null))
+    val reduce = theme.reduceTransparency || (!liquid && !liveBlur && source == GlassSource.Full && (lite || !backdrop.frostsLive(source)))
     val edge = theme.palette.liquidEdge
     val isDark = theme.palette.isDark
     // Android 13+ TVs measured too slow for the refraction shader draw a lighter approximation instead
@@ -423,13 +503,23 @@ fun Modifier.glass(
                             // pale panel whatever the aerial showed.
                             if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill(FrostedVideoStill)
                             drawLayer(backdrop.blurred(source))
+                        } else if (!lite && backdrop.snapOf(source) != null) {
+                            // Android 11 and older (the SHIELD) can't blur live: a blurred picture of the Home Screen (or
+                            // of everything, under menus), so the glass shows what's really behind it. The pre-blurred
+                            // wallpaper picture alone showed the wallpaper through the Top Shelf card and the apps.
+                            val img = backdrop.snapOf(source)!!
+                            drawImage(
+                                image = img,
+                                srcOffset = IntOffset.Zero,
+                                srcSize = IntSize(img.width, img.height),
+                                dstOffset = IntOffset.Zero,
+                                dstSize = backdrop.rootSize,
+                                filterQuality = FilterQuality.Low,
+                            )
                         } else if (!lite && backdrop.lowOf(source) != null) {
-                            // Android 11 and older (the SHIELD) can't blur live. The pre-blurred wallpaper picture alone
-                            // showed none of what was really behind the glass (the Top Shelf card, the apps, Home under
-                            // Control Centre or Settings, a playing aerial). The sixteenth-size copy of the source
-                            // stretched back up, softened at that size first (LowCopy), is a blur of it; over the
-                            // background a little of the still is laid on top.
-                            withTransform({ scale(16f, 16f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowOf(source)!!) }
+                            // Over the background: its small copy stretched back up (LowCopy), so the glass follows a
+                            // moving aerial; a little of the still laid on top smooths it.
+                            withTransform({ scale(4f, 4f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowOf(source)!!) }
                             if (source == GlassSource.Background) drawStill(LowCopyStill)
                         } else {
                             drawStill()
@@ -507,49 +597,44 @@ private const val FrostedVideoStill = 0.5f
 private const val LowCopyStill = 0.25f
 
 /**
- * A source's small copy for Android 11 and older ([BackdropState.low]), in three pictures: [quarter] (a quarter of
- * the screen each way), [sixteenth], and [soft], the sixteenth blurred. Each step down draws its source five times,
- * at its centre and one source pixel off diagonally, stacked at alpha 1, 1/2, 1/3, 1/4, 1/5 so all five weigh the
- * same; each draw's bilinear read averages 2 x 2 pixels, so a step averages the 4 x 4 pixels it shrinks, and text
- * and hard edges don't alias into blocks. [soft] is the sixteenth drawn the same way at half a pixel off (a tent
- * blur): stretched up 16 times, the sixteenth alone showed its pixels as stair-steps (SHIELD, 0.2.468).
- * The off-centre draws are [taps], four for each picture, which only carry an offset and an alpha (ModulateAlpha:
- * no picture of their own). Three pictures instead of nine (0.2.471, which halved four times) and the screen drawn
- * once instead of twice made Control Centre on frosted glass drop frames on the SHIELD.
+ * The background's small copy for Android 11 and older ([BackdropState.low]): halved four times to a sixteenth of
+ * the screen (each step averages 2 x 2 pixels, so edges don't alias into blocks), then doubled twice back to a
+ * quarter, which frosted glass stretches 4 times. Doubling in steps rounds off each small pixel's corners, where
+ * one 16-times stretch showed them as stair-steps (SHIELD, 0.2.468). Each step draws the one before exactly once:
+ * drawing a layer more than once a frame (0.2.471's and 0.2.476's blur taps) makes Android walk everything under
+ * it again for every draw, which multiplied up to seconds a frame on the SHIELD.
  */
-class LowCopy(val quarter: GraphicsLayer, val sixteenth: GraphicsLayer, val soft: GraphicsLayer, val taps: List<GraphicsLayer>) {
+class LowCopy(val steps: List<GraphicsLayer>) {
     init {
-        require(taps.size == 12)
-        listOf(quarter, sixteenth, soft).forEach { it.compositingStrategy = CompositingStrategy.Offscreen }
-        taps.forEachIndexed { i, t ->
-            val k = i % 4
-            val d = if (i < 8) 1f else 0.5f
-            t.compositingStrategy = CompositingStrategy.ModulateAlpha
-            t.alpha = 1f / (k + 2)
-            t.translationX = if (k % 2 == 0) -d else d
-            t.translationY = if (k < 2) -d else d
-        }
+        require(steps.size == 6)
+        steps.forEach { it.compositingStrategy = CompositingStrategy.Offscreen }
     }
 
-    /** Records the three pictures from [source] ([size]: its size in pixels). */
+    /** What glass draws, 4 times larger. */
+    val top: GraphicsLayer get() = steps.last()
+
+    /** Records the steps from [source] ([size]: its size in pixels). */
     fun record(scope: DrawScope, source: GraphicsLayer, size: Size) = with(scope) {
-        val q = IntSize((size.width / 4f).roundToInt().coerceAtLeast(1), (size.height / 4f).roundToInt().coerceAtLeast(1))
-        val s = IntSize((size.width / 16f).roundToInt().coerceAtLeast(1), (size.height / 16f).roundToInt().coerceAtLeast(1))
-        step(quarter, source, taps.subList(0, 4), q, IntSize(size.width.roundToInt().coerceAtLeast(1), size.height.roundToInt().coerceAtLeast(1)), 0.25f)
-        step(sixteenth, quarter, taps.subList(4, 8), s, q, 0.25f)
-        step(soft, sixteenth, taps.subList(8, 12), s, s, 1f)
-    }
-
-    private fun DrawScope.step(into: GraphicsLayer, from: GraphicsLayer, fromTaps: List<GraphicsLayer>, size: IntSize, fromSize: IntSize, by: Float) {
-        fromTaps.forEach { it.record(size = fromSize) { drawLayer(from) } }
-        into.record(size = size) {
-            withTransform({ if (by != 1f) scale(by, by, pivot = Offset.Zero) }) {
-                drawLayer(from)
-                fromTaps.forEach { drawLayer(it) }
+        var from = source
+        steps.forEachIndexed { i, into ->
+            // 1/2, 1/4, 1/8, 1/16, then 1/8 and 1/4 of the source.
+            val div = if (i < 4) 2 shl i else 128 shr i
+            val by = if (i < 4) 0.5f else 2f
+            val src = from
+            into.record(size = IntSize(ceil(size.width / div).toInt().coerceAtLeast(1), ceil(size.height / div).toInt().coerceAtLeast(1))) {
+                withTransform({ scale(by, by, pivot = Offset.Zero) }) { drawLayer(src) }
             }
+            from = into
         }
     }
 }
+
+/** The pictures of the Home Screen and of everything: shrunk to this width and blurred (Android 11 and older). */
+private const val SnapWidth = 192
+private const val SnapRadius = 3
+
+/** At most one picture of a source this often while it keeps changing. */
+private const val SnapGapMs = 200L
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f
