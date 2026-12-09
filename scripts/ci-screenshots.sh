@@ -130,7 +130,7 @@ emu_key() { # linux code, hold seconds
   adb emu event send "1:$1:0" "0:0:0" >/dev/null 2>&1
 }
 
-B=(--ez demo true --ez autorotate false --es clock "9:41" --ez bannersOver false --es net wifi3 --es invite ok)
+B=(--ez demo true --ez autorotate false --es clock "9:41" --ez bannersOver false --ez dnd false --ez sounds true --es net wifi3 --es invite ok)
 DARK=(--es appearance dark --es glass liquid)
 
 # Play edition: Settings › Prism Pro during the trial and after it, a page of locked settings, and the
@@ -201,6 +201,9 @@ shot 08d-connection-weak-balanced  "${B[@]}" --es appearance balanced --es glass
 # The remote's battery under Bluetooth: low (amber, caption with the remote's name), and fine in light mode.
 shot 08e-cc-remote-battery-low     "${B[@]}" "${DARK[@]}" --es screen controlcentre --ei focus 9 --ei remoteBattery 15
 shot 08f-cc-remote-battery-light   "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei focus 3 --ei remoteBattery 80
+# Kodi's toggles: Do Not Disturb on (purple moon; focused, a purple disc) and navigation sounds off (red; focused, a red circle).
+shot 08g-cc-dnd-on-focused         "${B[@]}" "${DARK[@]}" --ez dnd true --ez sounds false --es screen controlcentre --ei focus 6
+shot 08h-cc-sounds-off-focused     "${B[@]}" "${DARK[@]}" --ez dnd true --ez sounds false --es screen controlcentre --ei focus 12
 if [ "$QUICK" = 0 ]; then
 shot 09-app-switcher               "${B[@]}" "${DARK[@]}" --es screen switcher
 shot 09b-app-switcher-app          "${B[@]}" "${DARK[@]}" --es screen switcher --ei focus 3

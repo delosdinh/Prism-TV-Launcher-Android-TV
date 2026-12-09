@@ -75,6 +75,7 @@ class PrismNotificationListener : NotificationListenerService() {
         if (Foreground.prismResumed || !PrismAccessibilityService.isEnabled) return
         val sp = getSharedPreferences("prism_prefs", Context.MODE_PRIVATE)
         if (!sp.getBoolean(BannerOverlay.PrefKey, false) || !useful(sbn)) return
+        if (sp.getBoolean(com.prismtv.launcher.data.DoNotDisturbKey, false)) return // Do Not Disturb: it still lists in Control Centre
         val now = System.currentTimeMillis()
         if (now - sbn.postTime > 15_000L) return
         val extras = sbn.notification?.extras
