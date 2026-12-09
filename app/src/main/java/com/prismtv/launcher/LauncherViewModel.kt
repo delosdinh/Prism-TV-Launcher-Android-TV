@@ -3735,7 +3735,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         updatePrefs(prefs.copy(doNotDisturb = on))
         cue(Cue.Toggle)
         if (!on) showBanner("Do Not Disturb Off", "Notifications show as banners again.", Icons.Rounded.Notifications, null)
-        }
     }
 
     /**
