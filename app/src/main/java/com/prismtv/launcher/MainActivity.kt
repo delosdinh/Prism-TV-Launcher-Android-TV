@@ -492,7 +492,26 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
         val lows = List(9) { rememberGraphicsLayer() }
+        val hostActivity = androidx.activity.compose.LocalActivity.current
         SideEffect {
+            // The first picture as glass appears: the window's last frame, shrunk on the GPU (PixelCopy, Android 8+;
+            // through Android 11 it copies on the calling thread, off the main one, and then posts the result).
+            if (backdrop.windowCopy == null && hostActivity != null && Build.VERSION.SDK_INT >= 26) {
+                val window = hostActivity.window
+                val main = android.os.Handler(android.os.Looper.getMainLooper())
+                backdrop.windowCopy = { dest ->
+                    kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                        try {
+                            android.view.PixelCopy.request(window, dest, { result ->
+                                if (cont.isActive) cont.resumeWith(Result.success(result == android.view.PixelCopy.SUCCESS))
+                            }, main)
+                        } catch (e: RuntimeException) {
+                            // No surface yet (or any more): render the picture instead.
+                            if (cont.isActive) cont.resumeWith(Result.success(false))
+                        }
+                    }
+                }
+            }
             if (backdrop.low.isEmpty()) {
                 backdrop.low = mapOf(GlassSource.Background to com.prismtv.launcher.ui.glass.LowCopy(lows.subList(0, 6)))
                 backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7], GlassSource.Background to lows[8])

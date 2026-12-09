@@ -48,6 +48,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.runtime.derivedStateOf
 import kotlin.math.ceil
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -129,15 +131,17 @@ class BackdropState(
 
     /** The background's small copy, which frosted glass stretches 4 times. */
     fun lowOf(source: GlassSource): GraphicsLayer? =
-        if (!lowEnabled) null else low[lowKey(source)]?.top
+        if (!lowEnabled || !PerfSwitches.frostLiveBackground) null else low[lowKey(source)]?.top
 
     /** The blurred picture of the Home Screen or the whole canvas, in root pixels' proportions (null: none yet). */
     fun snapOf(source: GlassSource): ImageBitmap? =
-        if (!lowEnabled) null else snaps[lowKey(source)]?.value
+        if (!snapWanted(source)) null else snaps[lowKey(source)]?.value
 
     /** Whether frosted glass over [source] has something better than the wallpaper picture to draw. */
-    fun frostsLive(source: GlassSource): Boolean =
-        lowEnabled && (low.containsKey(lowKey(source)) || snapLayers.containsKey(lowKey(source)))
+    fun frostsLive(source: GlassSource): Boolean = lowEnabled && when (lowKey(source)) {
+        GlassSource.Background -> PerfSwitches.frostLiveBackground && low.containsKey(GlassSource.Background)
+        else -> PerfSwitches.frostPictures && snapLayers.containsKey(lowKey(source))
+    }
 
     private fun lowKey(source: GlassSource) = if (source == GlassSource.SceneUi) GlassSource.Scene else source
 
@@ -148,8 +152,18 @@ class BackdropState(
         GlassSource.Full to mutableIntStateOf(0),
     )
 
+    /**
+     * Whether any glass uses each source, as a state of its own: the sources read it while drawing, and a count
+     * read there redrew all of Home (and re-rendered its cached layer) each time one more Control Centre tile came
+     * or went, where only the first and the last matter.
+     */
+    private val lowInUse = lowUse.mapValues { (_, n) -> derivedStateOf { n.intValue > 0 } }
+
     /** Whether a glass surface on screen draws [source]'s copy (read while drawing: a change redraws). */
-    fun lowUsed(source: GlassSource): Boolean = (lowUse[lowKey(source)]?.intValue ?: 0) > 0
+    fun lowUsed(source: GlassSource): Boolean = lowInUse[lowKey(source)]?.value ?: false
+
+    /** Whether something is open over Home (see [overlaysShown]), as a state of its own for the same reason. */
+    private val anyOverlay = derivedStateOf { overlaysShown > 0 }
 
     internal fun useLow(source: GlassSource, by: Int) {
         lowUse[lowKey(source)]?.let { it.intValue += by }
@@ -168,13 +182,24 @@ class BackdropState(
 
     /**
      * Whether [source]'s picture is wanted: while glass shows it; the background's only while something is open
-     * over Home. Its small copy, drawn by each glass on the dock, was re-rendered with all of Home's layer under
-     * Control Centre on every frame (Android redraws everything under a layer drawn twice in a frame): Control
-     * Centre on the SHIELD took about 1 ms longer a frame than on main, and dropped 4-5% of frames against 2.8%.
-     * Under an overlay Home holds still, so a picture of the background does.
+     * over Home, and only with [PerfSwitches.frostBgPicture] (otherwise its glass keeps its live copy, clipped:
+     * [PerfSwitches.frostChainClip]).
      */
-    fun snapWanted(source: GlassSource): Boolean =
-        lowUsed(source) && (lowKey(source) != GlassSource.Background || overlaysShown > 0)
+    fun snapWanted(source: GlassSource): Boolean {
+        if (!lowEnabled) return false
+        val key = lowKey(source)
+        return if (key == GlassSource.Background) {
+            PerfSwitches.frostBgPicture && PerfSwitches.frostLiveBackground && lowUsed(key) && anyOverlay.value
+        } else {
+            PerfSwitches.frostPictures && lowUsed(key)
+        }
+    }
+
+    /**
+     * Set by the host (Android 8 to 11): copies the window's last frame into the bitmap, shrunk to its size, and
+     * says whether it worked. Called off the main thread. Null: every picture is rendered from its layer.
+     */
+    var windowCopy: (suspend (android.graphics.Bitmap) -> Boolean)? = null
 
     /**
      * Whether pictures of [source] wait for now (set by the host): an overlay over the Home Screen that is closing
@@ -189,39 +214,89 @@ class BackdropState(
 
     /**
      * Keeps [source]'s picture current while glass shows it, on the main thread (the host runs one per source).
-     * Pictures are taken as the glass appears, once more when its opening has settled (tiles shrinking back, a
-     * title fading out under the sidebar change Home through their own layers, which don't redraw the source), and
-     * when the source redraws; each is shrunk and blurred off the main thread. Each one holds the main thread while
-     * Home is drawn small (Control Centre on the SHIELD: five an opening cost 2 points of janky frames, 0.2.478).
+     * The first picture, as the glass appears, is a copy of the window's last frame ([windowCopy]), which still
+     * shows what's behind the glass (an overlay's first frame is all but transparent). Later ones, when the
+     * source redraws or once an overlay's opening has settled (tiles shrinking back, a title fading out under the
+     * sidebar change Home through their own layers, which don't redraw the source), are rendered from the source's
+     * small layer, after it has stopped changing. Each is shrunk and blurred off the main thread.
      */
     suspend fun runSnaps(source: GlassSource) = coroutineScope {
         val asks = snapAsks[source] ?: return@coroutineScope
         val layer = snapLayers[source] ?: return@coroutineScope
+        var wantedAt = 0L
         launch {
             snapshotFlow { snapWanted(source) }.collectLatest { used ->
                 if (!used) {
                     snaps[source]?.value = null
-                } else for (wait in longArrayOf(0, 700)) {
-                    delay(wait)
+                } else {
+                    wantedAt = android.os.SystemClock.uptimeMillis()
                     asks.trySend(Unit)
+                    if (PerfSwitches.frostSettlePicture) {
+                        delay(SnapSettleMs)
+                        asks.trySend(Unit)
+                    }
                 }
             }
         }
         while (true) {
             asks.receive()
-            if (!lowEnabled || !snapWanted(source) || snapsPaused(source) || layer.size.width <= 0 || layer.size.height <= 0) continue
-            val started = android.os.SystemClock.uptimeMillis()
-            val shot = runCatching { layer.toImageBitmap() }.getOrNull() ?: continue
-            val blurred = withContext(Dispatchers.Default) {
-                runCatching {
-                    val raw = shot.asAndroidBitmap()
-                    val soft = if (Build.VERSION.SDK_INT >= 26 && raw.config == android.graphics.Bitmap.Config.HARDWARE) raw.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else raw
-                    com.prismtv.launcher.data.Blur.blur(soft, SnapWidth, SnapRadius).also { if (soft !== raw) soft.recycle() }
-                }.getOrNull()
+            val first = snaps[source]?.value == null
+            if (!first && PerfSwitches.frostQuietPictures) {
+                // Wait until the source has stopped changing: each new ask starts the wait again (at most
+                // SnapMaxWaitMs in all), so a picture is taken once, after an animation, rather than during it.
+                val from = android.os.SystemClock.uptimeMillis()
+                while (android.os.SystemClock.uptimeMillis() - from < SnapMaxWaitMs) {
+                    withTimeoutOrNull(SnapQuietMs) { asks.receive() } ?: break
+                }
             }
+            if (!snapWanted(source) || snapsPaused(source)) continue
+            val started = android.os.SystemClock.uptimeMillis()
+            val copy = windowCopy
+            val fromWindow = first && copy != null && PerfSwitches.frostWindowCopy &&
+                lowKey(source) != GlassSource.Background && started - wantedAt <= WindowCopyLateMs
+            var blurred: android.graphics.Bitmap? = null
+            if (fromWindow) {
+                val size = rootSize
+                blurred = withContext(Dispatchers.Default) {
+                    runCatching {
+                        val dest = android.graphics.Bitmap.createBitmap(
+                            (size.width / 4).coerceAtLeast(8), (size.height / 4).coerceAtLeast(8), android.graphics.Bitmap.Config.ARGB_8888,
+                        )
+                        val ok = copy!!(dest)
+                        val result = if (ok) com.prismtv.launcher.data.Blur.blur(dest, SnapWidth, SnapRadius) else null
+                        dest.recycle()
+                        result
+                    }.getOrNull()
+                }
+                FrostStats.window(source, android.os.SystemClock.uptimeMillis() - started, blurred != null)
+            }
+            // Asks made before this picture (the source redrawing as the glass appeared) are answered by it.
+            if (first) while (asks.tryReceive().isSuccess) Unit
+            if (blurred == null) blurred = renderPicture(source, layer)
             if (blurred != null && snapWanted(source)) snaps[source]?.value = blurred.asImageBitmap()
-            delay((SnapGapMs - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
+            if (!PerfSwitches.frostQuietPictures) delay((SnapGapMs - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
         }
+    }
+
+    /**
+     * A picture rendered from [layer] (the source drawn at a quarter of its size): Android draws it into a new
+     * bitmap on its drawing thread while the main thread waits, and reading it back for the blur waits on that
+     * thread again.
+     */
+    private suspend fun renderPicture(source: GlassSource, layer: GraphicsLayer): android.graphics.Bitmap? {
+        if (layer.size.width <= 0 || layer.size.height <= 0) return null
+        val started = android.os.SystemClock.uptimeMillis()
+        val shot = runCatching { layer.toImageBitmap() }.getOrNull() ?: return null
+        val shotAt = android.os.SystemClock.uptimeMillis()
+        val blurred = withContext(Dispatchers.Default) {
+            runCatching {
+                val raw = shot.asAndroidBitmap()
+                val soft = if (Build.VERSION.SDK_INT >= 26 && raw.config == android.graphics.Bitmap.Config.HARDWARE) raw.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else raw
+                com.prismtv.launcher.data.Blur.blur(soft, SnapWidth, SnapRadius).also { if (soft !== raw) soft.recycle() }
+            }.getOrNull()
+        }
+        FrostStats.layer(source, shotAt - started, android.os.SystemClock.uptimeMillis() - shotAt)
+        return blurred
     }
 
     /** Debug builds: CI turns the copies off to time them against drawing the sources directly. */
@@ -310,7 +385,7 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     // Android 11 and older, while frosted glass shows this source: its small copy, or its picture's layer (a
     // quarter of the size; drawn only when a picture is taken) and a new picture.
     if (state.lowEnabled && state.lowUsed(source)) {
-        state.low[source]?.record(this, layer, size)
+        if (PerfSwitches.frostLiveBackground) state.low[source]?.record(this, layer, size)
         if (state.snapWanted(source)) state.snapLayers[source]?.let { snap ->
             val quarter = IntSize(ceil(size.width / 4f).toInt().coerceAtLeast(1), ceil(size.height / 4f).toInt().coerceAtLeast(1))
             snap.record(size = quarter) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
@@ -383,6 +458,10 @@ fun Modifier.glass(
     val originState = remember { mutableStateOf(Offset.Zero) }
     val lensRest = LocalLensRest.current
     val lensLayer = rememberGraphicsLayer()
+    // Android 11 and older, over the background: this glass's own clipped layers for its small copy (one for
+    // the plain draw, one for a bent rim's: a layer is drawn once a frame). See PerfSwitches.frostChainClip.
+    val chainLayer = rememberGraphicsLayer()
+    val chainRimLayer = rememberGraphicsLayer()
 
     val base = if (elevation > 0.dp) {
         Modifier.shadow(
@@ -464,6 +543,8 @@ fun Modifier.glass(
 
             onDrawBehind {
                 val origin = originState.value
+                val glassW = size.width
+                val glassH = size.height
 
                 fun DrawScope.drawRaw(dx: Float, dy: Float) {
                     // Non-uniform scale so the displacement is the same on every edge.
@@ -539,7 +620,27 @@ fun Modifier.glass(
                         } else if (!lite && backdrop.lowOf(source) != null) {
                             // Over the background: its small copy stretched back up (LowCopy), so the glass follows a
                             // moving aerial; a little of the still laid on top smooths it.
-                            withTransform({ scale(4f, 4f, pivot = Offset.Zero) }) { drawLayer(backdrop.lowOf(source)!!) }
+                            val top = backdrop.lowOf(source)!!
+                            if (PerfSwitches.frostChainClip) {
+                                // Through a layer of this glass's own, clipped to it (with room for a bent rim's
+                                // stretch), so the copy being drawn by several surfaces makes Android redraw only
+                                // this rectangle around each, not everything up to the screen (PerfSwitches).
+                                val own = if (d == 0f) chainLayer else chainRimLayer
+                                val left = kotlin.math.floor(origin.x - margin).toInt()
+                                val topEdge = kotlin.math.floor(origin.y - margin).toInt()
+                                val w = ceil(origin.x + glassW + margin).toInt() - left
+                                val h = ceil(origin.y + glassH + margin).toInt() - topEdge
+                                own.clip = true
+                                own.topLeft = IntOffset(left, topEdge)
+                                own.record(size = IntSize(w.coerceAtLeast(1), h.coerceAtLeast(1))) {
+                                    translate(-left.toFloat(), -topEdge.toFloat()) {
+                                        withTransform({ scale(4f, 4f, pivot = Offset.Zero) }) { drawLayer(top) }
+                                    }
+                                }
+                                drawLayer(own)
+                            } else {
+                                withTransform({ scale(4f, 4f, pivot = Offset.Zero) }) { drawLayer(top) }
+                            }
                             if (source == GlassSource.Background) drawStill(LowCopyStill)
                         } else {
                             drawStill()
@@ -653,8 +754,23 @@ class LowCopy(val steps: List<GraphicsLayer>) {
 private const val SnapWidth = 192
 private const val SnapRadius = 3
 
-/** At most one picture of a source this often while it keeps changing. */
+/** At most one picture of a source this often while it keeps changing ([PerfSwitches.frostQuietPictures] off). */
 private const val SnapGapMs = 300L
+
+/** A new picture waits until its source has been still this long ([PerfSwitches.frostQuietPictures])... */
+private const val SnapQuietMs = 300L
+
+/** ...but no longer than this, for a source that keeps changing (a playing aerial). */
+private const val SnapMaxWaitMs = 1500L
+
+/** The second picture, once an overlay's opening has settled ([PerfSwitches.frostSettlePicture]). */
+private const val SnapSettleMs = 700L
+
+/**
+ * The window copy is used for the first picture only this soon after the glass appears: later, the window's last
+ * frame shows the glass's own overlay too far faded in.
+ */
+private const val WindowCopyLateMs = 60L
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f
