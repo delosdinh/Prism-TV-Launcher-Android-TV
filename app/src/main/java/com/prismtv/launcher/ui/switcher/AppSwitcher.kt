@@ -73,7 +73,9 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun AppSwitcher(vm: LauncherViewModel) {
-    val visible = vm.overlay == Overlay.Switcher
+    // Android 11 and older: opens once the blurred pictures of Home are ready (frostReady).
+    val wanted = vm.overlay == Overlay.Switcher
+    val visible = com.prismtv.launcher.ui.glass.frostReady(wanted) && wanted
     // Read only in layout, graphicsLayer and draw blocks (and here only whether it's past the threshold):
     // reading it in composition rebuilt the whole deck, every card, label and image, on each frame of
     // the opening and closing animation.

@@ -186,7 +186,9 @@ private const val ViewportH = 404f
 /** tvOS-style Settings: device artwork on the left, a focused list on the right. */
 @Composable
 fun SettingsScreen(vm: LauncherViewModel) {
-    val visible = vm.overlay == Overlay.Settings
+    // Android 11 and older: opens once the blurred pictures of Home are ready (frostReady).
+    val wanted = vm.overlay == Overlay.Settings
+    val visible = com.prismtv.launcher.ui.glass.frostReady(wanted) && wanted
     val tState = animateFloatAsState(if (visible) 1f else 0f, spring(dampingRatio = 0.9f, stiffness = 320f), label = "settings")
     val t by tState
     if (!tState.atLeast(0.002f)) return

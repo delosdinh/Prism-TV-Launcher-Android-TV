@@ -274,6 +274,10 @@ fun TimePillAbove(vm: LauncherViewModel, clock: String) {
 /** How much of the blurred still frosts over a video-layer aerial behind the app grid (the rest is the moving video). */
 private const val VideoLayerFrost = 0.50f
 
+/** When frosted glass takes new pictures of the background after it changes (see HomeBackdrop). */
+private const val BgPictureMidMs = 400L
+private const val BgPictureSettledMs = 1000L
+
 @Composable
 internal fun HomeBackdrop(
     art: HeroArt?,
@@ -334,6 +338,16 @@ internal fun HomeBackdrop(
             com.prismtv.launcher.ui.glass.GlassPerf.aerialPlaying = aerial
             if (!aerial) aerialShown = false
         }
+        // Android 11 and older: frosted glass over the background (the dock, the pills) shows a picture of it
+        // (BackdropState.chainWanted). A new one partway through each change and one once it has settled (the
+        // hero art cross-fades over 900 ms, the blur behind the grid over 650 ms); each fades in over the last.
+        val poster = if (aerial) com.prismtv.launcher.aerial.AerialVideoLayer.poster else null
+        LaunchedEffect(art, card, blurred, expanded, aerialOn, poster, palette) {
+            kotlinx.coroutines.delay(BgPictureMidMs)
+            backdrop.askSnap(GlassSource.Background)
+            kotlinx.coroutines.delay(BgPictureSettledMs - BgPictureMidMs)
+            backdrop.askSnap(GlassSource.Background)
+        }
         // Lite Mode: a quicker cross-fade (two full-screen images are drawn while it runs).
         Crossfade(
             targetState = art,
@@ -376,7 +390,6 @@ internal fun HomeBackdrop(
         // A slow TV's aerial, coming back (Home from an app, the App Switcher closing): until the video's
         // first frame the wallpaper picture showed, which looked like an older aerial held still. A frame of
         // the shot it picks up from stands in instead, and fades with the still as the video comes in.
-        val poster = if (aerial) com.prismtv.launcher.aerial.AerialVideoLayer.poster else null
         if (poster != null) {
             Image(
                 poster, null,

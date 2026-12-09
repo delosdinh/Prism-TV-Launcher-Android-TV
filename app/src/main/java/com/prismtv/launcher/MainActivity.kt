@@ -489,15 +489,53 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val sceneSharp = rememberGraphicsLayer()
     val fullSharp = rememberGraphicsLayer()
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
-    // Android 11 and older: small copies of the background for frosted glass over a playing aerial (BackdropState).
+    // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
-        val lowQ = rememberGraphicsLayer()
-        val low16 = rememberGraphicsLayer()
+        val lows = List(10) { rememberGraphicsLayer() }
+        val hostDensity = LocalDensity.current
+        val hostActivity = androidx.activity.compose.LocalActivity.current
         SideEffect {
-            lowQ.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
-            low16.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
-            backdrop.lowQuarter = lowQ
-            backdrop.lowSixteenth = low16
+            // The first picture as glass appears: the window's last frame, shrunk on the GPU (PixelCopy, Android 8+;
+            // through Android 11 it copies on the calling thread, off the main one, and then posts the result).
+            if (backdrop.windowCopy == null && hostActivity != null && Build.VERSION.SDK_INT >= 26) {
+                val window = hostActivity.window
+                val main = android.os.Handler(android.os.Looper.getMainLooper())
+                backdrop.windowCopy = { dest ->
+                    kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                        try {
+                            android.view.PixelCopy.request(window, dest, { result ->
+                                if (cont.isActive) cont.resumeWith(Result.success(result == android.view.PixelCopy.SUCCESS))
+                            }, main)
+                        } catch (e: RuntimeException) {
+                            // No surface yet (or any more): render the picture instead.
+                            if (cont.isActive) cont.resumeWith(Result.success(false))
+                        }
+                    }
+                }
+            }
+            backdrop.density = hostDensity
+            if (backdrop.low.isEmpty()) {
+                backdrop.prepLayer = lows[9]
+                backdrop.low = mapOf(GlassSource.Background to com.prismtv.launcher.ui.glass.LowCopy(lows.subList(0, 6)))
+                backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7], GlassSource.Background to lows[8])
+                // Every glass over the Home Screen belongs to an overlay (or the setup tour): while it closes, no new
+                // pictures.
+                backdrop.snapsPaused = { source -> source == GlassSource.Scene && vm.overlay == Overlay.None && vm.tour == null }
+            }
+            backdrop.lowEnabled = !vm.prefs.liteMode
+        }
+        androidx.compose.runtime.DisposableEffect(backdrop) {
+            val pictures = com.prismtv.launcher.ui.glass.SurfacePicture()
+            backdrop.surfacePicture = pictures
+            onDispose {
+                backdrop.surfacePicture = null
+                pictures.release()
+            }
+        }
+        LaunchedEffect(backdrop) {
+            launch { backdrop.runSnaps(GlassSource.Scene) }
+            launch { backdrop.runSnaps(GlassSource.Full) }
+            launch { backdrop.runSnaps(GlassSource.Background) }
         }
     }
     SideEffect { backdrop.sharpCopies = vm.sharpCopies }

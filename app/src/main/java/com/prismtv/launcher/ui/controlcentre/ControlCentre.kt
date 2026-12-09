@@ -92,7 +92,9 @@ private val captions = mapOf(
  */
 @Composable
 fun ControlCentre(vm: LauncherViewModel, clock: String) {
-    val visible = vm.overlay == Overlay.ControlCentre
+    // Android 11 and older: opens once the blurred pictures of Home are ready (frostReady).
+    val wanted = vm.overlay == Overlay.ControlCentre
+    val visible = com.prismtv.launcher.ui.glass.frostReady(wanted) && wanted
     val tState = animateFloatAsState(if (visible) 1f else 0f, spring(dampingRatio = 0.84f, stiffness = 280f), label = "cc")
     val t by tState
     if (!tState.atLeast(0.002f)) return
