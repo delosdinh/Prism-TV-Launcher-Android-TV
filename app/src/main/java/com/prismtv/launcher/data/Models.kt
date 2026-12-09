@@ -113,6 +113,19 @@ data class HeroItem(
 object TitleLogos {
     private val imdb = Regex("""(?<![A-Za-z0-9])tt\d{7,9}(?![0-9])""")
 
+    /**
+     * Prism TV's own cards carry the title's logo (TMDb's, as in the app) in `logo_uri`. Only Prism TV's: other
+     * apps put their own brand logo there, not the title's.
+     */
+    fun own(pkg: String?, logoUri: String?): ArtRef? {
+        if (logoUri.isNullOrBlank() || pkg == null) return null
+        if (pkg != PRISM_TV && !pkg.startsWith("$PRISM_TV.")) return null
+        return UriArt(logoUri)
+    }
+
+    /** Prism TV for Android TV (its Play edition adds `.play`). */
+    const val PRISM_TV = "com.prismtv.tv"
+
     fun refFor(vararg texts: String?): ArtRef? {
         for (t in texts) {
             val id = t?.let { imdb.find(it)?.value } ?: continue

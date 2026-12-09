@@ -144,7 +144,7 @@ class WidgetRepository(private val context: Context) {
             description = s("short_description") ?: "",
             art = UriArt(art),
             intentUri = s("intent_uri"),
-            titleArt = TitleLogos.refFor(s("intent_uri"), s("internal_provider_id"), s("content_id")),
+            titleArt = TitleLogos.own(pkg, s("logo_uri")) ?: TitleLogos.refFor(s("intent_uri"), s("internal_provider_id"), s("content_id")),
             progress = progress(c),
         )
     }
@@ -180,8 +180,9 @@ object DeepLinks {
     private val nuvioPlay = setOf("play", "watch", "resume", "stream", "streams")
 
     /**
-     * The title's own details page in its app, when we know how to ask for it. Nuvio's cards resume
-     * playback (finding sources); Info opens `nuvio://detail/<type>/<id>` instead.
+     * The title's own details page in its app, when we know how to ask for it. Nuvio's and Prism TV's
+     * cards resume playback (finding sources); Info opens `nuvio://detail/<type>/<id>` or
+     * `prismtv://title/<movie|tv>/<id>` instead.
      */
     fun details(context: Context, intentUri: String?): Intent? {
         val raw = intentUri ?: return null
@@ -189,6 +190,17 @@ object DeepLinks {
         val pkg = src.`package` ?: src.component?.packageName
         val data = src.data
         val link: Uri? = when {
+            // Prism TV's cards play (prismtv://play/movie/603, prismtv://play/episode/1396/2/3); Info opens the
+            // title's page in Prism TV (prismtv://title/movie/603, prismtv://title/tv/1396)
+            data?.scheme == "prismtv" -> {
+                val path = data.pathSegments
+                if (data.host == "play" && path.size >= 2) {
+                    val kind = if (path[0] == "movie") "movie" else "tv"
+                    Uri.Builder().scheme("prismtv").authority("title").appendPath(kind).appendPath(path[1]).build()
+                } else {
+                    null
+                }
+            }
             data?.scheme == "nuvio" -> {
                 val host = data.host.orEmpty()
                 val path = data.pathSegments
