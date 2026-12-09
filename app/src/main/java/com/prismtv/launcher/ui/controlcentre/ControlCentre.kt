@@ -214,11 +214,11 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     f == CC.WiFi, Modifier.offset((Big + Gutter).dp, TilesTop.dp),
                     icon = when {
                         net.ethernet -> CcIcons.Ethernet
-                        net.connected -> CcIcons.wifi(net.bars)
+                        net.connected -> CcIcons.wifiLit(net.bars)
                         else -> CcIcons.WifiOff
                     },
-                    iconColor = if (net.connected) Color(0xFF0A84FF) else null,
-                    circled = true,
+                    on = if (net.connected) OnBlue else null,
+                    faint = if (net.connected && !net.ethernet) CcIcons.wifiUnlit(net.bars) else null,
                     title = net.title, subtitle = if (net.connected && !net.ethernet) "On" else net.subtitle,
                 )
                 // The remote's battery under Bluetooth, when it reports one: amber when low, red when very low.
@@ -226,8 +226,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 if (!kids) PillTile(
                     f == CC.Bluetooth, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
                     icon = Icons.Rounded.Bluetooth,
-                    iconColor = Color(0xFF0A84FF),
-                    circled = true,
+                    on = OnBlue,
                     title = "Bluetooth",
                     subtitle = if (battery != null) "Remote ${battery.percent}%" else "Remotes & More",
                     subtitleColor = when {
@@ -240,7 +239,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                 val output = remember(vm.resumeTick, visible) { SystemActions.audioOutput(ctx) }
                 if (!kids) PillTile(
                     f == CC.Sound, Modifier.offset((Big + Gutter).dp, (TilesTop + Big + Gutter).dp),
-                    icon = CcIcons.Speaker, iconColor = Color(0xFFFF375F), circled = true,
+                    icon = CcIcons.Speaker, on = null,
                     title = "Sound", subtitle = output,
                 )
                 PillTile(
@@ -248,13 +247,12 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     if (kids) Modifier.offset((Big + Gutter).dp, TilesTop.dp) else Modifier.offset(0.dp, (TilesTop + Big + Gutter).dp),
                     width = if (kids) PillW else Big,
                     icon = Icons.Rounded.Timer,
-                    iconColor = if (vm.sleepMinutes > 0) Color(0xFFFF9F0A) else null,
-                    circled = true,
+                    on = if (vm.sleepMinutes > 0) OnOrange else null,
                     title = "Sleep", subtitle = if (vm.sleepMinutes > 0) vm.sleepLabel() else "Timer", subtitleStrong = vm.sleepMinutes == 0,
                 )
                 if (kids) PillTile(
                     f == CC.GrownUps, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
-                    icon = Icons.Rounded.Lock, iconColor = Color(0xFFFF9F0A), circled = true,
+                    icon = Icons.Rounded.Lock, on = null,
                     title = "Grown-Ups", subtitle = "Settings",
                 )
                 val circles = listOf(
@@ -273,7 +271,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                             .size(Circle.dp),
                         CircleShape,
                     ) { c ->
-                        PIcon(icon, c, 24.dp, Modifier.align(Alignment.Center))
+                        PIcon(icon, c, 20.dp, Modifier.align(Alignment.Center)) // the skin's 40 px icon in a 92 px circle
                     }
                 }
                 // Caption for icon-only controls, like the tvOS focus label.
@@ -391,40 +389,63 @@ internal fun Tile(
     }
 }
 
+/** Kodi's Control Centre colours for a control that's on (Prism TV for Kodi, Home.xml). */
+private val OnBlue = Color(0xFF3088FF)
+private val OnOrange = Color(0xFFFF9F0A)
+/** The skin's grey for the Wi-Fi arcs the signal doesn't light, focused or not. */
+private val WifiFaint = Color(0x66808080)
+
+/**
+ * A toggle's icon as Prism TV for Kodi draws it: bare, in [fg] while off and in its colour ([on]) while
+ * on; focused and on, white on a disc of that colour. [disc] is the disc's size; the icon is the skin's
+ * 40/52 of it.
+ */
+@Composable
+internal fun ToggleIcon(icon: ImageVector, on: Color?, focused: Boolean, fg: Color, disc: androidx.compose.ui.unit.Dp, faint: ImageVector? = null) {
+    Box(
+        Modifier
+            .size(disc)
+            .then(if (focused && on != null) Modifier.background(on, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center,
+    ) {
+        val size = disc * (40f / 52f)
+        if (faint != null) PIcon(faint, WifiFaint, size)
+        PIcon(icon, if (on == null) fg else if (focused) Color.White else on, size)
+    }
+}
+
+/**
+ * A pill with an icon, a title and a subtitle, drawn the way Prism TV for Kodi draws its Control Centre
+ * toggles: the icon stands bare on the glass, in the pill's ink while off and in its colour ([on]) while
+ * on. Focused, the pill turns white; an off icon goes dark with the text, an on icon turns white on a
+ * disc of its colour (the only filled circle, and only under focus).
+ */
 @Composable
 private fun PillTile(
     focused: Boolean,
     modifier: Modifier,
     icon: ImageVector,
-    iconColor: Color?,
+    /** The control's colour while it's on; null while it's off. */
+    on: Color?,
     title: String,
     subtitle: String?,
     width: Float = PillW,
-    circled: Boolean = false,
     subtitleStrong: Boolean = false,
     /** A warning colour for the subtitle (the remote's battery running low); the focused tile keeps its ink. */
     subtitleColor: Color? = null,
+    /** Parts of the icon drawn under it in the skin's faint grey whatever the state (Wi-Fi's unlit arcs). */
+    faint: ImageVector? = null,
 ) {
     Tile(focused, modifier.size(width.dp, PillH.dp), RoundedCornerShape(50)) { fg ->
         Row(
             Modifier
                 .fillMaxSize()
-                .padding(start = 10.dp, end = 10.dp),
+                .padding(start = 8.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (circled) {
-                Box(
-                    Modifier
-                        .size(28.dp)
-                        .background(iconColor ?: if (focused) Color.Black.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.9f), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PIcon(icon, if (iconColor != null) Color.White else Color(0xFF1C1C1E), 17.dp)
-                }
-            } else {
-                PIcon(icon, iconColor ?: fg, 26.dp)
-            }
-            HSpace(8.dp)
+            // The skin's proportions on a 92 px pill: a 52 px disc, a 40 px icon.
+            ToggleIcon(icon, on, focused, fg, 28.dp, faint)
+            HSpace(6.dp)
             Column {
                 PText(title, 12.sp, FontWeight.Medium, fg, lineHeight = 14.sp)
                 if (subtitle != null) {

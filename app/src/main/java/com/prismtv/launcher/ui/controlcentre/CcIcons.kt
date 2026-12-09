@@ -125,29 +125,33 @@ object CcIcons {
         }
     }
 
-    // i_wifi: a dot and three arcs. The skin lights each part by the signal ("strength per blue bar,
-    // grey of not strength"); here an unlit arc is the ink at a third, as the Home time pill's Wi-Fi.
+    // i_wifi: a dot and three arcs, in two layers as the skin draws them: the parts the signal lights
+    // (blue, or white on the focused blue circle) and the parts it doesn't (always a faint grey,
+    // 66808080 in the skin). The dot is always lit while connected.
     private val WifiArcs = floatArrayOf(0.20f, 0.38f, 0.56f)
-    private const val FAINT = 0.32f
 
-    private fun wifi(bars: Int, off: Boolean): ImageVector = build("cc.wifi.$bars.$off") {
+    private fun wifiLayer(bars: Int, lit: Boolean, slash: Boolean = false): ImageVector = build("cc.wifi.$bars.$lit.$slash") {
         val cx = 0.5f
         val cy = 0.80f
         val d = 0.065f
-        oval(cx - d, cy - d, cx + d, cy + d, alpha = if (off) FAINT else 1f)
+        if (lit) oval(cx - d, cy - d, cx + d, cy + d)
         WifiArcs.forEachIndexed { i, r ->
-            arc(cx - r, cy - r, cx + r, cy + r, 225f, 315f, width = STROKE * 1.15f, alpha = if (!off && bars >= i + 1) 1f else FAINT)
+            if ((bars >= i + 1) == lit) arc(cx - r, cy - r, cx + r, cy + r, 225f, 315f, width = STROKE * 1.15f)
         }
-        // Not connected: the skin has no mark for it; the faint fan with a stroke through it.
-        if (off) line(0.18f to 0.14f, 0.82f to 0.86f)
+        // Not connected: the skin has no mark for it; the whole fan with a stroke through it.
+        if (slash) line(0.18f to 0.14f, 0.82f to 0.86f)
     }
 
-    private val wifiCache = HashMap<Int, ImageVector>()
+    private val wifiCache = HashMap<String, ImageVector>()
 
-    /** Wi-Fi with [bars] (1 to 3) arcs lit. */
-    fun wifi(bars: Int): ImageVector = wifiCache.getOrPut(bars.coerceIn(1, 3)) { wifi(bars.coerceIn(1, 3), false) }
+    /** The parts of the Wi-Fi mark that [bars] (1 to 3) lights: the dot and that many arcs. */
+    fun wifiLit(bars: Int): ImageVector = bars.coerceIn(1, 3).let { n -> wifiCache.getOrPut("lit$n") { wifiLayer(n, true) } }
 
-    val WifiOff: ImageVector by lazy { wifi(0, true) }
+    /** The arcs [bars] leaves unlit (empty at full signal). */
+    fun wifiUnlit(bars: Int): ImageVector = bars.coerceIn(1, 3).let { n -> wifiCache.getOrPut("unlit$n") { wifiLayer(n, false) } }
+
+    /** Not connected: the whole fan, struck through, in one ink. */
+    val WifiOff: ImageVector by lazy { wifiLayer(3, true, slash = true) }
 
     /** i_ethernet: tvOS's wired mark, two angle brackets with three points between. */
     val Ethernet: ImageVector by lazy {
