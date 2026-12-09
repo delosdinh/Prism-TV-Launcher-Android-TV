@@ -218,7 +218,7 @@ object SmartHome {
     private fun fail(e: Exception) {
         Log.i(Tag, "Can't reach Home Assistant: $e")
         status = Status.Offline
-        problem = "Prism TV can't reach Home Assistant at ${HaAuth.shortAddress(base)}."
+        problem = "Prism TV Launcher can't reach Home Assistant at ${HaAuth.shortAddress(base)}."
     }
 
     private suspend fun chooseDefaults(c: HaConnection) {

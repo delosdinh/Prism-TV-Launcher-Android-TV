@@ -238,8 +238,8 @@ object AppStorage {
     fun trimCaches(ctx: Context, rootAllowed: Boolean): String? {
         val error = when (val r = ShellRunner.run(ctx, TrimCommand, allowPrompt = true, rootAllowed = rootAllowed)) {
             is LocalAdb.Result.Ok -> trimError(r.output)
-            LocalAdb.Result.Unreachable -> "Prism TV can't reach this TV's debugging."
-            LocalAdb.Result.NotAllowed -> "The TV didn't allow debugging for Prism TV."
+            LocalAdb.Result.Unreachable -> "Prism TV Launcher can't reach this TV's debugging."
+            LocalAdb.Result.NotAllowed -> "The TV didn't allow debugging for Prism TV Launcher."
             LocalAdb.Result.Off -> "USB debugging is off."
             is LocalAdb.Result.Failed -> r.why
         }

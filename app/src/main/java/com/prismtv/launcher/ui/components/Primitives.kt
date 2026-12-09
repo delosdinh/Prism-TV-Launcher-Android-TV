@@ -115,13 +115,13 @@ fun VSpace(h: Dp) = Spacer(Modifier.height(h))
 /** The Prism TV logo: the glass play ribbon and "tv" wordmark. */
 @Composable
 fun PrismLogo(modifier: Modifier) {
-    Image(painterResource(R.drawable.prism_logo), "Prism TV", modifier, contentScale = ContentScale.Fit)
+    Image(painterResource(R.drawable.prism_logo), "Prism TV Launcher", modifier, contentScale = ContentScale.Fit)
 }
 
 /** The play-ribbon mark on its own (icons, small badges). */
 @Composable
 fun PrismLogoMark(modifier: Modifier) {
-    Image(painterResource(R.drawable.prism_mark), "Prism TV", modifier, contentScale = ContentScale.Fit)
+    Image(painterResource(R.drawable.prism_mark), "Prism TV Launcher", modifier, contentScale = ContentScale.Fit)
 }
 
 /** The profile picture: one of Prism's avatars, or one of the user's own pictures. */

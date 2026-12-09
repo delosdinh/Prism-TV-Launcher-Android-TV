@@ -34,7 +34,7 @@ class RescueActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, pad / 3)
         }
-        root.addView(text(tr("Prism TV keeps closing"), 28f, Color.WHITE))
+        root.addView(text(tr("Prism TV Launcher keeps closing"), 28f, Color.WHITE))
         root.addView(
             text(
                 tr("It stopped unexpectedly several times in a row, so it's paused here instead of trying again straight away."),

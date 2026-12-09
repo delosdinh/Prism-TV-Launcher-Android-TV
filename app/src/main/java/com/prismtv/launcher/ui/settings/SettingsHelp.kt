@@ -13,14 +13,14 @@ private fun rawHelp(page: SettingsPage, id: String?): String? {
     Exact[id]?.let { return it }
     Prefixes.firstOrNull { (prefix, _) -> id.startsWith(prefix) }?.let { return it.second }
     return when (page) {
-        SettingsPage.About -> "About Prism TV and this TV."
-        SettingsPage.Acknowledgements -> "What Prism TV is made with, and under which licences."
+        SettingsPage.About -> "About Prism TV Launcher and this TV."
+        SettingsPage.Acknowledgements -> "What Prism TV Launcher is made with, and under which licences."
         else -> null
     }
 }
 
 private const val PicturesNeeded = "Save pictures to the TV's Pictures or Download folder to see them here."
-private const val AllowPictures = "Lets Prism TV see the pictures saved on this TV."
+private const val AllowPictures = "Lets Prism TV Launcher see the pictures saved on this TV."
 
 private val Exact: Map<String, String> = mapOf(
     // Settings
@@ -35,27 +35,27 @@ private val Exact: Map<String, String> = mapOf(
     "sh:qr" to "Scan with your phone's camera and sign in to Home Assistant there. Your password stays between your phone and Home Assistant.",
     "sh:server" to "The Home Assistant your phone signs in to. You can change it on your phone too.",
     "sh:type" to "Type the address, such as 192.168.1.20:8123 or homeassistant.local:8123.",
-    "sh:status" to "Prism TV connects while Control Centre is open, and lets go a couple of minutes after it closes.",
+    "sh:status" to "Prism TV Launcher connects while Control Centre is open, and lets go a couple of minutes after it closes.",
     "sh:show" to "Show your Home Assistant tiles and cameras to the left of Control Centre. Press Left from Power to reach them.",
     "sh:tiles" to "Choose up to 8 lights, switches, scenes and more. OK toggles one; hold OK on a light to change its brightness.",
     "sh:cameras" to "Choose up to 4 cameras. Their pictures refresh while Control Centre is open; OK on one plays it full screen.",
-    "sh:address" to "Where Prism TV reaches Home Assistant on your network.",
+    "sh:address" to "Where Prism TV Launcher reaches Home Assistant on your network.",
     "sh:signout" to "Removes Home Assistant from Control Centre, and this TV's sign-in from Home Assistant.",
     "sh:loading" to "Asking Home Assistant for everything it has.",
     "sounds" to "Soft clicks and swishes as you move around, open and close things.",
-    "language" to "The language of Prism TV's menus. Automatic follows the TV's own language.",
-    "lang:auto" to "Prism TV speaks the TV's own language (Settings › System › Language), or English if it doesn't speak that one yet.",
+    "language" to "The language of Prism TV Launcher's menus. Automatic follows the TV's own language.",
+    "lang:auto" to "Prism TV Launcher speaks the TV's own language (Settings › System › Language), or English if it doesn't speak that one yet.",
     "apps" to "Choose which apps appear on the Home Screen.",
     "startupApp" to "Open an app automatically each time the TV starts, such as Kodi.",
     "iconPack" to "Use an installed icon pack's artwork for app banners.",
     "inputs" to "The TV's HDMI inputs as Home Screen tiles: show, hide or rename them.",
-    "closing" to "Whether apps you swipe away in the App Switcher stop completely, and how Prism TV stops them.",
+    "closing" to "Whether apps you swipe away in the App Switcher stop completely, and how Prism TV Launcher stops them.",
     "storage" to if (com.prismtv.launcher.BuildConfig.PLAY) "How much space is free, what each app takes up and when you last opened it. Delete the apps you don't use."
         else "How much space is free, what each app takes up and when you last opened it. Clear caches, or delete the apps you don't use.",
     "sg:space" to "Free space on the TV's own storage, where apps and their data live.",
     "sg:memory" to "Stops apps running in the background and frees memory, as in Control Centre. Nothing is deleted.",
     "sg:clearAll" to "Deletes every app's cache: files apps keep to open faster, and make again as needed. Their data and sign-ins stay. Uses Shizuku, root or USB debugging.",
-    "sg:allow" to "Lets Prism TV count each app's data and cache, and see when you last opened it (Android's Usage Access, which Recent Apps uses too).",
+    "sg:allow" to "Lets Prism TV Launcher count each app's data and cache, and see when you last opened it (Android's Usage Access, which Recent Apps uses too).",
     "sg:sort" to "Biggest first, the longest unopened first, or A to Z.",
     "sga:total" to "Everything the app takes up: the app itself, its data and its cache.",
     "sga:app" to "The app itself, as installed and updated.",
@@ -65,14 +65,14 @@ private val Exact: Map<String, String> = mapOf(
     "sga:installed" to "When the app was installed on this TV.",
     "sga:updated" to "When the app was last updated.",
     "sga:version" to "The app's version.",
-    "sga:clear" to "Deletes this app's cache. Its data, settings and sign-ins stay. Prism TV presses Clear Cache in Android's Settings for you (Power & Home Button), or uses root.",
+    "sga:clear" to "Deletes this app's cache. Its data, settings and sign-ins stay. Prism TV Launcher presses Clear Cache in Android's Settings for you (Power & Home Button), or uses root.",
     "sga:delete" to "Removes the app and its data (for an app built into the TV, its updates). Android asks you first.",
     "sga:info" to "The app's page in Android's Settings: force stop, permissions and clearing its data.",
-    "a11y" to "Lets Prism TV handle the remote's Home button and power menu, and close apps completely, through Android Accessibility.",
-    "homeOverride" to "Pressing Home on the remote comes back to Prism TV instead of the TV's own Home.",
-    "startup" to "Shows Prism TV once after the TV starts, even when it isn't the default Home app.",
+    "a11y" to "Lets Prism TV Launcher handle the remote's Home button and power menu, and close apps completely, through Android Accessibility.",
+    "homeOverride" to "Pressing Home on the remote comes back to Prism TV Launcher instead of the TV's own Home.",
+    "startup" to "Shows Prism TV Launcher once after the TV starts, even when it isn't the default Home app.",
     "sleep" to "Turns the TV off after a set time. Select to choose how long.",
-    "update" to "Check for and install new versions of Prism TV.",
+    "update" to "Check for and install new versions of Prism TV Launcher.",
     "pro" to "Wallpapers, widgets, icon packs, profiles, Screen Time and more, unlocked once for every TV on your Google account.",
     "pro:status" to "Prism Pro is bought once and stays with your Google account, on every TV signed in to it.",
     "pro:buy" to "Buy Prism Pro once through Google Play. It's yours on every TV signed in to the same Google account.",
@@ -82,13 +82,13 @@ private val Exact: Map<String, String> = mapOf(
     "cp:on" to "Lets phones that scanned this TV's code type, send photos and back up. It stays on your home network, encrypted, and listens only while it's in use.",
     "cp:none" to "Point your phone's camera at the code, then tap the link. Your phone needs to be on the same Wi-Fi as this TV.",
     "cp:forgetAll" to "Disconnects every phone. Each one needs to scan the code again.",
-    "access" to "What Prism TV may see: notifications, recommendations, recent apps, pictures, the microphone and remote button presses.",
-    "about" to "The version, this TV's details, memory use and the last problem Prism TV ran into.",
-    "restart" to "Closes and reopens Prism TV. Your settings and layout stay as they are.",
-    "reset" to "Puts every Prism TV setting and the Home Screen layout back to how they started.",
+    "access" to "What Prism TV Launcher may see: notifications, recommendations, recent apps, pictures, the microphone and remote button presses.",
+    "about" to "The version, this TV's details, memory use and the last problem Prism TV Launcher ran into.",
+    "restart" to "Closes and reopens Prism TV Launcher. Your settings and layout stay as they are.",
+    "reset" to "Puts every Prism TV Launcher setting and the Home Screen layout back to how they started.",
 
     // Home App
-    "cl:recents" to "Clears every card from Android's own Recent apps screen (not Prism TV's). Needs Shizuku, root or the TV's debugging.",
+    "cl:recents" to "Clears every card from Android's own Recent apps screen (not Prism TV Launcher's). Needs Shizuku, root or the TV's debugging.",
     // Remote Buttons
     "remote" to "Change what your remote's app, colour and Guide buttons do, and what holding Home does.",
     "rb:a11y" to "Remote Buttons see your remote's buttons through Power & Home Button, before apps do. Turn it on first.",
@@ -98,7 +98,7 @@ private val Exact: Map<String, String> = mapOf(
     "rbe:hold" to "What holding the button for a moment does. Keeping the usual press as well needs Shizuku.",
     "rbe:remove" to "The button goes back to doing what it did before.",
     "rb:battery" to "Shows your remote's battery in Control Centre, and a banner when it's low. Reads it over Bluetooth, for remotes that report one.",
-    "acc:bt" to "Lets Prism TV read your remote's battery over Bluetooth (Android calls this Nearby Devices). It doesn't scan for or connect to anything new.",
+    "acc:bt" to "Lets Prism TV Launcher read your remote's battery over Bluetooth (Android calls this Nearby Devices). It doesn't scan for or connect to anything new.",
     // Screen Time
     "pr:screentime" to "A daily limit and downtime for this profile. When time's up, apps close and a passcode gives more time.",
     "st:limit" to "How long apps can be used each day. Time on the Home Screen doesn't count.",
@@ -111,24 +111,24 @@ private val Exact: Map<String, String> = mapOf(
     "snapshots" to "App Switcher cards show each app as you left it. A snapshot is taken as you press Home, kept on the TV and deleted when you swipe the app away.",
     "wp:aerial" to "Apple TV aerials play silently behind the Home Screen (with Card Spotlight, or with the Top Shelf off), moving on to a new shot by themselves, so Shuffle pauses while they're on. Lite Mode shows a still.",
 
-    "homeApp" to "Which app the TV starts to and the Home button opens. Prism TV can set this itself, and put the TV's own launcher back.",
-    "ha:prism" to "Home, startup and the remote's Home button open Prism TV. If Google TV keeps its own launcher, Prism TV can hide it.",
-    "ha:stock" to "The TV's own launcher as the Home app. Choose it before uninstalling Prism TV.",
-    "ha:restore" to "Puts the TV's own launcher back as the Home app (and shows it again if it was hidden), so you can uninstall Prism TV safely.",
+    "homeApp" to "Which app the TV starts to and the Home button opens. Prism TV Launcher can set this itself, and put the TV's own launcher back.",
+    "ha:prism" to "Home, startup and the remote's Home button open Prism TV Launcher. If Google TV keeps its own launcher, Prism TV Launcher can hide it.",
+    "ha:stock" to "The TV's own launcher as the Home app. Choose it before uninstalling Prism TV Launcher.",
+    "ha:restore" to "Puts the TV's own launcher back as the Home app (and shows it again if it was hidden), so you can uninstall Prism TV Launcher safely.",
 
     // Closing Apps
     "cl:full" to "Swiped-away apps are force stopped, so music and downloads stop too. They stay closed until you open them again. Off just frees their memory.",
-    "cl:using" to "How Prism TV closes apps right now. Shizuku and root are instant; Power & Home Button presses Force Stop in Settings for you.",
+    "cl:using" to "How Prism TV Launcher closes apps right now. Shizuku and root are instant; Power & Home Button presses Force Stop in Settings for you.",
     "cl:shizuku" to "Closes apps instantly and out of sight. Select to install and set up Shizuku, step by step.",
 
     // Shizuku
     "sz:install" to "Downloads the latest Shizuku from its official GitHub page and installs it. Android asks you to confirm.",
     "sz:debug" to "Shizuku is started through the TV's own debugging. Turn on Developer options, then USB debugging.",
     "sz:start" to "Starts Shizuku through this TV's debugging. The first time, the TV asks to allow it: tick Always allow.",
-    "sz:allow" to "Shizuku asks whether Prism TV may use it. Then apps you swipe away close instantly.",
-    "sz:boot" to "Shizuku stops when the TV restarts. Prism TV starts it again quietly, once it's set up.",
+    "sz:allow" to "Shizuku asks whether Prism TV Launcher may use it. Then apps you swipe away close instantly.",
+    "sz:boot" to "Shizuku stops when the TV restarts. Prism TV Launcher starts it again quietly, once it's set up.",
     "sz:open" to "Opens the Shizuku app: its status, and the apps allowed to use it.",
-    "cl:a11y" to "Prism TV opens the app's page in Settings behind a still of the screen and presses Force Stop for you. It takes a moment.",
+    "cl:a11y" to "Prism TV Launcher opens the app's page in Settings behind a still of the screen and presses Force Stop for you. It takes a moment.",
     "cl:root" to "On a rooted box, closes apps instantly with root. Your root manager asks once.",
 
     // Appearance
@@ -139,7 +139,7 @@ private val Exact: Map<String, String> = mapOf(
     "ui:High" to "Settings and pop-ups show the most of what's behind them.",
     "ui:Medium" to "A balance between seeing through and reading easily.",
     "ui:Low" to "Settings and pop-ups are the most solid and easiest to read.",
-    "textSize" to "Makes Prism TV's text larger or smaller.",
+    "textSize" to "Makes Prism TV Launcher's text larger or smaller.",
     "lite" to "Trades blur, refraction and some animation for speed on slower boxes.",
 
     // Home Screen
@@ -152,17 +152,17 @@ private val Exact: Map<String, String> = mapOf(
     "source" to "Top Shelf artwork from apps' recommendations, or from their own branding.",
     "logos" to "Shows a film or show's title logo instead of plain text, where there is one.",
     "autorotate" to "Moves to the next Top Shelf item every few seconds.",
-    "recs" to "Lets Prism TV read the cards apps publish, for the Top Shelf and widgets.",
+    "recs" to "Lets Prism TV Launcher read the cards apps publish, for the Top Shelf and widgets.",
     "wallpaper" to "The picture (or aerial) behind the Home Screen, with Card Spotlight or with the Top Shelf off. Full Screen fills the screen with each title's artwork instead.",
     "widgets" to "Rows of cards from apps, such as Continue Watching, above or below the dock.",
     "weather" to "Shows the temperature and conditions in the time pill.",
     "tempUnit" to "Celsius or Fahrenheit.",
     "wifi" to "Shows the Wi-Fi signal in the time pill, and a crossed-out Wi-Fi when the TV is offline. Nothing shows when the TV is wired (Ethernet).",
-    "notif" to "Lets Prism TV show notifications and Now Playing in Control Centre.",
+    "notif" to "Lets Prism TV Launcher show notifications and Now Playing in Control Centre.",
     "columns" to "How many apps fit in each row.",
     "labels" to "When app names show under the apps.",
     "resetLayout" to "Puts apps back in their original order and removes folders.",
-    "demo" to "Sample apps and artwork, for trying Prism TV out.",
+    "demo" to "Sample apps and artwork, for trying Prism TV Launcher out.",
 
     // Screensaver
     "ss:show" to "Starts the screensaver now.",
@@ -198,12 +198,12 @@ private val Exact: Map<String, String> = mapOf(
     "kb:mic" to "Lets the keyboard's microphone key use the remote's microphone for dictation.",
 
     // Privacy & Access
-    "usage" to "Lets Prism TV see which apps you used recently, for the App Switcher.",
-    "acc:photos" to "Lets Prism TV use your pictures for wallpapers, the screensaver, banners and profile pictures.",
+    "usage" to "Lets Prism TV Launcher see which apps you used recently, for the App Switcher.",
+    "acc:photos" to "Lets Prism TV Launcher use your pictures for wallpapers, the screensaver, banners and profile pictures.",
 
     // Open at Startup
     "su:delay" to "How long to wait after the TV starts before opening the app.",
-    "su:off" to "Prism TV stays on the Home Screen when the TV starts.",
+    "su:off" to "Prism TV Launcher stays on the Home Screen when the TV starts.",
 
     // Inputs
     "in:none" to "Only TVs with HDMI inputs have these. Streaming boxes don't.",
@@ -268,32 +268,32 @@ private val Exact: Map<String, String> = mapOf(
 
     // About
     "i:glass" to "How Liquid Glass is drawn here: a refraction shader on Android 13 and later, refraction bands before that.",
-    "i:memory" to "How much memory Prism TV is using now.",
+    "i:memory" to "How much memory Prism TV Launcher is using now.",
     "i:crash" to "Details of the last problem, to help fix it.",
-    "i:legal" to "The typeface, word lists, sounds and software Prism TV is made with, and their licences.",
+    "i:legal" to "The typeface, word lists, sounds and software Prism TV Launcher is made with, and their licences.",
     "i:tour" to "Walks through setting up this TV again: the Home button, notifications, cards from your apps, a look and Prism Pro.",
     // Acknowledgements
     "ack:inter" to "Typeface by Rasmus Andersson (rsms.me/inter). Licence: SIL Open Font License 1.1 (openfontlicense.org).",
-    "ack:wordfreq" to "Word frequencies from wordfreq by Robyn Speer (github.com/rspeer/wordfreq), CC BY-SA 4.0. Prism TV's word list, adapted from it, is shared under the same licence.",
+    "ack:wordfreq" to "Word frequencies from wordfreq by Robyn Speer (github.com/rspeer/wordfreq), CC BY-SA 4.0. Prism TV Launcher's word list, adapted from it, is shared under the same licence.",
     "ack:ngram" to "From the Google Books Ngram Corpus, as published by orgtre/google-books-ngram-frequency on GitHub; German capitals from the corpus itself. Licence: CC BY 3.0.",
     "ack:kbsentences" to "Spanish, French, German and Portuguese phrases and capitals from Mozilla Common Voice sentences (CC0) and Universal Dependencies treebanks: Portuguese GSD and Bosque, German GSD (CC BY-SA 4.0) and Portuguese Porttinari (CC BY 4.0).",
-    "ack:sounds" to "Prism TV's navigation sounds, from the Prism TV Originals 1.6.2 pack. Licence: GPL 2.0 or later; their generator is in the project's tools/ui-sounds folder.",
+    "ack:sounds" to "Prism TV Launcher's navigation sounds, from the Prism TV Originals 1.6.2 pack. Licence: GPL 2.0 or later; their generator is in the project's tools/ui-sounds folder.",
     "ack:androidx" to "Google's Android Jetpack libraries, including Jetpack Compose. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:media3" to "Google's Media3 (ExoPlayer) plays the aerials and Home Assistant cameras. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:zxing" to "ZXing (\"Zebra Crossing\", github.com/zxing/zxing) draws the QR codes for Phone Companion and for signing in to Home Assistant. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:kotlin" to "The Kotlin language and libraries by JetBrains. Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
     "ack:tweetnacl" to "TweetNaCl.js by Dmitry Chestnykh and Devi Mandiri, after TweetNaCl by Daniel J. Bernstein and others, encrypts Phone Companion on your phone. Public domain (Unlicense).",
     "ack:shizuku" to "The Shizuku API by RikkaApps (github.com/RikkaApps/Shizuku-API). Licence: Apache License 2.0 (apache.org/licenses/LICENSE-2.0).",
-    "ack:apple" to "Apple TV and tvOS are trademarks of Apple Inc. Prism TV isn't made by or affiliated with Apple. Aerial videos stream from Apple's servers.",
+    "ack:apple" to "Apple TV and tvOS are trademarks of Apple Inc. Prism TV Launcher isn't made by or affiliated with Apple. Aerial videos stream from Apple's servers.",
 )
 
 /** Lines shared by rows made per app, album, profile, picture… (checked in order). */
 private val Prefixes: List<Pair<String, String>> = listOf(
-    "pro:what:" to "Part of Prism Pro. Everything else in Prism TV stays free.",
+    "pro:what:" to "Part of Prism Pro. Everything else in Prism TV Launcher stays free.",
     "ms:acct:" to "Signed in on this TV, kept encrypted. Select to sign out.",
     "ms:found:" to "Sign in to this server.",
     "cp:phone:" to "Select to forget this phone. It can scan the code again at any time.",
-    "lang:" to "Prism TV's menus in this language, whatever language the TV itself uses.",
+    "lang:" to "Prism TV Launcher's menus in this language, whatever language the TV itself uses.",
     "sh:found:" to "Sign in to this Home Assistant with your phone.",
     "sh:t:" to "Show this in Control Centre's Home column (up to 8).",
     "sh:c:" to "Show this camera in Control Centre (up to 4). OK on it there plays it full screen.",
@@ -321,5 +321,5 @@ private val Prefixes: List<Pair<String, String>> = listOf(
     "wd:app:" to "Show cards from this app in this row.",
     "wo:" to "Move this row up or down.",
     "w:" to "Show this row of cards above or below the dock, or hide it.",
-    "i:" to "About this TV and Prism TV.",
+    "i:" to "About this TV and Prism TV Launcher.",
 )

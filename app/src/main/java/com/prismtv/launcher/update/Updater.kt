@@ -282,8 +282,8 @@ class UpdateReceiver : BroadcastReceiver() {
                             PackageInstaller.STATUS_FAILURE_ABORTED -> "The update was cancelled."
                             PackageInstaller.STATUS_FAILURE_STORAGE -> "There isn't enough storage for the update."
                             PackageInstaller.STATUS_FAILURE_CONFLICT,
-                            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "This update can't replace the installed version. Reinstall Prism TV once from Downloader."
-                            PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android blocked the update. Allow Prism TV to install unknown apps."
+                            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "This update can't replace the installed version. Reinstall Prism TV Launcher once from Downloader."
+                            PackageInstaller.STATUS_FAILURE_BLOCKED -> "Android blocked the update. Allow Prism TV Launcher to install unknown apps."
                             else -> msg ?: "The update couldn't be installed."
                         },
                     ),

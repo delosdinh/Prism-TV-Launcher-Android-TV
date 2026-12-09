@@ -57,7 +57,7 @@ object CompanionFields {
 
     fun appLabel(ctx: Context, pkg: String?): String? {
         if (pkg.isNullOrEmpty()) return null
-        if (pkg == ctx.packageName) return "Prism TV"
+        if (pkg == ctx.packageName) return "Prism TV Launcher"
         synchronized(labels) { labels[pkg]?.let { return it } }
         val label = runCatching {
             ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString()

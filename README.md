@@ -59,7 +59,7 @@ launcher counterpart to the Prism TV skin for Kodi.
   out when offline, nothing when wired; Settings › Home Screen › Time Pill › Wi-Fi), a
   **notification bell with a badge** (only
   when something's waiting) and the profile avatar — opens Control Centre, which lists the
-  notifications (OK opens one; Left or Right slides it aside to show **Clear**, as on iOS; the small ✕ above the list opens into **Clear All**). Needs Notification access for Prism TV:
+  notifications (OK opens one; Left or Right slides it aside to show **Clear**, as on iOS; the small ✕ above the list opens into **Clear All**). Needs Notification access for Prism TV Launcher:
   Settings › Privacy & Access › **Notifications & Now Playing** opens Android's page, or **Do It
   for Me** turns it on through the TV's USB debugging (see [Shell commands](#shell-commands)).
   Weather comes from Open-Meteo, located from your internet connection; turn it off or change
@@ -133,7 +133,7 @@ launcher counterpart to the Prism TV skin for Kodi.
   switches, fans, scenes, scripts, blinds, buttons): OK toggles or runs one, **hold OK** on a light to
   set its brightness with the arrows. Up to 4 cameras, their pictures refreshing while Control Centre
   is open; OK plays one full screen (live video where the camera streams, else its motion-JPEG feed,
-  else a picture every couple of seconds; Left and Right go through the others). Signing in: Prism TV
+  else a picture every couple of seconds; Left and Right go through the others). Signing in: Prism TV Launcher
   finds Home Assistant on your network, then shows a QR code; your phone opens Home Assistant's own
   sign-in page (passwords and two-factor codes never touch the TV) and the TV is signed in. A
   long-lived access token pasted on the phone works too. Choose what shows under Accessories and
@@ -194,7 +194,7 @@ launcher counterpart to the Prism TV skin for Kodi.
   lies over the focused one's edge. Press up to fling an app away — and it really closes (see
   [Closing apps](#closing-apps)). **App Snapshots** (Settings › Home Screen, Android 11+, with
   Power & Home Button on): each card shows the app as you left it, from one screenshot taken as you
-  press Home. Snapshots stay in Prism TV's private files, are deleted when you swipe the app away or
+  press Home. Snapshots stay in Prism TV Launcher's private files, are deleted when you swipe the app away or
   turn the setting off, and protected video (which Android blanks) falls back to the app's artwork.
 - **Prism Search** (Sidebar › Search, or a remote button): type on Prism Keyboard (or dictate) and
   results update above it with each letter — apps, titles from your apps' rows and Continue
@@ -210,7 +210,7 @@ launcher counterpart to the Prism TV skin for Kodi.
   a hold action needs Shizuku.)
 - **Screen Time** (Settings › Profiles › Screen Time): a daily limit and a downtime for each profile.
   Time counts while apps are on screen (not on the Home Screen or the screensaver). When time's up,
-  Prism TV comes forward, closes the app and says so; **Ask for More Time** takes a passcode and adds
+  Prism TV Launcher comes forward, closes the app and says so; **Ask for More Time** takes a passcode and adds
   15 minutes, an hour or the rest of the day. Settings are locked for a profile with limits.
 - **Kids Home** (Settings › Profiles › Kids Home, Pro): a profile for a child gets the apps a grown-up
   allows as big tiles, three to a row, under "Hi, name!" (folders open out into their apps). There's no
@@ -239,7 +239,7 @@ launcher counterpart to the Prism TV skin for Kodi.
   when you last opened it, sorted by size, by the longest unopened or A to Z. Each app's page splits
   it into the app, its data and its cache, and has **Clear Cache**, **Delete App** (Uninstall Updates
   for apps built into the TV) and App Info. **Clear All Caches** empties every app's cache in one go
-  (apps keep their data and sign-ins; Prism TV's saved aerials stay), and **Free Up Memory** is there
+  (apps keep their data and sign-ins; Prism TV Launcher's saved aerials stay), and **Free Up Memory** is there
   too. Clearing caches uses Shizuku, root or USB debugging, like Closing Apps: Android lets only its
   shell clear another app's cache. Data and cache sizes and last use need Usage Access (the same
   permission as Recent Apps; the page offers it). The Play edition shows sizes, Delete and App Info.
@@ -271,7 +271,7 @@ Any other button (app buttons, colour buttons, Guide…) can be changed in Setti
   opened outside the launcher, and Settings › Storage measure each app's data and cache and say when
   you last opened it.
 - **Dictation Microphone** (Settings › Keyboard) — lets Prism Keyboard listen through the remote.
-- **Accessibility › Prism TV Power & Home Button** — makes the remote's Home button open Prism TV
+- **Accessibility › Prism TV Launcher Power & Home Button** — makes the remote's Home button open Prism TV Launcher
   (including Google TV boxes and Xiaomi remotes, which send `KEYCODE_ALL_APPS` for Home), and lets
   Control Centre open the power menu and the Sleep Timer put the TV to sleep. It also closes apps
   you swipe away (below), runs Remote Buttons, shows Banners Over Apps, and takes the App Switcher
@@ -283,25 +283,25 @@ Any other button (app buttons, colour buttons, Guide…) can be changed in Setti
 Android doesn't let one app stop another, so on its own a launcher can only ask Android to free
 an app's cached memory (`killBackgroundProcesses`). Apps with something running in the
 background — music, a download, a cast session — carry on, and Android's own Recents still lists
-them. So when you swipe an app away (or use Control Centre › Free Up Memory) Prism TV **force
+them. So when you swipe an app away (or use Control Centre › Free Up Memory) Prism TV Launcher **force
 stops** it, the same as Settings › Apps › the app › Force Stop, using the first of these it can:
 
 1. **Shizuku** (instant and invisible). Settings › Apps › **Closing Apps** › **Shizuku** walks
    through it on the TV:
    1. **Install Shizuku** downloads the latest release from
       [Shizuku's GitHub](https://github.com/RikkaApps/Shizuku/releases) and opens Android's installer
-      (allow Prism TV to install apps the first time).
+      (allow Prism TV Launcher to install apps the first time).
    2. **Turn On USB Debugging** opens Developer options (or About, to turn them on).
    3. **Start Shizuku** connects to the TV's own adb (127.0.0.1:5555, like ATV Connect does) and runs
       Shizuku's starter. The TV asks to allow debugging once: tick **Always allow**. TVs whose adb
       only listens for Wireless debugging (TLS pairing) need Shizuku started once from a computer:
       `adb shell sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh`.
-   4. **Allow Prism TV** shows Shizuku's own prompt.
+   4. **Allow Prism TV Launcher** shows Shizuku's own prompt.
 
-   Shizuku stops when the TV restarts; **Start Shizuku When the TV Starts** has Prism TV start it
+   Shizuku stops when the TV restarts; **Start Shizuku When the TV Starts** has Prism TV Launcher start it
    again quietly a few seconds after it opens.
 2. **Root Access** on rooted boxes (turn it on in Closing Apps; your root manager asks once).
-3. **Power & Home Button** (the accessibility service above): Prism TV opens the app's page in
+3. **Power & Home Button** (the accessibility service above): Prism TV Launcher opens the app's page in
    Settings behind a still of the screen, presses Force Stop and OK for you, and comes back. Apps
    you swipe away in a row are closed together once you stop swiping. The remote is held for that
    second or two (Home still works).
@@ -311,7 +311,7 @@ closed apps also leave **Android's own app switcher** (Recent apps), and Closing
 Android's Recent Apps** clears every card there at once.
 
 **Free Up Memory** (Control Centre) goes further than closing the App Switcher's apps: every
-installed app's background processes are stopped (not only those on the Home Screen), and Prism TV
+installed app's background processes are stopped (not only those on the Home Screen), and Prism TV Launcher
 lets go of the artwork it keeps for later (what's on screen stays). With Shizuku or root, every app
 still running is then asked to give back what it can — the request Android itself makes when memory
 runs short: hidden apps drop their caches and graphics memory, running ones trim theirs. Anything
@@ -319,9 +319,9 @@ playing or on screen, the keyboard and the Assistant carry on. It says how much 
 the button while Control Centre is open, otherwise in a banner — counting what came back before
 Android restarted the services it keeps running.
 
-With none of these, swiped-away apps just have their memory freed and Prism TV says so once.
+With none of these, swiped-away apps just have their memory freed and Prism TV Launcher says so once.
 A force-stopped app stays closed — no background refreshes, notifications or Top Shelf updates —
-until you open it again. **Close Apps Completely** (Closing Apps) turns it off. Prism TV never
+until you open it again. **Close Apps Completely** (Closing Apps) turns it off. Prism TV Launcher never
 stops itself, Settings, the keyboard in use, accessibility services, Shizuku or Android's
 persistent system apps.
 
@@ -339,7 +339,7 @@ picker is hidden, Prism Settings › Screensaver › **Use as System Screensaver
 it, or type `settings put secure screensaver_components com.prismtv.launcher/.aerial.AerialDreamService`
 (see [Shell commands](#shell-commands)).
 
-Or let Prism TV start them itself: Settings › Screensaver › **Start After** (Never, 2–30 minutes; 2 minutes by default) shows
+Or let Prism TV Launcher start them itself: Settings › Screensaver › **Start After** (Never, 2–30 minutes; 2 minutes by default) shows
 the aerials when the Home Screen has been left alone that long. After 30 minutes the screensaver
 stops holding the screen on, so the TV's own sleep timer still applies.
 
@@ -357,9 +357,9 @@ Every build of the working branch is published to the `preview` release:
 
 ### Shell commands
 
-Some settings can only be changed by Android's shell. Where Prism TV can, it offers **Do It for
+Some settings can only be changed by Android's shell. Where Prism TV Launcher can, it offers **Do It for
 Me**, which runs the command through the TV's own USB debugging (Developer options › USB
-debugging; the TV asks once to allow Prism TV — tick **Always allow**). To type a command
+debugging; the TV asks once to allow Prism TV Launcher — tick **Always allow**). To type a command
 yourself:
 
 - **In ATV Connect's Shell, TV Box Tools or another shell that's already on the TV**: type it as
@@ -388,20 +388,20 @@ adb shell settings put secure accessibility_enabled 1
 On Android TV (e.g. NVIDIA SHIELD) you can instead disable the stock launcher:
 `adb shell pm disable-user --user 0 com.google.android.tvlauncher` (undo with `pm enable`).
 
-Or let Prism TV do it: Settings › **Home App** › choose **Prism TV**. It runs the same command for you
+Or let Prism TV Launcher do it: Settings › **Home App** › choose **Prism TV Launcher**. It runs the same command for you
 (through Shizuku, root or the TV's own network debugging — allow it once), then checks that Android
-really switched. Google TV sometimes keeps its own launcher anyway; Prism TV then offers to hide it.
+really switched. Google TV sometimes keeps its own launcher anyway; Prism TV Launcher then offers to hide it.
 
-> **Before uninstalling Prism TV**, go to Settings › Home App › **Switch Back to** (Google TV, Android
+> **Before uninstalling Prism TV Launcher**, go to Settings › Home App › **Switch Back to** (Google TV, Android
 > TV Home…) — especially if the stock launcher was hidden. Otherwise the TV may be left with no launcher
 > to go Home to. From a shell: `pm enable <launcher package>` and
 > `cmd package set-home-activity --user 0 <launcher package>/<its activity>`.
 
-Tools such as TV Box Tools do the same `set-home-activity` step for you. Uninstalling Prism TV
+Tools such as TV Box Tools do the same `set-home-activity` step for you. Uninstalling Prism TV Launcher
 resets the Home app, so run it again after a reinstall; in-place updates keep it.
 
 Without a computer (Google TV): turn on Prism Settings › **Power & Home Button** (the
-accessibility service). The Home button then opens Prism TV, and **Open Prism TV at Startup**
+accessibility service). The Home button then opens Prism TV Launcher, and **Open Prism TV Launcher at Startup**
 brings it up once after the TV restarts.
 
 Settings › **Power & Home Button** › **Turn On for Me** switches the service on through Shizuku, root or
@@ -413,13 +413,13 @@ If the Power & Home Button switch turns itself straight back off, Android 13+ is
 (ATV Connect or adb), then turn it on again:
 `appops set com.prismtv.launcher ACCESS_RESTRICTED_SETTINGS allow`.
 
-If Prism TV ever restarts on its own, Settings › About › **Last Problem** shows what happened.
+If Prism TV Launcher ever restarts on its own, Settings › About › **Last Problem** shows what happened.
 
 ### Software Update
 
-Prism TV updates itself from the `preview` release. On the Home Screen it checks every few hours
+Prism TV Launcher updates itself from the `preview` release. On the Home Screen it checks every few hours
 (Settings › Software Update › Check Automatically) and asks **Update Now / Later**;
-Settings › Software Update › Check for Updates checks on demand. The first update asks you to allow Prism TV to install apps.
+Settings › Software Update › Check for Updates checks on demand. The first update asks you to allow Prism TV Launcher to install apps.
 On Android 12+ the update then installs straight away; Android 11 (e.g. SHIELD) also shows the
 system's install confirmation.
 
@@ -460,7 +460,7 @@ Also listed in the app under Settings › About › Acknowledgements.
 Typeface: [Inter](https://rsms.me/inter/) by Rasmus Andersson (SIL Open Font License 1.1). Not affiliated with Apple.
 
 Keyboard data: word frequencies from [wordfreq](https://github.com/rspeer/wordfreq) by Robyn Speer
-(CC BY-SA 4.0; Prism TV's adapted word list is shared under the same licence), next words from the Google
+(CC BY-SA 4.0; Prism TV Launcher's adapted word list is shared under the same licence), next words from the Google
 Books Ngram Corpus via [orgtre/google-books-ngram-frequency](https://github.com/orgtre/google-books-ngram-frequency)
 (CC BY 3.0).
 

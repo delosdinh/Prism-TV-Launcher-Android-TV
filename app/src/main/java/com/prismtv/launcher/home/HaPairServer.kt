@@ -120,7 +120,7 @@ class HaPairServer(
             req.method == "POST" && route == "go" -> {
                 val base = HaAuth.normalise(req.form["address"].orEmpty())
                     ?: return reply(page(error = "That doesn't look like a Home Assistant address.", address = req.form["address"]))
-                if (!HaAuth.probe(base)) return reply(page(error = "Prism TV can't reach Home Assistant at ${HaAuth.shortAddress(base)}. Check the address, and that the TV and Home Assistant are on the same network.", address = base))
+                if (!HaAuth.probe(base)) return reply(page(error = "Prism TV Launcher can't reach Home Assistant at ${HaAuth.shortAddress(base)}. Check the address, and that the TV and Home Assistant are on the same network.", address = base))
                 val state = randomToken(16)
                 pendingBase = base
                 pendingState = state
@@ -155,7 +155,7 @@ class HaPairServer(
                     listener.onSignedIn(base, HaCredentials.LongLived(token), name)
                     reply(page(done = true))
                 } catch (e: Exception) {
-                    reply(page(error = "Prism TV can't reach Home Assistant at ${HaAuth.shortAddress(base)}.", address = base, token = true))
+                    reply(page(error = "Prism TV Launcher can't reach Home Assistant at ${HaAuth.shortAddress(base)}.", address = base, token = true))
                 }
             }
             else -> reply(Reply(404, "text/plain", "Not found"))
