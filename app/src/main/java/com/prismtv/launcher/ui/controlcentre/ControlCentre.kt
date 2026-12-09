@@ -220,7 +220,8 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     f == CC.DoNotDisturb, Modifier.offset((Big + Gutter).dp, (TilesTop + PillH + Gutter).dp),
                     icon = CcIcons.Moon,
                     on = if (vm.prefs.doNotDisturb) OnPurple else null,
-                    title = "Do Not Disturb", subtitle = if (vm.prefs.doNotDisturb) "On" else "Off",
+                    // Kodi's two lines: the whole name doesn't fit one line of the pill.
+                    title = "Do Not", subtitle = "Disturb", subtitleStrong = true,
                 )
                 // Bluetooth where Kodi has Phone (under Power), with the remote's battery when it reports one:
                 // amber when low, red when very low.
@@ -230,7 +231,8 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     icon = Icons.Rounded.Bluetooth,
                     on = OnBlue,
                     title = "Bluetooth",
-                    subtitle = if (battery != null) "Remote ${battery.percent}%" else "Remotes & More",
+                    // Short enough for the narrow pill; the caption under the circles has the remote's full name.
+                    subtitle = if (battery != null) "${battery.percent}%" else "Remotes",
                     subtitleColor = when {
                         battery == null -> null
                         battery.percent <= com.prismtv.launcher.system.RemoteBattery.VeryLowPercent -> Color(0xFFFF453A)
