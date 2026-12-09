@@ -1,0 +1,25 @@
+captured 65-shizuku-steps
+own adb client: 12-09 15:07:25.217 18485 18485 I PrismAdb: result=Unreachable
+captured 65b-shizuku-downloading
+captured 65c-shizuku-installer
+tapped "Install"
+captured 65d-shizuku-installed
+installed: package:/data/app/~~4TXK_xsd2Bs6K8OBv4yawg==/moe.shizuku.privileged.api-yjNxZuh-wgHqxaED0L4Bww==/base.apk
+info: killing old process...
+info: apk path is /data/app/~~4TXK_xsd2Bs6K8OBv4yawg==/moe.shizuku.privileged.api-yjNxZuh-wgHqxaED0L4Bww==/base.apk
+info: starting server...
+info: shizuku_server pid is 18880
+info: shizuku_starter exit with 0
+captured 65e-shizuku-running
+captured 65f-shizuku-allow-prompt
+tapped "Allow all the time"
+captured 65g-shizuku-allowed
+before: pid=18002
+recents before:   * Recent #0: Task{d65e69 #39 visible=false type=standard mode=fullscreen translucent=true A=10059:com.google.android.youtube.tv.main U=0 StackId=39 sz=1}
+  * Recent #1: Task{b3c8132 #44 visible=false type=standard mode=fullscreen translucent=true A=10059:com.google.android.youtube.tv U=0 StackId=44 sz=0}
+logcat: failed to clear the 'main' log.
+after: pid= stopped=true
+recents after: 1 card(s)
+all cards before clear: 5
+all cards after clear: 4 (A=10059:com.google.android.youtube.tv A=10036:com.google.android.packageinstaller A=10076:com.prismtv.launcher A=1000:com.android.tv.settings )
+12-09 15:08:29.132 18485 18485 I PrismClose: pkg=com.google.android.youtube.tv method=Shizuku stopped=[com.google.android.youtube.tv] closed=[com.google.android.youtube.tv] failed=[] isStopped=true
