@@ -163,6 +163,12 @@ class BackdropState(
         GlassSource.Full to Channel<Unit>(Channel.CONFLATED),
     )
 
+    /**
+     * Whether pictures of [source] wait for now (set by the host): an overlay over the Home Screen that is closing
+     * fades out over the picture it has; Home refocusing under it took pictures that only slowed the fade.
+     */
+    var snapsPaused: (GlassSource) -> Boolean = { false }
+
     /** The source changed while glass shows its picture: take a new one (at most every [SnapGapMs]). */
     internal fun askSnap(source: GlassSource) {
         snapAsks[lowKey(source)]?.trySend(Unit)
@@ -170,9 +176,10 @@ class BackdropState(
 
     /**
      * Keeps [source]'s picture current while glass shows it, on the main thread (the host runs one per source).
-     * Pictures are taken as the glass appears (and while its opening settles: tiles shrinking back, a title fading
-     * out under the sidebar change Home through their own layers, which don't redraw the source) and whenever the
-     * source redraws; each is shrunk and blurred off the main thread.
+     * Pictures are taken as the glass appears, once more when its opening has settled (tiles shrinking back, a
+     * title fading out under the sidebar change Home through their own layers, which don't redraw the source), and
+     * when the source redraws; each is shrunk and blurred off the main thread. Each one holds the main thread while
+     * Home is drawn small (Control Centre on the SHIELD: five an opening cost 2 points of janky frames, 0.2.478).
      */
     suspend fun runSnaps(source: GlassSource) = coroutineScope {
         val asks = snapAsks[source] ?: return@coroutineScope
@@ -181,7 +188,7 @@ class BackdropState(
             snapshotFlow { lowUsed(source) }.collectLatest { used ->
                 if (!used) {
                     snaps[source]?.value = null
-                } else for (wait in longArrayOf(0, 150, 250, 400, 700)) {
+                } else for (wait in longArrayOf(0, 700)) {
                     delay(wait)
                     asks.trySend(Unit)
                 }
@@ -189,7 +196,7 @@ class BackdropState(
         }
         while (true) {
             asks.receive()
-            if (!lowEnabled || !lowUsed(source) || layer.size.width <= 0 || layer.size.height <= 0) continue
+            if (!lowEnabled || !lowUsed(source) || snapsPaused(source) || layer.size.width <= 0 || layer.size.height <= 0) continue
             val started = android.os.SystemClock.uptimeMillis()
             val shot = runCatching { layer.toImageBitmap() }.getOrNull() ?: continue
             val blurred = withContext(Dispatchers.Default) {
@@ -633,7 +640,7 @@ private const val SnapWidth = 192
 private const val SnapRadius = 3
 
 /** At most one picture of a source this often while it keeps changing. */
-private const val SnapGapMs = 200L
+private const val SnapGapMs = 300L
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f

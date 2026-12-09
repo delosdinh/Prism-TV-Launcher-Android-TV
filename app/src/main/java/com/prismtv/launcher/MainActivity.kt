@@ -496,6 +496,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
             if (backdrop.low.isEmpty()) {
                 backdrop.low = mapOf(GlassSource.Background to com.prismtv.launcher.ui.glass.LowCopy(lows.subList(0, 6)))
                 backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7])
+                // Every glass over the Home Screen belongs to an overlay (or the setup tour): while it closes, no new
+                // pictures.
+                backdrop.snapsPaused = { source -> source != GlassSource.Full && vm.overlay == Overlay.None && vm.tour == null }
             }
             backdrop.lowEnabled = !vm.prefs.liteMode
         }
