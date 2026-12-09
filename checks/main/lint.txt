@@ -193,13 +193,13 @@ savedstate = "1.2.1"
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:10: Warning: A newer version of androidx.savedstate:savedstate-ktx than 1.2.1 is available: 1.5.0 [GradleDependency]
 savedstate = "1.2.1"
              ~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:12: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.0 [GradleDependency]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:12: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.1 [GradleDependency]
 billing = "8.0.0"
           ~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:12: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.0 [GradleDependency]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:12: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.1 [GradleDependency]
 billing = "8.0.0"
           ~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:12: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.0 [GradleDependency]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:12: Warning: A newer version of com.android.billingclient:billing than 8.0.0 is available: 9.2.1 [GradleDependency]
 billing = "8.0.0"
           ~~~~~~~
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/gradle/libs.versions.toml:14: Warning: A newer version of androidx.baselineprofile than 1.3.4 is available: 1.5.0 [GradleDependency]
@@ -398,10 +398,10 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
 
    ViewModel classes should never point to Views or non-application Contexts.
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:4682: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:4701: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var searchFocus by mutableStateOf(-1)
                        ~~~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:5218: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:5237: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     private var screenTimeTick by mutableStateOf(0)
                                   ~~~~~~~~~~~~~~
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ime/PrismKeyboardService.kt:117: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
