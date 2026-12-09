@@ -18,9 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SettingsEthernet
-import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -129,9 +126,9 @@ private fun Header(d: NetDetails?, internet: InternetState, fg: Color, dim: Colo
             contentAlignment = Alignment.Center,
         ) {
             val icon = when {
-                d?.ethernet == true -> Icons.Rounded.SettingsEthernet
-                connected -> Icons.Rounded.Wifi
-                else -> Icons.Rounded.WifiOff
+                d?.ethernet == true -> CcIcons.Ethernet
+                connected -> CcIcons.wifiLit(3)
+                else -> CcIcons.WifiOff
             }
             PIcon(icon, Color.White, 21.dp)
         }
