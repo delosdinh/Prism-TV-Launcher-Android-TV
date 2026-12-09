@@ -7,6 +7,13 @@
     <!-- Wi-Fi status is optional: Ethernet-only TVs are fine. -->
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
+    <!-- The Prism TV app asks for Power's menu and sleep (PrismTvActionsReceiver): only apps signed with Prism TV's
+         key. The app declares the same permission, so the order the two are installed in doesn't matter. -->
+    <permission
+        android:name="com.prismtv.permission.ACTIONS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.prismtv.permission.ACTIONS" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -109,6 +116,17 @@
         <receiver
             android:name=".update.UpdateReceiver"
             android:exported="false" />
+
+        <!-- The Prism TV app's Control Centre: Power's menu and sleep, through the accessibility service. -->
+        <receiver
+            android:name=".system.PrismTvActionsReceiver"
+            android:exported="true"
+            android:permission="com.prismtv.permission.ACTIONS">
+            <intent-filter>
+                <action android:name="com.prismtv.launcher.action.POWER_MENU" />
+                <action android:name="com.prismtv.launcher.action.SLEEP" />
+            </intent-filter>
+        </receiver>
 
         <!-- Settings › Closing Apps › Shizuku › Install Shizuku: the installer's answer. -->
         <receiver
