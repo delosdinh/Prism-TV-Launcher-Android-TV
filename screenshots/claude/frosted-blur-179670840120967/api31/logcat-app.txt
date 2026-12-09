@@ -1,60 +1,31 @@
-12-08 07:33:44.243   491  1204 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:33:52.891   491  1204 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:33:59.151 16707 16707 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-08 07:33:59.153 16707 16707 I AndroidRuntime: Using default boot image
-12-08 07:33:59.153 16707 16707 I AndroidRuntime: Leaving lock profiling enabled
-12-08 07:33:59.215 16707 16707 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-08 07:34:00.348 16707 16707 D AndroidRuntime: Shutting down VM
-12-08 07:34:14.093   491  3123 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:34:20.153 16790 16790 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-08 07:34:20.155 16790 16790 I AndroidRuntime: Using default boot image
-12-08 07:34:20.155 16790 16790 I AndroidRuntime: Leaving lock profiling enabled
-12-08 07:34:20.224 16790 16790 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-08 07:34:21.279 16790 16790 D AndroidRuntime: Shutting down VM
-12-08 07:34:35.907   491   552 I ActivityManager: Killing 15237:com.prismtv.launcher/u0a80 (adj 0): permissions revoked
-12-08 07:34:35.908   491   552 W ActivityManager: Scheduling restart of crashed service com.prismtv.launcher/.system.PrismNotificationListener in 1000ms for connection
-12-08 07:34:35.910   491   523 W ActivityManager: ProcessRecord{db86dce 0:com.prismtv.launcher/u0a80} is attached to a previous process 15237
-12-08 07:34:35.911 15784 16397 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
-12-08 07:34:35.911   491  3123 W ActivityManager: ProcessRecord{db86dce 0:com.prismtv.launcher/u0a80} is attached to a previous process 15237
-12-08 07:34:35.927   491  1278 V ActivityManager: Got obituary of 15237:com.prismtv.launcher
-12-08 07:34:35.928   491   572 D NotificationListeners: Removing active service ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
-12-08 07:34:35.928   491   572 I WindowManager: WIN DEATH: Window{6b03765 u0 com.prismtv.launcher/com.prismtv.launcher.MainActivity}
-12-08 07:34:35.928   491   572 W InputManager-JNI: Input channel object '6b03765 com.prismtv.launcher/com.prismtv.launcher.MainActivity (client)' was disposed without first being removed with the input manager!
-12-08 07:34:35.929   491   668 D ConnectivityService: releasing NetworkRequest [ REQUEST id=132, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ] (release request)
-12-08 07:34:35.930   491   491 V NotificationListeners: 0 notification listener connection lost: ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
-12-08 07:34:35.939   491   532 I ActivityManager: Start proc 16882:com.prismtv.launcher/u0a80 for top-activity {com.prismtv.launcher/com.prismtv.launcher.MainActivity}
-12-08 07:34:35.943   491   572 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:34:35.974 15784 16880 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
-12-08 07:34:35.985 16882 16882 V GraphicsEnvironment: ANGLE Developer option for 'com.prismtv.launcher' set to: 'default'
-12-08 07:34:36.002 15784 16397 I Service : send binder to user app com.prismtv.launcher in user 0
-12-08 07:34:36.003 15784 16397 V Service : Add 0:com.prismtv.launcher to power save temp whitelist for 30s
-12-08 07:34:36.005 15784 16880 I Service : send binder to user app com.prismtv.launcher in user 0
-12-08 07:34:36.006 15784 16397 I Service : send binder to user app com.prismtv.launcher in user 0
-12-08 07:34:36.186   491  3123 D ConnectivityService: requestNetwork for uid/pid:10080/16882 activeRequest: null callbackRequest: 143 [NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]] callback flags: 0 priority: 2147483647
-12-08 07:34:36.186   491   661 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
-12-08 07:34:36.187   491   661 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
-12-08 07:34:36.187   491   661 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=144, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10080 RequestorUid: 10080 RequestorPkg: com.prismtv.launcher] ]
-12-08 07:34:36.237   491   491 V NotificationListeners: 0 notification listener service connected: ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.system.PrismNotificationListener}
-12-08 07:34:36.699   491   523 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{b1cfdf7 u0 com.prismtv.launcher/.MainActivity t41}
-12-08 07:34:36.699   491   523 W ActivityTaskManager: Activity pause timeout for ActivityRecord{b1cfdf7 u0 com.prismtv.launcher/.MainActivity t41}
-12-08 07:34:41.064 17021 17021 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-08 07:34:41.067 17021 17021 I AndroidRuntime: Using default boot image
-12-08 07:34:41.067 17021 17021 I AndroidRuntime: Leaving lock profiling enabled
-12-08 07:34:41.307 17021 17021 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
-12-08 07:34:41.626 16882 17038 D ProfileInstaller: Installing profile for com.prismtv.launcher
-12-08 07:34:42.350 17021 17021 D AndroidRuntime: Shutting down VM
-12-08 07:34:43.828 16938 16938 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission.READ_TV_LISTINGS uid=10080 selectedLocations=0 package=com.prismtv.launcher presentedButtons=9 clickedButton=8 sessionId=3808091660975241836 targetSdk=35
-12-08 07:34:43.829 16938 16938 V GrantPermissionsViewModel: Permission grant result requestId=3808091660975241836 callingUid=10080 callingPackage=com.prismtv.launcher permission=android.permission.READ_TV_LISTINGS isImplicit=false result=6
-12-08 07:34:45.385   491  1278 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:35:05.112   491   572 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:35:21.518   491  1278 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:35:42.205   491  3815 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:35:47.454   491  2439 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:36:00.695   491  3815 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:36:13.000   491  3815 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:36:30.319   491   518 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:36:42.550   491   518 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:36:42.587 16882 16890 I rismtv.launche: JIT allocated 56KB for compiled code of void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
-12-08 07:36:42.587 16882 16890 I rismtv.launche: Compiler allocated 5815KB to compile void com.prismtv.launcher.LauncherViewModel.applyDebug(android.os.Bundle)
-12-08 07:36:55.800   491  3652 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
-12-08 07:37:01.551   491  3652 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+12-09 08:09:13.388   495   522 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+12-09 08:09:24.584   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/4/0.641044696.1796803033897.v3.exo size=208896 mod=1796803033 from UID=10080 used=85893120 quota=67108864 ratio=12799
+12-09 08:09:24.585   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7/0.0.1796803033719.v3.exo size=8192 mod=1796803033 from UID=10080 used=85684224 quota=67108864 ratio=12767
+12-09 08:09:24.585   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/590a5bb1fbace5f7.uid size=4096 mod=1796803033 from UID=10080 used=85676032 quota=67108864 ratio=12766
+12-09 08:09:24.585   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9/0.36.1796803034010.v3.exo size=5246976 mod=1796803035 from UID=10080 used=85671936 quota=67108864 ratio=12766
+12-09 08:09:24.586   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/5/0.5242916.1796803035344.v3.exo size=5246976 mod=1796803037 from UID=10080 used=80424960 quota=67108864 ratio=11984
+12-09 08:09:24.587   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/5 size=8192 mod=1796803037 from UID=10080 used=75177984 quota=67108864 ratio=11202
+12-09 08:09:24.587   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/2/0.10485796.1796803038018.v3.exo size=5246976 mod=1796803040 from UID=10080 used=75169792 quota=67108864 ratio=11201
+12-09 08:09:24.588   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/2 size=8192 mod=1796803040 from UID=10080 used=69922816 quota=67108864 ratio=10419
+12-09 08:09:24.588   430   635 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9/0.15728676.1796803040327.v3.exo size=5246976 mod=1796803043 from UID=10080 used=69914624 quota=67108864 ratio=10418
+12-09 08:09:24.595   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9/0.20971556.1796803043318.v3.exo size=5246976 mod=1796803045 from UID=10080 used=64667648 quota=67108864 ratio=9636
+12-09 08:09:24.596   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7/0.26214436.1796803045607.v3.exo size=5246976 mod=1796803047 from UID=10080 used=59420672 quota=67108864 ratio=8854
+12-09 08:09:24.596   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7/0.31457316.1796803047923.v3.exo size=5246976 mod=1796803050 from UID=10080 used=54173696 quota=67108864 ratio=8072
+12-09 08:09:24.597   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8/0.36700196.1796803050343.v3.exo size=5246976 mod=1796803053 from UID=10080 used=48926720 quota=67108864 ratio=7290
+12-09 08:09:24.598   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8 size=8192 mod=1796803053 from UID=10080 used=43679744 quota=67108864 ratio=6508
+12-09 08:09:24.598   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7/0.41943076.1796803053638.v3.exo size=5246976 mod=1796803055 from UID=10080 used=43671552 quota=67108864 ratio=6507
+12-09 08:09:24.599   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/0/0.47185956.1796803055740.v3.exo size=5246976 mod=1796803057 from UID=10080 used=38424576 quota=67108864 ratio=5725
+12-09 08:09:24.600   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/0 size=8192 mod=1796803057 from UID=10080 used=33177600 quota=67108864 ratio=4943
+12-09 08:09:24.600   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/4/0.52428836.1796803057857.v3.exo size=5246976 mod=1796803073 from UID=10080 used=33169408 quota=67108864 ratio=4942
+12-09 08:09:24.601   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/3/0.57671716.1796803073879.v3.exo size=5246976 mod=1796803076 from UID=10080 used=27922432 quota=67108864 ratio=4160
+12-09 08:09:24.602   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/3/0.62914596.1796803076981.v3.exo size=5246976 mod=1796803079 from UID=10080 used=22675456 quota=67108864 ratio=3378
+12-09 08:09:24.603   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/3 size=8192 mod=1796803079 from UID=10080 used=17428480 quota=67108864 ratio=2597
+12-09 08:09:24.603   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9/0.68157476.1796803079217.v3.exo size=5246976 mod=1796803080 from UID=10080 used=17420288 quota=67108864 ratio=2595
+12-09 08:09:24.605   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7/0.73400356.1796803080973.v3.exo size=5246976 mod=1796803083 from UID=10080 used=12173312 quota=67108864 ratio=1813
+12-09 08:09:24.608   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/4/0.78643236.1796803083085.v3.exo size=4276224 mod=1796803090 from UID=10080 used=6926336 quota=67108864 ratio=1032
+12-09 08:09:24.609   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku/shizuku.apk size=2576384 mod=1796803230 from UID=10080 used=2650112 quota=67108864 ratio=394
+12-09 08:09:24.618   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku size=8192 mod=1796803230 from UID=10080 used=73728 quota=67108864 ratio=10
+12-09 08:09:24.622   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7 size=8192 mod=1796803764 from UID=10080 used=65536 quota=67108864 ratio=9
+12-09 08:09:24.622   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/4 size=8192 mod=1796803764 from UID=10080 used=57344 quota=67108864 ratio=8
+12-09 08:09:24.623   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9 size=8192 mod=1796803764 from UID=10080 used=49152 quota=67108864 ratio=7
+12-09 08:09:24.623   430   430 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials size=8192 mod=1796803764 from UID=10080 used=40960 quota=67108864 ratio=6
