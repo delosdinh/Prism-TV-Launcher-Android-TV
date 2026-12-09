@@ -83,9 +83,13 @@ internal object KeyboardBacking {
      * Medium, 94-96% at Low), so the app behind is a faint ghost of itself.
      */
     const val under = 0.84f
-    /** Clear's smoke, top to bottom (was 0.30 to 0.46): half as see-through as before, or less. */
-    const val clearTop = 0.64f
-    const val clearBottom = 0.78f
+    /**
+     * Clear's smoke, top to bottom: as solid as the Dark keyboard, so an app's text barely shows (at 64-78%,
+     * and 30-46% before that, it could still be read through the keys). Clear keeps its neutral grey, see-through
+     * key caps and bright edge.
+     */
+    const val clearTop = 0.86f
+    const val clearBottom = 0.90f
     val clearSmoke: Brush get() = Brush.verticalGradient(listOf(Color.Black.copy(alpha = clearTop), Color.Black.copy(alpha = clearBottom)))
 }
 
@@ -117,6 +121,8 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
     private var frosted by mutableStateOf(false)
     private var plainBackground: android.graphics.drawable.Drawable? = null
     private var info: EditorInfo? = null
+    /** Phone Companion: this text box, for a paired phone to type into as well. */
+    private var phoneTarget: com.prismtv.launcher.companion.ImeTarget? = null
     private val handler = Handler(Looper.getMainLooper())
     private var unlisten: (() -> Unit)? = null
 
@@ -170,6 +176,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
         registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         sounds = UiSounds(this)
+        com.prismtv.launcher.companion.PhoneCompanion.init(this)
         kb = KeyboardController(
             this,
             sound = { if (soundsOn) sounds.play(it) },
@@ -229,7 +236,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
             val m = if (grid) KeyboardMetrics.SystemGrid else KeyboardMetrics.System
             val solid = c.panel.copy(alpha = 1f)
             // Clear: an app's screen can't be read by a keyboard, so there's no lens or blur here, just
-            // smoked see-through glass with a bright top edge.
+            // dark smoked glass with a bright top edge.
             val fill = if (clear) KeyboardBacking.clearSmoke
             else Brush.verticalGradient(listOf(lift(solid), solid))
             // ABC: a compact grid floating at the bottom centre, the app visible either side and through it
@@ -440,11 +447,19 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         kb.autoCapOn = text && !password && !address
         kb.micOn = !password
         kb.actionLabel = actionLabel(attribute)
+        kb.useLanguages(com.prismtv.launcher.ui.keyboard.Predictors.chosen(this, prefs.keyboardLanguages))
         if (!restarting) kb.reset(numbers = cls == InputType.TYPE_CLASS_NUMBER || cls == InputType.TYPE_CLASS_PHONE || cls == InputType.TYPE_CLASS_DATETIME)
         else kb.refresh()
+        // The same box restarted by its app keeps its id, so a phone typing into it carries on.
+        val old = phoneTarget
+        val reuse = if (old?.sameBox(attribute) == true) old.id else null
+        phoneTarget = com.prismtv.launcher.companion.ImeTarget(this, attribute, { performAction() }, reuse)
+            .also { com.prismtv.launcher.companion.PhoneCompanion.fieldOpened(it) }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        phoneTarget?.let { com.prismtv.launcher.companion.PhoneCompanion.fieldClosed(it) }
+        phoneTarget = null
         if (::dictation.isInitialized) dictation.cancel()
         handler.removeCallbacks(longPress)
         selectDown = false
@@ -456,6 +471,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
         // The app (or the remote's arrows in its field) moved the cursor: suggestions follow it.
         kb.updateAutoCap()
         kb.refresh()
+        phoneTarget?.let { com.prismtv.launcher.companion.PhoneCompanion.fieldChanged(it) }
     }
 
     override fun onDestroy() {

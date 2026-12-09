@@ -145,7 +145,18 @@ class WidgetRepository(private val context: Context) {
             art = UriArt(art),
             intentUri = s("intent_uri"),
             titleArt = TitleLogos.refFor(s("intent_uri"), s("internal_provider_id"), s("content_id")),
+            progress = progress(c),
         )
+    }
+
+    /** Watch Next cards that say where you stopped (last_playback_position_millis of duration_millis). */
+    private fun progress(c: android.database.Cursor): Float {
+        val iPos = c.getColumnIndex("last_playback_position_millis")
+        val iDur = c.getColumnIndex("duration_millis")
+        if (iPos < 0 || iDur < 0) return -1f
+        val pos = runCatching { c.getLong(iPos) }.getOrDefault(0L)
+        val dur = runCatching { c.getLong(iDur) }.getOrDefault(0L)
+        return if (pos > 0 && dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else -1f
     }
 
     private fun watchNextTitle(type: Int): String = when (type) {

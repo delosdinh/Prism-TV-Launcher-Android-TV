@@ -2,7 +2,9 @@
 <!-- canRetrieveWindowContent: only used while closing an app from the App Switcher, to find and press
      Force Stop on that app's page in Settings, and to know which app is in front when you press Home.
      canTakeScreenshot (Android 11+): one picture of the app you're leaving as you press Home, for its
-     App Switcher card. Kept on the TV, in Prism TV's own files. Nothing else on screen is read. -->
+     App Switcher card. Kept on the TV, in Prism TV's own files. Phone Companion (this GitHub edition, with
+     another keyboard than Prism's): the focused text box only, while a phone is connected, so the phone can
+     type into it. Nothing else on screen is read. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"

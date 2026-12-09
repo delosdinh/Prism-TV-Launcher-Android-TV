@@ -184,6 +184,7 @@ dependencies {
     // Installs the baseline profile (src/main/baseline-prof.txt) so Prism TV's code is compiled ahead of time.
     implementation(libs.androidx.profileinstaller)
     implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
     // Settings › Screensaver › Save on This TV: Home's aerials kept on the TV (already part of ExoPlayer's own dependencies).
     implementation(libs.media3.datasource)
     implementation(libs.media3.database)
@@ -192,6 +193,8 @@ dependencies {
     // removes it there.
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
+    // The QR codes of Settings › Phone Companion and Smart Home's sign-in.
+    implementation(libs.zxing.core)
     // Prism Pro, bought once through Google Play (Play edition only).
     "playImplementation"(libs.billing)
 

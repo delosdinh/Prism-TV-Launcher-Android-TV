@@ -41,7 +41,15 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.BatteryStd
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material.icons.rounded.Contrast
@@ -69,6 +77,7 @@ import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -91,6 +100,12 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.ManageAccounts
+import androidx.compose.material.icons.rounded.PhonelinkErase
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.FilterQuality
+import com.prismtv.launcher.companion.PhoneCompanion
 import com.prismtv.launcher.ui.components.Avatar
 import com.prismtv.launcher.ui.components.AvatarLook
 import androidx.compose.foundation.Image
@@ -118,10 +133,12 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -218,6 +235,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 TextSizePage(vm.prefs.textSize, p)
                 return@AnimatedContent
             }
+            SmartHomeEffects(pg, vm.smartHomeTarget)
             if (pg in com.prismtv.launcher.SliderPages) {
                 LookSliderPage(vm, pg, p)
                 return@AnimatedContent
@@ -231,6 +249,13 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 )
                 val rows = vm.settingsRows(pg)
                 val focus = (vm.settingsFocus[pg] ?: 0).coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+                // Phone Companion's code: the server listens and a code is valid only while this page shows.
+                if (pg == SettingsPage.PhoneCompanion) {
+                    DisposableEffect(Unit) {
+                        PhoneCompanion.showCode(true)
+                        onDispose { PhoneCompanion.showCode(false) }
+                    }
+                }
                 // Each tab has its own glyph; on the main list it follows focus, like tvOS.
                 val art: Any = when (pg) {
                     SettingsPage.Root, SettingsPage.Appearance, SettingsPage.HomeScreen, SettingsPage.Keyboard,
@@ -238,13 +263,17 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.ScreenTime ->
                         rows.getOrNull(focus)?.let { if (it.id == "profile") vm.avatarLook else glyphFor(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Apps, SettingsPage.WidgetApps, SettingsPage.Startup, SettingsPage.Restrictions, SettingsPage.Inputs,
-                    SettingsPage.RemoteAction ->
+                    SettingsPage.RemoteAction, SettingsPage.Storage ->
                         rows.getOrNull(focus)?.app ?: rows.getOrNull(focus)?.let { glyphFor(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Banner -> rows.getOrNull(focus)?.let { vm.bannerPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.ScreensaverPictures -> rows.getOrNull(focus)?.let { vm.picturePreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Profiles -> rows.getOrNull(focus)?.let { vm.profileListPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Wallpaper -> rows.getOrNull(focus)?.let { vm.wallpaperPreview(it.id) } ?: pageGlyph(pg)
                     SettingsPage.Profile -> rows.getOrNull(focus)?.let { vm.profilePreview(it.id) } ?: vm.avatarLook
+                    SettingsPage.PhoneCompanion -> PhoneCompanion.pairingUrl?.let { QrArt(it) } ?: pageGlyph(pg)
+                    SettingsPage.StorageApp -> vm.storageArt() ?: pageGlyph(pg)
+                    // Sign In: the QR code for the phone, whatever's focused.
+                    SettingsPage.SmartHomeSignIn -> com.prismtv.launcher.home.SmartHome.pairing ?: pageGlyph(pg)
                     else -> pageGlyph(pg)
                 }
                 PageArt(
@@ -256,7 +285,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 )
                 // What the focused setting does, under its artwork (as on tvOS).
                 androidx.compose.animation.Crossfade(
-                    settingsHelp(pg, rows.getOrNull(focus)?.id),
+                    (if (pg == SettingsPage.PhoneCompanion) PhoneCompanion.problem else null) ?: settingsHelp(pg, rows.getOrNull(focus)?.id),
                     Modifier
                         .offset(80.dp, 404.dp)
                         .width(320.dp),
@@ -266,7 +295,8 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     if (text != null) {
                         PText(
                             text, 13.sp, FontWeight.Normal, p.textSecondary,
-                            Modifier.fillMaxWidth(), maxLines = 4, align = TextAlign.Center, lineHeight = 18.sp,
+                            // Six lines: German and French run about a third longer than English.
+                            Modifier.fillMaxWidth(), maxLines = 6, align = TextAlign.Center, lineHeight = 18.sp,
                         )
                     }
                 }
@@ -286,7 +316,10 @@ fun SettingsScreen(vm: LauncherViewModel) {
 private data class Glyph(val icon: ImageVector, val top: Color, val bottom: Color)
 
 /** Marker for the Prism TV logo tile. */
-private object LogoGlyph
+internal object LogoGlyph
+
+/** Phone Companion's pairing code, drawn as a QR code. */
+private data class QrArt(val url: String)
 
 private fun glyph(icon: ImageVector, top: Long, bottom: Long) = Glyph(icon, Color(top), Color(bottom))
 
@@ -320,11 +353,14 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "reduce" to glyph(Icons.Rounded.Contrast, 0xFF3D9BFF, 0xFF0A5FE0),
     "notif" to glyph(Icons.Rounded.Notifications, 0xFFFF6961, 0xFFD63A31),
     "widgets" to glyph(Icons.Rounded.Widgets, 0xFF5E5CE6, 0xFF3634A3),
+    "media" to glyph(Icons.Rounded.VideoLibrary, 0xFFFF9F0A, 0xFFE0500A),
     "wallpaper" to glyph(Icons.Rounded.Wallpaper, 0xFF4CD0DF, 0xFF1C8AA6),
     "topShelf" to glyph(Icons.Rounded.ViewCarousel, 0xFFFF9F0A, 0xFFE06A00),
     "keyboard" to glyph(Icons.Rounded.Keyboard, 0xFF9C9CA3, 0xFF5E5E64),
+    "language" to glyph(Icons.Rounded.Language, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:system" to glyph(Icons.Rounded.Keyboard, 0xFF3D9BFF, 0xFF0A5FE0),
     "kb:autocorrect" to glyph(Icons.Rounded.Spellcheck, 0xFF4CD964, 0xFF239B3E),
+    "kbLangs" to glyph(Icons.Rounded.Language, 0xFF5AC8FA, 0xFF0A6CFF),
     "kb:predictive" to glyph(Icons.AutoMirrored.Rounded.ShortText, 0xFF5E5CE6, 0xFF3634A3),
     "kb:mic" to glyph(Icons.Rounded.Mic, 0xFFFF6482, 0xFFE0264A),
     "wobble" to glyph(Icons.Rounded.Animation, 0xFF8E8BFF, 0xFF5E5BDA),
@@ -373,6 +409,18 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "sz:boot" to glyph(Icons.Rounded.PowerSettingsNew, 0xFF4CD964, 0xFF239B3E),
     "sz:open" to glyph(Icons.Rounded.Terminal, 0xFF5AC8FA, 0xFF0A6CFF),
     "homeApp" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
+    // The setup tour's rows.
+    "tour:home" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
+    "tour:goto:Home" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
+    "tour:a11yForMe" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:a11yOpen" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:a11yPlay" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:goto:Power" to glyph(Icons.Rounded.SettingsRemote, 0xFF9C9CA3, 0xFF5E5E64),
+    "tour:allowAll" to glyph(Icons.Rounded.VerifiedUser, 0xFF4CD964, 0xFF239B3E),
+    "tour:goto:Access:notif" to glyph(Icons.Rounded.Notifications, 0xFFFF6961, 0xFFD63A31),
+    "tour:goto:Access:recs" to glyph(Icons.Rounded.Recommend, 0xFF3D9BFF, 0xFF0A5FE0),
+    "tour:goto:Access:usage" to glyph(Icons.Rounded.History, 0xFFFFB340, 0xFFE07A0B),
+    "pro:invite" to glyph(Icons.Rounded.WorkspacePremium, 0xFFFFC94D, 0xFFE08A00),
     "ha:prism" to glyph(Icons.Rounded.Home, 0xFF3D9BFF, 0xFF0A5FE0),
     "ha:stock" to glyph(Icons.Rounded.Dashboard, 0xFF9C9CA3, 0xFF5E5E64),
     "ha:restore" to glyph(Icons.Rounded.Restore, 0xFFFF9F0A, 0xFFE06A00),
@@ -385,7 +433,10 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "rbe:press" to glyph(Icons.Rounded.TouchApp, 0xFFB66CFF, 0xFF7B2FD6),
     "rbe:hold" to glyph(Icons.Rounded.Timer, 0xFFC27BFF, 0xFF8A3FD1),
     "rbe:remove" to glyph(Icons.Rounded.Restore, 0xFFFF9F0A, 0xFFE06A00),
+    "rb:battery" to glyph(Icons.Rounded.BatteryStd, 0xFF34C759, 0xFF1E9E40),
+    "acc:bt" to glyph(Icons.Rounded.Bluetooth, 0xFF3D9BFF, 0xFF0A5FE0),
     "pr:screentime" to glyph(Icons.Rounded.HourglassBottom, 0xFF7D7AFF, 0xFF4B3FD6),
+    "pr:kids" to glyph(Icons.Rounded.ChildCare, 0xFFFFC94D, 0xFFE08A00),
     "st:limit" to glyph(Icons.Rounded.HourglassBottom, 0xFF7D7AFF, 0xFF4B3FD6),
     "st:downtime" to glyph(Icons.Rounded.Bedtime, 0xFF5E5CE6, 0xFF3634A3),
     "st:used" to glyph(Icons.Rounded.BarChart, 0xFF7D7AFF, 0xFF4B3FD6),
@@ -396,12 +447,33 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "weather" to glyph(Icons.Rounded.WbSunny, 0xFF5AB8FF, 0xFF2B7BE4),
     "tempUnit" to glyph(Icons.Rounded.DeviceThermostat, 0xFFFF9F0A, 0xFFE06A00),
     "wifi" to glyph(Icons.Rounded.Wifi, 0xFF3D9BFF, 0xFF0A5FE0),
+    "companion" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:on" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:none" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:phone" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
+    "cp:forgetAll" to glyph(Icons.Rounded.PhonelinkErase, 0xFFFF6961, 0xFFD63A31),
+    "storage" to glyph(Icons.Rounded.Storage, 0xFF9C9CA3, 0xFF5E5E64),
+    "sg:space" to glyph(Icons.Rounded.Storage, 0xFF9C9CA3, 0xFF5E5E64),
+    "sg:memory" to glyph(Icons.Rounded.Memory, 0xFF4CD964, 0xFF239B3E),
+    "sg:clearAll" to glyph(Icons.Rounded.CleaningServices, 0xFFFF9F0A, 0xFFE06A00),
+    "sg:allow" to glyph(Icons.Rounded.History, 0xFFFFB340, 0xFFE07A0B),
+    "sg:sort" to glyph(Icons.AutoMirrored.Rounded.Sort, 0xFF3D9BFF, 0xFF0A5FE0),
+    "sg:app" to glyph(Icons.Rounded.Apps, 0xFF9C9CA3, 0xFF5E5E64),
+    "sga:clear" to glyph(Icons.Rounded.CleaningServices, 0xFFFF9F0A, 0xFFE06A00),
+    "sga:delete" to glyph(Icons.Rounded.Delete, 0xFFFF6961, 0xFFD63A31),
+    "sga:info" to glyph(Icons.Rounded.Info, 0xFF9C9CA3, 0xFF5E5E64),
+    "smartHome" to glyph(Icons.Rounded.Home, 0xFFFFB340, 0xFFF07B0A),
 )
 
-private fun glyphFor(id: String): Any? = when {
+internal fun glyphFor(id: String): Any? = when {
     id == "about" -> LogoGlyph
     id.startsWith("rb:btn:") -> Glyphs["rb:btn"]
+    id.startsWith("rb:level:") -> Glyphs["rb:battery"]
     id.startsWith("ra:") -> Glyphs["remote"]
+    id.startsWith("ms:") -> Glyphs["media"]
+    id.startsWith("cp:phone:") -> Glyphs["cp:phone"]
+    id.startsWith("sg:app:") -> Glyphs["sg:app"]
+    id.startsWith("sh:") -> Glyphs["smartHome"]
     else -> Glyphs[id]
 }
 
@@ -420,6 +492,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Wallpaper -> Glyphs.getValue("wallpaper")
     SettingsPage.Widgets, SettingsPage.WidgetApps, SettingsPage.WidgetOrder -> Glyphs.getValue("widgets")
     SettingsPage.Keyboard -> Glyphs.getValue("keyboard")
+    SettingsPage.KeyboardLanguages -> Glyphs.getValue("kbLangs")
     SettingsPage.Profile -> Glyphs.getValue("pf:name")
     SettingsPage.Startup -> Glyphs.getValue("startupApp")
     SettingsPage.Inputs -> Glyphs.getValue("inputs")
@@ -433,14 +506,20 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Closing -> Glyphs.getValue("closing")
     SettingsPage.Shizuku -> Glyphs.getValue("cl:shizuku")
     SettingsPage.Pro -> Glyphs.getValue("pro")
+    SettingsPage.PhoneCompanion -> Glyphs.getValue("companion")
     SettingsPage.HomeApp -> Glyphs.getValue("homeApp")
     SettingsPage.RemoteButtons, SettingsPage.RemoteButton, SettingsPage.RemoteAction -> Glyphs.getValue("remote")
     SettingsPage.ScreenTime -> Glyphs.getValue("pr:screentime")
+    SettingsPage.MediaServers, SettingsPage.MediaFind -> Glyphs.getValue("media")
+    SettingsPage.Storage -> Glyphs.getValue("storage")
+    SettingsPage.StorageApp -> Glyphs.getValue("sg:app")
+    SettingsPage.Language -> Glyphs.getValue("language")
+    SettingsPage.SmartHome, SettingsPage.SmartHomeSignIn, SettingsPage.SmartHomeTiles, SettingsPage.SmartHomeCameras -> Glyphs.getValue("smartHome")
 }
 
 /** The large artwork on the left of Settings: the tab's glyph, the logo, an app or a wallpaper. */
 @Composable
-private fun PageArt(art: Any, modifier: Modifier, p: PrismPalette) {
+internal fun PageArt(art: Any, modifier: Modifier, p: PrismPalette) {
     // Glyph changes cross-fade, as on tvOS. Each layer fades per draw (ModulateAlpha) rather than in an
     // offscreen buffer, so the glows outside the tile are never clipped mid-fade.
     var current by remember { mutableStateOf(art) }
@@ -483,6 +562,7 @@ private fun ArtContent(a: Any, p: PrismPalette, modifier: Modifier) {
                 ) { AppArtwork(a) }
             }
             is AvatarLook -> Avatar(196.dp, look = a, modifier = Modifier.glow(Color(0xFF6C5CFF), 98.dp))
+            is com.prismtv.launcher.home.SmartHome.Pairing -> QrTile(a.qr, a.phoneOpened)
             is ImageBitmap -> {
                 val shape = RoundedCornerShape(20.dp)
                 Image(
@@ -495,7 +575,28 @@ private fun ArtContent(a: Any, p: PrismPalette, modifier: Modifier) {
                     contentScale = ContentScale.Crop,
                 )
             }
+            is QrArt -> QrCard(a.url)
             else -> LogoTile(Modifier.size(228.dp), p)
+        }
+    }
+}
+
+/** The pairing code: crisp black modules on a white card, sized for a phone camera across the room. */
+@Composable
+private fun QrCard(url: String) {
+    val bmp = remember(url) { com.prismtv.launcher.companion.CompanionQr.bitmap(url) }
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .size(228.dp)
+            .shadow(24.dp, shape)
+            .clip(shape)
+            .background(Color.White)
+            .padding(16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (bmp != null) {
+            Image(bmp, "Code to scan with your phone", Modifier.fillMaxSize(), filterQuality = FilterQuality.None)
         }
     }
 }
@@ -580,7 +681,10 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
         SettingsPage.Colour -> com.prismtv.launcher.data.ColourStops.map { it.label }
         SettingsPage.Material -> com.prismtv.launcher.data.MaterialStyle.entries.map { it.label }
         SettingsPage.SettingsBackground -> com.prismtv.launcher.data.UiTransparency.entries.map { it.label }
-        else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
+        // The last stop is Clear the colour (no tint), not Clear the button.
+        else -> com.prismtv.launcher.MaterialColourStops.map {
+            if (it == com.prismtv.launcher.data.GlassColour.Clear) com.prismtv.launcher.i18n.I18n.tr("colour", it.label) else it.label
+        }
     }
     val intro = when (page) {
         SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System. Automatic is Light by day and Dark at night."
@@ -705,7 +809,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                     .size(80.dp, 30.dp)
                     .glass(RoundedCornerShape(15.dp), home.pillFill(), GlassSource.Background),
                 contentAlignment = Alignment.Center,
-            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary) }
+            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true) }
             // A banner.
             Row(
                 Modifier
@@ -723,7 +827,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                 ) { PIcon(Icons.Rounded.Notifications, Color.White, 20.dp) }
                 HSpace(12.dp)
                 Column {
-                    PText("Prism TV", 14.sp, FontWeight.SemiBold, hp.textPrimary)
+                    PText("Prism TV", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true)
                     PText("This is how your glass looks.", 12.sp, FontWeight.Normal, hp.textSecondary, maxLines = 1)
                 }
             }
@@ -848,8 +952,9 @@ private fun LogoTile(modifier: Modifier, p: PrismPalette) {
     }
 }
 
+/** [centre]: a list shorter than the viewport sits in its middle (the setup tour), not at its top. */
 @Composable
-private fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier) {
+internal fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier, centre: Boolean = false) {
     // Pre-compute row positions (section headers take extra space).
     val ys = FloatArray(rows.size)
     val headed = BooleanArray(rows.size)
@@ -867,6 +972,7 @@ private fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier
         y += RowH + RowGap
     }
     val total = y
+    val lead = if (centre && total < ViewportH) (ViewportH - total) / 2f else 0f
     val target = if (focus < 0 || rows.isEmpty()) 0f else (ys[focus] - 150f).coerceIn(0f, (total - ViewportH + 12f).coerceAtLeast(0f))
     val scroll = animateFloatAsState(target, spring(dampingRatio = 0.9f, stiffness = 300f, visibilityThreshold = 0.1f), label = "settingsScroll")
     // Only the rows on screen, and a few either side of it, are composed: long pages (Apps, Restrictions)
@@ -893,7 +999,7 @@ private fun SettingsList(rows: List<SettingsRow>, focus: Int, modifier: Modifier
                 // The whole list's height (not just what fits the viewport) so long pages scroll fully.
                 .wrapContentHeight(align = Alignment.Top, unbounded = true)
                 .padding(horizontal = 12.dp)
-                .offset { IntOffset(0, -scroll.value.dp.roundToPx() + 6.dp.roundToPx()) }
+                .offset { IntOffset(0, -scroll.value.dp.roundToPx() + (6f + lead).dp.roundToPx()) }
                 .fillMaxWidth()
                 .height(total.dp)
         ) {
@@ -954,7 +1060,8 @@ private fun SettingsRowView(r: SettingsRow, focused: Boolean, modifier: Modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val app = r.app
-        val g = Glyphs[r.id]
+        // Storage's apps that have no Home Screen tile (Google Play services…) get a plain app glyph.
+        val g = Glyphs[r.id] ?: if (r.app == null && r.id.startsWith("sg:app:")) Glyphs["sg:app"] else null
         when {
             app != null -> {
                 Box(Modifier.size(38.dp, 23.dp).clip(RoundedCornerShape(5.dp))) { AppArtwork(app) }
@@ -1056,5 +1163,53 @@ private fun Switch(on: Boolean) {
                     }
                 }
         )
+    }
+}
+
+/** Settings › Smart Home › Sign In: the code the phone scans, on white so every phone camera reads it. */
+@Composable
+private fun QrTile(qr: ImageBitmap, phoneOpened: Boolean) {
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier
+            .size(228.dp)
+            .glow(Color(0xFFFFB340), 28.dp)
+            .shadow(18.dp, shape)
+            .background(Color.White, shape)
+            .padding(18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            qr, "QR code",
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = if (phoneOpened) 0.25f else 1f },
+            contentScale = ContentScale.Fit,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+        )
+        if (phoneOpened) {
+            PText("Continue on\nyour phone", 17.sp, FontWeight.SemiBold, Color(0xFF1C1C1E), maxLines = 2, align = TextAlign.Center, lineHeight = 22.sp)
+        }
+    }
+}
+
+/**
+ * Smart Home's pages look for Home Assistant on the network, or show the sign-in page for the phone,
+ * only while they're on screen. Each page's own effect ends what it started (pages overlap briefly as
+ * they slide, so the one leaving doesn't stop the one arriving).
+ */
+@Composable
+private fun SmartHomeEffects(page: SettingsPage, target: com.prismtv.launcher.home.HaServer?) {
+    val sh = com.prismtv.launcher.home.SmartHome
+    when (page) {
+        SettingsPage.SmartHome -> if (!sh.signedIn) androidx.compose.runtime.DisposableEffect(Unit) {
+            val h = sh.startDiscovery()
+            onDispose { sh.stopDiscovery(h) }
+        }
+        SettingsPage.SmartHomeSignIn -> androidx.compose.runtime.DisposableEffect(target) {
+            val h = sh.startPairing(target)
+            onDispose { sh.stopPairing(h) }
+        }
+        else -> Unit
     }
 }

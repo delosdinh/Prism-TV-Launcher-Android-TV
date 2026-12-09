@@ -110,6 +110,11 @@ object ScreenTime {
     private fun clock(mins: Int): String {
         val h = mins / 60
         val m = mins % 60
+        // Other languages: the time as that language writes it (19:00, 오후 7:00…).
+        if (!com.prismtv.launcher.i18n.I18n.isEnglish) {
+            val c = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, h); set(java.util.Calendar.MINUTE, m) }
+            return java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, com.prismtv.launcher.i18n.I18n.locale).format(c.time)
+        }
         val h12 = if (h % 12 == 0) 12 else h % 12
         val ampm = if (h < 12) "AM" else "PM"
         return if (m == 0) "$h12 $ampm" else "$h12:%02d $ampm".format(m)
@@ -121,9 +126,9 @@ object ScreenTime {
         val h = total / 60
         val m = total % 60
         return when {
-            h == 0 -> "$m Min"
-            m == 0 -> if (h == 1) "1 Hr" else "$h Hrs"
-            else -> "$h Hr $m Min"
+            h == 0 -> com.prismtv.launcher.i18n.I18n.f("%d Min", m)
+            m == 0 -> if (h == 1) com.prismtv.launcher.i18n.I18n.tr("1 Hr") else com.prismtv.launcher.i18n.I18n.f("%d Hrs", h)
+            else -> com.prismtv.launcher.i18n.I18n.f("%d Hr %d Min", h, m)
         }
     }
 }

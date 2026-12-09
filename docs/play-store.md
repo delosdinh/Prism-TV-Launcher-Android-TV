@@ -127,9 +127,23 @@ installs beside the GitHub one (it's a separate app, `com.prismtv.launcher.play`
     and its coordinates to Open-Meteo for the forecast. Optional (Weather can be turned off).
   - Everything is sent **encrypted in transit** (HTTPS). Users can't request deletion because nothing
     is stored off the TV: answer that no data is retained.
+  - **Media servers** (optional, Settings › Home Screen › Media Servers): signing in to the user's own
+    Plex account or Jellyfin/Emby server sends the TV's model name and a random device id there (their
+    device lists show it), and the sign-in token is kept on the TV, encrypted. It goes only to the
+    service the user chose, at their request, so it isn't collected or shared by Prism TV. plex.tv is
+    HTTPS; a server at home may be plain http on the local network. Check this answer before submitting.
   - Purchases go through Google Play, which Google covers; Prism TV doesn't see payment details.
   - Dictation uses Android's own speech recogniser (Google's service), and the TV's photos, notifications
     and app usage are read only on the TV. None of these leave it from Prism TV.
+  - **Phone Companion** needs no entry. Text, photos and backups go only between the user's phone and
+    their TV, over the home network, end-to-end encrypted with a key that only the phone and the TV
+    hold (from the code on screen). Play's help says data "unreadable by you or anyone other than the
+    sender and recipient as a result of end-to-end encryption does not need to be disclosed", and none
+    of it reaches the developer or a third party. Do mention it in the privacy policy (what it sends,
+    that it stays on the local network, and that photos are saved in Pictures › Prism TV).
+  - targetSdk 35 needs no permission for the local server. When targetSdk moves to Android 17's level,
+    check Google's local network protection rules (a runtime permission is planned for apps that talk to
+    devices on the local network); a server that only answers phones may still need it.
 - **Government apps, financial features, health, news**: No.
 
 ## 8. Permission declarations
@@ -150,6 +164,11 @@ Still under **App content**:
     returns to Prism; set a Remote Button and press it.
 - **QUERY_ALL_PACKAGES**: declare **Launcher / device search** ("Prism TV is a Home screen launcher: it
   lists, searches and opens every installed app").
+- **Nearby devices** (`BLUETOOTH_CONNECT`, Remote Battery): no declaration form. Play only asks that it's
+  used for what the listing and privacy policy say: reading the paired remote's battery level for Control
+  Centre and a low-battery banner. Prism TV never scans (no `BLUETOOTH_SCAN`, no location), and Bluetooth
+  is `required="false"`, so TVs without it still see the app. Data safety: nothing collected or shared
+  (the level stays on the TV).
 - **Photo and video permissions** (`READ_MEDIA_IMAGES`): Google may ask why Prism TV doesn't use the
   photo picker. The answer: the screensaver and wallpaper show the user's whole Pictures folder as a
   rotating slideshow, which a one-off picker can't do. If they push back, Claude can switch Your Pictures

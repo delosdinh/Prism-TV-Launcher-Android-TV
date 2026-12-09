@@ -119,7 +119,7 @@ private fun ProfileChoice(name: String, look: AvatarLook, locked: Boolean, focus
         VSpace(20.dp)
         PText(
             name, 16.sp, if (focused) FontWeight.SemiBold else FontWeight.Medium,
-            Color.White.copy(alpha = if (focused) 1f else 0.7f), shadow = true, align = TextAlign.Center,
+            Color.White.copy(alpha = if (focused) 1f else 0.7f), shadow = true, align = TextAlign.Center, raw = true,
         )
     }
 }
@@ -219,6 +219,6 @@ private fun PasscodeKey(key: String, focused: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (key == PasscodeDelete) PIcon(Icons.AutoMirrored.Rounded.Backspace, fg, 19.dp)
-        else PText(key, 19.sp, FontWeight.Medium, fg)
+        else PText(key, 19.sp, FontWeight.Medium, fg, raw = true)
     }
 }

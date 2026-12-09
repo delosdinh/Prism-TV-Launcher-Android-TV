@@ -31,6 +31,12 @@ launcher counterpart to the Prism TV skin for Kodi.
   Up Next, each app's recommendation channels, and Recommended for You / Continue Watching across
   all apps — placed **above** or **below** the dock. Choose which apps the all-app rows draw from,
   and **Arrange Widgets** to set their order.
+- **Plex, Jellyfin and Emby rows** (Settings › Home Screen › Media Servers): Continue Watching and Next
+  Up from your own server, with a progress bar, as widget rows. Plex signs in with a code at
+  plex.tv/link (Continue Watching from all your servers, and your Watchlist); Jellyfin is found on the
+  network and signs in with Quick Connect or a password; Emby with a password. Cards open in the
+  server's own app (Plex resumes where you stopped, Jellyfin and Emby open the title). Sign-ins are
+  encrypted with a key that never leaves the TV and aren't included in backups.
 - **Glass dock**: a Liquid Glass tray that bends the live hero behind it like a lens — the
   content stays sharp, the bevelled rim refracts what's just outside it with a specular edge.
   5:3 tiles, 24dp gutters.
@@ -116,6 +122,24 @@ launcher counterpart to the Prism TV skin for Kodi.
   Playing** shows what another app is playing (artwork, title, previous / play-pause / next; hold
   OK to go to the app; the remote's play/pause key works anywhere in Control Centre). It needs
   Notification access, like the notifications.
+- **Connection check and speed test** (Control Centre › Wi-Fi; hold OK on Wi-Fi for the TV's network
+  settings): the network's signal, band and Wi-Fi standard, link speed, IP address, router and DNS,
+  whether the internet answers (and if not, whether it's the sign-in page, DNS or the internet
+  itself), and a download speed test with ping and jitter that says what the speed is good for
+  (4K HDR, HD…). The test uses Cloudflare's free speed test server and downloads 50 MB at most,
+  less on connections under about 50 Mbit/s; it runs only when you ask and stops if you leave.
+- **Smart Home** (Prism Pro; Settings › Smart Home): your [Home Assistant](https://www.home-assistant.io/)
+  in Control Centre, in a column to the left of its controls, as on iOS. Up to 8 tiles (lights,
+  switches, fans, scenes, scripts, blinds, buttons): OK toggles or runs one, **hold OK** on a light to
+  set its brightness with the arrows. Up to 4 cameras, their pictures refreshing while Control Centre
+  is open; OK plays one full screen (live video where the camera streams, else its motion-JPEG feed,
+  else a picture every couple of seconds; Left and Right go through the others). Signing in: Prism TV
+  finds Home Assistant on your network, then shows a QR code; your phone opens Home Assistant's own
+  sign-in page (passwords and two-factor codes never touch the TV) and the TV is signed in. A
+  long-lived access token pasted on the phone works too. Choose what shows under Accessories and
+  Cameras (grouped by room); Sign Out also removes the TV's sign-in from Home Assistant. The TV only
+  talks to Home Assistant while Control Centre is open (and two minutes after), and keeps its sign-in
+  encrypted with an Android Keystore key, out of backups.
 - **Aerial screensaver**: Apple TV aerial videos streamed from Apple's own tvOS manifest (the
   same source as the Kodi Aerial add-on), 4K on 4K TVs with HEVC, with a dip to black between
   shots and the location shown at the start of each. Falls back to slowly drifting Prism scenes
@@ -124,6 +148,11 @@ launcher counterpart to the Prism TV skin for Kodi.
   next aerial). **Pictures** chooses which of your photos they use: all of them, whole albums
   (Camera, Download…) or single pictures. **Wait While Media Plays** (on by default) holds the screensaver back while music
   or a video is playing. Available on demand and as the system screensaver ("Prism Aerials").
+  Over the screensaver: a **Clock** (Small in the corner; Prism Pro adds **Large**, top left with the
+  date, and **Centred**, a big time under the date like a lock screen), the **Weather** beside it
+  (Open-Meteo, no account; today's high and low with the Large clock) and **Now Playing** (the song
+  and its artwork while music plays, through Notification access). They only redraw when they change,
+  and move a couple of dp each minute so an OLED TV never keeps the same pixels lit.
 - **Inputs** (TVs with HDMI inputs): each input is a tile on the Home Screen, one press to the
   console or set-top box, like Projectivy's input shortcuts. Rename them (hold OK › Rename Input, or
   Settings › Inputs), hide them, move them or put them in folders like apps. Streaming boxes have no
@@ -142,6 +171,22 @@ launcher counterpart to the Prism TV skin for Kodi.
   folders, hidden apps and the keyboard's learned words to Download › Prism TV, and restores them
   (after an uninstall, or on another TV: copy the file across, or use Choose a File… where the TV
   has Android's file picker).
+- **Phone Companion** (Settings › Phone Companion): scan the code on screen with your phone's camera
+  and a page opens on the phone, served by the TV itself over your home Wi‑Fi (no app, no account,
+  nothing in the cloud). From it you can **type** into the TV's text box with the phone's own
+  keyboard, password managers and dictation (the page follows the box: email, number, PIN, search,
+  its return key, and the text already in it; passwords are never shown on the phone), **send
+  photos** to the wallpaper or the screensaver (Prism Pro; saved in Pictures › Prism TV), and **save
+  or restore a backup**. Typing works through Prism Keyboard in both editions, and in the GitHub
+  edition also with another keyboard, through Power & Home Button. Add the page to the phone's Home
+  Screen to keep it one tap away.
+  - **Security**: a code pairs one phone, and only while it's on screen. Every request and answer is end-to-end
+    encrypted (XSalsa20‑Poly1305 with a key that is only in the code: the part after `#` never
+    leaves the phone's browser), counter-numbered against replays, and checked for the TV's own
+    address (no DNS rebinding) and a local sender. The TV listens only while the code is on screen,
+    while Prism Keyboard is open with a paired phone, or within 5 minutes of a phone using it; never
+    while the TV sleeps, and not at all with the setting off. Up to 8 phones; unused ones expire
+    after 90 days; forget one or all in Settings. Paired phones are left out of Android's backup.
 - **Open at Startup**: pick an app (and an optional wait) to open each time the TV starts, such
   as Kodi. It opens once per start, only if nobody has pressed anything in the meantime.
 - **App Switcher**, laid out like tvOS: the Home Screen shrinks into a centred card, recent apps
@@ -167,6 +212,16 @@ launcher counterpart to the Prism TV skin for Kodi.
   Time counts while apps are on screen (not on the Home Screen or the screensaver). When time's up,
   Prism TV comes forward, closes the app and says so; **Ask for More Time** takes a passcode and adds
   15 minutes, an hour or the rest of the day. Settings are locked for a profile with limits.
+- **Kids Home** (Settings › Profiles › Kids Home, Pro): a profile for a child gets the apps a grown-up
+  allows as big tiles, three to a row, under "Hi, name!" (folders open out into their apps). There's no
+  Top Shelf, widgets, sidebar, Search or hold-OK menu, and Control Centre has only Power, the Sleep Timer,
+  the profile picture and **Grown-Ups**. Opening Settings (Grown-Ups), switching to another profile and
+  giving more Screen Time all need a grown-up's passcode (one on a profile that isn't in Kids Home; the
+  child's own doesn't count), so Kids Home can only be turned on once a grown-up's profile has one, and
+  that last passcode can't be turned off while it's in use. Its apps are an allow list: an app installed
+  later stays out until it's allowed, and settings and app stores start out off. With Power & Home Button
+  on, the remote's Settings button and the SHIELD's double Menu don't open Android Settings, and a remote
+  button set to open an app the profile can't see does nothing.
 - **Home layout per profile**: each profile keeps its own Home Screen arrangement and folders (a new
   profile starts from the main one's).
 - **Launch transitions** (matched to tvOS): the tile's artwork grows out of its slot to fill the
@@ -175,11 +230,19 @@ launcher counterpart to the Prism TV skin for Kodi.
 - **Settings** in the tvOS Settings style: each tab has its own glyph, the large artwork on the
   left follows focus with a short description of the focused setting beneath it, and the Apps page
   shows each app's artwork; pop-up dialogs and banners.
-  Grouped like tvOS: General (Profiles, Appearance, Home Screen, Screensaver, Keyboard, Sounds),
-  Apps (Apps, Open at Startup, Icon Pack, Inputs on TVs, **Closing Apps**), Remote & Power, and
+  Grouped like tvOS: General (Profiles, Appearance, Home Screen, Screensaver, Keyboard, Smart Home, Sounds),
+  Apps (Apps, **Storage**, Open at Startup, Icon Pack, Inputs on TVs, **Closing Apps**), Remote & Power, and
   System (Software Update, Backup & Restore, **Privacy & Access** with every permission in one
   place, About). Lists wrap: Up on the first row goes to the last, Down on the last to the first
   (holding the button stops at the end).
+- **Storage** (Settings › Storage): how much space is free, and every app with what it takes up and
+  when you last opened it, sorted by size, by the longest unopened or A to Z. Each app's page splits
+  it into the app, its data and its cache, and has **Clear Cache**, **Delete App** (Uninstall Updates
+  for apps built into the TV) and App Info. **Clear All Caches** empties every app's cache in one go
+  (apps keep their data and sign-ins; Prism TV's saved aerials stay), and **Free Up Memory** is there
+  too. Clearing caches uses Shizuku, root or USB debugging, like Closing Apps: Android lets only its
+  shell clear another app's cache. Data and cache sizes and last use need Usage Access (the same
+  permission as Recent Apps; the page offers it). The Play edition shows sizes, Delete and App Info.
 
 ## Remote controls
 
@@ -205,7 +268,8 @@ Any other button (app buttons, colour buttons, Guide…) can be changed in Setti
   Me** grants it through the TV's shell, or type
   `adb shell pm grant com.prismtv.launcher android.permission.READ_TV_LISTINGS`.
 - **Usage access** (Settings › Apps › Recent Apps Access) — lets the App Switcher list apps you
-  opened outside the launcher.
+  opened outside the launcher, and Settings › Storage measure each app's data and cache and say when
+  you last opened it.
 - **Dictation Microphone** (Settings › Keyboard) — lets Prism Keyboard listen through the remote.
 - **Accessibility › Prism TV Power & Home Button** — makes the remote's Home button open Prism TV
   (including Google TV boxes and Xiaomi remotes, which send `KEYCODE_ALL_APPS` for Home), and lets
@@ -400,9 +464,12 @@ Keyboard data: word frequencies from [wordfreq](https://github.com/rspeer/wordfr
 Books Ngram Corpus via [orgtre/google-books-ngram-frequency](https://github.com/orgtre/google-books-ngram-frequency)
 (CC BY 3.0).
 
-Software: Android Jetpack and Jetpack Compose, Media3 (Google), Kotlin (JetBrains) and the
+Software: Android Jetpack and Jetpack Compose, Media3 (Google), Kotlin (JetBrains),
+[ZXing](https://github.com/zxing/zxing) (QR codes) and the
 [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (RikkaApps), all under the
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Phone Companion's page encrypts
+with [TweetNaCl.js](https://github.com/dchest/tweetnacl-js) by Dmitry Chestnykh and Devi Mandiri
+(public domain).
 
 Navigation sounds: Prism TV Originals 1.6.2, procedurally synthesised (no recordings) and licensed
 GPL-2.0-or-later — the generator, licence and cue mapping are in
