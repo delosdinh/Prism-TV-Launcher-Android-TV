@@ -129,9 +129,20 @@ class BackdropState(
     /** Off in Lite Mode (glass keeps the pre-blurred picture, and nothing extra is rendered). */
     var lowEnabled = true
 
-    /** The background's small copy, which frosted glass stretches 4 times. */
+    /** The background's small copy, which frosted glass stretches 4 times (only while it's live: [chainWanted]). */
     fun lowOf(source: GlassSource): GraphicsLayer? =
-        if (!lowEnabled || !PerfSwitches.frostLiveBackground) null else low[lowKey(source)]?.top
+        if (!chainWanted(source)) null else low[lowKey(source)]?.top
+
+    /**
+     * Whether glass over the background draws its live small copy: only while an aerial plays behind Home (a
+     * picture can't follow the video), or with [PerfSwitches.frostBgPicture] off. Otherwise it shows a picture
+     * of the background, taken as the background changes: the live copy redrew on every frame of Home, which
+     * cost Control Centre on the SHIELD 3 to 4 dropped frames in 100 (0.2.492, frostLiveBackground on against
+     * off, 10 openings 3 times over), and about 1.4 ms of the main thread's drawing in every frame.
+     */
+    fun chainWanted(source: GlassSource): Boolean =
+        lowEnabled && PerfSwitches.frostLiveBackground && lowKey(source) == GlassSource.Background &&
+            (GlassPerf.aerialPlaying || !PerfSwitches.frostBgPicture)
 
     /** The blurred picture of the Home Screen or the whole canvas, in root pixels' proportions (null: none yet). */
     fun snapOf(source: GlassSource): ImageBitmap? =
@@ -139,7 +150,8 @@ class BackdropState(
 
     /** Whether frosted glass over [source] has something better than the wallpaper picture to draw. */
     fun frostsLive(source: GlassSource): Boolean = lowEnabled && when (lowKey(source)) {
-        GlassSource.Background -> PerfSwitches.frostLiveBackground && low.containsKey(GlassSource.Background)
+        GlassSource.Background -> (PerfSwitches.frostLiveBackground && low.containsKey(GlassSource.Background)) ||
+            (PerfSwitches.frostBgPicture && snapLayers.containsKey(GlassSource.Background))
         else -> PerfSwitches.frostPictures && snapLayers.containsKey(lowKey(source))
     }
 
@@ -174,6 +186,14 @@ class BackdropState(
         GlassSource.Scene to mutableStateOf<ImageBitmap?>(null),
         GlassSource.Full to mutableStateOf<ImageBitmap?>(null),
     )
+    /** The picture a new one is fading in over (background only, for [BgFadeMs]), and how far that fade is. */
+    private val prevSnaps = mapOf(GlassSource.Background to mutableStateOf<ImageBitmap?>(null))
+    private val snapFade = androidx.compose.animation.core.Animatable(1f)
+
+    /** The picture [snapOf] is fading in over, if any, and the new one's alpha. */
+    fun prevSnapOf(source: GlassSource): ImageBitmap? = prevSnaps[lowKey(source)]?.value
+    val snapFadeAlpha: Float get() = snapFade.value
+
     private val snapAsks = mapOf(
         GlassSource.Background to Channel<Unit>(Channel.CONFLATED),
         GlassSource.Scene to Channel<Unit>(Channel.CONFLATED),
@@ -181,15 +201,15 @@ class BackdropState(
     )
 
     /**
-     * Whether [source]'s picture is wanted: while glass shows it; the background's only while something is open
-     * over Home, and only with [PerfSwitches.frostBgPicture] (otherwise its glass keeps its live copy, clipped:
-     * [PerfSwitches.frostChainClip]).
+     * Whether [source]'s picture is wanted: while glass shows it. The background's with [PerfSwitches.frostBgPicture],
+     * except while its live copy is drawn instead ([chainWanted]: an aerial playing), unless something is open over
+     * Home (its glass then holds still on a picture rather than re-render the live copy on every frame of the overlay).
      */
     fun snapWanted(source: GlassSource): Boolean {
         if (!lowEnabled) return false
         val key = lowKey(source)
         return if (key == GlassSource.Background) {
-            PerfSwitches.frostBgPicture && PerfSwitches.frostLiveBackground && lowUsed(key) && anyOverlay.value
+            PerfSwitches.frostBgPicture && lowUsed(key) && (!chainWanted(key) || anyOverlay.value)
         } else {
             PerfSwitches.frostPictures && lowUsed(key)
         }
@@ -322,7 +342,8 @@ class BackdropState(
         while (true) {
             asks.receive()
             val first = snaps[source]?.value == null
-            if (!first && PerfSwitches.frostQuietPictures) {
+            // (The background's asks come timed from Home's backdrop, after its changes: BackdropState.bgChanged.)
+            if (!first && PerfSwitches.frostQuietPictures && source != GlassSource.Background) {
                 // Wait until the source has stopped changing: each new ask starts the wait again (at most
                 // SnapMaxWaitMs in all), so a picture is taken once, after an animation, rather than during it.
                 val from = android.os.SystemClock.uptimeMillis()
@@ -354,7 +375,24 @@ class BackdropState(
             // Asks made before this picture (the source redrawing as the glass appeared) are answered by it.
             if (first) while (asks.tryReceive().isSuccess) Unit
             if (blurred == null) blurred = renderPicture(source, layer)
-            if (blurred != null && snapWanted(source)) snaps[source]?.value = blurred.asImageBitmap()
+            if (blurred != null && snapWanted(source)) {
+                val old = snaps[source]?.value
+                snaps[source]?.value = blurred.asImageBitmap()
+                // The background changing under the dock: its new picture fades in over the old one, as the
+                // background itself cross-fades, rather than switching in one frame.
+                val prev = prevSnaps[source]
+                if (prev != null && old != null) {
+                    prev.value = old
+                    launch {
+                        try {
+                            snapFade.snapTo(0f)
+                            snapFade.animateTo(1f, androidx.compose.animation.core.tween(BgFadeMs.toInt()))
+                        } finally {
+                            if (prev.value === old) prev.value = null
+                        }
+                    }
+                }
+            }
             if (!PerfSwitches.frostQuietPictures) delay((SnapGapMs - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
         }
     }
@@ -507,8 +545,12 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     // shows one (the picture is drawn from this layer when it's taken). Whether one is wanted is read without
     // redrawing on its change: an overlay opening made the background record itself and its copy again, for nothing.
     if (state.lowEnabled && state.lowUsed(source)) {
-        if (PerfSwitches.frostLiveBackground) state.low[source]?.record(this, layer, size)
-        if (androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { state.snapWanted(source) }) state.askSnap(source)
+        if (state.chainWanted(source)) state.low[source]?.record(this, layer, size)
+        // The background's pictures are asked for by Home's backdrop, timed after its changes (most of which,
+        // the hero art cross-fading, are drawn by layers of their own and don't record the background again).
+        if (source != GlassSource.Background &&
+            androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { state.snapWanted(source) }
+        ) state.askSnap(source)
     }
     // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
     // draws it (Frosted never does).
@@ -727,12 +769,22 @@ fun Modifier.glass(
                             // wallpaper picture alone showed the wallpaper through the Top Shelf card and the apps.
                             // (The dock's glass draws a picture of the background too, while an overlay is open.)
                             val img = backdrop.snapOf(source)!!
+                            val prev = backdrop.prevSnapOf(source)
+                            if (prev != null) drawImage(
+                                image = prev,
+                                srcOffset = IntOffset.Zero,
+                                srcSize = IntSize(prev.width, prev.height),
+                                dstOffset = IntOffset.Zero,
+                                dstSize = backdrop.rootSize,
+                                filterQuality = FilterQuality.Low,
+                            )
                             drawImage(
                                 image = img,
                                 srcOffset = IntOffset.Zero,
                                 srcSize = IntSize(img.width, img.height),
                                 dstOffset = IntOffset.Zero,
                                 dstSize = backdrop.rootSize,
+                                alpha = if (prev != null) backdrop.snapFadeAlpha else 1f,
                                 filterQuality = FilterQuality.Low,
                             )
                             // As over the background's live copy (below), so the dock looks the same either way.
@@ -891,6 +943,9 @@ private const val SnapSettleMs = 700L
  * frame shows the glass's own overlay too far faded in.
  */
 private const val WindowCopyLateMs = 60L
+
+/** How long a new picture of the background takes to fade in over the last one. */
+private const val BgFadeMs = 350L
 
 /** A picture [BackdropState.prepare] took this recently is the one the opening overlay's glass starts with. */
 private const val PreparedFreshMs = 2000L

@@ -54,7 +54,10 @@ object PerfSwitches {
     /** Glass over the Home Screen and over everything shows a blurred picture of what's behind it. */
     var frostPictures by mutableStateOf(true)
 
-    /** Glass over the background (the dock, the pills) shows its small live copy, so it follows the backdrop. */
+    /**
+     * Glass over the background (the dock, the pills) may show its small live copy, so it follows the backdrop:
+     * while an aerial plays, or always with [frostBgPicture] off (BackdropState.chainWanted).
+     */
     var frostLiveBackground by mutableStateOf(true)
 
     /**
@@ -67,9 +70,10 @@ object PerfSwitches {
     var frostChainClip by mutableStateOf(true)
 
     /**
-     * While something is open over Home, glass over the background shows a picture of it instead of its live copy,
-     * which would otherwise re-render on every frame of the overlay (Android redraws a layer drawn twice in a frame).
-     * Taken with the Home Screen's before the overlay opens ([frostPrepare]); 0.2.484 took it during the opening.
+     * Glass over the background shows a picture of it, taken as the background changes (and fading in over the
+     * last), instead of its live copy, which re-rendered on every frame of Home (Android redraws a layer drawn
+     * twice in a frame): on the SHIELD (0.2.492) the live copy cost Control Centre 3 to 4 more dropped frames in
+     * 100 and about 1.4 ms of drawing a frame. With an aerial playing, the live copy stays, except under an overlay.
      */
     var frostBgPicture by mutableStateOf(true)
 
