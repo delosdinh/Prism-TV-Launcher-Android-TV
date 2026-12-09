@@ -172,6 +172,50 @@ object CcIcons {
         }
     }
 
+    /**
+     * i_sleep: the crescent moon of Do Not Disturb (the skin fills a circle and cuts a second one out of
+     * it: 0.14..0.86, minus 0.36,0.04..0.98,0.66). Traced as the two arcs that meet where they cross.
+     */
+    val Moon: ImageVector by lazy {
+        build("cc.moon") {
+            b.addPath(
+                pathData = PathBuilder().apply {
+                    moveTo(10.487f, 3.493f)
+                    // round the big circle's far side (r 0.36), then back inside it along the cut (r 0.31)
+                    arcTo(8.64f, 8.64f, 0f, true, false, 20.252f, 14.56f)
+                    arcTo(7.44f, 7.44f, 0f, false, true, 10.487f, 3.493f)
+                    close()
+                }.nodes,
+                fill = White,
+            )
+        }
+    }
+
+    /** i_gear: eight teeth round a ring with a hole (the TV's Settings). */
+    val Gear: ImageVector by lazy {
+        build("cc.gear") {
+            for (k in 0 until 8) {
+                val a = k * Math.PI / 4
+                val c = cos(a).toFloat()
+                val s = sin(a).toFloat()
+                line((0.5f + c * 0.30f) to (0.5f + s * 0.30f), (0.5f + c * 0.42f) to (0.5f + s * 0.42f), width = STROKE * 1.3f)
+            }
+            arc(0.21f, 0.21f, 0.79f, 0.79f, 0f, 180f)
+            arc(0.21f, 0.21f, 0.79f, 0.79f, 180f, 360f)
+            arc(0.39f, 0.39f, 0.61f, 0.61f, 0f, 180f)
+            arc(0.39f, 0.39f, 0.61f, 0.61f, 180f, 360f)
+        }
+    }
+
+    /** i_mute: the loudspeaker, crossed (navigation sounds off). */
+    val Mute: ImageVector by lazy {
+        build("cc.mute") {
+            poly(0.10f to 0.38f, 0.26f to 0.38f, 0.46f to 0.20f, 0.46f to 0.80f, 0.26f to 0.62f, 0.10f to 0.62f)
+            line(0.60f to 0.38f, 0.84f to 0.62f)
+            line(0.84f to 0.38f, 0.60f to 0.62f)
+        }
+    }
+
     /** i_bell: the notifications bell. */
     val Bell: ImageVector by lazy {
         build("cc.bell") {
