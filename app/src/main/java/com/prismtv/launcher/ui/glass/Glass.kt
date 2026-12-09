@@ -110,7 +110,8 @@ class BackdropState(
      * Android 11 and older, which can't blur live. Frosted glass used to show only a pre-blurred copy of the
      * wallpaper picture there, whatever was really behind it. Now:
      * - over the background (the dock and the pills: the wallpaper, the Top Shelf card, a playing aerial), a small
-     *   copy of it, rendered every frame it changes ([LowCopy]), so the glass follows a moving aerial;
+     *   copy of it, rendered every frame it changes ([LowCopy]), so the glass follows a moving aerial (while
+     *   something is open over Home, a picture of it instead: [snapWanted]);
      * - over the Home Screen (Control Centre, the sidebar, folders, Settings) and over everything (menus, dialogs,
      *   the keyboard, banners), a picture of it taken when the glass appears and again when it changes, blurred
      *   off the main thread ([snapOf], [runSnaps]).
@@ -155,13 +156,25 @@ class BackdropState(
     }
 
     private val snaps = mapOf(
+        GlassSource.Background to mutableStateOf<ImageBitmap?>(null),
         GlassSource.Scene to mutableStateOf<ImageBitmap?>(null),
         GlassSource.Full to mutableStateOf<ImageBitmap?>(null),
     )
     private val snapAsks = mapOf(
+        GlassSource.Background to Channel<Unit>(Channel.CONFLATED),
         GlassSource.Scene to Channel<Unit>(Channel.CONFLATED),
         GlassSource.Full to Channel<Unit>(Channel.CONFLATED),
     )
+
+    /**
+     * Whether [source]'s picture is wanted: while glass shows it; the background's only while something is open
+     * over Home. Its small copy, drawn by each glass on the dock, was re-rendered with all of Home's layer under
+     * Control Centre on every frame (Android redraws everything under a layer drawn twice in a frame): Control
+     * Centre on the SHIELD took about 1 ms longer a frame than on main, and dropped 4-5% of frames against 2.8%.
+     * Under an overlay Home holds still, so a picture of the background does.
+     */
+    fun snapWanted(source: GlassSource): Boolean =
+        lowUsed(source) && (lowKey(source) != GlassSource.Background || overlaysShown > 0)
 
     /**
      * Whether pictures of [source] wait for now (set by the host): an overlay over the Home Screen that is closing
@@ -185,7 +198,7 @@ class BackdropState(
         val asks = snapAsks[source] ?: return@coroutineScope
         val layer = snapLayers[source] ?: return@coroutineScope
         launch {
-            snapshotFlow { lowUsed(source) }.collectLatest { used ->
+            snapshotFlow { snapWanted(source) }.collectLatest { used ->
                 if (!used) {
                     snaps[source]?.value = null
                 } else for (wait in longArrayOf(0, 700)) {
@@ -196,7 +209,7 @@ class BackdropState(
         }
         while (true) {
             asks.receive()
-            if (!lowEnabled || !lowUsed(source) || snapsPaused(source) || layer.size.width <= 0 || layer.size.height <= 0) continue
+            if (!lowEnabled || !snapWanted(source) || snapsPaused(source) || layer.size.width <= 0 || layer.size.height <= 0) continue
             val started = android.os.SystemClock.uptimeMillis()
             val shot = runCatching { layer.toImageBitmap() }.getOrNull() ?: continue
             val blurred = withContext(Dispatchers.Default) {
@@ -206,7 +219,7 @@ class BackdropState(
                     com.prismtv.launcher.data.Blur.blur(soft, SnapWidth, SnapRadius).also { if (soft !== raw) soft.recycle() }
                 }.getOrNull()
             }
-            if (blurred != null && lowUsed(source)) snaps[source]?.value = blurred.asImageBitmap()
+            if (blurred != null && snapWanted(source)) snaps[source]?.value = blurred.asImageBitmap()
             delay((SnapGapMs - (android.os.SystemClock.uptimeMillis() - started)).coerceAtLeast(0))
         }
     }
@@ -298,7 +311,7 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     // quarter of the size; drawn only when a picture is taken) and a new picture.
     if (state.lowEnabled && state.lowUsed(source)) {
         state.low[source]?.record(this, layer, size)
-        state.snapLayers[source]?.let { snap ->
+        if (state.snapWanted(source)) state.snapLayers[source]?.let { snap ->
             val quarter = IntSize(ceil(size.width / 4f).toInt().coerceAtLeast(1), ceil(size.height / 4f).toInt().coerceAtLeast(1))
             snap.record(size = quarter) { withTransform({ scale(0.25f, 0.25f, pivot = Offset.Zero) }) { drawLayer(layer) } }
             state.askSnap(source)
@@ -513,6 +526,7 @@ fun Modifier.glass(
                             // Android 11 and older (the SHIELD) can't blur live: a blurred picture of the Home Screen (or
                             // of everything, under menus), so the glass shows what's really behind it. The pre-blurred
                             // wallpaper picture alone showed the wallpaper through the Top Shelf card and the apps.
+                            // (The dock's glass draws a picture of the background too, while an overlay is open.)
                             val img = backdrop.snapOf(source)!!
                             drawImage(
                                 image = img,

@@ -491,20 +491,21 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
-        val lows = List(8) { rememberGraphicsLayer() }
+        val lows = List(9) { rememberGraphicsLayer() }
         SideEffect {
             if (backdrop.low.isEmpty()) {
                 backdrop.low = mapOf(GlassSource.Background to com.prismtv.launcher.ui.glass.LowCopy(lows.subList(0, 6)))
-                backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7])
+                backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7], GlassSource.Background to lows[8])
                 // Every glass over the Home Screen belongs to an overlay (or the setup tour): while it closes, no new
                 // pictures.
-                backdrop.snapsPaused = { source -> source != GlassSource.Full && vm.overlay == Overlay.None && vm.tour == null }
+                backdrop.snapsPaused = { source -> source == GlassSource.Scene && vm.overlay == Overlay.None && vm.tour == null }
             }
             backdrop.lowEnabled = !vm.prefs.liteMode
         }
         LaunchedEffect(backdrop) {
             launch { backdrop.runSnaps(GlassSource.Scene) }
             launch { backdrop.runSnaps(GlassSource.Full) }
+            launch { backdrop.runSnaps(GlassSource.Background) }
         }
     }
     SideEffect { backdrop.sharpCopies = vm.sharpCopies }
