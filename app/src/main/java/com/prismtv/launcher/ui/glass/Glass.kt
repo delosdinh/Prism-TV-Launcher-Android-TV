@@ -96,10 +96,11 @@ class BackdropState(
     }
 
     /**
-     * Android 11 and older, which can't blur live: each source shrunk by halves to a sixteenth of the screen,
-     * then softened there. Frosted glass draws the soft copy stretched back up, a blur of what is really behind
-     * it (the Top Shelf card, the apps, a playing aerial), where it used to show only a pre-blurred copy of the
-     * wallpaper picture. Set by the host; empty on Android 12+, where glass blurs live.
+     * Android 11 and older, which can't blur live: each source shrunk to a sixteenth of the screen, then softened
+     * there ([LowCopy]). Frosted glass draws the soft copy stretched back up, a blur of what is really behind it
+     * (the Top Shelf card, the apps, Home under Control Centre or the sidebar, a playing aerial), where it used to
+     * show only a pre-blurred copy of the wallpaper picture. Set by the host; empty on Android 12+, where glass
+     * blurs live.
      */
     var low: Map<GlassSource, LowCopy> = emptyMap()
 
@@ -108,7 +109,26 @@ class BackdropState(
 
     /** The soft sixteenth-size copy frosted glass stretches for [source] (Settings' backdrop is the scene's). */
     fun lowOf(source: GlassSource): GraphicsLayer? =
-        if (!lowEnabled) null else low[if (source == GlassSource.SceneUi) GlassSource.Scene else source]?.soft
+        if (!lowEnabled) null else low[lowKey(source)]?.soft
+
+    private fun lowKey(source: GlassSource) = if (source == GlassSource.SceneUi) GlassSource.Scene else source
+
+    /**
+     * How many glass surfaces on screen draw each source's small copy. A source renders its copy only while
+     * one does: re-rendering it on every frame of Home (or of Home under Control Centre) cost the SHIELD frames.
+     */
+    private val lowUse = mapOf(
+        GlassSource.Background to mutableIntStateOf(0),
+        GlassSource.Scene to mutableIntStateOf(0),
+        GlassSource.Full to mutableIntStateOf(0),
+    )
+
+    /** Whether a glass surface on screen draws [source]'s small copy (read while drawing: a change redraws). */
+    fun lowUsed(source: GlassSource): Boolean = (lowUse[lowKey(source)]?.intValue ?: 0) > 0
+
+    internal fun useLow(source: GlassSource, by: Int) {
+        lowUse[lowKey(source)]?.let { it.intValue += by }
+    }
 
     /** Debug builds: CI turns the copies off to time them against drawing the sources directly. */
     var sharpCopies by mutableStateOf(true)
@@ -187,36 +207,20 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     if (com.prismtv.launcher.BuildConfig.DEBUG) android.util.Log.d("PrismDraw", source.name)
     val layer = state.raw(source)
     val blurLayer = state.blurred(source)
-    val low = if (state.lowEnabled) state.low[source] else null
+    val copy = state.copyOf(source)
+    val low = if (state.lowEnabled && state.lowUsed(source)) state.low[source] else null
     layer.record { this@drawWithContent.drawContent() }
-    drawLayer(layer)
+    // The copy Liquid Glass draws through: rendered only in frames where something draws it.
+    copy?.record { drawLayer(layer) }
+    // While frosted glass on Android 11 draws this source's small copy, the source is drawn on screen from its
+    // rendered copy, and the small copy is made from that same picture: drawn from the source itself, the whole
+    // Home Screen was drawn twice in each frame that changed it (and drawn again from scratch for the copy).
+    drawLayer(if (low != null && copy != null) copy else layer)
     blurLayer.record { drawLayer(layer) }
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
     if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
-    if (low != null) {
-        // Halving steps: each one averages its neighbours instead of skipping most of them.
-        var from: GraphicsLayer = layer
-        var w = size.width
-        var h = size.height
-        var small = IntSize(1, 1)
-        for (half in low.halves) {
-            w /= 2f; h /= 2f
-            small = IntSize(w.roundToInt().coerceAtLeast(1), h.roundToInt().coerceAtLeast(1))
-            val src = from
-            half.record(size = small) { withTransform({ scale(0.5f, 0.5f, pivot = Offset.Zero) }) { drawLayer(src) } }
-            from = half
-        }
-        val sixteenth = low.halves.last()
-        low.taps.forEach { it.record(size = small) { drawLayer(sixteenth) } }
-        low.soft.record(size = small) {
-            drawLayer(sixteenth)
-            low.taps.forEach { drawLayer(it) }
-        }
-    }
-    // The same for the copy Liquid Glass draws through: rendered only in frames where a glass surface
-    // draws it (Frosted never does).
-    state.copyOf(source)?.record { drawLayer(layer) }
+    if (low != null) low.record(this, copy ?: layer, size)
 }
 
 /** Liquid Glass picks up more colour from what's behind it. */
@@ -270,6 +274,13 @@ fun Modifier.glass(
     // (Only slow over a moving aerial: the shader stays, the aerial holds still instead. On the AM9's Mali
     // the bands cost more GPU than the shader, 11 ms against 5-7.)
     val gpuOk = GlassPerf.shaderOk
+    // Android 11 and older: frosted glass (and Liquid Glass over a blurred backdrop) draws the source's small copy,
+    // which the source renders only while a surface like this one is on screen.
+    val usesLow = !liveBlur && !lite && !theme.reduceTransparency && (!liquid || frosted || blurredLens)
+    DisposableEffect(backdrop, source, usesLow) {
+        if (usesLow) backdrop.useLow(source, 1)
+        onDispose { if (usesLow) backdrop.useLow(source, -1) }
+    }
     val originState = remember { mutableStateOf(Offset.Zero) }
     val lensRest = LocalLensRest.current
     val lensLayer = rememberGraphicsLayer()
@@ -496,20 +507,46 @@ private const val FrostedVideoStill = 0.5f
 private const val LowCopyStill = 0.25f
 
 /**
- * A source's small copies for Android 11 and older ([BackdropState.low]): [halves] at 1/2, 1/4, 1/8 and 1/16 of
- * the screen (each step down averages 2 x 2 pixels, so text and edges don't alias into blocks), and [soft], the
- * sixteenth blurred by a tent: itself plus four [taps] half a pixel off diagonally (each tap's bilinear read
- * averages 2 x 2), stacked at alpha 1/2, 1/3, 1/4, 1/5 so all five weigh the same. Stretched up 16 times, the
- * sixteenth alone showed its pixels as stair-steps and blocks along hard edges (measured on the SHIELD, 0.2.468).
+ * A source's small copy for Android 11 and older ([BackdropState.low]), in three pictures: [quarter] (a quarter of
+ * the screen each way), [sixteenth], and [soft], the sixteenth blurred. Each step down draws its source five times,
+ * at its centre and one source pixel off diagonally, stacked at alpha 1, 1/2, 1/3, 1/4, 1/5 so all five weigh the
+ * same; each draw's bilinear read averages 2 x 2 pixels, so a step averages the 4 x 4 pixels it shrinks, and text
+ * and hard edges don't alias into blocks. [soft] is the sixteenth drawn the same way at half a pixel off (a tent
+ * blur): stretched up 16 times, the sixteenth alone showed its pixels as stair-steps (SHIELD, 0.2.468).
+ * The off-centre draws are [taps], four for each picture, which only carry an offset and an alpha (ModulateAlpha:
+ * no picture of their own). Three pictures instead of nine (0.2.471, which halved four times) and the screen drawn
+ * once instead of twice made Control Centre on frosted glass drop frames on the SHIELD.
  */
-class LowCopy(val halves: List<GraphicsLayer>, val taps: List<GraphicsLayer>, val soft: GraphicsLayer) {
+class LowCopy(val quarter: GraphicsLayer, val sixteenth: GraphicsLayer, val soft: GraphicsLayer, val taps: List<GraphicsLayer>) {
     init {
-        require(halves.size == 4 && taps.size == 4)
-        val off = listOf(-0.5f to -0.5f, 0.5f to -0.5f, -0.5f to 0.5f, 0.5f to 0.5f)
+        require(taps.size == 12)
+        listOf(quarter, sixteenth, soft).forEach { it.compositingStrategy = CompositingStrategy.Offscreen }
         taps.forEachIndexed { i, t ->
-            t.alpha = 1f / (i + 2)
-            t.translationX = off[i].first
-            t.translationY = off[i].second
+            val k = i % 4
+            val d = if (i < 8) 1f else 0.5f
+            t.compositingStrategy = CompositingStrategy.ModulateAlpha
+            t.alpha = 1f / (k + 2)
+            t.translationX = if (k % 2 == 0) -d else d
+            t.translationY = if (k < 2) -d else d
+        }
+    }
+
+    /** Records the three pictures from [source] ([size]: its size in pixels). */
+    fun record(scope: DrawScope, source: GraphicsLayer, size: Size) = with(scope) {
+        val q = IntSize((size.width / 4f).roundToInt().coerceAtLeast(1), (size.height / 4f).roundToInt().coerceAtLeast(1))
+        val s = IntSize((size.width / 16f).roundToInt().coerceAtLeast(1), (size.height / 16f).roundToInt().coerceAtLeast(1))
+        step(quarter, source, taps.subList(0, 4), q, IntSize(size.width.roundToInt().coerceAtLeast(1), size.height.roundToInt().coerceAtLeast(1)), 0.25f)
+        step(sixteenth, quarter, taps.subList(4, 8), s, q, 0.25f)
+        step(soft, sixteenth, taps.subList(8, 12), s, s, 1f)
+    }
+
+    private fun DrawScope.step(into: GraphicsLayer, from: GraphicsLayer, fromTaps: List<GraphicsLayer>, size: IntSize, fromSize: IntSize, by: Float) {
+        fromTaps.forEach { it.record(size = fromSize) { drawLayer(from) } }
+        into.record(size = size) {
+            withTransform({ if (by != 1f) scale(by, by, pivot = Offset.Zero) }) {
+                drawLayer(from)
+                fromTaps.forEach { drawLayer(it) }
+            }
         }
     }
 }

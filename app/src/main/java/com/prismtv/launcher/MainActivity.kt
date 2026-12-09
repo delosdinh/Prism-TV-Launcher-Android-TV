@@ -491,14 +491,13 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
-        val lows = List(27) { rememberGraphicsLayer() }
+        val lows = List(45) { rememberGraphicsLayer() }
         SideEffect {
             if (backdrop.low.isEmpty()) {
-                lows.forEach { it.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
                 fun copy(i: Int) = com.prismtv.launcher.ui.glass.LowCopy(
-                    halves = lows.subList(i, i + 4), taps = lows.subList(i + 4, i + 8), soft = lows[i + 8],
+                    quarter = lows[i], sixteenth = lows[i + 1], soft = lows[i + 2], taps = lows.subList(i + 3, i + 15),
                 )
-                backdrop.low = mapOf(GlassSource.Background to copy(0), GlassSource.Scene to copy(9), GlassSource.Full to copy(18))
+                backdrop.low = mapOf(GlassSource.Background to copy(0), GlassSource.Scene to copy(15), GlassSource.Full to copy(30))
             }
             backdrop.lowEnabled = !vm.prefs.liteMode
         }
