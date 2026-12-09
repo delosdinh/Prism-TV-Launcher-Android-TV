@@ -31,6 +31,12 @@ object HomeApps {
      */
     private val spareLaunchers = setOf("com.android.launcher3", "com.android.launcher2", "com.android.launcher")
 
+    /**
+     * Android's Settings apps. They answer Home only with a fallback screen that stands in until a launcher
+     * starts, so they're never the launcher to switch back to, nor a setup wizard to turn off.
+     */
+    val settingsPackages = setOf("com.android.settings", "com.android.tv.settings")
+
     /** What a setup wizard's intent filter says about it: Android's own marks for one. */
     const val CATEGORY_SETUP_WIZARD = "android.intent.category.SETUP_WIZARD"
     const val ACTION_DEVICE_INITIALIZATION_WIZARD = "android.intent.action.DEVICE_INITIALIZATION_WIZARD"
@@ -64,12 +70,15 @@ object HomeApps {
     /**
      * How likely a Home handler that isn't a setup wizard is the TV's own launcher, lowest first: the
      * [knownLaunchers] in their order, then other launchers built into the TV ([system]), then AOSP's
-     * [spareLaunchers], then launchers someone installed.
+     * [spareLaunchers], then launchers someone installed. Null when it isn't a launcher at all: a Home
+     * [priority] below zero is a fallback screen's (Settings' FallbackHome answers at -1000, below every app),
+     * whatever package a TV maker put it in.
      */
-    fun launcherRank(pkg: String, system: Boolean): Int {
+    fun launcherRank(pkg: String, system: Boolean, priority: Int = 0): Int? {
         val known = knownLaunchers.indexOf(pkg)
         return when {
             known >= 0 -> known
+            priority < 0 -> null
             !system -> 300
             pkg in spareLaunchers -> 200
             else -> 100

@@ -6004,13 +6004,24 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         )
     }.getOrDefault(false)
 
-    private fun isSetupWizard(pkg: String, cls: String?, handlers: List<android.content.pm.ResolveInfo> = homeHandlers()): Boolean {
+    /** [ri] is a setup wizard's Home screen, by its package, activity, label or intent filter. */
+    private fun isWizardHandler(ri: android.content.pm.ResolveInfo): Boolean = com.prismtv.launcher.system.HomeApps.isSetupWizard(
+        ri.activityInfo.packageName, ri.activityInfo.name, runCatching { ri.loadLabel(ctx.packageManager).toString() }.getOrNull(), declaresWizard(ri),
+    )
+
+    /**
+     * [pkg]'s Home screen [cls] (any of them when null) is a setup wizard's. [handlers] is only asked for when its
+     * name and label don't settle it, since the Home App page asks on every D-pad press.
+     */
+    private fun isSetupWizard(pkg: String, cls: String?, handlers: () -> List<android.content.pm.ResolveInfo> = { homeHandlers() }): Boolean {
         val label = runCatching {
             if (cls != null) ctx.packageManager.getActivityInfo(android.content.ComponentName(pkg, cls), PackageManager.MATCH_DISABLED_COMPONENTS)
                 .loadLabel(ctx.packageManager).toString()
             else appName(pkg)
         }.getOrNull()
-        val declared = handlers.any { it.activityInfo.packageName == pkg && (cls == null || it.activityInfo.name == cls) && declaresWizard(it) }
+        if (com.prismtv.launcher.system.HomeApps.isSetupWizard(pkg, cls, label)) return true
+        if (pkg in com.prismtv.launcher.system.HomeApps.knownLaunchers) return false
+        val declared = handlers().any { it.activityInfo.packageName == pkg && (cls == null || it.activityInfo.name == cls) && declaresWizard(it) }
         return com.prismtv.launcher.system.HomeApps.isSetupWizard(pkg, cls, label, declared)
     }
 
@@ -6021,6 +6032,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun homeScreenSwitchedOff(ai: android.content.pm.ActivityInfo): Boolean = runCatching {
         when (ctx.packageManager.getComponentEnabledSetting(android.content.ComponentName(ai.packageName, ai.name))) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> false
+            // ai.enabled is the manifest's value here, never the app's: a launcher Prism TV hid (its whole app off) counts as on.
             PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> !ai.enabled
             else -> true
         }
@@ -6029,33 +6041,47 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * The TV's setup wizard, when it's still what Android opens for Home. It should switch that off when
      * setup ends; some TVs (a Xiaomi) don't, and it then outranks any Home app the person picks.
+     *
+     * Only one that Finish can turn off safely: Android's shell turns off whole apps, so never a Settings app, nor
+     * an app that also holds a working Home screen that isn't a wizard's (a TV maker's launcher beside its setup).
+     * [handlers] saves asking Android again when the caller already did.
      */
-    private fun stuckSetupWizard(): android.content.pm.ActivityInfo? =
-        resolvedHome()?.takeIf { it.packageName != ctx.packageName && isSetupWizard(it.packageName, it.name) }
+    private fun stuckSetupWizard(handlers: List<android.content.pm.ResolveInfo>? = null): android.content.pm.ActivityInfo? {
+        val home = resolvedHome()
+            ?.takeIf { it.packageName != ctx.packageName && it.packageName !in com.prismtv.launcher.system.HomeApps.settingsPackages }
+            ?: return null
+        var asked = handlers
+        val all = { asked ?: homeHandlers().also { asked = it } }
+        if (!isSetupWizard(home.packageName, home.name, all)) return null
+        val launcherBeside = all().any { ri ->
+            val ai = ri.activityInfo
+            ai.packageName == home.packageName && ai.name != home.name && !homeScreenSwitchedOff(ai) && !isWizardHandler(ri)
+        }
+        return home.takeIf { !launcherBeside }
+    }
 
     /**
      * The TV's own launcher (Google TV, Android TV Home, PatchWall, ULauncher…): package and activity. Never the
-     * setup wizard, and never a Home screen that's switched off by itself ([homeScreenSwitchedOff]): Android won't take
-     * either as Home. One Prism TV hid (its whole app turned off) still counts, since switching back turns it on.
+     * setup wizard, Settings' fallback Home screen, or a Home screen that's switched off by itself
+     * ([homeScreenSwitchedOff]): Android won't take a switched-off one as Home, and a TV pointed at the others has no
+     * launcher. One Prism TV hid (its whole app turned off) still counts, since switching back turns it on, and is
+     * kept while it's still one of these. [handlers] saves asking Android again when the caller already did.
      */
-    private fun stockLauncher(): android.content.ComponentName? {
-        val handlers = homeHandlers()
-        prefs.hiddenLauncher.takeIf { it.contains('/') }?.let { android.content.ComponentName.unflattenFromString(it) }
-            ?.takeIf { !isSetupWizard(it.packageName, it.className, handlers) }?.let { return it }
-        return handlers
-            .filter { ri ->
-                val ai = ri.activityInfo
-                ai.packageName != ctx.packageName && ai.packageName != "com.android.settings" && ai.packageName != "com.android.tv.settings" &&
-                    !com.prismtv.launcher.system.HomeApps.isSetupWizard(
-                        ai.packageName, ai.name, runCatching { ri.loadLabel(ctx.packageManager).toString() }.getOrNull(), declaresWizard(ri),
-                    ) &&
-                    !homeScreenSwitchedOff(ai)
-            }
-            .minByOrNull { ri ->
-                val system = (ri.activityInfo.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
-                com.prismtv.launcher.system.HomeApps.launcherRank(ri.activityInfo.packageName, system)
-            }
-            ?.let { android.content.ComponentName(it.activityInfo.packageName, it.activityInfo.name) }
+    private fun stockLauncher(handlers: List<android.content.pm.ResolveInfo> = homeHandlers()): android.content.ComponentName? {
+        val ranked = handlers.mapNotNull { ri ->
+            val ai = ri.activityInfo
+            if (ai.packageName == ctx.packageName || ai.packageName in com.prismtv.launcher.system.HomeApps.settingsPackages) return@mapNotNull null
+            val system = (ai.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+            val rank = com.prismtv.launcher.system.HomeApps.launcherRank(ai.packageName, system, ri.priority) ?: return@mapNotNull null
+            if (isWizardHandler(ri) || homeScreenSwitchedOff(ai)) null else ri to rank
+        }
+        val saved = prefs.hiddenLauncher.takeIf { it.contains('/') }?.let { android.content.ComponentName.unflattenFromString(it) }
+        if (saved != null && ranked.any { (ri, _) -> ri.activityInfo.packageName == saved.packageName && ri.activityInfo.name == saved.className }) {
+            return saved
+        }
+        // Lowest rank first; among equals, the one Android ranks higher for Home.
+        return ranked.minWithOrNull(compareBy({ it.second }, { -it.first.priority }))
+            ?.let { (ri, _) -> android.content.ComponentName(ri.activityInfo.packageName, ri.activityInfo.name) }
     }
 
     private fun appName(pkg: String): String = runCatching {
@@ -6097,14 +6123,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
      * actually did, since Google TV applies the change a moment later, or keeps its launcher anyway.
      */
     private fun homeAppRows(): List<SettingsRow> {
-        val stock = stockLauncher()
+        val handlers = homeHandlers()
+        val stock = stockLauncher(handlers)
         val stockName = stock?.let { appName(it.packageName) } ?: "TV's Own Launcher"
         val hidden = launcherHidden(stock)
         val home = currentHomePackage()
         val isPrism = home == ctx.packageName
         val isStock = stock != null && home == stock.packageName
         val ready = isStock && !hidden
-        val wizard = stuckSetupWizard()
+        val wizard = stuckSetupWizard(handlers)
         return listOfNotNull(
             if (wizard != null) {
                 SettingsRow("ha:wizard", I18n.f("Finish %s", appName(wizard.packageName)), "THE TV'S SETUP WIZARD IS STILL HOME", chevron = true)
