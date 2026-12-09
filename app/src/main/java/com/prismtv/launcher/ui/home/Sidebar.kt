@@ -62,7 +62,9 @@ private fun SidebarEntry.icon(): ImageVector = when (this) {
 /** Left-hand glass capsule (as in the tvOS 27 TV app sidebar). Press Left on the first app to open. */
 @Composable
 fun Sidebar(vm: LauncherViewModel, clock: String) {
-    val visible = vm.overlay == Overlay.Sidebar
+    // Android 11 and older: opens once the blurred pictures of Home are ready (frostReady).
+    val wanted = vm.overlay == Overlay.Sidebar
+    val visible = com.prismtv.launcher.ui.glass.frostReady(wanted) && wanted
     val tState = animateFloatAsState(if (visible) 1f else 0f, spring(dampingRatio = 0.86f, stiffness = 300f), label = "sidebar")
     val t by tState
     if (!tState.atLeast(0.002f)) return

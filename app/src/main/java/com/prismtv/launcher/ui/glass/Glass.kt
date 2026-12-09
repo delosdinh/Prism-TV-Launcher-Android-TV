@@ -201,6 +201,77 @@ class BackdropState(
      */
     var windowCopy: (suspend (android.graphics.Bitmap) -> Boolean)? = null
 
+    /** Set by the host: the layer [prepare] renders its pictures from, and the density to record it at. */
+    var prepLayer: GraphicsLayer? = null
+    var density: androidx.compose.ui.unit.Density = androidx.compose.ui.unit.Density(1f)
+
+    /** When [prepare] last made each source's picture (main thread only). */
+    private val preparedAt = HashMap<GlassSource, Long>()
+
+    /**
+     * Whether an overlay over the Home Screen should wait for [prepare] before it opens ([frostReady]): Android 11
+     * and older with frosted pictures on, when no glass already shows the Home Screen's picture (an overlay opened
+     * from another has it).
+     */
+    fun needsPrepare(lite: Boolean, reduceTransparency: Boolean): Boolean =
+        !SupportsLiveBlur && lowEnabled && !lite && !reduceTransparency && PerfSwitches.frostPrepare &&
+            PerfSwitches.frostPictures && prepLayer != null && snapLayers.isNotEmpty() && !lowUsed(GlassSource.Scene)
+
+    /**
+     * Takes the pictures an overlay over the Home Screen frosts with before it opens, while Home is still, rather
+     * than in its first frames, where each one (Android drawing Home into a new bitmap and reading it back) cost
+     * Control Centre a dropped frame or two on the SHIELD (0.2.484, 0.2.490). The Home Screen's picture and, with
+     * [PerfSwitches.frostBgPicture], the background's for the dock and pills under the overlay are rendered side
+     * by side into one bitmap, read back once and blurred off the main thread.
+     */
+    suspend fun prepare() {
+        val combo = prepLayer ?: return
+        val wanted = buildList {
+            if (PerfSwitches.frostPictures) add(GlassSource.Scene)
+            if (PerfSwitches.frostBgPicture && PerfSwitches.frostLiveBackground && lowUsed(GlassSource.Background)) add(GlassSource.Background)
+        }
+        val parts = wanted.mapNotNull { k -> raw(k).takeIf { it.size.width > 0 && it.size.height > 0 }?.let { k to it } }
+        if (parts.isEmpty()) return
+        val quarters = parts.map { (_, l) ->
+            IntSize(ceil(l.size.width / 4f).toInt().coerceAtLeast(1), ceil(l.size.height / 4f).toInt().coerceAtLeast(1))
+        }
+        combo.record(density, androidx.compose.ui.unit.LayoutDirection.Ltr, IntSize(quarters.sumOf { it.width }, quarters.maxOf { it.height })) {
+            var x = 0f
+            parts.forEachIndexed { i, (_, l) ->
+                withTransform({
+                    translate(x, 0f)
+                    scale(0.25f, 0.25f, pivot = Offset.Zero)
+                }) { drawLayer(l) }
+                x += quarters[i].width
+            }
+        }
+        val started = android.os.SystemClock.uptimeMillis()
+        val shot = runCatching { combo.toImageBitmap() }.getOrNull() ?: return
+        val shotAt = android.os.SystemClock.uptimeMillis()
+        val pictures = withContext(Dispatchers.Default) {
+            runCatching {
+                val raw = shot.asAndroidBitmap()
+                val soft = if (Build.VERSION.SDK_INT >= 26 && raw.config == android.graphics.Bitmap.Config.HARDWARE) raw.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else raw
+                var x = 0
+                val out = parts.mapIndexed { i, (k, _) ->
+                    val w = quarters[i].width.coerceAtMost(soft.width - x)
+                    val h = quarters[i].height.coerceAtMost(soft.height)
+                    val piece = android.graphics.Bitmap.createBitmap(soft, x, 0, w, h)
+                    x += quarters[i].width
+                    k to com.prismtv.launcher.data.Blur.blur(piece, SnapWidth, SnapRadius).also { if (piece !== soft) piece.recycle() }
+                }
+                if (soft !== raw) soft.recycle()
+                out
+            }.getOrNull()
+        } ?: return
+        FrostStats.prepared(pictures.size, shotAt - started, android.os.SystemClock.uptimeMillis() - shotAt)
+        val now = android.os.SystemClock.uptimeMillis()
+        for ((k, b) in pictures) {
+            snaps[k]?.value = b.asImageBitmap()
+            preparedAt[k] = now
+        }
+    }
+
     /**
      * Whether pictures of [source] wait for now (set by the host): an overlay over the Home Screen that is closing
      * fades out over the picture it has; Home refocusing under it took pictures that only slowed the fade.
@@ -230,8 +301,15 @@ class BackdropState(
                     snaps[source]?.value = null
                 } else {
                     wantedAt = android.os.SystemClock.uptimeMillis()
-                    asks.trySend(Unit)
-                    if (PerfSwitches.frostSettlePicture) {
+                    // A picture prepare() took just before this glass's overlay opened needs no first one.
+                    val prepared = snaps[source]?.value != null && wantedAt - (preparedAt[source] ?: Long.MIN_VALUE / 2) < PreparedFreshMs
+                    if (!prepared) {
+                        // (A picture left from a prepare whose overlay never opened would show the Home of then.)
+                        snaps[source]?.value = null
+                        asks.trySend(Unit)
+                    }
+                    // The background doesn't change as focus leaves Home; no second picture of it.
+                    if (PerfSwitches.frostSettlePicture && source != GlassSource.Background) {
                         delay(SnapSettleMs)
                         asks.trySend(Unit)
                     }
@@ -368,6 +446,29 @@ fun HoldSceneCache() {
         backdrop.overlaysShown++
         onDispose { backdrop.overlaysShown-- }
     }
+}
+
+/**
+ * For an overlay over the Home Screen: whether it may open now that it's [wanted]. On Android 11 and older with
+ * frosted glass, it first waits for the blurred pictures of Home ([BackdropState.prepare]), at most
+ * [PrepareWaitMs], so it opens a few frames later but with nothing to render during its opening. Call it on every
+ * composition, before the overlay's early return.
+ */
+@Composable
+fun frostReady(wanted: Boolean): Boolean {
+    val backdrop = LocalBackdrop.current
+    val theme = LocalPrism.current
+    val needs = backdrop.needsPrepare(theme.lite, theme.reduceTransparency)
+    var ready by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(wanted, needs) {
+        if (wanted && needs) {
+            runCatching { withTimeoutOrNull(PrepareWaitMs) { backdrop.prepare() } }
+            ready = true
+        } else {
+            ready = false
+        }
+    }
+    return !needs || ready
 }
 
 /** Records this node's content into [source]'s layer (and its blurred twin) and draws it. */
@@ -617,6 +718,8 @@ fun Modifier.glass(
                                 dstSize = backdrop.rootSize,
                                 filterQuality = FilterQuality.Low,
                             )
+                            // As over the background's live copy (below), so the dock looks the same either way.
+                            if (source == GlassSource.Background) drawStill(LowCopyStill)
                         } else if (!lite && backdrop.lowOf(source) != null) {
                             // Over the background: its small copy stretched back up (LowCopy), so the glass follows a
                             // moving aerial; a little of the still laid on top smooths it.
@@ -771,6 +874,12 @@ private const val SnapSettleMs = 700L
  * frame shows the glass's own overlay too far faded in.
  */
 private const val WindowCopyLateMs = 60L
+
+/** A picture [BackdropState.prepare] took this recently is the one the opening overlay's glass starts with. */
+private const val PreparedFreshMs = 2000L
+
+/** An overlay waits at most this long for [BackdropState.prepare] before it opens anyway. */
+private const val PrepareWaitMs = 300L
 
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f

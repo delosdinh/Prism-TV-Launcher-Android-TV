@@ -48,7 +48,9 @@ fun FolderOverlay(vm: LauncherViewModel) {
     val holder = remember { arrayOfNulls<FolderItem>(1) }
     vm.openFolder?.let { holder[0] = it }
     val folder = holder[0] ?: return
-    val visible = vm.overlay == Overlay.Folder && vm.openFolder != null
+    // Android 11 and older: opens once the blurred pictures of Home are ready (frostReady).
+    val wanted = vm.overlay == Overlay.Folder && vm.openFolder != null
+    val visible = com.prismtv.launcher.ui.glass.frostReady(wanted) && wanted
     val tState = animateFloatAsState(if (visible) 1f else 0f, spring(dampingRatio = 0.86f, stiffness = 300f), label = "folder")
     val t by tState
     if (!tState.atLeast(0.002f)) return

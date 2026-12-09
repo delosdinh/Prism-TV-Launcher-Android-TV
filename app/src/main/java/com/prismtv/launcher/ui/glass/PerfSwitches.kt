@@ -67,17 +67,26 @@ object PerfSwitches {
     var frostChainClip by mutableStateOf(true)
 
     /**
-     * While something is open over Home, glass over the background shows a picture of it instead of its live copy
-     * (0.2.484: each picture renders the background again, and Control Centre dropped more frames).
+     * While something is open over Home, glass over the background shows a picture of it instead of its live copy,
+     * which would otherwise re-render on every frame of the overlay (Android redraws a layer drawn twice in a frame).
+     * Taken with the Home Screen's before the overlay opens ([frostPrepare]); 0.2.484 took it during the opening.
      */
-    var frostBgPicture by mutableStateOf(false)
+    var frostBgPicture by mutableStateOf(true)
 
     /**
      * The first picture of the Home Screen (or of everything) as glass appears is a copy of the window's last frame,
      * shrunk on the GPU (PixelCopy), instead of drawing the Home Screen again into a new bitmap: each of those set
      * up a surface of its own and waited for the GPU, and Control Centre on the SHIELD took up to 7 an opening.
+     * Off: measured on the SHIELD (0.2.490), each copy took about 42 ms and Control Centre dropped more frames
+     * (5.4% against 3.9% with rendered pictures).
      */
-    var frostWindowCopy by mutableStateOf(true)
+    var frostWindowCopy by mutableStateOf(false)
+
+    /**
+     * An overlay over the Home Screen waits (a few frames at most) for its pictures, taken before it opens, instead
+     * of taking them during its opening ([frostReady]).
+     */
+    var frostPrepare by mutableStateOf(true)
 
     /** A second picture once an overlay's opening has settled (tiles shrinking back, a title fading out under it). */
     var frostSettlePicture by mutableStateOf(true)
@@ -95,6 +104,7 @@ object PerfSwitches {
         "frostChainClip" to ({ frostChainClip } to { v: Boolean -> frostChainClip = v }),
         "frostBgPicture" to ({ frostBgPicture } to { v: Boolean -> frostBgPicture = v }),
         "frostWindowCopy" to ({ frostWindowCopy } to { v: Boolean -> frostWindowCopy = v }),
+        "frostPrepare" to ({ frostPrepare } to { v: Boolean -> frostPrepare = v }),
         "frostSettlePicture" to ({ frostSettlePicture } to { v: Boolean -> frostSettlePicture = v }),
         "frostQuietPictures" to ({ frostQuietPictures } to { v: Boolean -> frostQuietPictures = v }),
     )
@@ -135,6 +145,17 @@ object FrostStats {
     private val layerMainMs = java.util.concurrent.atomic.AtomicLong()
     private val layerCopyMs = java.util.concurrent.atomic.AtomicLong()
     private val bySource = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
+    private val prepares = java.util.concurrent.atomic.AtomicInteger()
+    private val preparedPictures = java.util.concurrent.atomic.AtomicInteger()
+    private val prepareMainMs = java.util.concurrent.atomic.AtomicLong()
+    private val prepareCopyMs = java.util.concurrent.atomic.AtomicLong()
+
+    fun prepared(pictures: Int, mainMs: Long, copyMs: Long) {
+        prepares.incrementAndGet()
+        preparedPictures.addAndGet(pictures)
+        prepareMainMs.addAndGet(mainMs)
+        prepareCopyMs.addAndGet(copyMs)
+    }
 
     fun window(source: GlassSource, ms: Long, ok: Boolean) {
         if (ok) windowCopies.incrementAndGet() else windowFails.incrementAndGet()
@@ -157,13 +178,16 @@ object FrostStats {
         windowCopies.set(0); windowFails.set(0); windowMs.set(0)
         layerPictures.set(0); layerMainMs.set(0); layerCopyMs.set(0)
         bySource.clear()
+        prepares.set(0); preparedPictures.set(0); prepareMainMs.set(0); prepareCopyMs.set(0)
     }
 
     fun report(): String {
         val w = windowCopies.get() + windowFails.get()
         val l = layerPictures.get()
         fun avg(total: Long, n: Int) = if (n == 0) "-" else String.format(java.util.Locale.US, "%.1f", total.toDouble() / n)
-        return "pictures: window ${windowCopies.get()} (failed ${windowFails.get()}, avg ${avg(windowMs.get(), w)} ms), " +
+        val pr = prepares.get()
+        return "pictures: prepared ${pr}x ${preparedPictures.get()} (main avg ${avg(prepareMainMs.get(), pr)} ms, readback+blur avg ${avg(prepareCopyMs.get(), pr)} ms), " +
+            "window ${windowCopies.get()} (failed ${windowFails.get()}, avg ${avg(windowMs.get(), w)} ms), " +
             "rendered $l (main avg ${avg(layerMainMs.get(), l)} ms, readback+blur avg ${avg(layerCopyMs.get(), l)} ms), " +
             "by source ${bySource.entries.sortedBy { it.key }.joinToString(" ") { "${it.key}=${it.value.get()}" }}"
     }

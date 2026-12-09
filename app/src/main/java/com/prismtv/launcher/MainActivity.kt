@@ -491,7 +491,8 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
-        val lows = List(9) { rememberGraphicsLayer() }
+        val lows = List(10) { rememberGraphicsLayer() }
+        val hostDensity = LocalDensity.current
         val hostActivity = androidx.activity.compose.LocalActivity.current
         SideEffect {
             // The first picture as glass appears: the window's last frame, shrunk on the GPU (PixelCopy, Android 8+;
@@ -512,7 +513,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                     }
                 }
             }
+            backdrop.density = hostDensity
             if (backdrop.low.isEmpty()) {
+                backdrop.prepLayer = lows[9]
                 backdrop.low = mapOf(GlassSource.Background to com.prismtv.launcher.ui.glass.LowCopy(lows.subList(0, 6)))
                 backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7], GlassSource.Background to lows[8])
                 // Every glass over the Home Screen belongs to an overlay (or the setup tour): while it closes, no new
