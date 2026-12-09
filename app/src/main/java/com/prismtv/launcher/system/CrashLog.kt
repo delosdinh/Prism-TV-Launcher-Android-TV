@@ -23,7 +23,7 @@ object CrashLog {
             runCatching {
                 val stamp = SimpleDateFormat("d MMM yyyy, h:mm a", Locale.getDefault()).format(Date())
                 file(app).writeText(
-                    "$stamp\nPrism TV ${BuildConfig.VERSION_NAME} · ${thread.name}\n" +
+                    "$stamp\nPrism TV Launcher ${BuildConfig.VERSION_NAME} · ${thread.name}\n" +
                         error.stackTraceToString().take(8000)
                 )
             }

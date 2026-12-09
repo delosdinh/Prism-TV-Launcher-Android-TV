@@ -236,7 +236,7 @@ internal class ForceStopper(private val service: AccessibilityService) {
                     }
                     pkg == j.settingsPkg && inPhase > 1800 && !j.relaunched -> {
                         j.relaunched = true
-                        log("Settings still open: bringing Prism TV back")
+                        log("Settings still open: bringing Prism TV Launcher back")
                         bringBackPrism()
                     }
                 }

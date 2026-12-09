@@ -1,12 +1,12 @@
 # Two editions: GitHub and Google Play
 
-Prism TV is built two ways from this one repository. Every bug fix lands in both.
+Prism TV Launcher is built two ways from this one repository. Every bug fix lands in both.
 
 | | **GitHub edition** (you and friends) | **Play edition** (everyone, on Google Play) |
 |---|---|---|
 | File | `prismtv.apk` (sideloaded with Downloader) | `app-play-release.aab`, uploaded to Play Console |
 | Package name | `com.prismtv.launcher` | `com.prismtv.launcher.play` |
-| Updates | Prism TV updates itself (Settings › Software Update) | Google Play updates it |
+| Updates | Prism TV Launcher updates itself (Settings › Software Update) | Google Play updates it |
 | Prism Pro | Unlocked by an invite code made for the TV (installs from before invite codes stay unlocked) | 7-day free trial, then a one-time purchase through Google Play |
 | Shizuku, root, "Do It for Me" (the TV's own adb) | Yes | No (Play doesn't allow them); the commands are shown to type yourself |
 | Closing apps completely | Shizuku, root, or Power & Home Button pressing Force Stop | Frees memory only |
@@ -66,7 +66,7 @@ The code itself stays private.
    - **Secrets** tab › New repository secret › name `RELEASES_TOKEN`, value: the token.
    - **Variables** tab › New repository variable › name `RELEASES_REPO`, value `delosdinh/Prism-TV-Launcher-Releases`.
 4. **Push any commit** (or re-run the latest build). Check that `Prism-TV-Launcher-Releases` now has a
-   **Prism TV** release with `prismtv.apk`, `prismtv-debug.apk` and `update.json`.
+   **Prism TV Launcher** release with `prismtv.apk`, `prismtv-debug.apk` and `update.json`.
 5. **Update every TV once**, including your friend's: Settings › Software Update › Check for Updates.
    The build installed now knows the new address.
 
@@ -101,9 +101,9 @@ Once:
 2. Open it and type `https://github.com/delosdinh/Prism-TV-Launcher-Releases/releases/download/preview/prismtv.apk`
    (or make a short code for it in Downloader's own shortener).
 3. Install, and allow Downloader to install apps when Android asks.
-4. In Prism TV, Settings › Software Update: allow Prism TV to install apps when it asks, once.
+4. In Prism TV Launcher, Settings › Software Update: allow Prism TV Launcher to install apps when it asks, once.
 
-After that, they do nothing: Prism TV offers each update on their Home screen.
+After that, they do nothing: Prism TV Launcher offers each update on their Home screen.
 
 The link works for anyone who has it (that's what lets a TV download without signing in), but the code
 stays private and the releases repository holds nothing but the installer.
