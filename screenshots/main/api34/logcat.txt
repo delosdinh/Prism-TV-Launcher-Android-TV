@@ -1,352 +1,347 @@
 --------- beginning of system
-12-13 02:01:12.412   474   888 W ActivityTaskManager: callingPackage for (uid=2000, pid=13482) has no WPC
+12-13 17:16:12.521   483  3346 W ActivityTaskManager: callingPackage for (uid=2000, pid=13506) has no WPC
 --------- beginning of main
-12-13 02:01:12.413   474   888 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
-12-13 02:01:12.414   474   888 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
-12-13 02:01:12.414   783   826 V WindowManagerShell: Transition requested: android.os.BinderProxy@3baeb12 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=2135161 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c21c2e3} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{25354e0 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-13 02:01:12.419   783   826 V WindowManagerShell: onTransitionReady android.os.BinderProxy@3baeb12: {id=352 t=OPEN f=0x0 trk=0 r=[] c=[]}
-12-13 02:01:12.419   783   826 V WindowManagerShell: No transition roots in (#352)android.os.BinderProxy@3baeb12@0 so abort
-12-13 02:01:12.420   783   826 V WindowManagerShell: Transition animation finished (aborted=true), notifying core (#352)android.os.BinderProxy@3baeb12@0
-12-13 02:01:12.420   783   826 V WindowManagerShell: Track 0 became idle
-12-13 02:01:12.420   783   826 V WindowManagerShell: All active transition animations finished
-12-13 02:01:12.420   474   504 V WindowManager: Sent Transition #352 createdAt=12-13 02:01:12.413 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=2135161 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7fb2bf3 Task{910e76d #42 type=home A=10122:com.prismtv.launcher}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{e47f0b0 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-13 02:01:12.420   474   504 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
-12-13 02:01:12.420   474   504 V WindowManager:     info={id=352 t=OPEN f=0x0 trk=0 r=[] c=[]}
-12-13 02:01:12.420   474   504 V WindowManager: Finish Transition #352: created at 12-13 02:01:12.413 collect-started=0.019ms request-sent=0.772ms started=5.295ms ready=5.276ms sent=5.942ms finished=6.892ms
-12-13 02:01:12.567 12937 12937 D PrismComp: settings
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.567 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.568 12937 12937 D PrismComp: row
-12-13 02:01:12.603 12937 12937 D PrismDraw: Full
-12-13 02:01:12.604 12937 12937 D PrismDraw: Scene
-12-13 02:01:12.604 12937 12937 D PrismDraw: Background
-12-13 02:01:12.658   474   563 D ActivityManager: freezing 13398 com.android.tv.settings
-12-13 02:01:12.907 12937 13051 D EGL_emulation: app_time_stats: avg=1169.94ms min=58.78ms max=5558.66ms count=5
-12-13 02:01:13.244 12937 12937 I PrismStorage: listed 9 apps in 467 ms, measured in 324 ms (usage access true, 9 with data and cache), apps total 123 MB, caches 4 MB, free 5261 MB
-12-13 02:01:20.468 13488 13488 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-13 02:01:20.468 13488 13488 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-13 02:01:20.475   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-13 02:01:20.475 13488 13489 I Gralloc4: mapper 4.x is not supported
-12-13 02:01:20.880   376   376 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
-12-13 02:01:20.880   376   376 D AF::TrackHandle: OpPlayAudio: track:168 usage:13 not muted
-12-13 02:01:20.881   376   376 D audioserver: FGS Logger Transaction failed
-12-13 02:01:20.881   376   376 D audioserver: -129
-12-13 02:01:20.883   431   550 D AudioAnalytics: gc(1700, 2000): log size:1700 item map size:84, item map items:1700
-12-13 02:01:20.887   376   376 D audioserver: FGS Logger Transaction failed
-12-13 02:01:20.887   376   376 D audioserver: -129
-12-13 02:01:20.928   376   468 D AudioFlinger: mixer(0xedcf6e20) throttle end: throttle time(33)
-12-13 02:01:21.058 12937 13051 D EGL_emulation: app_time_stats: avg=1630.18ms min=60.55ms max=7861.58ms count=5
-12-13 02:01:21.404   376   468 D AudioFlinger: mixer(0xedcf6e20) throttle end: throttle time(52)
-12-13 02:01:21.563   376   468 D AudioFlinger: mixer(0xedcf6e20) throttle end: throttle time(42)
-12-13 02:01:21.993   376   468 D audioserver: FGS Logger Transaction failed
-12-13 02:01:21.994   376   468 D audioserver: -129
-12-13 02:01:22.937 13500 13500 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-13 02:01:22.937 13500 13500 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-13 02:01:22.949   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-13 02:01:22.949 13500 13501 I Gralloc4: mapper 4.x is not supported
-12-13 02:01:23.205   376   376 D audioserver: FGS Logger Transaction failed
-12-13 02:01:23.205   376   376 D audioserver: -129
-12-13 02:01:23.226   429  6256 D installd: Device /data has 5516595200 free; requested 1073741824000; needed 1068225228800
-12-13 02:01:23.226   429  6256 W installd: Failed to find storage mount for /data/media
-12-13 02:01:23.243   429  6256 D installd: Active ratio 599 isn't over quota, and defy not requested
-12-13 02:01:23.243   429  6256 E installd: Failed to free up 1073741824000 on /data; final free space 5516595200: Success
-12-13 02:01:23.244   429  6256 D installd: Device /data has 5516595200 free; requested 1073741824000; needed 1068225228800
-12-13 02:01:23.244   429  6256 W installd: Failed to find storage mount for /data/media
-12-13 02:01:23.246   429  6256 D installd: Purging /data/user_de/0/com.google.android.gms/cache/.stage_update.lock size=4096 mod=1797125148 from UID=10085 used=6610944 quota=110253119 ratio=599
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp/directory025.pb size=241664 mod=1797125152 from UID=10085 used=6606848 quota=110253119 ratio=599
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary/x86/GoogleServicesFramework.art size=28672 mod=1797125155 from UID=10085 used=6365184 quota=110253119 ratio=577
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary/x86/PrebuiltGmsCorePano.art size=1044480 mod=1797125155 from UID=10085 used=6336512 quota=110253119 ratio=574
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary/x86 size=8192 mod=1797125155 from UID=10085 used=5292032 quota=110253119 ratio=479
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary/x86 size=8192 mod=1797125155 from UID=10085 used=5283840 quota=110253119 ratio=479
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary size=8192 mod=1797125155 from UID=10085 used=5275648 quota=110253119 ratio=478
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary size=8192 mod=1797125155 from UID=10085 used=5267456 quota=110253119 ratio=477
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index-dir/the-real-index size=8192 mod=1797125156 from UID=10085 used=5259264 quota=110253119 ratio=477
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir/the-real-index size=8192 mod=1797125156 from UID=10085 used=5251072 quota=110253119 ratio=476
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index size=8192 mod=1797125156 from UID=10085 used=5242880 quota=110253119 ratio=475
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index size=8192 mod=1797125156 from UID=10085 used=5234688 quota=110253119 ratio=474
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir size=8192 mod=1797125156 from UID=10085 used=5226496 quota=110253119 ratio=474
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index-dir size=8192 mod=1797125156 from UID=10085 used=5218304 quota=110253119 ratio=473
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/version size=8192 mod=1797125156 from UID=10085 used=5210112 quota=110253119 ratio=472
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/version size=8192 mod=1797125156 from UID=10085 used=5201920 quota=110253119 ratio=471
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache size=8192 mod=1797125156 from UID=10085 used=5193728 quota=110253119 ratio=471
-12-13 02:01:23.246   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache size=8192 mod=1797125156 from UID=10085 used=5185536 quota=110253119 ratio=470
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/nearby_bluetooth_metadata size=8192 mod=1797125161 from UID=10085 used=5177344 quota=110253119 ratio=469
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp size=8192 mod=1797125169 from UID=10085 used=5169152 quota=110253119 ratio=468
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index-dir/the-real-index size=8192 mod=1797125182 from UID=10085 used=5160960 quota=110253119 ratio=468
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index size=8192 mod=1797125182 from UID=10085 used=5152768 quota=110253119 ratio=467
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index-dir size=8192 mod=1797125182 from UID=10085 used=5144576 quota=110253119 ratio=466
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/version size=8192 mod=1797125182 from UID=10085 used=5136384 quota=110253119 ratio=465
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache size=8192 mod=1797125182 from UID=10085 used=5128192 quota=110253119 ratio=465
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/games-sign-in-db.lck size=4096 mod=1797125191 from UID=10085 used=5120000 quota=110253119 ratio=464
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/StatementServiceVerificationRequest.db.lck size=4096 mod=1797125233 from UID=10085 used=5115904 quota=110253119 ratio=464
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/prefs/local_prefs.json size=8192 mod=1797125252 from UID=10085 used=5111808 quota=110253119 ratio=463
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/prefs size=8192 mod=1797125252 from UID=10085 used=5103616 quota=110253119 ratio=462
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms size=8192 mod=1797125252 from UID=10085 used=5095424 quota=110253119 ratio=462
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/prefs/local_prefs.json size=8192 mod=1797125479 from UID=10085 used=5087232 quota=110253119 ratio=461
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/prefs size=8192 mod=1797125479 from UID=10085 used=5079040 quota=110253119 ratio=460
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable size=8192 mod=1797125479 from UID=10085 used=5070848 quota=110253119 ratio=459
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs/local_prefs.json size=8192 mod=1797126936 from UID=10085 used=5062656 quota=110253119 ratio=459
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs size=8192 mod=1797126936 from UID=10085 used=5054464 quota=110253119 ratio=458
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent size=8192 mod=1797126936 from UID=10085 used=5046272 quota=110253119 ratio=457
-12-13 02:01:23.247   429  6256 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache size=8192 mod=1797126936 from UID=10085 used=5038080 quota=110253119 ratio=456
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer/8cae7c6db3f3cfc.uid size=4096 mod=1797125149 from UID=10078 used=1929216 quota=110253119 ratio=174
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer size=8192 mod=1797125149 from UID=10078 used=1925120 quota=110253119 ratio=174
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1797125151 from UID=10078 used=1916928 quota=110253119 ratio=173
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary/x86/TVLauncher.art size=626688 mod=1797125154 from UID=10078 used=1912832 quota=110253119 ratio=173
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary/x86/base.art size=380928 mod=1797125169 from UID=10122 used=3014656 quota=204958117 ratio=147
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary/x86 size=8192 mod=1797125169 from UID=10122 used=2633728 quota=204958117 ratio=128
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary size=8192 mod=1797125169 from UID=10122 used=2625536 quota=204958117 ratio=128
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku/shizuku.apk size=2576384 mod=1797127004 from UID=10122 used=2617344 quota=204958117 ratio=127
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10078 used=1286144 quota=110253119 ratio=116
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary size=8192 mod=1797125154 from UID=10078 used=1277952 quota=110253119 ratio=115
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/5ad7dbe46cd8fe22fdd58899e1bf73230f59aaa91c22cb7c928f0eb412f45e70.0 size=57344 mod=1797125443 from UID=10078 used=1269760 quota=110253119 ratio=115
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/56d2e1f81eeb0e017a81c6a28f984dff083e3bfb8fc0aab39da20e7e0ff84a5e.0 size=65536 mod=1797125443 from UID=10078 used=1212416 quota=110253119 ratio=109
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/3baac25be04b7044d88d852509a9bbf6a344387d91c9a2ad341efb9d0868745c.0 size=151552 mod=1797125443 from UID=10078 used=1146880 quota=110253119 ratio=104
-12-13 02:01:23.248   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/9d0d99d266323771366fc0569c59e04e1ffab8e6131b5f08e1a3d63da87e6412.0 size=147456 mod=1797125443 from UID=10078 used=995328 quota=110253119 ratio=90
-12-13 02:01:23.249   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/39518165142cfb7cdbc64797886da9c08ebf3af24a19b0121a489ab22ca763c7.0 size=147456 mod=1797125443 from UID=10078 used=847872 quota=110253119 ratio=76
-12-13 02:01:23.249   429  6256 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary/x86/SystemUI.art size=786432 mod=1797125152 from UID=10097 used=835584 quota=110253119 ratio=75
-12-13 02:01:23.249   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary/x86/Katniss.art size=737280 mod=1797125154 from UID=10081 used=831488 quota=110253119 ratio=75
-12-13 02:01:23.250   429  6256 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary/x86/TvSettings.art size=81920 mod=1797125152 from UID=1000 used=561152 quota=75034597 ratio=74
-12-13 02:01:23.250 12937 12937 D PrismComp: row
-12-13 02:01:23.250   429  6256 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean/kb_def|app>110128547|os>34_1715338930000/e1f443696984733a824b74e874e8a60e size=32768 mod=1797125148 from UID=10091 used=753664 quota=110253119 ratio=68
-12-13 02:01:23.250   429  6256 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean/kb_def|app>110128547|os>34_1715338930000 size=8192 mod=1797125148 from UID=10091 used=720896 quota=110253119 ratio=65
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts/no_backup/androidx.work.workdb.lck size=4096 mod=1797126819 from UID=10088 used=720896 quota=110253119 ratio=65
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts/no_backup size=8192 mod=1797126819 from UID=10088 used=716800 quota=110253119 ratio=65
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts size=8192 mod=1797126819 from UID=10088 used=708608 quota=110253119 ratio=64
-12-13 02:01:23.250   429  6256 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean size=8192 mod=1797125148 from UID=10091 used=712704 quota=110253119 ratio=64
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary/x86/LatinIMEGoogleTvPrebuilt.art size=655360 mod=1797125153 from UID=10091 used=704512 quota=110253119 ratio=63
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher/no_backup/androidx.work.workdb.lck size=4096 mod=1797126830 from UID=10078 used=700416 quota=110253119 ratio=63
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher/no_backup size=8192 mod=1797126830 from UID=10078 used=696320 quota=110253119 ratio=63
-12-13 02:01:23.250   429  6256 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary/x86 size=8192 mod=1797125152 from UID=1000 used=479232 quota=75034597 ratio=63
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0 size=8192 mod=1797126819 from UID=10088 used=700416 quota=110253119 ratio=63
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/data/user size=8192 mod=1797126819 from UID=10088 used=692224 quota=110253119 ratio=62
-12-13 02:01:23.250   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/data size=8192 mod=1797126819 from UID=10088 used=684032 quota=110253119 ratio=62
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher size=8192 mod=1797126830 from UID=10078 used=688128 quota=110253119 ratio=62
-12-13 02:01:23.251   429  6256 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary size=8192 mod=1797125152 from UID=1000 used=471040 quota=75034597 ratio=62
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary/x86/MultiDisplayProvider.art size=16384 mod=1797125153 from UID=1000 used=462848 quota=75034597 ratio=61
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary/x86/GoogleTTS.art size=626688 mod=1797126824 from UID=10088 used=675840 quota=110253119 ratio=61
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0 size=8192 mod=1797126830 from UID=10078 used=679936 quota=110253119 ratio=61
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user size=8192 mod=1797126830 from UID=10078 used=671744 quota=110253119 ratio=60
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data size=8192 mod=1797126830 from UID=10078 used=663552 quota=110253119 ratio=60
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/x86/1689111357674.vdex size=8192 mod=1797126831 from UID=10078 used=655360 quota=110253119 ratio=59
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.keychain/cache/oat_primary/x86/KeyChain.art size=20480 mod=1797125153 from UID=1000 used=446464 quota=75034597 ratio=59
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/x86 size=8192 mod=1797126831 from UID=10078 used=647168 quota=110253119 ratio=58
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/Dialog.db.lck size=4096 mod=1797126831 from UID=10078 used=638976 quota=110253119 ratio=57
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/Page.db.lck size=4096 mod=1797126831 from UID=10078 used=634880 quota=110253119 ratio=57
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/epg.db.lck size=4096 mod=1797126831 from UID=10078 used=630784 quota=110253119 ratio=57
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/514bd71e7ac94f545c27aefb6d6765f486490beb1c34769c8591be839b79ab8b.0 size=8192 mod=1797126832 from UID=10078 used=626688 quota=110253119 ratio=56
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/af126d15203aa3ce1c93dfd11f807492363410d2b991d65781cd294b82950c92.0 size=233472 mod=1797126833 from UID=10078 used=618496 quota=110253119 ratio=56
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.keychain/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=1000 used=425984 quota=75034597 ratio=56
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=1000 used=417792 quota=75034597 ratio=55
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.keychain/cache/oat_primary size=8192 mod=1797125153 from UID=1000 used=409600 quota=75034597 ratio=54
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary size=8192 mod=1797125153 from UID=1000 used=401408 quota=75034597 ratio=53
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary/x86/LocalTransport.art size=16384 mod=1797125156 from UID=1000 used=393216 quota=75034597 ratio=52
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary/x86 size=8192 mod=1797125156 from UID=1000 used=376832 quota=75034597 ratio=50
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary size=8192 mod=1797125156 from UID=1000 used=368640 quota=75034597 ratio=49
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary/x86/DynamicSystemInstallationService.art size=16384 mod=1797125157 from UID=1000 used=360448 quota=75034597 ratio=48
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary/x86 size=8192 mod=1797125157 from UID=1000 used=344064 quota=75034597 ratio=45
-12-13 02:01:23.251   429  6256 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary size=8192 mod=1797125157 from UID=1000 used=335872 quota=75034597 ratio=44
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar/no_backup/androidx.work.workdb.lck size=4096 mod=1797125154 from UID=10093 used=462848 quota=110253119 ratio=41
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar/no_backup size=8192 mod=1797125154 from UID=10093 used=458752 quota=110253119 ratio=41
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar size=8192 mod=1797125154 from UID=10093 used=450560 quota=110253119 ratio=40
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0 size=8192 mod=1797125154 from UID=10093 used=442368 quota=110253119 ratio=40
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user size=8192 mod=1797125154 from UID=10093 used=434176 quota=110253119 ratio=39
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data size=8192 mod=1797125154 from UID=10093 used=425984 quota=110253119 ratio=38
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1797125155 from UID=10093 used=417792 quota=110253119 ratio=37
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary/x86/GoogleCalendarSyncAdapter.art size=364544 mod=1797125158 from UID=10093 used=413696 quota=110253119 ratio=37
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary/x86/YouTubeLeanback.art size=364544 mod=1797125154 from UID=10094 used=507904 quota=143037996 ratio=35
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c63408899192f3046eca25bb1c66dfaa394048431033e97daef3a21feb5d1435.0 size=8192 mod=1797126833 from UID=10078 used=385024 quota=110253119 ratio=34
-12-13 02:01:23.252   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/8bfdfdaf6b4e1074b38f159916608c7565c746b332940671ba6f743a324e22ea.0 size=8192 mod=1797126833 from UID=10078 used=376832 quota=110253119 ratio=34
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/d48101a4a0eff43bbd207d24f96dbeff13ffe8d90df8ba6717924f78e16e660f.0 size=303104 mod=1797126833 from UID=10078 used=368640 quota=110253119 ratio=33
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games/no_backup/androidx.work.workdb.lck size=4096 mod=1797125152 from UID=10090 used=352256 quota=110253119 ratio=31
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games/no_backup size=8192 mod=1797125152 from UID=10090 used=348160 quota=110253119 ratio=31
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games size=8192 mod=1797125152 from UID=10090 used=339968 quota=110253119 ratio=30
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0 size=8192 mod=1797125152 from UID=10090 used=331776 quota=110253119 ratio=30
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/data/user size=8192 mod=1797125152 from UID=10090 used=323584 quota=110253119 ratio=29
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/data size=8192 mod=1797125152 from UID=10090 used=315392 quota=110253119 ratio=28
-12-13 02:01:23.253   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary/x86/PlayGamesPano.art size=258048 mod=1797125156 from UID=10090 used=307200 quota=110253119 ratio=27
-12-13 02:01:23.254   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup/androidx.work.workdb.lck size=4096 mod=1797125149 from UID=10082 used=278528 quota=110253119 ratio=25
-12-13 02:01:23.254   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup size=8192 mod=1797125149 from UID=10082 used=274432 quota=110253119 ratio=24
-12-13 02:01:23.254   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations size=8192 mod=1797125149 from UID=10082 used=266240 quota=110253119 ratio=24
-12-13 02:01:23.254   429  6256 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary/x86/AtvRemoteService.art size=225280 mod=1797125152 from UID=10083 used=274432 quota=110253119 ratio=24
-12-13 02:01:23.254   429  6256 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/bluetooth_db.lck size=4096 mod=1797125148 from UID=1002 used=270336 quota=110253119 ratio=24
-12-13 02:01:23.254   429  6256 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary/x86/BluetoothGoogle.art size=217088 mod=1797125152 from UID=1002 used=266240 quota=110253119 ratio=24
-12-13 02:01:23.254   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0 size=8192 mod=1797125149 from UID=10082 used=258048 quota=110253119 ratio=23
-12-13 02:01:23.254   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user size=8192 mod=1797125149 from UID=10082 used=249856 quota=110253119 ratio=22
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller/no_backup/androidx.work.workdb.lck size=4096 mod=1797125151 from UID=10100 used=245760 quota=110253119 ratio=22
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller/no_backup size=8192 mod=1797125151 from UID=10100 used=241664 quota=110253119 ratio=21
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller size=8192 mod=1797125151 from UID=10100 used=233472 quota=110253119 ratio=21
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data size=8192 mod=1797125149 from UID=10082 used=241664 quota=110253119 ratio=21
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary/x86/TVRecommendations.art size=184320 mod=1797125153 from UID=10082 used=233472 quota=110253119 ratio=21
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0 size=8192 mod=1797125151 from UID=10100 used=225280 quota=110253119 ratio=20
-12-13 02:01:23.255   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user size=8192 mod=1797125151 from UID=10100 used=217088 quota=110253119 ratio=19
-12-13 02:01:23.255   429  6256 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary/x86/NetworkStackGoogle.art size=135168 mod=1797125152 from UID=1073 used=217088 quota=110253119 ratio=19
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp/no_backup/androidx.work.workdb.lck size=4096 mod=1797125153 from UID=10113 used=200704 quota=110253119 ratio=18
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data size=8192 mod=1797125151 from UID=10100 used=208896 quota=110253119 ratio=18
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary/x86/DeviceLockControllerGoogle.art size=151552 mod=1797125153 from UID=10100 used=200704 quota=110253119 ratio=18
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp/no_backup size=8192 mod=1797125153 from UID=10113 used=196608 quota=110253119 ratio=17
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp size=8192 mod=1797125153 from UID=10113 used=188416 quota=110253119 ratio=17
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0 size=8192 mod=1797125153 from UID=10113 used=180224 quota=110253119 ratio=16
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user size=8192 mod=1797125153 from UID=10113 used=172032 quota=110253119 ratio=15
-12-13 02:01:23.256   429  6256 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary/x86/GooglePermissionController.art size=122880 mod=1797125152 from UID=10106 used=172032 quota=110253119 ratio=15
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data size=8192 mod=1797125153 from UID=10113 used=163840 quota=110253119 ratio=14
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/rkpd_database.lck size=4096 mod=1797125154 from UID=10113 used=155648 quota=110253119 ratio=14
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary/x86/rkpdapp.google.art size=102400 mod=1797125158 from UID=10113 used=151552 quota=110253119 ratio=13
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/moe.shizuku.privileged.api/cache/oat_primary/x86/base.art size=36864 mod=1797127026 from UID=10124 used=86016 quota=67108864 ratio=12
-12-13 02:01:23.256   429  6256 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary/x86/MediaProviderGoogle.art size=73728 mod=1797125153 from UID=10121 used=122880 quota=110253119 ratio=11
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary/x86/MediaProviderLegacy.art size=16384 mod=1797125154 from UID=10058 used=131072 quota=110253119 ratio=11
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10058 used=114688 quota=110253119 ratio=10
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10094 used=143360 quota=143037996 ratio=10
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary size=8192 mod=1797125154 from UID=10094 used=135168 quota=143037996 ratio=9
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary size=8192 mod=1797125154 from UID=10058 used=106496 quota=110253119 ratio=9
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary/x86/ManagedProvisioning.art size=40960 mod=1797125153 from UID=10056 used=90112 quota=110253119 ratio=8
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.android.providers.userdictionary/cache/oat_primary/x86/UserDictionaryProvider.art size=12288 mod=1797125154 from UID=10054 used=94208 quota=110253119 ratio=8
-12-13 02:01:23.257   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10081 used=94208 quota=110253119 ratio=8
-12-13 02:01:23.258   429  6256 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary/x86/talkback.art size=45056 mod=1797125153 from UID=10095 used=94208 quota=110253119 ratio=8
-12-13 02:01:23.258   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cache size=8192 mod=1797125221 from UID=10094 used=126976 quota=143037996 ratio=8
-12-13 02:01:23.258   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/1991320801.0 size=8192 mod=1797125267 from UID=10094 used=118784 quota=143037996 ratio=8
-12-13 02:01:23.258   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/journal size=8192 mod=1797125267 from UID=10094 used=110592 quota=143037996 ratio=7
-12-13 02:01:23.258   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/-2127181746.0 size=8192 mod=1797125267 from UID=10094 used=102400 quota=143037996 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary/x86/TvProvision.art size=16384 mod=1797125153 from UID=10074 used=65536 quota=89527716 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary/x86 size=8192 mod=1797125152 from UID=1073 used=81920 quota=110253119 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/moe.shizuku.privileged.api/cache/oat_primary/x86 size=8192 mod=1797127026 from UID=10124 used=49152 quota=67108864 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/com.android.providers.userdictionary/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10054 used=81920 quota=110253119 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary size=8192 mod=1797125154 from UID=10081 used=86016 quota=110253119 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss/no_backup/androidx.work.workdb.lck size=4096 mod=1797125214 from UID=10081 used=77824 quota=110253119 ratio=7
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss/no_backup size=8192 mod=1797125214 from UID=10081 used=73728 quota=110253119 ratio=6
-12-13 02:01:23.259   429  6256 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary/x86/TvProvider.art size=24576 mod=1797125154 from UID=10062 used=73728 quota=110253119 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary/x86/ConfigUpdater.art size=24576 mod=1797125158 from UID=10077 used=73728 quota=110253119 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary/x86/GooglePackageInstaller_tv.art size=20480 mod=1797125158 from UID=10064 used=69632 quota=110253119 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary/x86/CalendarProvider.art size=24576 mod=1797125154 from UID=10053 used=73728 quota=110253119 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache size=8192 mod=1797125267 from UID=10094 used=94208 quota=143037996 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache size=8192 mod=1797125267 from UID=10094 used=86016 quota=143037996 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary size=8192 mod=1797125152 from UID=1073 used=73728 quota=110253119 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/data/moe.shizuku.privileged.api/cache/oat_primary size=8192 mod=1797127026 from UID=10124 used=40960 quota=67108864 ratio=6
-12-13 02:01:23.260   429  6256 D installd: Purging /data/data/com.android.providers.userdictionary/cache/oat_primary size=8192 mod=1797125154 from UID=10054 used=73728 quota=110253119 ratio=6
-12-13 02:01:23.261   429  6256 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary/x86/GoogleExtServices.art size=16384 mod=1797125153 from UID=10111 used=65536 quota=110253119 ratio=5
-12-13 02:01:23.261   429  6256 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary/x86/Shell.art size=16384 mod=1797125157 from UID=2000 used=65536 quota=110253119 ratio=5
-12-13 02:01:23.261   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss size=8192 mod=1797125214 from UID=10081 used=65536 quota=110253119 ratio=5
-12-13 02:01:23.261   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0 size=8192 mod=1797125214 from UID=10081 used=57344 quota=110253119 ratio=5
-12-13 02:01:23.261   429  6256 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10074 used=49152 quota=89527716 ratio=5
-12-13 02:01:23.275   429  6256 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary/x86/ExternalStorageProvider.art size=12288 mod=1797125155 from UID=10059 used=61440 quota=110253119 ratio=5
-12-13 02:01:23.275   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/journal size=8192 mod=1797126833 from UID=10078 used=65536 quota=110253119 ratio=5
-12-13 02:01:23.275   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache size=8192 mod=1797126833 from UID=10078 used=57344 quota=110253119 ratio=5
-12-13 02:01:23.275   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv/no_backup/androidx.work.workdb.lck size=4096 mod=1797127202 from UID=10094 used=77824 quota=143037996 ratio=5
-12-13 02:01:23.275   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv/no_backup size=8192 mod=1797127202 from UID=10094 used=73728 quota=143037996 ratio=5
-12-13 02:01:23.277   429  6256 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary/x86 size=8192 mod=1797125152 from UID=10083 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.277   429  6256 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary/x86 size=8192 mod=1797125157 from UID=2000 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.277   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv size=8192 mod=1797127202 from UID=10094 used=65536 quota=143037996 ratio=4
-12-13 02:01:23.277   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0 size=8192 mod=1797127202 from UID=10094 used=57344 quota=143037996 ratio=4
-12-13 02:01:23.277   429  6256 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary/x86 size=8192 mod=1797125152 from UID=10106 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.277   429  6256 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary/x86 size=8192 mod=1797125152 from UID=10097 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10062 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10111 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10091 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary/x86 size=8192 mod=1797125158 from UID=10093 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10121 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary/x86 size=8192 mod=1797125156 from UID=10090 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10100 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary/x86 size=8192 mod=1797125158 from UID=10064 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/1689111357674.jar.cur.prof size=8192 mod=1797126955 from UID=10078 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10082 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.278   429  6256 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10056 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.283   429  6256 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary/x86 size=8192 mod=1797125153 from UID=10095 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.284   429  6256 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary/x86 size=8192 mod=1797125154 from UID=10053 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.284   429  6256 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary/x86 size=8192 mod=1797125155 from UID=10059 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.285   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary/x86 size=8192 mod=1797126824 from UID=10088 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.285   429  6256 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary/x86 size=8192 mod=1797125152 from UID=1002 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary/x86 size=8192 mod=1797125158 from UID=10077 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/data/user size=8192 mod=1797125214 from UID=10081 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary size=8192 mod=1797125153 from UID=10074 used=40960 quota=89527716 ratio=4
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary/x86 size=8192 mod=1797125158 from UID=10113 used=49152 quota=110253119 ratio=4
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary size=8192 mod=1797125158 from UID=10113 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user size=8192 mod=1797127202 from UID=10094 used=49152 quota=143037996 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary size=8192 mod=1797125154 from UID=10062 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary size=8192 mod=1797125153 from UID=10091 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary size=8192 mod=1797125158 from UID=10093 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary size=8192 mod=1797125152 from UID=10106 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary size=8192 mod=1797125152 from UID=10097 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary size=8192 mod=1797125153 from UID=10121 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary size=8192 mod=1797125158 from UID=10064 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.katniss/cache/data size=8192 mod=1797125214 from UID=10081 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary size=8192 mod=1797125156 from UID=10090 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary size=8192 mod=1797125153 from UID=10100 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat size=8192 mod=1797126955 from UID=10078 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary size=8192 mod=1797125153 from UID=10082 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary size=8192 mod=1797125154 from UID=10053 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary size=8192 mod=1797125158 from UID=10077 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary size=8192 mod=1797125153 from UID=10056 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary size=8192 mod=1797125153 from UID=10095 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary size=8192 mod=1797126824 from UID=10088 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.286   429  6256 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary size=8192 mod=1797125152 from UID=10083 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.287   429  6256 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary size=8192 mod=1797125153 from UID=10111 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.287   429  6256 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary size=8192 mod=1797125152 from UID=1002 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.287   429  6256 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary size=8192 mod=1797125157 from UID=2000 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.287   429  6256 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary size=8192 mod=1797125155 from UID=10059 used=40960 quota=110253119 ratio=3
-12-13 02:01:23.313   429  6256 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data size=8192 mod=1797127202 from UID=10094 used=40960 quota=143037996 ratio=2
-12-13 02:01:23.315   429  6256 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku size=8192 mod=1797127004 from UID=10122 used=40960 quota=204958117 ratio=1
-12-13 02:01:23.315   429  6256 E installd: Failed to free up 1073741824000 on /data; final free space 5526171648: Success
-12-13 02:01:23.317  1155  1559 I ExternalStorageServiceImpl: Free cache requested for 1068215652352 bytes
-12-13 02:01:23.318   474   539 W PackageManager: java.io.IOException: Failed to free 1073741824000 on storage device at /data
-12-13 02:01:23.318   474   539 W PackageManager: 	at com.android.server.pm.PackageManagerService.freeStorage(PackageManagerService.java:2879)
-12-13 02:01:23.318   474   539 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.lambda$freeStorageAndNotify$4(PackageManagerService.java:5001)
-12-13 02:01:23.318   474   539 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.$r8$lambda$mk_FmXjfAQUOoECCi_hYeAkg57A(PackageManagerService.java:0)
-12-13 02:01:23.318   474   539 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-13 02:01:23.318   474   539 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-13 02:01:23.318   474   539 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-13 02:01:23.318   474   539 W PackageManager: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-13 02:01:23.318   474   539 W PackageManager: 	at android.os.Looper.loop(Looper.java:294)
-12-13 02:01:23.318   474   539 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-13 02:01:23.318   474   539 W PackageManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
-12-13 02:01:23.330 12937 13069 I PrismStorage: trim caches: done
-12-13 02:01:23.330 11989 13517 E TransferThread: java.io.IOException: Stream closed
-12-13 02:01:23.330 11989 13517 E TransferThread: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
-12-13 02:01:23.330 11989 13517 E TransferThread: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
-12-13 02:01:23.330 11989 13517 E TransferThread: 	at java.io.FilterInputStream.read(FilterInputStream.java:107)
-12-13 02:01:23.330 11989 13517 E TransferThread: 	at rikka.shizuku.Jj.run(SourceFile:9)
-12-13 02:01:23.381 12937 13051 D EGL_emulation: app_time_stats: avg=385.33ms min=73.04ms max=1877.87ms count=6
-12-13 02:01:23.515 12937 12937 D PrismComp: row
-12-13 02:01:23.535   376   468 D AudioFlinger: mixer(0xedcf6e20) throttle end: throttle time(37)
-12-13 02:01:23.693   376   468 D AudioFlinger: mixer(0xedcf6e20) throttle end: throttle time(38)
-12-13 02:01:23.790 12937 12937 D PrismComp: row
-12-13 02:01:23.790 12937 12937 D PrismComp: row
-12-13 02:01:23.790 12937 12937 D PrismComp: row
-12-13 02:01:23.790 12937 12937 D PrismComp: row
-12-13 02:01:23.790 12937 12937 D PrismComp: row
-12-13 02:01:23.859 12937 12937 I PrismStorage: cleared all caches (error null): 3440 kB from 5 apps
-12-13 02:01:23.926   376   376 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
-12-13 02:01:23.927   376   376 D AF::TrackHandle: OpPlayAudio: track:169 usage:13 not muted
-12-13 02:01:23.930   376   376 D audioserver: FGS Logger Transaction failed
-12-13 02:01:23.930   376   376 D audioserver: -129
-12-13 02:01:23.988   376   468 D AudioFlinger: mixer(0xedcf6e20) throttle end: throttle time(32)
-12-13 02:01:24.151 12937 12968 W System  : A resource failed to call close. 
-12-13 02:01:24.370   376   468 D audioserver: FGS Logger Transaction failed
-12-13 02:01:24.370   376   468 D audioserver: -129
-12-13 02:01:24.401   376   468 D audioserver: FGS Logger Transaction failed
-12-13 02:01:24.402   376   468 D audioserver: -129
-12-13 02:01:24.459 12937 13051 D EGL_emulation: app_time_stats: avg=96.00ms min=58.56ms max=228.45ms count=11
-12-13 02:01:27.250   327  2115 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 25668096
-12-13 02:01:27.636 12937 13051 D EGL_emulation: app_time_stats: avg=789.99ms min=61.82ms max=2957.70ms count=4
-12-13 02:01:33.259 13522 13522 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-13 02:01:33.259 13522 13522 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-13 02:01:33.266   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-13 02:01:33.267 13522 13523 I Gralloc4: mapper 4.x is not supported
+12-13 17:16:12.522   483  3346 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+12-13 17:16:12.523   483  3346 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-13 17:16:12.524   778   811 V WindowManagerShell: Transition requested: android.os.BinderProxy@b33ecef TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=2260230 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@726e3fc} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{5ee0a85 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-13 17:16:12.525   778   811 V WindowManagerShell: onTransitionReady android.os.BinderProxy@b33ecef: {id=352 t=OPEN f=0x0 trk=0 r=[] c=[]}
+12-13 17:16:12.525   778   811 V WindowManagerShell: No transition roots in (#352)android.os.BinderProxy@b33ecef@0 so abort
+12-13 17:16:12.525   483   504 V WindowManager: Sent Transition #352 createdAt=12-13 17:16:12.522 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=2260230 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3b71787 Task{1065beb #42 type=home A=10122:com.prismtv.launcher}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{78a56b4 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-13 17:16:12.525   483   504 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-13 17:16:12.525   483   504 V WindowManager:     info={id=352 t=OPEN f=0x0 trk=0 r=[] c=[]}
+12-13 17:16:12.525   778   811 V WindowManagerShell: Transition animation finished (aborted=true), notifying core (#352)android.os.BinderProxy@b33ecef@0
+12-13 17:16:12.525   778   811 V WindowManagerShell: Track 0 became idle
+12-13 17:16:12.525   778   811 V WindowManagerShell: All active transition animations finished
+12-13 17:16:12.525   483   504 V WindowManager: Finish Transition #352: created at 12-13 17:16:12.522 collect-started=0.033ms request-sent=0.633ms started=2.047ms ready=2.034ms sent=2.59ms finished=3.294ms
+12-13 17:16:12.730 12961 12961 D PrismComp: settings
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.730 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.731 12961 12961 D PrismComp: row
+12-13 17:16:12.781 12961 12961 D PrismDraw: Full
+12-13 17:16:12.781 12961 12961 D PrismDraw: Scene
+12-13 17:16:12.781 12961 12961 D PrismDraw: Background
+12-13 17:16:13.161 12961 13071 D EGL_emulation: app_time_stats: avg=1038.80ms min=90.21ms max=4812.18ms count=5
+12-13 17:16:13.580 12961 12961 I PrismStorage: listed 9 apps in 617 ms, measured in 400 ms (usage access true, 9 with data and cache), apps total 123 MB, caches 4 MB, free 5254 MB
+12-13 17:16:13.660   483   564 D ActivityManager: freezing 13425 com.android.tv.settings
+12-13 17:16:20.600 13511 13511 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-13 17:16:20.600 13511 13511 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-13 17:16:20.612   138   138 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-13 17:16:20.613 13511 13512 I Gralloc4: mapper 4.x is not supported
+12-13 17:16:21.172   376   905 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-13 17:16:21.172   376   905 D AF::TrackHandle: OpPlayAudio: track:170 usage:13 not muted
+12-13 17:16:21.173   376   905 D audioserver: FGS Logger Transaction failed
+12-13 17:16:21.173   376   905 D audioserver: -129
+12-13 17:16:21.175   376   469 D AudioFlinger: mixer(0xeaba9e20) throttle end: throttle time(22)
+12-13 17:16:21.178   376   905 D audioserver: FGS Logger Transaction failed
+12-13 17:16:21.178   376   905 D audioserver: -129
+12-13 17:16:21.220   376   469 D AudioFlinger: mixer(0xeaba9e20) throttle end: throttle time(33)
+12-13 17:16:21.400 12961 13071 D EGL_emulation: app_time_stats: avg=2056.97ms min=72.81ms max=7902.50ms count=4
+12-13 17:16:21.832   376   469 D AudioFlinger: mixer(0xeaba9e20) throttle end: throttle time(54)
+12-13 17:16:22.013   376   469 D AudioFlinger: mixer(0xeaba9e20) throttle end: throttle time(40)
+12-13 17:16:22.308   376   469 D audioserver: FGS Logger Transaction failed
+12-13 17:16:22.308   376   469 D audioserver: -129
+12-13 17:16:23.253 13523 13523 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-13 17:16:23.253 13523 13523 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-13 17:16:23.267   138   138 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-13 17:16:23.267 13523 13524 I Gralloc4: mapper 4.x is not supported
+12-13 17:16:23.634   376   905 D audioserver: FGS Logger Transaction failed
+12-13 17:16:23.635   376   905 D audioserver: -129
+12-13 17:16:23.657   430  1301 D installd: Device /data has 5509459968 free; requested 1073741824000; needed 1068232364032
+12-13 17:16:23.657   430  1301 W installd: Failed to find storage mount for /data/media
+12-13 17:16:23.679   430  1301 D installd: Active ratio 601 isn't over quota, and defy not requested
+12-13 17:16:23.679   430  1301 E installd: Failed to free up 1073741824000 on /data; final free space 5509459968: Success
+12-13 17:16:23.682   430  1301 D installd: Device /data has 5509459968 free; requested 1073741824000; needed 1068232364032
+12-13 17:16:23.682   430  1301 W installd: Failed to find storage mount for /data/media
+12-13 17:16:23.686   430  1301 D installd: Purging /data/user_de/0/com.google.android.gms/cache/.stage_update.lock size=4096 mod=1797179931 from UID=10085 used=6631424 quota=110253119 ratio=601
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp/directory025.pb size=241664 mod=1797179936 from UID=10085 used=6627328 quota=110253119 ratio=601
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary/x86/GoogleServicesFramework.art size=36864 mod=1797179938 from UID=10085 used=6385664 quota=110253119 ratio=579
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10085 used=6348800 quota=110253119 ratio=575
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary size=8192 mod=1797179938 from UID=10085 used=6340608 quota=110253119 ratio=575
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir/the-real-index size=8192 mod=1797179940 from UID=10085 used=6332416 quota=110253119 ratio=574
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index size=8192 mod=1797179940 from UID=10085 used=6324224 quota=110253119 ratio=573
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir size=8192 mod=1797179940 from UID=10085 used=6316032 quota=110253119 ratio=572
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/version size=8192 mod=1797179940 from UID=10085 used=6307840 quota=110253119 ratio=572
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary/x86/PrebuiltGmsCorePano.art size=1122304 mod=1797179940 from UID=10085 used=6299648 quota=110253119 ratio=571
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache size=8192 mod=1797179940 from UID=10085 used=5177344 quota=110253119 ratio=469
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary/x86 size=8192 mod=1797179940 from UID=10085 used=5169152 quota=110253119 ratio=468
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary size=8192 mod=1797179940 from UID=10085 used=5160960 quota=110253119 ratio=468
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index size=8192 mod=1797179944 from UID=10085 used=5152768 quota=110253119 ratio=467
+12-13 17:16:23.686   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/version size=8192 mod=1797179944 from UID=10085 used=5144576 quota=110253119 ratio=466
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index-dir/the-real-index size=8192 mod=1797179945 from UID=10085 used=5136384 quota=110253119 ratio=465
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index-dir size=8192 mod=1797179945 from UID=10085 used=5128192 quota=110253119 ratio=465
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache size=8192 mod=1797179945 from UID=10085 used=5120000 quota=110253119 ratio=464
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/nearby_bluetooth_metadata size=8192 mod=1797179945 from UID=10085 used=5111808 quota=110253119 ratio=463
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp size=8192 mod=1797179954 from UID=10085 used=5103616 quota=110253119 ratio=462
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/games-sign-in-db.lck size=4096 mod=1797179976 from UID=10085 used=5095424 quota=110253119 ratio=462
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/StatementServiceVerificationRequest.db.lck size=4096 mod=1797179980 from UID=10085 used=5091328 quota=110253119 ratio=461
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/prefs/local_prefs.json size=8192 mod=1797180600 from UID=10085 used=5087232 quota=110253119 ratio=461
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/prefs size=8192 mod=1797180600 from UID=10085 used=5079040 quota=110253119 ratio=460
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable size=8192 mod=1797180600 from UID=10085 used=5070848 quota=110253119 ratio=459
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs/local_prefs.json size=8192 mod=1797181814 from UID=10085 used=5062656 quota=110253119 ratio=459
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs size=8192 mod=1797181814 from UID=10085 used=5054464 quota=110253119 ratio=458
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent size=8192 mod=1797181814 from UID=10085 used=5046272 quota=110253119 ratio=457
+12-13 17:16:23.687   430  1301 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache size=8192 mod=1797181814 from UID=10085 used=5038080 quota=110253119 ratio=456
+12-13 17:16:23.688   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer/75ddf8d47376069d.uid size=4096 mod=1797179933 from UID=10078 used=1970176 quota=110253119 ratio=178
+12-13 17:16:23.689   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer size=8192 mod=1797179933 from UID=10078 used=1966080 quota=110253119 ratio=178
+12-13 17:16:23.689   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1797179936 from UID=10078 used=1957888 quota=110253119 ratio=177
+12-13 17:16:23.689   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary/x86/TVLauncher.art size=626688 mod=1797179938 from UID=10078 used=1953792 quota=110253119 ratio=177
+12-13 17:16:23.689   430  1301 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary/x86/base.art size=380928 mod=1797179954 from UID=10122 used=3014656 quota=204958117 ratio=147
+12-13 17:16:23.689   430  1301 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary/x86 size=8192 mod=1797179954 from UID=10122 used=2633728 quota=204958117 ratio=128
+12-13 17:16:23.689   430  1301 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary size=8192 mod=1797179954 from UID=10122 used=2625536 quota=204958117 ratio=128
+12-13 17:16:23.690   430  1301 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku/shizuku.apk size=2576384 mod=1797181893 from UID=10122 used=2617344 quota=204958117 ratio=127
+12-13 17:16:23.690   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10078 used=1327104 quota=110253119 ratio=120
+12-13 17:16:23.690   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary size=8192 mod=1797179938 from UID=10078 used=1318912 quota=110253119 ratio=119
+12-13 17:16:23.690   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c5e580a1f7a3c0e3bd311d65e82224218bac417fba3e554d97c2753a170019cd.0 size=73728 mod=1797179976 from UID=10078 used=1310720 quota=110253119 ratio=118
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/739404499b0f1d12354a51085348f0193bf8c29291c9364cec867e8eb4a64958.0 size=81920 mod=1797179976 from UID=10078 used=1236992 quota=110253119 ratio=112
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary/x86/Katniss.art size=1089536 mod=1797179939 from UID=10081 used=1183744 quota=110253119 ratio=107
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/cc78dd6bb0be2546943fb7106c932033edb15ab23acdc8093c5b95354001b9fc.0 size=28672 mod=1797179977 from UID=10078 used=1155072 quota=110253119 ratio=104
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/f522b81537260e39e4a2d346f7f5968860c373826a815cc4ebeb7378c9c44109.0 size=73728 mod=1797179977 from UID=10078 used=1126400 quota=110253119 ratio=102
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/2e82b6affdc21113bdc5d674248716c3a131d95033a3c889f5290e539c583b98.0 size=110592 mod=1797179977 from UID=10078 used=1052672 quota=110253119 ratio=95
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/a25e5306947604bc878415cb06a4eba4b4d2831749baec76234c05e7c3ba8661.0 size=102400 mod=1797179977 from UID=10078 used=942080 quota=110253119 ratio=85
+12-13 17:16:23.691   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c5e38122e4718028bea47e4d619aeb6c7ab0de4bccecae058390a6505934c2a7.0 size=45056 mod=1797179978 from UID=10078 used=839680 quota=110253119 ratio=76
+12-13 17:16:23.692   430  1301 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary/x86/SystemUI.art size=790528 mod=1797179935 from UID=10097 used=839680 quota=110253119 ratio=76
+12-13 17:16:23.693   430  1301 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary/x86/TvSettings.art size=81920 mod=1797179935 from UID=1000 used=561152 quota=75034597 ratio=74
+12-13 17:16:23.693   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/b5e7de4efa3bff11ef7341e41f6bc6c6a1dc4bc8c454aa4115e3adb5801fcf6f.0 size=65536 mod=1797179978 from UID=10078 used=794624 quota=110253119 ratio=72
+12-13 17:16:23.694   430  1301 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean/kb_def|app>110128547|os>34_1715338930000/e1f443696984733a824b74e874e8a60e size=32768 mod=1797179931 from UID=10088 used=753664 quota=110253119 ratio=68
+12-13 17:16:23.694   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c5255c01c858286e0ea737d86eb9e05201588b4cc93ff2b33d69549d15cf5d1d.0 size=69632 mod=1797179978 from UID=10078 used=729088 quota=110253119 ratio=66
+12-13 17:16:23.695   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts/no_backup/androidx.work.workdb.lck size=4096 mod=1797181696 from UID=10091 used=720896 quota=110253119 ratio=65
+12-13 17:16:23.695   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts/no_backup size=8192 mod=1797181696 from UID=10091 used=716800 quota=110253119 ratio=65
+12-13 17:16:23.695   430  1301 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean/kb_def|app>110128547|os>34_1715338930000 size=8192 mod=1797179931 from UID=10088 used=720896 quota=110253119 ratio=65
+12-13 17:16:23.695   430  1301 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean size=8192 mod=1797179931 from UID=10088 used=712704 quota=110253119 ratio=64
+12-13 17:16:23.695   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts size=8192 mod=1797181696 from UID=10091 used=708608 quota=110253119 ratio=64
+12-13 17:16:23.695   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0 size=8192 mod=1797181696 from UID=10091 used=700416 quota=110253119 ratio=63
+12-13 17:16:23.695   430  1301 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary/x86 size=8192 mod=1797179935 from UID=1000 used=479232 quota=75034597 ratio=63
+12-13 17:16:23.695   430  1301 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary/x86/LatinIMEGoogleTvPrebuilt.art size=655360 mod=1797179936 from UID=10088 used=704512 quota=110253119 ratio=63
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/data/user size=8192 mod=1797181696 from UID=10091 used=692224 quota=110253119 ratio=62
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/data size=8192 mod=1797181696 from UID=10091 used=684032 quota=110253119 ratio=62
+12-13 17:16:23.696   430  1301 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary size=8192 mod=1797179935 from UID=1000 used=471040 quota=75034597 ratio=62
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary/x86/MultiDisplayProvider.art size=16384 mod=1797179938 from UID=1000 used=462848 quota=75034597 ratio=61
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary/x86/GoogleTTS.art size=626688 mod=1797181701 from UID=10091 used=675840 quota=110253119 ratio=61
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/115ef957fbb9981c85c8b5b0ed95fdce5557c3ba78eaac0dd1788c142c5eeaaa.0 size=69632 mod=1797179978 from UID=10078 used=659456 quota=110253119 ratio=59
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.keychain/cache/oat_primary/x86/KeyChain.art size=20480 mod=1797179938 from UID=1000 used=446464 quota=75034597 ratio=59
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.keychain/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=1000 used=425984 quota=75034597 ratio=56
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=1000 used=417792 quota=75034597 ratio=55
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.keychain/cache/oat_primary size=8192 mod=1797179938 from UID=1000 used=409600 quota=75034597 ratio=54
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary size=8192 mod=1797179938 from UID=1000 used=401408 quota=75034597 ratio=53
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/9dacee37ee4264cb08258279648cbcaa48f715b143c1fdd0084d1e6c62fd3862.0 size=45056 mod=1797179979 from UID=10078 used=589824 quota=110253119 ratio=53
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary/x86/LocalTransport.art size=16384 mod=1797179941 from UID=1000 used=393216 quota=75034597 ratio=52
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary/x86/DynamicSystemInstallationService.art size=16384 mod=1797179941 from UID=1000 used=376832 quota=75034597 ratio=50
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher/no_backup/androidx.work.workdb.lck size=4096 mod=1797181709 from UID=10078 used=544768 quota=110253119 ratio=49
+12-13 17:16:23.696   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher/no_backup size=8192 mod=1797181709 from UID=10078 used=540672 quota=110253119 ratio=49
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher size=8192 mod=1797181709 from UID=10078 used=532480 quota=110253119 ratio=48
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary/x86 size=8192 mod=1797179941 from UID=1000 used=360448 quota=75034597 ratio=48
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0 size=8192 mod=1797181709 from UID=10078 used=524288 quota=110253119 ratio=47
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user size=8192 mod=1797181709 from UID=10078 used=516096 quota=110253119 ratio=46
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data size=8192 mod=1797181709 from UID=10078 used=507904 quota=110253119 ratio=46
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary/x86 size=8192 mod=1797179941 from UID=1000 used=352256 quota=75034597 ratio=46
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary size=8192 mod=1797179941 from UID=1000 used=344064 quota=75034597 ratio=45
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/x86/1689111357674.vdex size=8192 mod=1797181843 from UID=10078 used=499712 quota=110253119 ratio=45
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/1689111357674.jar.cur.prof size=4096 mod=1797181843 from UID=10078 used=491520 quota=110253119 ratio=44
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/x86 size=8192 mod=1797181843 from UID=10078 used=487424 quota=110253119 ratio=44
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary size=8192 mod=1797179941 from UID=1000 used=335872 quota=75034597 ratio=44
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/Dialog.db.lck size=4096 mod=1797181843 from UID=10078 used=479232 quota=110253119 ratio=43
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/Page.db.lck size=4096 mod=1797181843 from UID=10078 used=475136 quota=110253119 ratio=43
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/epg.db.lck size=4096 mod=1797181843 from UID=10078 used=471040 quota=110253119 ratio=42
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat size=8192 mod=1797181843 from UID=10078 used=466944 quota=110253119 ratio=42
+12-13 17:16:23.697   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c70bfc9696ab333cb45e2acb33141a226f70d267277afef92d17cc9c3e38a155.0 size=86016 mod=1797181845 from UID=10078 used=458752 quota=110253119 ratio=41
+12-13 17:16:23.698   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar/no_backup/androidx.work.workdb.lck size=4096 mod=1797179939 from UID=10093 used=462848 quota=110253119 ratio=41
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar/no_backup size=8192 mod=1797179939 from UID=10093 used=458752 quota=110253119 ratio=41
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar size=8192 mod=1797179939 from UID=10093 used=450560 quota=110253119 ratio=40
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0 size=8192 mod=1797179939 from UID=10093 used=442368 quota=110253119 ratio=40
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user size=8192 mod=1797179939 from UID=10093 used=434176 quota=110253119 ratio=39
+12-13 17:16:23.699 12961 12961 D PrismComp: row
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data size=8192 mod=1797179939 from UID=10093 used=425984 quota=110253119 ratio=38
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1797179940 from UID=10093 used=417792 quota=110253119 ratio=37
+12-13 17:16:23.699   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary/x86/GoogleCalendarSyncAdapter.art size=364544 mod=1797179944 from UID=10093 used=413696 quota=110253119 ratio=37
+12-13 17:16:23.700   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary/x86/YouTubeLeanback.art size=360448 mod=1797179939 from UID=10094 used=503808 quota=143037996 ratio=35
+12-13 17:16:23.700   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/d48101a4a0eff43bbd207d24f96dbeff13ffe8d90df8ba6717924f78e16e660f.0 size=303104 mod=1797181845 from UID=10078 used=372736 quota=110253119 ratio=33
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games/no_backup/androidx.work.workdb.lck size=4096 mod=1797179936 from UID=10089 used=335872 quota=110253119 ratio=30
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games/no_backup size=8192 mod=1797179936 from UID=10089 used=331776 quota=110253119 ratio=30
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games size=8192 mod=1797179936 from UID=10089 used=323584 quota=110253119 ratio=29
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0 size=8192 mod=1797179936 from UID=10089 used=315392 quota=110253119 ratio=28
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/data/user size=8192 mod=1797179936 from UID=10089 used=307200 quota=110253119 ratio=27
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/data size=8192 mod=1797179936 from UID=10089 used=299008 quota=110253119 ratio=27
+12-13 17:16:23.701   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary/x86/PlayGamesPano.art size=241664 mod=1797179940 from UID=10089 used=290816 quota=110253119 ratio=26
+12-13 17:16:23.703   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup/androidx.work.workdb.lck size=4096 mod=1797179933 from UID=10082 used=278528 quota=110253119 ratio=25
+12-13 17:16:23.703   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup size=8192 mod=1797179933 from UID=10082 used=274432 quota=110253119 ratio=24
+12-13 17:16:23.703   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations size=8192 mod=1797179933 from UID=10082 used=266240 quota=110253119 ratio=24
+12-13 17:16:23.704   430  1301 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/bluetooth_db.lck size=4096 mod=1797179931 from UID=1002 used=274432 quota=110253119 ratio=24
+12-13 17:16:23.704   430  1301 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary/x86/BluetoothGoogle.art size=221184 mod=1797179935 from UID=1002 used=270336 quota=110253119 ratio=24
+12-13 17:16:23.704   430  1301 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary/x86/AtvRemoteService.art size=221184 mod=1797179936 from UID=10083 used=270336 quota=110253119 ratio=24
+12-13 17:16:23.704   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0 size=8192 mod=1797179933 from UID=10082 used=258048 quota=110253119 ratio=23
+12-13 17:16:23.704   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user size=8192 mod=1797179933 from UID=10082 used=249856 quota=110253119 ratio=22
+12-13 17:16:23.705   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller/no_backup/androidx.work.workdb.lck size=4096 mod=1797179936 from UID=10111 used=245760 quota=110253119 ratio=22
+12-13 17:16:23.706   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller/no_backup size=8192 mod=1797179936 from UID=10111 used=241664 quota=110253119 ratio=21
+12-13 17:16:23.706   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller size=8192 mod=1797179936 from UID=10111 used=233472 quota=110253119 ratio=21
+12-13 17:16:23.706   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data size=8192 mod=1797179933 from UID=10082 used=241664 quota=110253119 ratio=21
+12-13 17:16:23.706   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary/x86/TVRecommendations.art size=184320 mod=1797179938 from UID=10082 used=233472 quota=110253119 ratio=21
+12-13 17:16:23.706   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary/x86/DeviceLockControllerGoogle.art size=151552 mod=1797179936 from UID=10111 used=225280 quota=110253119 ratio=20
+12-13 17:16:23.706   430  1301 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary/x86/NetworkStackGoogle.art size=135168 mod=1797179935 from UID=1073 used=217088 quota=110253119 ratio=19
+12-13 17:16:23.707   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp/no_backup/androidx.work.workdb.lck size=4096 mod=1797179939 from UID=10106 used=192512 quota=110253119 ratio=17
+12-13 17:16:23.707   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp/no_backup size=8192 mod=1797179939 from UID=10106 used=188416 quota=110253119 ratio=17
+12-13 17:16:23.707   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp size=8192 mod=1797179939 from UID=10106 used=180224 quota=110253119 ratio=16
+12-13 17:16:23.707   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0 size=8192 mod=1797179939 from UID=10106 used=172032 quota=110253119 ratio=15
+12-13 17:16:23.707   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user size=8192 mod=1797179939 from UID=10106 used=163840 quota=110253119 ratio=14
+12-13 17:16:23.707   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data size=8192 mod=1797179939 from UID=10106 used=155648 quota=110253119 ratio=14
+12-13 17:16:23.708   430  1301 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary/x86/GooglePermissionController.art size=106496 mod=1797179935 from UID=10116 used=155648 quota=110253119 ratio=14
+12-13 17:16:23.708   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/rkpd_database.lck size=4096 mod=1797179942 from UID=10106 used=147456 quota=110253119 ratio=13
+12-13 17:16:23.708   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary/x86/rkpdapp.google.art size=94208 mod=1797179944 from UID=10106 used=143360 quota=110253119 ratio=13
+12-13 17:16:23.708   430  1301 D installd: Purging /data/data/moe.shizuku.privileged.api/cache/oat_primary/x86/base.art size=36864 mod=1797181916 from UID=10124 used=86016 quota=67108864 ratio=12
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.android.providers.contacts/cache/oat_primary/x86/ContactsProvider.art size=57344 mod=1797179938 from UID=10054 used=139264 quota=110253119 ratio=12
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary/x86/MediaProviderGoogle.art size=77824 mod=1797179938 from UID=10119 used=126976 quota=110253119 ratio=11
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary/x86/MediaProviderLegacy.art size=16384 mod=1797179938 from UID=10057 used=131072 quota=110253119 ratio=11
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10057 used=114688 quota=110253119 ratio=10
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary/x86 size=8192 mod=1797179939 from UID=10094 used=143360 quota=143037996 ratio=10
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary size=8192 mod=1797179939 from UID=10094 used=135168 quota=143037996 ratio=9
+12-13 17:16:23.709   430  1301 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary size=8192 mod=1797179938 from UID=10057 used=106496 quota=110253119 ratio=9
+12-13 17:16:23.713   430  1301 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary/x86/ManagedProvisioning.art size=40960 mod=1797179938 from UID=10056 used=90112 quota=110253119 ratio=8
+12-13 17:16:23.713   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary/x86 size=8192 mod=1797179939 from UID=10081 used=94208 quota=110253119 ratio=8
+12-13 17:16:23.713   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/1991320801.0 size=8192 mod=1797179971 from UID=10094 used=126976 quota=143037996 ratio=8
+12-13 17:16:23.713   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/journal size=8192 mod=1797179971 from UID=10094 used=118784 quota=143037996 ratio=8
+12-13 17:16:23.713   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/-2127181746.0 size=8192 mod=1797179971 from UID=10094 used=110592 quota=143037996 ratio=7
+12-13 17:16:23.713   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache size=8192 mod=1797179971 from UID=10094 used=102400 quota=143037996 ratio=7
+12-13 17:16:23.721   430  1301 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary/x86/TvProvision.art size=16384 mod=1797179938 from UID=10074 used=65536 quota=89527716 ratio=7
+12-13 17:16:23.721   430  1301 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary/x86 size=8192 mod=1797179935 from UID=1073 used=81920 quota=110253119 ratio=7
+12-13 17:16:23.721   430  1301 D installd: Purging /data/data/moe.shizuku.privileged.api/cache/oat_primary/x86 size=8192 mod=1797181916 from UID=10124 used=49152 quota=67108864 ratio=7
+12-13 17:16:23.721   430  1301 D installd: Purging /data/data/com.android.providers.contacts/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10054 used=81920 quota=110253119 ratio=7
+12-13 17:16:23.722   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary size=8192 mod=1797179939 from UID=10081 used=86016 quota=110253119 ratio=7
+12-13 17:16:23.722   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss/no_backup/androidx.work.workdb.lck size=4096 mod=1797179999 from UID=10081 used=77824 quota=110253119 ratio=7
+12-13 17:16:23.722   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss/no_backup size=8192 mod=1797179999 from UID=10081 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.722   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0 size=8192 mod=1797179936 from UID=10111 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.731   430  1301 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary/x86/talkback.art size=24576 mod=1797179936 from UID=10095 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.735   430  1301 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary/x86/GooglePackageInstaller_tv.art size=20480 mod=1797179943 from UID=10063 used=69632 quota=110253119 ratio=6
+12-13 17:16:23.741   430  1301 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary/x86/ConfigUpdater.art size=24576 mod=1797179942 from UID=10077 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.741   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c63408899192f3046eca25bb1c66dfaa394048431033e97daef3a21feb5d1435.0 size=8192 mod=1797181845 from UID=10078 used=69632 quota=110253119 ratio=6
+12-13 17:16:23.741   430  1301 D installd: Purging /data/data/com.android.providers.contacts/cache/oat_primary size=8192 mod=1797179938 from UID=10054 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.745   430  1301 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary/x86/TvProvider.art size=24576 mod=1797179938 from UID=10062 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.749   430  1301 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary/x86/CalendarProvider.art size=24576 mod=1797179938 from UID=10053 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.749   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache size=8192 mod=1797179971 from UID=10094 used=94208 quota=143037996 ratio=6
+12-13 17:16:23.749   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cache size=8192 mod=1797180014 from UID=10094 used=86016 quota=143037996 ratio=6
+12-13 17:16:23.749   430  1301 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary size=8192 mod=1797179935 from UID=1073 used=73728 quota=110253119 ratio=6
+12-13 17:16:23.749   430  1301 D installd: Purging /data/data/moe.shizuku.privileged.api/cache/oat_primary size=8192 mod=1797181916 from UID=10124 used=40960 quota=67108864 ratio=6
+12-13 17:16:23.750   430  1301 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary/x86/Shell.art size=16384 mod=1797179941 from UID=2000 used=65536 quota=110253119 ratio=5
+12-13 17:16:23.750   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss size=8192 mod=1797179999 from UID=10081 used=65536 quota=110253119 ratio=5
+12-13 17:16:23.750   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0 size=8192 mod=1797179999 from UID=10081 used=57344 quota=110253119 ratio=5
+12-13 17:16:23.750   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user size=8192 mod=1797179936 from UID=10111 used=65536 quota=110253119 ratio=5
+12-13 17:16:23.750   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary/x86 size=8192 mod=1797179936 from UID=10111 used=57344 quota=110253119 ratio=5
+12-13 17:16:23.757   430  1301 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary/x86/ExternalStorageProvider.art size=12288 mod=1797179940 from UID=10059 used=61440 quota=110253119 ratio=5
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary/x86/GoogleExtServices.art size=16384 mod=1797179936 from UID=10120 used=65536 quota=110253119 ratio=5
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10074 used=49152 quota=89527716 ratio=5
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/514bd71e7ac94f545c27aefb6d6765f486490beb1c34769c8591be839b79ab8b.0 size=8192 mod=1797181845 from UID=10078 used=61440 quota=110253119 ratio=5
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv/no_backup/androidx.work.workdb.lck size=4096 mod=1797182099 from UID=10094 used=77824 quota=143037996 ratio=5
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv/no_backup size=8192 mod=1797182099 from UID=10094 used=73728 quota=143037996 ratio=5
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv size=8192 mod=1797182099 from UID=10094 used=65536 quota=143037996 ratio=4
+12-13 17:16:23.760   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0 size=8192 mod=1797182099 from UID=10094 used=57344 quota=143037996 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary/x86 size=8192 mod=1797179936 from UID=10083 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/data/user size=8192 mod=1797179999 from UID=10081 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary/x86 size=8192 mod=1797181701 from UID=10091 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10119 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary/x86 size=8192 mod=1797179940 from UID=10089 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary/x86 size=8192 mod=1797179935 from UID=10116 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary/x86 size=8192 mod=1797179944 from UID=10106 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary/x86 size=8192 mod=1797179941 from UID=2000 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary/x86 size=8192 mod=1797179936 from UID=10095 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary/x86 size=8192 mod=1797179943 from UID=10063 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.761   430  1301 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary/x86 size=8192 mod=1797179942 from UID=10077 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.762   430  1301 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary/x86 size=8192 mod=1797179935 from UID=1002 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.762   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data size=8192 mod=1797179936 from UID=10111 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.762   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/journal size=12288 mod=1797181845 from UID=10078 used=53248 quota=110253119 ratio=4
+12-13 17:16:23.762   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10082 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10062 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary/x86 size=8192 mod=1797179936 from UID=10088 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10053 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary/x86 size=8192 mod=1797179935 from UID=10097 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary/x86 size=8192 mod=1797179944 from UID=10093 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary/x86 size=8192 mod=1797179938 from UID=10056 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary/x86 size=8192 mod=1797179940 from UID=10059 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary/x86 size=8192 mod=1797179936 from UID=10120 used=49152 quota=110253119 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary size=8192 mod=1797179938 from UID=10074 used=40960 quota=89527716 ratio=4
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.google.android.katniss/cache/data size=8192 mod=1797179999 from UID=10081 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary size=8192 mod=1797181701 from UID=10091 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.763   430  1301 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary size=8192 mod=1797179938 from UID=10119 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary size=8192 mod=1797179943 from UID=10063 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary size=8192 mod=1797179942 from UID=10077 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary size=8192 mod=1797179936 from UID=10120 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary size=8192 mod=1797179940 from UID=10089 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary size=8192 mod=1797179935 from UID=10116 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary size=8192 mod=1797179941 from UID=2000 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary size=8192 mod=1797179936 from UID=10095 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary size=8192 mod=1797179944 from UID=10106 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary size=8192 mod=1797179936 from UID=10111 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary size=8192 mod=1797179940 from UID=10059 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache size=8192 mod=1797181845 from UID=10078 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary size=8192 mod=1797179938 from UID=10082 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary size=8192 mod=1797179938 from UID=10056 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary size=8192 mod=1797179938 from UID=10062 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary size=8192 mod=1797179936 from UID=10088 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user size=8192 mod=1797182099 from UID=10094 used=49152 quota=143037996 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary size=8192 mod=1797179935 from UID=1002 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.764   430  1301 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary size=8192 mod=1797179944 from UID=10093 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.765   430  1301 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary size=8192 mod=1797179936 from UID=10083 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.765   430  1301 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary size=8192 mod=1797179938 from UID=10053 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.765   430  1301 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary size=8192 mod=1797179935 from UID=10097 used=40960 quota=110253119 ratio=3
+12-13 17:16:23.784   430  1301 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data size=8192 mod=1797182099 from UID=10094 used=40960 quota=143037996 ratio=2
+12-13 17:16:23.792   430  1301 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku size=8192 mod=1797181893 from UID=10122 used=40960 quota=204958117 ratio=1
+12-13 17:16:23.792   430  1301 E installd: Failed to free up 1073741824000 on /data; final free space 5519024128: Success
+12-13 17:16:23.793  1309  1689 I ExternalStorageServiceImpl: Free cache requested for 1068222799872 bytes
+12-13 17:16:23.797   483   539 W PackageManager: java.io.IOException: Failed to free 1073741824000 on storage device at /data
+12-13 17:16:23.797   483   539 W PackageManager: 	at com.android.server.pm.PackageManagerService.freeStorage(PackageManagerService.java:2879)
+12-13 17:16:23.797   483   539 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.lambda$freeStorageAndNotify$4(PackageManagerService.java:5001)
+12-13 17:16:23.797   483   539 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.$r8$lambda$mk_FmXjfAQUOoECCi_hYeAkg57A(PackageManagerService.java:0)
+12-13 17:16:23.797   483   539 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-13 17:16:23.797   483   539 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-13 17:16:23.797   483   539 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-13 17:16:23.797   483   539 W PackageManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-13 17:16:23.797   483   539 W PackageManager: 	at android.os.Looper.loop(Looper.java:294)
+12-13 17:16:23.797   483   539 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-13 17:16:23.797   483   539 W PackageManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+12-13 17:16:23.801 12961 13098 I PrismStorage: trim caches: done
+12-13 17:16:23.802 11940 13540 E TransferThread: java.io.IOException: Stream closed
+12-13 17:16:23.802 11940 13540 E TransferThread: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:163)
+12-13 17:16:23.802 11940 13540 E TransferThread: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:329)
+12-13 17:16:23.802 11940 13540 E TransferThread: 	at java.io.FilterInputStream.read(FilterInputStream.java:107)
+12-13 17:16:23.802 11940 13540 E TransferThread: 	at rikka.shizuku.Jj.run(SourceFile:9)
+12-13 17:16:23.879 12961 13071 D EGL_emulation: app_time_stats: avg=411.41ms min=94.19ms max=1918.47ms count=6
+12-13 17:16:24.076   376   469 D AudioFlinger: mixer(0xeaba9e20) throttle end: throttle time(58)
+12-13 17:16:24.089 12961 12961 D PrismComp: row
+12-13 17:16:24.332 12961 12961 D PrismComp: row
+12-13 17:16:24.332 12961 12961 D PrismComp: row
+12-13 17:16:24.332 12961 12961 D PrismComp: row
+12-13 17:16:24.332 12961 12961 D PrismComp: row
+12-13 17:16:24.332 12961 12961 D PrismComp: row
+12-13 17:16:24.343 12961 12961 I PrismStorage: cleared all caches (error null): 3424 kB from 5 apps
+12-13 17:16:24.349   376   905 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-13 17:16:24.349   376   905 D AF::TrackHandle: OpPlayAudio: track:171 usage:13 not muted
+12-13 17:16:24.351   376   905 D audioserver: FGS Logger Transaction failed
+12-13 17:16:24.351   376   905 D audioserver: -129
+12-13 17:16:24.711   376   469 D AudioFlinger: mixer(0xeaba9e20) throttle end: throttle time(54)
+12-13 17:16:24.806   376   469 D audioserver: FGS Logger Transaction failed
+12-13 17:16:24.807   376   469 D audioserver: -129
+12-13 17:16:24.831   376   469 D audioserver: FGS Logger Transaction failed
+12-13 17:16:24.831   376   469 D audioserver: -129
+12-13 17:16:24.901 12961 13071 D EGL_emulation: app_time_stats: avg=110.56ms min=75.52ms max=149.79ms count=9
+12-13 17:16:27.708   328  2019 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 26164224
+12-13 17:16:28.072 12961 13071 D EGL_emulation: app_time_stats: avg=788.37ms min=75.87ms max=2899.82ms count=4
+12-13 17:16:33.709 13545 13545 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-13 17:16:33.710 13545 13545 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-13 17:16:33.723   138   138 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-13 17:16:33.723 13545 13546 I Gralloc4: mapper 4.x is not supported
