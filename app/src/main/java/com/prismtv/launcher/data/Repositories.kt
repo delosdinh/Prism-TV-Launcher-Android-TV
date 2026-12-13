@@ -138,6 +138,7 @@ class RecommendationsRepository(private val context: Context) {
                     val iPoster = col("poster_art_uri")
                     val iIntent = col("intent_uri")
                     val iProvider = col("internal_provider_id")
+                    val iLogo = col("logo_uri")
                     val iGenre = col("genre")
                     val iDate = col("release_date")
                     var n = 0
@@ -158,7 +159,7 @@ class RecommendationsRepository(private val context: Context) {
                             description = s(iDesc) ?: "",
                             art = UriArt(art),
                             intentUri = s(iIntent),
-                            titleArt = TitleLogos.refFor(s(iIntent), s(iProvider)),
+                            titleArt = TitleLogos.own(pkg, s(iLogo)) ?: TitleLogos.refFor(s(iIntent), s(iProvider)),
                         )
                     }
                 }
