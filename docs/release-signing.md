@@ -9,10 +9,10 @@
 Every Prism TV build is signed with one permanent key. Android only installs an update over an
 existing Prism TV if both are signed with the same key, so this key must never change.
 
-Today the build reads that key from a private draft release called `prism-signing-key`. That works,
-but it means the key file and its password sit together in one place, and every build job needs
+Until 2026-11-25 the build read that key from a private draft release called `prism-signing-key`.
+That worked, but the key file and its password sat together in one place, and the build job needed
 permission to write to the repository just to read them. GitHub has a purpose-built, encrypted place
-for this instead: **repository secrets**. Once the key is there, the build stops reading the draft.
+for this instead: **repository secrets**. The key is there now, and the build no longer reads the draft.
 
 These steps copy the **same** key into secrets. Nothing about the key changes, so every TV keeps
 updating as before. Only you should do this; it takes about five minutes.

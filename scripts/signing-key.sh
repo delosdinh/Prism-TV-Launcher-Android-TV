@@ -9,7 +9,7 @@
 # A different key (a wrong or replaced secret) fails the run, so it can never quietly ship a build
 # that existing TVs refuse to update to.
 #
-# Without the secrets: with REQUIRE_KEY=true (push builds, which publish) this step fails, so nothing
+# Without the secrets: with REQUIRE_KEY=true (every run but a pull request) this step fails, so nothing
 # is ever published with the wrong key. Otherwise (pull requests from forks, which can't see secrets)
 # Gradle signs a test build with a throwaway debug key; nothing from it is published.
 #
@@ -39,7 +39,10 @@ fi
 
 PW="$PRISM_KEYSTORE_PASSWORD"
 echo "::add-mask::$PW"
-echo "$PRISM_KEYSTORE_B64" | base64 -d > "$KS"
+if ! echo "$PRISM_KEYSTORE_B64" | base64 -d > "$KS" 2>/dev/null; then
+  echo "::error title=Signing::PRISM_KEYSTORE_B64 isn't valid base64 (a stray space or character?). Paste it again (docs/release-signing.md)."
+  exit 1
+fi
 if ! keytool -list -storetype PKCS12 -keystore "$KS" -storepass "$PW" -alias prism >/dev/null 2>&1; then
   echo "::error title=Signing::The keystore in PRISM_KEYSTORE_B64 couldn't be opened with PRISM_KEYSTORE_PASSWORD (or has no \"prism\" key). Check both secrets (docs/release-signing.md)."
   exit 1

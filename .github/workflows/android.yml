@@ -67,7 +67,9 @@ jobs:
       # it's kept). Push builds publish, so they stop here if the key can't be found.
       - name: Signing key
         env:
-          REQUIRE_KEY: ${{ github.event_name == 'push' }}
+          # Only pull requests (from forks, which can't see secrets) may build without it: Gradle lets only them
+          # sign a release with a throwaway key, so any other run stops here with a clear message instead.
+          REQUIRE_KEY: ${{ github.event_name != 'pull_request' }}
           PRISM_KEYSTORE_B64: ${{ secrets.PRISM_KEYSTORE_B64 }}
           PRISM_KEYSTORE_PASSWORD: ${{ secrets.PRISM_KEYSTORE_PASSWORD }}
         run: bash scripts/signing-key.sh
@@ -155,7 +157,8 @@ jobs:
   build-log:
     name: Save build log
     needs: build
-    if: failure()
+    # A fork's pull request gets a read-only token, so it couldn't save here: its log stays in the run's artifact.
+    if: failure() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
