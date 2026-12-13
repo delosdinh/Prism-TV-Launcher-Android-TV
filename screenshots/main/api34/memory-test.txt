@@ -1,14 +1,14 @@
-home: .Heap     4428     4428        0        0     4428                           
-home: .LOS     2404      496     1908        0     2436                           
-home: Native Heap:    58660                          59620
+home: .Heap     4404     4404        0        0     4404                           
+home: .LOS     2408      496     1912        0     2436                           
+home: Native Heap:    44488                          45388
 home: Graphics:        0                              0
-home: TOTAL PSS:   163295            TOTAL RSS:   256176       TOTAL SWAP PSS:       86
+home: TOTAL PSS:   144963            TOTAL RSS:   243960       TOTAL SWAP PSS:       87
 home: AppContexts:        6           Activities:        1
     Prism memory:
-    Setup tour: state=pending decidedBy=1495
-      PSS 149.8 MB: native heap 47.3 MB, graphics 0.0 MB, Java heap 13.2 MB, code 4.9 MB, private other 69.4 MB
-      Java heap in use 7.2 MB, native heap in use 30.0 MB
-      after collecting garbage: Java heap in use 7.0 MB, native heap in use 30.0 MB
+    Setup tour: state=pending decidedBy=1499
+      PSS 132.7 MB: native heap 34.2 MB, graphics 0.0 MB, Java heap 13.2 MB, code 3.3 MB, private other 69.5 MB
+      Java heap in use 7.2 MB, native heap in use 25.5 MB
+      after collecting garbage: Java heap in use 7.0 MB, native heap in use 25.5 MB
       app banners (0 apps): 0 bitmaps, native 0.0 MB, graphics 0.0 MB
       app icons: 0 bitmaps, native 0.0 MB, graphics 0.0 MB
       artwork on the Home Screen (icon packs, your pictures): 0 bitmaps, native 0.0 MB, graphics 0.0 MB
@@ -19,41 +19,41 @@ home: AppContexts:        6           Activities:        1
       banners from your pictures: 0 bitmaps, native 0.0 MB, graphics 0.0 MB
       Now Playing artwork and icons: 0 bitmaps, native 0.0 MB, graphics 0.0 MB
     Prism memory history (a line a minute when anything happened):
-      08:23 start: native 24.2 MB, Java 4.4 MB
+      01:56 start: native 28.3 MB, Java 4.3 MB
 summary:  App Summary
 summary:                        Pss(KB)                        Rss(KB)
 summary:                         ------                         ------
-summary:            Java Heap:    13404                          32356
-summary:          Native Heap:    38448                          39408
-summary:                 Code:     5044                          94636
-summary:                Stack:     1876                           1880
+summary:            Java Heap:    13368                          32436
+summary:          Native Heap:    35004                          35904
+summary:                 Code:     3372                          96332
+summary:                Stack:     1784                           1788
 summary:             Graphics:        0                              0
-summary:        Private Other:    71088
-summary:               System:    13504
-summary:              Unknown:                                   68560
+summary:        Private Other:    71140
+summary:               System:    11063
+summary:              Unknown:                                   68884
 summary:  
-summary:            TOTAL PSS:   143364            TOTAL RSS:   236840       TOTAL SWAP PSS:       86
-after cc x5: .Heap     4688     4688        0        0     4688                           
-after cc x5: .LOS     2404      496     1908        0     2436                           
-after cc x5: Native Heap:    50056                          51016
+summary:            TOTAL PSS:   135731            TOTAL RSS:   235344       TOTAL SWAP PSS:       87
+after cc x5: .Heap     4656     4656        0        0     4656                           
+after cc x5: .LOS     2408      496     1912        0     2436                           
+after cc x5: Native Heap:    56272                          57172
 after cc x5: Graphics:        0                              0
-after cc x5: TOTAL PSS:   155513            TOTAL RSS:   249380       TOTAL SWAP PSS:       86
+after cc x5: TOTAL PSS:   157578            TOTAL RSS:   257616       TOTAL SWAP PSS:       87
 after cc x5: AppContexts:        6           Activities:        1
-before free up memory: MemAvailable 1017516 kB, app processes 23
+before free up memory: MemAvailable 1049124 kB, app processes 21
 captured 47m-free-up-memory-working
 captured 47n-free-up-memory-done
-after free up memory: MemAvailable 1111072 kB, app processes 11
+after free up memory: MemAvailable 1144056 kB, app processes 10
 --------- beginning of main
-12-09 08:25:49.787 11515 11515 I PrismFree: closed 0, asked 0 packages, shell trims, Prism artwork let go 15 MB, available 1169 → best 1206 → 1205 MB after (12 readings), freed 36 MB in 1681 ms
-      PSS 145.3 MB: native heap 34.8 MB, graphics 0.0 MB, Java heap 13.6 MB, code 7.2 MB, private other 70.3 MB
+12-13 01:58:53.724 11412 11412 I PrismFree: closed 0, asked 0 packages, shell trims, Prism artwork let go 15 MB, available 1162 → best 1236 → 1236 MB after (10 readings), freed 74 MB in 1470 ms
+      PSS 135.1 MB: native heap 30.8 MB, graphics 0.0 MB, Java heap 13.6 MB, code 4.7 MB, private other 70.1 MB
       backdrops (0.0 MB of 26.0 MB cache): 0 bitmaps, native 0.0 MB, graphics 0.0 MB
       cards (0.0 MB of 20.0 MB cache): 0 bitmaps, native 0.0 MB, graphics 0.0 MB
       artwork let go by Free Up Memory and still held on screen: 2
-after free up memory: .Heap     4772     4772        0        0     4772                           
-after free up memory: .LOS     2404      496     1908        0     2436                           
-after free up memory: Native Heap:    60440                          61400
+after free up memory: .Heap     4744     4744        0        0     4744                           
+after free up memory: .LOS     2408      496     1912        0     2436                           
+after free up memory: Native Heap:    56568                          57468
 after free up memory: Graphics:        0                              0
-after free up memory: TOTAL PSS:   173470            TOTAL RSS:   260180       TOTAL SWAP PSS:      161
+after free up memory: TOTAL PSS:   163183            TOTAL RSS:   258300       TOTAL SWAP PSS:      165
 after free up memory: AppContexts:        6           Activities:        1
 captured 47o-free-up-memory-banner
-12-09 08:26:14.914 11515 11515 I PrismFree: closed 0, asked 0 packages, shell trims, Prism artwork let go 0 MB, available 1264 → best 1298 → 1298 MB after (11 readings), freed 33 MB in 1688 ms
+12-13 01:59:18.615 11412 11412 I PrismFree: closed 0, asked 0 packages, shell trims, Prism artwork let go 0 MB, available 1286 → best 1286 → 1285 MB after (10 readings), freed 0 MB in 1668 ms
