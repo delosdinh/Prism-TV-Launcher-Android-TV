@@ -194,8 +194,13 @@ object DeepLinks {
             // title's page in Prism TV (prismtv://title/movie/603, prismtv://title/tv/1396)
             data?.scheme == "prismtv" -> {
                 val path = data.pathSegments
-                if (data.host == "play" && path.size >= 2) {
-                    val kind = if (path[0] == "movie") "movie" else "tv"
+                // Only the kinds Prism TV plays; anything else keeps the launcher's own Info.
+                val kind = when (path.getOrNull(0)?.lowercase()) {
+                    "movie" -> "movie"
+                    "episode", "tv", "show", "series", "season" -> "tv"
+                    else -> null
+                }
+                if (data.host == "play" && path.size >= 2 && kind != null) {
                     Uri.Builder().scheme("prismtv").authority("title").appendPath(kind).appendPath(path[1]).build()
                 } else {
                     null

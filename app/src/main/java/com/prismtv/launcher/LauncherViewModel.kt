@@ -3033,7 +3033,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             NavKey.Select, NavKey.PlayPause -> r.items.getOrNull(widgetCol)?.let { openWidgetItem(it) }
             NavKey.LongSelect -> r.items.getOrNull(widgetCol)?.let { item ->
-                DeepLinks.details(ctx, item.intentUri)?.let { SystemActions.start(ctx, it) } ?: openWidgetItem(item)
+                // The title's page opens its app, so screen time applies as it does to Play.
+                if (!prefs.demoContent && screenTimeBlocks(null)) return@let
+                val details = DeepLinks.details(ctx, item.intentUri)
+                if (details == null || !SystemActions.start(ctx, details)) openWidgetItem(item)
             }
             NavKey.Menu -> openControlCentre()
         }
@@ -3094,6 +3097,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun showHeroInfo() {
         val hero = currentHeroItem
         DeepLinks.details(ctx, hero?.intentUri)?.let { details ->
+            // The title's page opens its app, so screen time applies as it does to Play.
+            if (!prefs.demoContent && screenTimeBlocks(null)) return
             if (SystemActions.start(ctx, details)) return
         }
         if (hero == null || (hero.description.isBlank() && hero.meta.isBlank() && hero.badges.isEmpty())) {
@@ -6053,9 +6058,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         var asked = handlers
         val all = { asked ?: homeHandlers().also { asked = it } }
         if (!isSetupWizard(home.packageName, home.name, all)) return null
+        // A fallback screen (priority below zero, as launcherRank says) isn't a launcher, so it doesn't count.
         val launcherBeside = all().any { ri ->
             val ai = ri.activityInfo
-            ai.packageName == home.packageName && ai.name != home.name && !homeScreenSwitchedOff(ai) && !isWizardHandler(ri)
+            ai.packageName == home.packageName && ai.name != home.name && ri.priority >= 0 &&
+                !homeScreenSwitchedOff(ai) && !isWizardHandler(ri)
         }
         return home.takeIf { !launcherBeside }
     }
@@ -6079,10 +6086,33 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (saved != null && ranked.any { (ri, _) -> ri.activityInfo.packageName == saved.packageName && ri.activityInfo.name == saved.className }) {
             return saved
         }
+        if (saved != null && hiddenLauncherStillOff(saved, handlers)) return saved
         // Lowest rank first; among equals, the one Android ranks higher for Home.
         return ranked.minWithOrNull(compareBy({ it.second }, { -it.first.priority }))
             ?.let { (ri, _) -> android.content.ComponentName(ri.activityInfo.packageName, ri.activityInfo.name) }
     }
+
+    /**
+     * [saved], the launcher Prism TV hid, still has its whole app turned off and could be Home once it's on: not a
+     * wizard's, nor a Home screen switched off by itself. It stays the one to switch back to even when Android doesn't
+     * list it with the others (the query failed, or its Home priority changed), since switching back is how Prism TV
+     * turns it on again; without it, the TV's launcher would stay off after Prism TV is gone.
+     */
+    private fun hiddenLauncherStillOff(saved: android.content.ComponentName, handlers: List<android.content.pm.ResolveInfo>): Boolean = runCatching {
+        val pm = ctx.packageManager
+        val app = pm.getApplicationEnabledSetting(saved.packageName)
+        if (app != PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER && app != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+            return@runCatching false
+        }
+        val ai = pm.getActivityInfo(saved, PackageManager.MATCH_DISABLED_COMPONENTS)
+        if (homeScreenSwitchedOff(ai)) return@runCatching false
+        val listed = handlers.firstOrNull { it.activityInfo.packageName == saved.packageName && it.activityInfo.name == saved.className }
+        if (listed != null) {
+            !isWizardHandler(listed)
+        } else {
+            !com.prismtv.launcher.system.HomeApps.isSetupWizard(saved.packageName, saved.className, runCatching { ai.loadLabel(pm).toString() }.getOrNull())
+        }
+    }.getOrDefault(false)
 
     private fun appName(pkg: String): String = runCatching {
         ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, PackageManager.MATCH_DISABLED_COMPONENTS)).toString()
@@ -6216,7 +6246,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     askFinishWizard(it.packageName)
                     return@launch
                 }
-                if (stock == null) {
+                // Hiding the TV's launcher only helps when it's what stayed as Home (not a setup screen Finish can't
+                // safely turn off, nor another app).
+                if (stock == null || currentHomePackage() != stock.packageName) {
                     showBanner("Home App", "Android didn't change the Home app. Press Home and choose Prism TV Launcher if Android asks.", Icons.Rounded.Info)
                     return@launch
                 }
