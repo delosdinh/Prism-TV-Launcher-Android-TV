@@ -162,9 +162,9 @@ fun HomeScreen(vm: LauncherViewModel, clock: String) {
     val spotlight = vm.spotlight
     // Spotlight shows the wallpaper behind the Top Shelf card; with the Top Shelf off it's the wallpaper too.
     val backdropArt = if (spotlight || !heroOn) vm.wallpaperArt ?: vm.currentArt else vm.currentArt
-    // Moving aerials behind Home (a still in Lite Mode, and while Home is behind an app).
+    // Moving aerials behind Home (a still in Lite Mode, while Home is behind an app, and while no TV shows it).
     val aerial = (spotlight || !heroOn) && vm.wallpaperKey == com.prismtv.launcher.AerialWallpaperKey &&
-        vm.homeVisible && !vm.prefs.liteMode
+        vm.homeVisible && !vm.prefs.liteMode && vm.tvConnected
     // Labels over a playing aerial are white with a shadow, as on tvOS: the footage changes as it plays,
     // and the picture standing in for it before it starts says nothing about how bright it is.
     val luma = if (aerial) AerialLuma else backdropArt?.luma ?: if (p.isDark) 0.15f else 0.7f

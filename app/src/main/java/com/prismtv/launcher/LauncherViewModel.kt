@@ -3927,6 +3927,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     var homeVisible by mutableStateOf(false)
         private set
 
+    /**
+     * A TV shows this box's picture ([com.prismtv.launcher.system.TvConnection], kept by MainActivity): with the TV
+     * off or an HDMI switch on another box, Home's aerial wallpaper stops and Start After waits.
+     */
+    var tvConnected by mutableStateOf(true)
+        private set
+
+    fun onTvConnection(connected: Boolean) {
+        tvConnected = connected
+    }
+
     /** Any remote button (MainActivity also reports presses that never reach [onKey]). */
     fun noteInteraction() {
         lastInteraction = SystemClock.elapsedRealtime()
@@ -3999,6 +4010,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 delay(15_000)
                 val minutes = prefs.screensaverAfter
                 if (minutes <= 0 || !isResumed || debugDriven) continue
+                // No TV showing it (off, or an HDMI switch on another box): no aerials, and the full wait once it's back.
+                if (!tvConnected) {
+                    lastInteraction = SystemClock.elapsedRealtime()
+                    continue
+                }
                 // Music or a video playing counts as being watched: wait the full time after it stops.
                 if (prefs.screensaverWaitForMedia && com.prismtv.launcher.system.MediaWatcher.isPlaying(ctx)) {
                     lastInteraction = SystemClock.elapsedRealtime()

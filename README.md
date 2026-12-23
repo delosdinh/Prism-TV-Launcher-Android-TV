@@ -148,6 +148,8 @@ launcher counterpart to the Prism TV skin for Kodi.
   next aerial). **Pictures** chooses which of your photos they use: all of them, whole albums
   (Camera, Download…) or single pictures. **Wait While Media Plays** (on by default) holds the screensaver back while music
   or a video is playing. Available on demand and as the system screensaver ("Prism Aerials").
+  The aerials (screensaver and wallpaper) pause while no TV shows them — the TV off, or an HDMI switch
+  on another box — and carry on when it's back; Start After waits for the TV too.
   Over the screensaver: a **Clock** (Small in the corner; Prism Pro adds **Large**, top left with the
   date, and **Centred**, a big time under the date like a lock screen), the **Weather** beside it
   (Open-Meteo, no account; today's high and low with the Large clock) and **Now Playing** (the song
