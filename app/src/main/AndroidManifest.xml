@@ -125,6 +125,8 @@
             <intent-filter>
                 <action android:name="com.prismtv.launcher.action.POWER_MENU" />
                 <action android:name="com.prismtv.launcher.action.SLEEP" />
+                <!-- the app's phone app needs the TV: the screensaver ends and Prism TV comes forward -->
+                <action android:name="com.prismtv.launcher.action.SHOW_PRISM_TV" />
             </intent-filter>
         </receiver>
 
