@@ -4,20 +4,23 @@
 # builds (or a big batch followed by a small fix) still sees the changes that matter, not just the last.
 # Env: GH_TOKEN, GH_REPO, GITHUB_SHA.
 set -uo pipefail
-skip='^(CI|Docs|Merge)\b'
+# Left out too: review rounds and PR bookkeeping, which mean nothing on a TV (0.2.506's card showed "Review fixes
+# for PRs 41 and 42 [skip ci]"); and CI's own markers are cut from the words that stay.
+skip='^(CI|Docs|Merge)\b|[Rr]eview fixes|\bPRs? #?[0-9]'
+tidy() { sed -E -e 's/ *\[(skip ci|ci skip|no ci|skip actions|actions skip)\]//g' -e 's/[[:space:]]+$//'; }
 PREV="$(gh release download preview -p update.json -O - 2>/dev/null |
   python3 -c 'import json, sys; print(json.load(sys.stdin).get("commit", ""))' 2>/dev/null)"
 SINCE=0
 if [ -n "$PREV" ]; then
   SINCE="$(gh api "repos/$GH_REPO/compare/$PREV...$GITHUB_SHA" --jq '.commits[].commit.message | split("\n")[0]' 2>/dev/null |
-    grep -v -E "$skip" | wc -l | tr -d ' ')"
+    tidy | grep -v -E "$skip" | wc -l | tr -d ' ')"
 fi
 WANT=$(( SINCE > 4 ? SINCE : 4 ))
 WANT=$(( WANT > 6 ? 6 : WANT ))
 NOTES="$(gh api "repos/$GH_REPO/commits?sha=$GITHUB_SHA&per_page=40" --jq '.[].commit.message | split("\n")[0]' 2>/dev/null |
-  grep -v -E "$skip" | head -n "$WANT" | paste -sd '\n' | sed -e 's/$/;/' -e '$ s/;$//' | paste -sd ' ')"
+  tidy | grep -v -E "$skip" | head -n "$WANT" | paste -sd '\n' | sed -e 's/$/;/' -e '$ s/;$//' | paste -sd ' ')"
 if [ -z "$NOTES" ]; then
-  NOTES="$(git log -1 --format=%s)"
+  NOTES="$(git log -1 --format=%s | tidy)"
   echo "$NOTES" | grep -q -E "$skip" && NOTES="Behind-the-scenes fixes."
 fi
 printf '%s' "$NOTES"
