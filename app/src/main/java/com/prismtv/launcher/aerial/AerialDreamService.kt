@@ -2,16 +2,19 @@ package com.prismtv.launcher.aerial
 
 import android.service.dreams.DreamService
 
-/** Prism Aerials as the system screensaver (Settings › Display & Sound › Screen saver). */
+/**
+ * Prism Aerials as the system screensaver (Settings › Display & Sound › Screen saver). They play only while a TV
+ * shows them ([AerialFrame]).
+ */
 class AerialDreamService : DreamService() {
-    private var aerial: AerialView? = null
+    private var aerial: AerialFrame? = null
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         isInteractive = false
         isFullscreen = true
         isScreenBright = true
-        val view = AerialView(this)
+        val view = AerialFrame(this)
         aerial = view
         setContentView(view)
     }

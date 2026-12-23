@@ -153,9 +153,14 @@ class MainActivity : ComponentActivity() {
             },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        // The TV there or not (off, or an HDMI switch on another box): Home's aerials and Start After follow it.
+        vm.onTvConnection(com.prismtv.launcher.system.TvConnection.connected(this))
+        stopTvWatch = com.prismtv.launcher.system.TvConnection.watch(this) { vm.onTvConnection(it) }
         if (savedInstanceState == null && intent?.let { isDebugIntent(it) } != true) askForRecommendationsOnce()
         com.prismtv.launcher.system.AppCloser.snapshotter = snapshot
     }
+
+    private var stopTvWatch: (() -> Unit)? = null
 
     /** A still of this window, shown over Settings while it closes apps you swiped away. */
     private val snapshot: suspend () -> android.graphics.Bitmap? = { captureWindow() }
@@ -408,6 +413,8 @@ class MainActivity : ComponentActivity() {
         if (com.prismtv.launcher.system.AppCloser.snapshotter === snapshot) com.prismtv.launcher.system.AppCloser.snapshotter = null
         runCatching { unregisterReceiver(packageReceiver) }
         runCatching { unregisterReceiver(screenReceiver) }
+        stopTvWatch?.invoke()
+        stopTvWatch = null
         com.prismtv.launcher.ui.glass.GlassPerf.unwatch()
         super.onDestroy()
     }

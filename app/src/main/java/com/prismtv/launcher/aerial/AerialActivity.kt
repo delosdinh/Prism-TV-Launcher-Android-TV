@@ -13,14 +13,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 /**
  * "Show Screensaver": aerials full screen until any button is pressed. Started by Start After on an
  * idle Home Screen ([EXTRA_AUTO]), it keeps the screen on for [AUTO_KEEP_ON_MS] and then lets the TV's
- * own screensaver/sleep timer take over, so an idle TV still goes to sleep.
+ * own screensaver/sleep timer take over, so an idle TV still goes to sleep. The aerials play only while a TV shows
+ * them ([AerialFrame]).
  */
 class AerialActivity : Activity() {
-    private var aerial: AerialView? = null
+    private var aerial: AerialFrame? = null
     private val handler = Handler(Looper.getMainLooper())
     private val releaseScreen = Runnable {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        aerial?.keepScreenOn = false
+        aerial?.holdScreen = false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +32,7 @@ class AerialActivity : Activity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
-        val view = AerialView(this)
+        val view = AerialFrame(this)
         aerial = view
         setContentView(view)
         if (intent?.getBooleanExtra(EXTRA_AUTO, false) == true) handler.postDelayed(releaseScreen, AUTO_KEEP_ON_MS)
