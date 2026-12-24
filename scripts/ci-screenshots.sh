@@ -240,6 +240,7 @@ shot 27c-settings-screensaver-clock "${B[@]}" "${DARK[@]}" --es aerial prism --e
 shot 27c-settings-root-about-light "${B[@]}" --es appearance light --es glass liquid --es screen settings --ei focus 23
 shot 27f-settings-about             "${B[@]}" "${DARK[@]}" --es screen settings --es page About --ei focus 2
 shot 27g-settings-acknowledgements  "${B[@]}" "${DARK[@]}" --es screen settings --es page Acknowledgements --ei focus 1
+shot 27c-settings-screensaver-black "${B[@]}" "${DARK[@]}" --es aerial black --es screen settings --es page Screensaver --ei focus 3
 shot 27d-settings-software-update  "${B[@]}" "${DARK[@]}" --es screen settings --es page SoftwareUpdate --ei focus 0
 # The setup tour, a new install's first start (CI's emulators never open it on their own).
 WAIT=5 shot 70-tour-welcome        "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Welcome
@@ -552,6 +553,9 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 start "${B[@]}" "${DARK[@]}" --es aerial prism --es ssClock large --es nowPlaying "'Golden Hour'" --es screen aerial; sleep 6; cap 30b-aerial-clock-large-now-playing
 adb shell input keyevent KEYCODE_BACK; sleep 2
 start "${B[@]}" "${DARK[@]}" --es aerial prism --es ssClock centred --es screen aerial; sleep 6; cap 30c-aerial-clock-centred
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# Black: nothing on the screen, though the clock, weather and Now Playing are on for the other sources.
+start "${B[@]}" "${DARK[@]}" --es aerial black --es ssClock large --es nowPlaying "'Golden Hour'" --es screen aerial; sleep 6; cap 30d-screensaver-black
 adb shell input keyevent KEYCODE_BACK; sleep 2
 if [ "$QUICK" = 0 ]; then
   start "${B[@]}" "${DARK[@]}" --es aerial apple --es screen aerial; sleep 20; cap 31-aerial-apple

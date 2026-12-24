@@ -76,6 +76,14 @@ class ProTest {
         assertEquals(ScreensaverClock.Small, Pro.freeOnly(paid.copy(screensaverClock = ScreensaverClock.Small)).screensaverClock)
     }
 
+    /** The black screensaver looks after an OLED TV, so it's free, in both editions. */
+    @Test
+    fun blackScreensaverIsFree() {
+        val black = paid.copy(aerialSource = AerialSource.Black)
+        assertEquals(AerialSource.Black, Pro.freeOnly(black).aerialSource)
+        assertEquals(AerialSource.Black, Pro.playOnly(black).aerialSource)
+    }
+
     @Test
     fun applyingTwiceChangesNothing() {
         val once = Pro.freeOnly(paid)

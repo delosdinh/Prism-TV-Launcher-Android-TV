@@ -77,9 +77,12 @@ enum class LabelMode(val label: String) {
     Focused("Focused Only"), Always("Always"), Never("Never")
 }
 
-/** Screensaver source. Shuffle takes turns between aerials, your pictures and Prism's scenes. */
+/**
+ * Screensaver source. Shuffle takes turns between aerials, your pictures and Prism's scenes. Black shows nothing at
+ * all (no clock or weather either), so an OLED TV's pixels are off.
+ */
 enum class AerialSource(val label: String) {
-    Apple("Apple TV Aerials"), Prism("Prism Scenes"), Pictures("Your Pictures"), Shuffle("Shuffle")
+    Apple("Apple TV Aerials"), Prism("Prism Scenes"), Black("Black"), Pictures("Your Pictures"), Shuffle("Shuffle")
 }
 
 enum class AerialQuality(val label: String) {

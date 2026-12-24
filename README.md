@@ -145,7 +145,8 @@ launcher counterpart to the Prism TV skin for Kodi.
   shots and the location shown at the start of each. Falls back to slowly drifting Prism scenes
   offline. Other sources: **Your Pictures** (the same slow pan and zoom over your photos) and
   **Shuffle** (like tvOS 27.2: an aerial, then a few of your pictures and Prism's scenes, then the
-  next aerial). **Pictures** chooses which of your photos they use: all of them, whole albums
+  next aerial). **Black** shows nothing at all, no clock or weather either, so an OLED TV's pixels are
+  off. **Pictures** chooses which of your photos they use: all of them, whole albums
   (Camera, Download…) or single pictures. **Wait While Media Plays** (on by default) holds the screensaver back while music
   or a video is playing. Available on demand and as the system screensaver ("Prism Aerials").
   The aerials (screensaver and wallpaper) pause while no TV shows them — the TV off, or an HDMI switch
