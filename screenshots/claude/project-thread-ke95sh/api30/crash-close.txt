@@ -1,0 +1,68 @@
+--------- beginning of crash
+12-25 01:47:07.657 11086 11277 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xbf6a8000 in tid 11277 (PrismFrost), pid 11086 (rismtv.launcher)
+12-25 01:47:07.747 16155 16155 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-25 01:47:07.747 16155 16155 F DEBUG   : Build fingerprint: 'google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys'
+12-25 01:47:07.747 16155 16155 F DEBUG   : Revision: '0'
+12-25 01:47:07.747 16155 16155 F DEBUG   : ABI: 'x86'
+12-25 01:47:07.747 16155 16155 F DEBUG   : Timestamp: 2026-12-25 01:47:07+0000
+12-25 01:47:07.747 16155 16155 F DEBUG   : pid: 11086, tid: 11277, name: PrismFrost  >>> com.prismtv.launcher <<<
+12-25 01:47:07.747 16155 16155 F DEBUG   : uid: 10076
+12-25 01:47:07.747 16155 16155 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xbf6a8000
+12-25 01:47:07.747 16155 16155 F DEBUG   :     eax bf6a8000  ebx eedadb4c  ecx 0007e900  edx beb5d030
+12-25 01:47:07.747 16155 16155 F DEBUG   :     edi bf6a8000  esi 0000010e
+12-25 01:47:07.747 16155 16155 F DEBUG   :     ebp bd2b1928  esp bd2b18b0  eip ec92d50b
+12-25 01:47:07.934 16155 16155 F DEBUG   : backtrace:
+12-25 01:47:07.934 16155 16155 F DEBUG   :       #00 pc 0005650b  /apex/com.android.runtime/lib/bionic/libc.so (memmove_generic+219) (BuildId: 9218b33f5938a58b408756bbac51c75f)
+12-25 01:47:07.934 16155 16155 F DEBUG   :       #01 pc 001dc5ed  /system/lib/libhwui.so (Bitmap_copyPixelsFromBuffer(_JNIEnv*, _jobject*, long long, _jobject*)+317) (BuildId: ac8b864adc00d672f6c75adb39cb9849)
+12-25 01:47:07.934 16155 16155 F DEBUG   :       #02 pc 00201d52  /system/framework/x86/boot-framework.oat (art_jni_trampoline+194) (BuildId: ead8f6cd9103a4b6f741da953de6c3380d6e6dda)
+12-25 01:47:07.934 16155 16155 F DEBUG   :       #03 pc 0013bc72  /apex/com.android.art/lib/libart.so (art_quick_invoke_static_stub+418) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.934 16155 16155 F DEBUG   :       #04 pc 001d0512  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+258) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #05 pc 00386871  /apex/com.android.art/lib/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+385) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #06 pc 0037abae  /apex/com.android.art/lib/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1070) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #07 pc 007a6b7d  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+637) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #08 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #09 pc 003c2972  /system/framework/framework.jar (android.graphics.Bitmap.copyPixelsFromBuffer+90)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #10 pc 007a334e  /apex/com.android.art/lib/libart.so (MterpInvokeVirtual+1806) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #11 pc 00135921  /apex/com.android.art/lib/libart.so (mterp_op_invoke_virtual+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #12 pc 00048024  [anon:dalvik-classes8.dex extracted in memory from /data/app/~~LnWVhJ3QFOa6K_TiUchv_A==/com.prismtv.launcher-wmSQ7VITrhAvHe5FCGHmvw==/base.apk!classes8.dex] (com.prismtv.launcher.ui.glass.SurfacePicture.toBitmap+104)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #13 pc 007a62fe  /apex/com.android.art/lib/libart.so (MterpInvokeDirect+1454) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #14 pc 00135a21  /apex/com.android.art/lib/libart.so (mterp_op_invoke_direct+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #15 pc 000488f0  [anon:dalvik-classes8.dex extracted in memory from /data/app/~~LnWVhJ3QFOa6K_TiUchv_A==/com.prismtv.launcher-wmSQ7VITrhAvHe5FCGHmvw==/base.apk!classes8.dex] (com.prismtv.launcher.ui.glass.SurfacePicture.onImage+80)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #16 pc 007a62fe  /apex/com.android.art/lib/libart.so (MterpInvokeDirect+1454) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #17 pc 00135a21  /apex/com.android.art/lib/libart.so (mterp_op_invoke_direct+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #18 pc 0004884e  [anon:dalvik-classes8.dex extracted in memory from /data/app/~~LnWVhJ3QFOa6K_TiUchv_A==/com.prismtv.launcher-wmSQ7VITrhAvHe5FCGHmvw==/base.apk!classes8.dex] (com.prismtv.launcher.ui.glass.SurfacePicture.draw_mL_hObY$lambda$5+6)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #19 pc 007a6eae  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+1454) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #20 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #21 pc 00048768  [anon:dalvik-classes8.dex extracted in memory from /data/app/~~LnWVhJ3QFOa6K_TiUchv_A==/com.prismtv.launcher-wmSQ7VITrhAvHe5FCGHmvw==/base.apk!classes8.dex] (com.prismtv.launcher.ui.glass.SurfacePicture.$r8$lambda$NYO4b9ZB0FMlk6IXg9BiKekKqyg)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #22 pc 007a6eae  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+1454) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #23 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #24 pc 00047cd0  [anon:dalvik-classes8.dex extracted in memory from /data/app/~~LnWVhJ3QFOa6K_TiUchv_A==/com.prismtv.launcher-wmSQ7VITrhAvHe5FCGHmvw==/base.apk!classes8.dex] (com.prismtv.launcher.ui.glass.SurfacePicture$$ExternalSyntheticLambda1.onImageAvailable+4)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #25 pc 007a53ae  /apex/com.android.art/lib/libart.so (MterpInvokeInterface+2126) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #26 pc 00135b21  /apex/com.android.art/lib/libart.so (mterp_op_invoke_interface+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #27 pc 00246d88  /system/framework/framework.jar (offset 0x92b000) (android.media.ImageReader$ListenerHandler.handleMessage+72)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #28 pc 0036fc72  /apex/com.android.art/lib/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.llvm.10827788305307183576)+370) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #29 pc 00379c70  /apex/com.android.art/lib/libart.so (art::interpreter::EnterInterpreterFromEntryPoint(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*)+176) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #30 pc 0078d175  /apex/com.android.art/lib/libart.so (artQuickToInterpreterBridge+1061) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #31 pc 0014238d  /apex/com.android.art/lib/libart.so (art_quick_to_interpreter_bridge+77) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #32 pc 020ab2c5  /memfd:jit-cache (deleted) (offset 0x2000000) (android.os.Handler.dispatchMessage+149)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #33 pc 0013baa2  /apex/com.android.art/lib/libart.so (art_quick_invoke_stub+338) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #34 pc 001d0501  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+241) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #35 pc 00386871  /apex/com.android.art/lib/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+385) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #36 pc 0037abae  /apex/com.android.art/lib/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1070) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #37 pc 007a3007  /apex/com.android.art/lib/libart.so (MterpInvokeVirtual+967) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #38 pc 00135921  /apex/com.android.art/lib/libart.so (mterp_op_invoke_virtual+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #39 pc 00397246  /system/framework/framework.jar (offset 0x92b000) (android.os.Looper.loop+482)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #40 pc 007a6eae  /apex/com.android.art/lib/libart.so (MterpInvokeStatic+1454) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #41 pc 00135aa1  /apex/com.android.art/lib/libart.so (mterp_op_invoke_static+33) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #42 pc 0036f124  /system/framework/framework.jar (offset 0x92b000) (android.os.HandlerThread.run+56)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #43 pc 0036fc72  /apex/com.android.art/lib/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.llvm.10827788305307183576)+370) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #44 pc 00379c70  /apex/com.android.art/lib/libart.so (art::interpreter::EnterInterpreterFromEntryPoint(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*)+176) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #45 pc 0078d175  /apex/com.android.art/lib/libart.so (artQuickToInterpreterBridge+1061) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #46 pc 0014238d  /apex/com.android.art/lib/libart.so (art_quick_to_interpreter_bridge+77) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #47 pc 0013baa2  /apex/com.android.art/lib/libart.so (art_quick_invoke_stub+338) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #48 pc 001d0501  /apex/com.android.art/lib/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+241) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #49 pc 006311cc  /apex/com.android.art/lib/libart.so (art::JValue art::InvokeVirtualOrInterfaceWithJValues<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, jvalue const*)+620) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #50 pc 006313e5  /apex/com.android.art/lib/libart.so (art::JValue art::InvokeVirtualOrInterfaceWithJValues<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, jvalue const*)+85) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #51 pc 00699551  /apex/com.android.art/lib/libart.so (art::Thread::CreateCallback(void*)+1537) (BuildId: e6e650d88cb22d795b3ca1ba96928c4e)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #52 pc 000e6ab4  /apex/com.android.runtime/lib/bionic/libc.so (__pthread_start(void*)+100) (BuildId: 9218b33f5938a58b408756bbac51c75f)
+12-25 01:47:07.935 16155 16155 F DEBUG   :       #53 pc 000786a7  /apex/com.android.runtime/lib/bionic/libc.so (__start_thread+71) (BuildId: 9218b33f5938a58b408756bbac51c75f)
