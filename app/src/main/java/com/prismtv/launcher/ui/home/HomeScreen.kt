@@ -1041,7 +1041,7 @@ private fun TimePill(
     val surface = if (pillFocused) {
         Modifier.shadow(16.dp, Pill).background(theme.controlFocused(), Pill)
     } else {
-        Modifier.glass(Pill, theme.pillFill(), GlassSource.Background, rimStrength = 0.9f)
+        Modifier.glass(Pill, theme.pillFill(), GlassSource.Background, rimStrength = 0.9f, mixStill = false)
     }
     Row(
         modifier

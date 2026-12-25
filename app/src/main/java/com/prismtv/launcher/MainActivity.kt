@@ -495,10 +495,13 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val sceneUiBlur = rememberGraphicsLayer()
     val sceneSharp = rememberGraphicsLayer()
     val fullSharp = rememberGraphicsLayer()
-    val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp) }
+    val top = rememberGraphicsLayer()
+    val topBlur = rememberGraphicsLayer()
+    val topSharp = rememberGraphicsLayer()
+    val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp, top, topBlur, topSharp) }
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
-        val lows = List(10) { rememberGraphicsLayer() }
+        val lows = List(11) { rememberGraphicsLayer() }
         val hostDensity = LocalDensity.current
         val hostActivity = androidx.activity.compose.LocalActivity.current
         SideEffect {
@@ -524,7 +527,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
             if (backdrop.low.isEmpty()) {
                 backdrop.prepLayer = lows[9]
                 backdrop.low = mapOf(GlassSource.Background to com.prismtv.launcher.ui.glass.LowCopy(lows.subList(0, 6)))
-                backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7], GlassSource.Background to lows[8])
+                backdrop.snapLayers = mapOf(GlassSource.Scene to lows[6], GlassSource.Full to lows[7], GlassSource.Background to lows[8], GlassSource.Top to lows[10])
                 // Every glass over the Home Screen belongs to an overlay (or the setup tour): while it closes, no new
                 // pictures.
                 backdrop.snapsPaused = { source -> source == GlassSource.Scene && vm.overlay == Overlay.None && vm.tour == null }
@@ -542,6 +545,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         LaunchedEffect(backdrop) {
             launch { backdrop.runSnaps(GlassSource.Scene) }
             launch { backdrop.runSnaps(GlassSource.Full) }
+            launch { backdrop.runSnaps(GlassSource.Top) }
             launch { backdrop.runSnaps(GlassSource.Background) }
         }
     }
@@ -567,7 +571,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         } else if (SupportsLiveBlur && theme.lite) {
             blurKey[0] = blurConfig
             // Lite Mode: nothing blurs live, so the blurred twins cost nothing even if drawn.
-            listOf(backdrop.bgBlur, backdrop.sceneBlur, backdrop.fullBlur, backdrop.sceneUiBlur).forEach {
+            listOf(backdrop.bgBlur, backdrop.sceneBlur, backdrop.fullBlur, backdrop.topBlur, backdrop.sceneUiBlur).forEach {
                 it.renderEffect = null
                 it.colorFilter = null
             }
@@ -577,7 +581,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                 it.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
                 it.colorFilter = if (theme.liquid) LiquidSaturation else null
             }
-            listOf(backdrop.fullBlur, backdrop.sceneUiBlur).forEach {
+            listOf(backdrop.fullBlur, backdrop.topBlur, backdrop.sceneUiBlur).forEach {
                 it.renderEffect = BlurEffect(uiBlurPx, uiBlurPx, TileMode.Clamp)
                 it.colorFilter = if (uiSat > 1.01f) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(uiSat) }) else null
             }
@@ -667,51 +671,55 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
             val isolate = if (vm.isolateScene) Modifier.graphicsLayer() else Modifier
             // A slow TV's Home aerial, on the video layer under everything (see AerialVideoLayerHost).
             com.prismtv.launcher.aerial.AerialVideoLayerHost(Modifier.fillMaxSize())
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .then(isolate)
-                    .backdropSource(backdrop, GlassSource.Full)
-            ) {
-                // While something is open over Home (Control Centre, the sidebar, a folder, Settings…), Home is
-                // kept as one rendered picture: every frame of the overlay otherwise re-issued all of Home's
-                // drawing (each tile, image and glass surface) under it. On the AM9 that was most of a
-                // Control Centre frame. Home renders into it again only when something on it changes. It stays
-                // cached until the overlay has finished closing: dropping it as soon as closing began drew all of
-                // Home again on every frame of the closing animation. The setup tour counts as an overlay too.
-                val sceneCached = vm.overlay != Overlay.None || vm.tour != null ||
-                    (com.prismtv.launcher.ui.glass.PerfSwitches.cacheUntilClosed && backdrop.overlaysShown > 0)
+            // Everything a banner can lie over, recorded for its glass only while one is up: it frosts what's really
+            // under it, a menu or Who's Watching included, not the Home Screen behind them.
+            UnderBanner(backdrop) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .then(
-                            if (vm.isolateScene || sceneCached) Modifier.graphicsLayer {
-                                compositingStrategy = if (sceneCached) CompositingStrategy.Offscreen else CompositingStrategy.Auto
-                            } else Modifier
-                        )
-                        .backdropSource(backdrop, GlassSource.Scene)
+                        .then(isolate)
+                        .backdropSource(backdrop, GlassSource.Full)
                 ) {
-                    // Kids Home (Settings › Profiles › Kids Home) takes the Home Screen's place.
-                    if (vm.kidsHome) com.prismtv.launcher.ui.home.KidsHome(vm, clock) else HomeScreen(vm, clock)
+                    // While something is open over Home (Control Centre, the sidebar, a folder, Settings…), Home is
+                    // kept as one rendered picture: every frame of the overlay otherwise re-issued all of Home's
+                    // drawing (each tile, image and glass surface) under it. On the AM9 that was most of a
+                    // Control Centre frame. Home renders into it again only when something on it changes. It stays
+                    // cached until the overlay has finished closing: dropping it as soon as closing began drew all of
+                    // Home again on every frame of the closing animation. The setup tour counts as an overlay too.
+                    val sceneCached = vm.overlay != Overlay.None || vm.tour != null ||
+                        (com.prismtv.launcher.ui.glass.PerfSwitches.cacheUntilClosed && backdrop.overlaysShown > 0)
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (vm.isolateScene || sceneCached) Modifier.graphicsLayer {
+                                    compositingStrategy = if (sceneCached) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+                                } else Modifier
+                            )
+                            .backdropSource(backdrop, GlassSource.Scene)
+                    ) {
+                        // Kids Home (Settings › Profiles › Kids Home) takes the Home Screen's place.
+                        if (vm.kidsHome) com.prismtv.launcher.ui.home.KidsHome(vm, clock) else HomeScreen(vm, clock)
+                    }
+                    com.prismtv.launcher.ui.home.TimePillAbove(vm, clock)
+                    FolderOverlay(vm)
+                    Sidebar(vm, clock)
+                    ControlCentre(vm, clock)
+                    AppSwitcher(vm)
+                    CompositionLocalProvider(LocalPrism provides uiTheme) { SettingsScreen(vm) }
+                    // Inside the backdrop, so the dialogs its steps open frost the tour, not the Home Screen under it.
+                    CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.settings.SetupTourScreen(vm) }
                 }
-                com.prismtv.launcher.ui.home.TimePillAbove(vm, clock)
-                FolderOverlay(vm)
-                Sidebar(vm, clock)
-                ControlCentre(vm, clock)
-                AppSwitcher(vm)
-                CompositionLocalProvider(LocalPrism provides uiTheme) { SettingsScreen(vm) }
-                // Inside the backdrop, so the dialogs its steps open frost the tour, not the Home Screen under it.
-                CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.settings.SetupTourScreen(vm) }
+                ContextMenuHost(vm)
+                CompositionLocalProvider(LocalPrism provides uiTheme) { DialogLayer(vm) }
+                com.prismtv.launcher.ui.home.ProfilePicker(vm)
+                CompositionLocalProvider(LocalPrism provides uiTheme) { KeyboardOverlay(vm, keyboardLook, clear = keyboardClear, fieldLook = fieldLook, fieldClear = fieldClear) }
+                // Over the ABC keyboard's backdrop (drawn in uiTheme) the results take uiTheme's text colour too:
+                // dark in Light, so they read on the light frost.
+                CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.search.SearchResults(vm) }
+                CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.home.PasscodePad(vm) }
+                LaunchOverlay(vm)
             }
-            ContextMenuHost(vm)
-            CompositionLocalProvider(LocalPrism provides uiTheme) { DialogLayer(vm) }
-            com.prismtv.launcher.ui.home.ProfilePicker(vm)
-            CompositionLocalProvider(LocalPrism provides uiTheme) { KeyboardOverlay(vm, keyboardLook, clear = keyboardClear, fieldLook = fieldLook, fieldClear = fieldClear) }
-            // Over the ABC keyboard's backdrop (drawn in uiTheme) the results take uiTheme's text colour too:
-            // dark in Light, so they read on the light frost.
-            CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.search.SearchResults(vm) }
-            CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.home.PasscodePad(vm) }
-            LaunchOverlay(vm)
             // Banners take the Home Screen's Material and Material Colour; Settings and dialogs stay frosted.
             BannerLayer(vm)
         }
@@ -722,6 +730,12 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
 }
 
 // Small wrappers so a dialog's focus, a banner or a refresh only recomposes these, not the whole canvas.
+@Composable
+private fun UnderBanner(backdrop: BackdropState, content: @Composable () -> Unit) {
+    val source = if (backdrop.bannerShown) Modifier.graphicsLayer().backdropSource(backdrop, GlassSource.Top) else Modifier
+    Box(Modifier.fillMaxSize().then(source)) { content() }
+}
+
 @Composable
 private fun DialogLayer(vm: LauncherViewModel) = DialogHost(vm.dialog, vm.dialogFocus)
 

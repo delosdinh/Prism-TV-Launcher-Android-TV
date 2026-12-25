@@ -182,6 +182,13 @@ for look in "liquid-dark:--es appearance dark --es glass liquid" "liquid-light:-
   WAIT=5 shot "ref-15-folder-$name"         "${B[@]}" "${args[@]}" --es screen folder --ei row 1 --ei col 3 --ei focus 1
   WAIT=5 shot "ref-16-banner-$name"         "${B[@]}" "${args[@]}" --es banner "'Liquid Glass reference'" --es screen home --ei col 2
 done
+# Frosted glass over the Spotlight card: the time pill and a banner under it frost the card, not the wallpaper alone.
+FROST_SPOT=(--es appearance dark --es glass frosted --es topShelf spotlight --es wallpaper prism-dusk)
+WAIT=5 shot ref-18-spotlight-frosted        "${B[@]}" "${FROST_SPOT[@]}" --es banner "'Frosted over the card'" --es screen home --ei col 0
+WAIT=5 shot ref-18b-spotlight-frosted-full  "${B[@]}" "${FROST_SPOT[@]}" --es banner "'Frosted over full-screen art'" --es screen hero --ei col 1
+# A banner over a dialog or Settings' panel frosts what it lies on, not the Home Screen under it.
+WAIT=5 shot ref-18c-banner-over-settings    "${B[@]}" "${FROST_SPOT[@]}" --es banner "'Frosted over Settings'" --es screen settings
+WAIT=5 shot ref-18d-banner-over-profiles    "${B[@]}" "${FROST_SPOT[@]}" --es banner "'Frosted over Who is Watching'" --ez demoProfiles true --es screen profiles --ei focus 1
 WAIT=5 shot ref-17-keyboard-clear "${B[@]}" --es appearance dark --es glass liquid --es keyboardColour clear --es screen keyboard --es text Prism --ei keyRow 1 --ei keyCol 3
 WAIT=5 shot ref-17b-keyboard-light "${B[@]}" --es appearance light --es glass liquid --es screen keyboard --es text Prism --ei keyRow 1 --ei keyCol 3
 

@@ -744,9 +744,9 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
     // The preview's own backdrop: the wallpaper alone, full screen, so its glass shows the wallpaper (or the aerial's
     // still) whatever is focused on Home. Home's own backdrop has the Top Shelf card in it, and over a video-layer
     // aerial nothing else: the preview showed the focused app's card instead of the wallpaper.
-    val layers = List(9) { androidx.compose.ui.graphics.rememberGraphicsLayer() }
+    val layers = List(12) { androidx.compose.ui.graphics.rememberGraphicsLayer() }
     val own = androidx.compose.runtime.remember(layers) {
-        com.prismtv.launcher.ui.glass.BackdropState(layers[0], layers[1], layers[2], layers[3], layers[4], layers[5], layers[6], layers[7], layers[8])
+        com.prismtv.launcher.ui.glass.BackdropState(layers[0], layers[1], layers[2], layers[3], layers[4], layers[5], layers[6], layers[7], layers[8], layers[9], layers[10], layers[11])
     }
     val wall = vm.wallpaperArt ?: vm.currentArt
     own.rootSize = screen.rootSize

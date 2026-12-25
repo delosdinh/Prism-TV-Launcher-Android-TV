@@ -69,8 +69,14 @@ enum class GlassSource {
     /** The whole Home Screen (wallpaper + icons). Used by Control Centre, folders, the app switcher. */
     Scene,
 
-    /** Everything on screen, including Settings and overlays. Used by dialogs and banners. */
+    /** Everything on screen, including Settings and overlays. Used by dialogs, menus and the keyboard. */
     Full,
+
+    /**
+     * What a notification banner lies over: [Full] and what opens above it (menus, dialogs, the keyboard, search
+     * results, Who's Watching). Recorded only while a banner is up ([BackdropState.bannerShown]).
+     */
+    Top,
 
     /** The Home Screen, blurred to Settings & Pop-ups Transparency (Settings' own backdrop). */
     SceneUi,
@@ -102,8 +108,13 @@ class BackdropState(
      */
     val sceneSharp: GraphicsLayer,
     val fullSharp: GraphicsLayer,
+    /** Everything under a banner ([GlassSource.Top]), its blurred twin and its offscreen copy. */
+    val top: GraphicsLayer,
+    val topBlur: GraphicsLayer,
+    val topSharp: GraphicsLayer,
 ) {
     init {
+        topSharp.compositingStrategy = CompositingStrategy.Offscreen
         sceneSharp.compositingStrategy = CompositingStrategy.Offscreen
         fullSharp.compositingStrategy = CompositingStrategy.Offscreen
     }
@@ -116,7 +127,7 @@ class BackdropState(
      *   something is open over Home, a picture of it instead: [snapWanted]);
      * - over the Home Screen (Control Centre, the sidebar, folders, Settings) and over everything (menus, dialogs,
      *   the keyboard, banners), a picture of it taken when the glass appears and again when it changes, blurred
-     *   off the main thread ([snapOf], [runSnaps]).
+     *   off the main thread ([snapOf], [runSnaps]). A banner's follows what moves under it ([GlassSource.Top]).
      * A shared copy drawn by every glass surface made Android re-walk all of Home's drawing once per surface and
      * per step of the copy, each frame: 0.2.476 froze the SHIELD for seconds (ANRs). A picture is a plain image.
      * Set by the host; empty on Android 12+, where glass blurs live.
@@ -162,6 +173,7 @@ class BackdropState(
         GlassSource.Background to mutableIntStateOf(0),
         GlassSource.Scene to mutableIntStateOf(0),
         GlassSource.Full to mutableIntStateOf(0),
+        GlassSource.Top to mutableIntStateOf(0),
     )
 
     /**
@@ -185,19 +197,27 @@ class BackdropState(
         GlassSource.Background to mutableStateOf<ImageBitmap?>(null),
         GlassSource.Scene to mutableStateOf<ImageBitmap?>(null),
         GlassSource.Full to mutableStateOf<ImageBitmap?>(null),
+        GlassSource.Top to mutableStateOf<ImageBitmap?>(null),
     )
-    /** The picture a new one is fading in over (background only, for [BgFadeMs]), and how far that fade is. */
-    private val prevSnaps = mapOf(GlassSource.Background to mutableStateOf<ImageBitmap?>(null))
-    private val snapFade = androidx.compose.animation.core.Animatable(1f)
+    /** The picture a new one is fading in over (the background's and a banner's), and how far that fade is. */
+    private class SnapFade(val ms: Long) {
+        val prev = mutableStateOf<ImageBitmap?>(null)
+        val alpha = androidx.compose.animation.core.Animatable(1f)
+    }
+    private val snapFades = mapOf(
+        GlassSource.Background to SnapFade(BgFadeMs),
+        GlassSource.Top to SnapFade(TopFadeMs),
+    )
 
     /** The picture [snapOf] is fading in over, if any, and the new one's alpha. */
-    fun prevSnapOf(source: GlassSource): ImageBitmap? = prevSnaps[lowKey(source)]?.value
-    val snapFadeAlpha: Float get() = snapFade.value
+    fun prevSnapOf(source: GlassSource): ImageBitmap? = snapFades[lowKey(source)]?.prev?.value
+    fun snapFadeAlpha(source: GlassSource): Float = snapFades[lowKey(source)]?.alpha?.value ?: 1f
 
     private val snapAsks = mapOf(
         GlassSource.Background to Channel<Unit>(Channel.CONFLATED),
         GlassSource.Scene to Channel<Unit>(Channel.CONFLATED),
         GlassSource.Full to Channel<Unit>(Channel.CONFLATED),
+        GlassSource.Top to Channel<Unit>(Channel.CONFLATED),
     )
 
     /**
@@ -331,6 +351,15 @@ class BackdropState(
                         snaps[source]?.value = null
                         asks.trySend(Unit)
                     }
+                    if (source == GlassSource.Top) {
+                        // A banner stays up for seconds while Home is used under it: tiles, the Top Shelf and
+                        // aerials move through layers of their own, which don't redraw the source, so its picture
+                        // is taken again and again until the banner has gone.
+                        while (true) {
+                            delay(TopFollowMs)
+                            asks.trySend(Unit)
+                        }
+                    }
                     // The background doesn't change as focus leaves Home; no second picture of it.
                     if (PerfSwitches.frostSettlePicture && source != GlassSource.Background) {
                         delay(SnapSettleMs)
@@ -343,7 +372,8 @@ class BackdropState(
             asks.receive()
             val first = snaps[source]?.value == null
             // (The background's asks come timed from Home's backdrop, after its changes: BackdropState.bgChanged.)
-            if (!first && PerfSwitches.frostQuietPictures && source != GlassSource.Background) {
+            // (A banner's follow what moves under it instead of waiting for it to stop.)
+            if (!first && PerfSwitches.frostQuietPictures && source != GlassSource.Background && source != GlassSource.Top) {
                 // Wait until the source has stopped changing: each new ask starts the wait again (at most
                 // SnapMaxWaitMs in all), so a picture is taken once, after an animation, rather than during it.
                 val from = android.os.SystemClock.uptimeMillis()
@@ -377,18 +407,20 @@ class BackdropState(
             if (blurred == null) blurred = renderPicture(source, layer)
             if (blurred != null && snapWanted(source)) {
                 val old = snaps[source]?.value
+                // Nothing moved under the banner: keep the picture it has, and draw nothing.
+                if (source == GlassSource.Top && old != null && old.asAndroidBitmap().sameAs(blurred)) continue
                 snaps[source]?.value = blurred.asImageBitmap()
-                // The background changing under the dock: its new picture fades in over the old one, as the
-                // background itself cross-fades, rather than switching in one frame.
-                val prev = prevSnaps[source]
-                if (prev != null && old != null) {
-                    prev.value = old
+                // The background changing under the dock (or anything under a banner): the new picture fades in
+                // over the old one, as the background itself cross-fades, rather than switching in one frame.
+                val fade = snapFades[source]
+                if (fade != null && old != null) {
+                    fade.prev.value = old
                     launch {
                         try {
-                            snapFade.snapTo(0f)
-                            snapFade.animateTo(1f, androidx.compose.animation.core.tween(BgFadeMs.toInt()))
+                            fade.alpha.snapTo(0f)
+                            fade.alpha.animateTo(1f, androidx.compose.animation.core.tween(fade.ms.toInt()))
                         } finally {
-                            if (prev.value === old) prev.value = null
+                            if (fade.prev.value === old) fade.prev.value = null
                         }
                     }
                 }
@@ -453,6 +485,9 @@ class BackdropState(
     /** Overlays composed right now, from the first frame of opening to the last of closing ([HoldSceneCache]). */
     var overlaysShown by mutableIntStateOf(0)
 
+    /** A notification banner is composed, from before it slides in until it has gone: [GlassSource.Top] is recorded. */
+    var bannerShown by mutableStateOf(false)
+
     /** Control Centre is composed (opening, open or closing); see [PerfSwitches.ccPillAbove]. */
     var ccShown by mutableStateOf(false)
 
@@ -463,6 +498,7 @@ class BackdropState(
         GlassSource.Background -> bgBlur
         GlassSource.Scene -> sceneBlur
         GlassSource.Full -> fullBlur
+        GlassSource.Top -> topBlur
         GlassSource.SceneUi -> sceneUiBlur
     }
 
@@ -471,6 +507,7 @@ class BackdropState(
         GlassSource.Background -> null
         GlassSource.Scene, GlassSource.SceneUi -> sceneSharp
         GlassSource.Full -> fullSharp
+        GlassSource.Top -> topSharp
     }
 
     /** What the Liquid Glass approximation draws through: the copy when there is one. */
@@ -480,6 +517,7 @@ class BackdropState(
         GlassSource.Background -> bg
         GlassSource.Scene -> scene
         GlassSource.Full -> full
+        GlassSource.Top -> top
         GlassSource.SceneUi -> scene
     }
 }
@@ -591,6 +629,12 @@ fun Modifier.glass(
      * result until the source changes); before Android 12 it's the pre-blurred artwork.
      */
     blurredLens: Boolean = false,
+    /**
+     * Android 11 and older, over the background: lay a little of the blurred wallpaper picture over its copy, which
+     * smooths a playing aerial. Off for glass that lies over the Top Shelf card, where the wallpaper isn't what's
+     * behind it (the time pill).
+     */
+    mixStill: Boolean = true,
 ): Modifier = composed {
     val theme = LocalPrism.current
     val backdrop = LocalBackdrop.current
@@ -600,7 +644,7 @@ fun Modifier.glass(
     val liveBlur = SupportsLiveBlur && !lite
     // Without live blur, frosted pop-ups over everything were drawn solid; with a small copy of the screen to
     // stretch they're frosted like the rest.
-    val reduce = theme.reduceTransparency || (!liquid && !liveBlur && source == GlassSource.Full && (lite || !backdrop.frostsLive(source)))
+    val reduce = theme.reduceTransparency || (!liquid && !liveBlur && (source == GlassSource.Full || source == GlassSource.Top) && (lite || !backdrop.frostsLive(source)))
     val edge = theme.palette.liquidEdge
     val isDark = theme.palette.isDark
     // Android 13+ TVs measured too slow for the refraction shader draw a lighter approximation instead
@@ -784,11 +828,11 @@ fun Modifier.glass(
                                 srcSize = IntSize(img.width, img.height),
                                 dstOffset = IntOffset.Zero,
                                 dstSize = backdrop.rootSize,
-                                alpha = if (prev != null) backdrop.snapFadeAlpha else 1f,
+                                alpha = if (prev != null) backdrop.snapFadeAlpha(source) else 1f,
                                 filterQuality = FilterQuality.Low,
                             )
                             // As over the background's live copy (below), so the dock looks the same either way.
-                            if (source == GlassSource.Background) drawStill(LowCopyStill)
+                            if (source == GlassSource.Background && mixStill) drawStill(LowCopyStill)
                         } else if (!lite && backdrop.lowOf(source) != null) {
                             // Over the background: its small copy stretched back up (LowCopy), so the glass follows a
                             // moving aerial; a little of the still laid on top smooths it.
@@ -813,7 +857,7 @@ fun Modifier.glass(
                             } else {
                                 withTransform({ scale(4f, 4f, pivot = Offset.Zero) }) { drawLayer(top) }
                             }
-                            if (source == GlassSource.Background) drawStill(LowCopyStill)
+                            if (source == GlassSource.Background && mixStill) drawStill(LowCopyStill)
                         } else {
                             drawStill()
                         }
@@ -946,6 +990,10 @@ private const val WindowCopyLateMs = 60L
 
 /** How long a new picture of the background takes to fade in over the last one. */
 private const val BgFadeMs = 350L
+
+/** A banner takes a new picture of what's under it this often while it's up, each fading in over the last. */
+private const val TopFollowMs = 400L
+private const val TopFadeMs = 250L
 
 /** A picture [BackdropState.prepare] took this recently is the one the opening overlay's glass starts with. */
 private const val PreparedFreshMs = 2000L
