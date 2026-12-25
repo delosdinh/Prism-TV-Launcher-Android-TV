@@ -6881,16 +6881,18 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.Screensaver -> prefs.aerialSource.let { source ->
             val pictures = source == AerialSource.Pictures || source == AerialSource.Shuffle
             val aerials = !BuildConfig.PLAY && (source == AerialSource.Apple || source == AerialSource.Shuffle)
+            // Black shows nothing at all, so there's nothing to choose to show over it.
+            val info = source != AerialSource.Black
             listOfNotNull(
                 SettingsRow("ss:show", "Show Screensaver", "SCREENSAVER", chevron = true),
                 SettingsRow("ss:after", "Start After", "SCREENSAVER", startAfterLabel(prefs.screensaverAfter)),
                 SettingsRow("ss:media", "Wait While Media Plays", "SCREENSAVER", onOff(prefs.screensaverWaitForMedia)),
                 SettingsRow("ss:source", "Source", "WHAT TO SHOW", source.label),
                 if (pictures) SettingsRow("ss:pictures", "Pictures", "WHAT TO SHOW", screensaverPicturesLabel(), chevron = true) else null,
-                SettingsRow("ss:location", "Show Location", "WHAT TO SHOW", onOff(prefs.aerialShowLocation)),
-                SettingsRow("ss:clock", "Clock", "WHAT TO SHOW", prefs.screensaverClock.label),
-                SettingsRow("ss:weather", "Weather", "WHAT TO SHOW", onOff(prefs.screensaverWeather)),
-                SettingsRow("ss:nowPlaying", "Now Playing", "WHAT TO SHOW", onOff(prefs.screensaverNowPlaying)),
+                if (info) SettingsRow("ss:location", "Show Location", "WHAT TO SHOW", onOff(prefs.aerialShowLocation)) else null,
+                if (info) SettingsRow("ss:clock", "Clock", "WHAT TO SHOW", prefs.screensaverClock.label) else null,
+                if (info) SettingsRow("ss:weather", "Weather", "WHAT TO SHOW", onOff(prefs.screensaverWeather)) else null,
+                if (info) SettingsRow("ss:nowPlaying", "Now Playing", "WHAT TO SHOW", onOff(prefs.screensaverNowPlaying)) else null,
                 if (aerials) SettingsRow("ss:quality", "Video Quality", "AERIALS", prefs.aerialQuality.label) else null,
                 if (aerials) SettingsRow("ss:range", "Dynamic Range", "AERIALS", rangeLabel()) else null,
                 // Home's aerials, so also with only the aerial wallpaper on.
