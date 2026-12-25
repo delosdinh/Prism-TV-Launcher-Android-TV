@@ -35,10 +35,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -155,16 +158,38 @@ fun DialogHost(spec: DialogSpec?, focus: Int) {
     }
 }
 
+/** A banner waits at most this long for the picture its frosted glass shows (Android 11 and older). */
+private const val BannerPictureWaitMs = 300L
+
 /** Non-blocking notification banner (top-right). */
 @Composable
 fun BannerHost(spec: BannerSpec?) {
     val holder = remember { arrayOfNulls<BannerSpec>(1) }
     if (spec != null) holder[0] = spec
     val shown = holder[0] ?: return
-    val tState = animateFloatAsState(if (spec != null) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 260f), label = "banner")
-    val t by tState
-    if (!tState.atLeast(0.002f)) return
     val theme = LocalPrism.current
+    val backdrop = LocalBackdrop.current
+    // Android 11 and older frost a picture of what's under the banner (BackdropState.snapOf). The banner waits for
+    // the first one, a few frames, or it slid in over the wallpaper's picture and then switched.
+    val needsPicture = !SupportsLiveBlur && !theme.liquid && !theme.lite && !theme.reduceTransparency &&
+        backdrop.frostsLive(GlassSource.Top)
+    var waited by remember { mutableStateOf(false) }
+    LaunchedEffect(spec != null) {
+        waited = false
+        if (spec != null) {
+            kotlinx.coroutines.delay(BannerPictureWaitMs)
+            waited = true
+        }
+    }
+    val ready = !needsPicture || waited || backdrop.snapOf(GlassSource.Top) != null
+    val tState = animateFloatAsState(if (spec != null && ready) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 260f), label = "banner")
+    val t by tState
+    if (spec == null && !tState.atLeast(0.002f)) return
+    // What's under the banner is recorded for its glass only from here until it has gone.
+    DisposableEffect(backdrop) {
+        backdrop.bannerShown = true
+        onDispose { backdrop.bannerShown = false }
+    }
     val p = theme.palette
     Box(Modifier.fillMaxSize()) {
         Row(
@@ -177,7 +202,7 @@ fun BannerHost(spec: BannerSpec?) {
                 }
                 .width(312.dp)
                 // Banners follow Material: Liquid Glass bends what's behind them, Frosted blurs it.
-                .glass(RoundedCornerShape(24.dp), theme.bannerFill(), GlassSource.Full, elevation = 24.dp, rimStrength = 1.1f)
+                .glass(RoundedCornerShape(24.dp), theme.bannerFill(), GlassSource.Top, elevation = 24.dp, rimStrength = 1.1f)
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
