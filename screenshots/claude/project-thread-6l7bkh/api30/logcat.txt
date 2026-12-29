@@ -1,0 +1,244 @@
+--------- beginning of system
+12-29 14:00:23.002   468  3457 I chatty  : uid=1000(system) Binder:468_14 expire 1 line
+12-29 14:00:28.312   468  3457 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+12-29 14:00:38.527   468  3856 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} from uid 2000
+--------- beginning of main
+12-29 14:00:38.528 21346 21348 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:38.568 19671 19671 D PrismComp: settings
+12-29 14:00:38.568 19671 19671 D PrismComp: row
+12-29 14:00:38.568 19671 19671 I chatty  : uid=10076(com.prismtv.launcher) identical 20 lines
+12-29 14:00:38.568 19671 19671 D PrismComp: row
+12-29 14:00:38.579 19671 19671 D PrismDraw: Full
+12-29 14:00:38.579 19671 19671 D PrismDraw: Scene
+12-29 14:00:38.579 19671 19671 D PrismDraw: Background
+12-29 14:00:38.810 19671 19671 I PrismStorage: listed 8 apps in 9 ms, measured in 268 ms (usage access true, 8 with data and cache), apps total 204 MB, caches 70 MB, free 5367 MB
+12-29 14:00:39.062 19671 19698 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 14:00:40.586   468  3187 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:45.854   468   479 W System  : A resource failed to call release. 
+12-29 14:00:45.854   468   479 I chatty  : uid=1000(system) FinalizerDaemon identical 1 line
+12-29 14:00:45.854   468   479 W System  : A resource failed to call release. 
+12-29 14:00:46.570   285   285 D goldfish-address-space: claimShared: Ask to claim region [0x3f0000000 0x3f07e9000]
+12-29 14:00:46.575   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 14:00:46.575 21352 21352 I Gralloc4: mapper 4.x is not supported
+12-29 14:00:46.578 21352 21352 D HostConnection: createUnique: call
+12-29 14:00:46.579 21352 21352 D HostConnection: HostConnection::get() New Host Connection established 0xe78c0e10, tid 21352
+12-29 14:00:46.579 21352 21352 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:00:46.579 21352 21352 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
+12-29 14:00:46.588 21352 21352 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 14:00:46.824 21354 21354 W app_process: type=1400 audit(0.0:1221): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=221 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 14:00:46.828 21354 21354 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-29 14:00:46.828 21354 21354 W app_process: type=1400 audit(0.0:1224): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=221 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 14:00:46.828 21354 21354 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 14:00:46.830 21354 21354 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-29 14:00:46.830 21354 21354 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-29 14:00:46.830 21354 21354 I AndroidRuntime: Using default boot image
+12-29 14:00:46.830 21354 21354 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-29 14:00:46.830 21354 21354 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:00:46.830 21354 21354 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-29 14:00:46.864 21354 21354 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-29 14:00:46.864 21354 21354 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-29 14:00:46.866 21354 21354 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-29 14:00:46.866 21354 21354 I app_process: The ClassLoaderContext is a special shared library.
+12-29 14:00:46.872 21354 21354 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-29 14:00:46.875 21354 21354 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 14:00:46.879   325  6244 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 14:00:46.880   325  6244 D AF::TrackHandle: OpPlayAudio: track:208 usage:13 not muted
+12-29 14:00:46.880 19671 19671 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 50208
+12-29 14:00:46.881   468  3856 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:46.881   468  3856 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:46.882 21354 21354 D AndroidRuntime: Shutting down VM
+12-29 14:00:46.916 19671 19671 D PrismDraw: Full
+12-29 14:00:47.093 19671 19698 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 14:00:47.146   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(44)
+12-29 14:00:47.500   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(53)
+12-29 14:00:47.954 19671 19698 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 14:00:47.966   468  1374 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:49.341   285   285 D goldfish-address-space: claimShared: Ask to claim region [0x3f0000000 0x3f07e9000]
+12-29 14:00:49.345   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 14:00:49.345 21372 21372 I Gralloc4: mapper 4.x is not supported
+12-29 14:00:49.350 21372 21372 D HostConnection: createUnique: call
+12-29 14:00:49.350 21372 21372 D HostConnection: HostConnection::get() New Host Connection established 0xe99c0400, tid 21372
+12-29 14:00:49.350 21372 21372 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:00:49.351 21372 21372 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
+12-29 14:00:49.361 21372 21372 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 14:00:49.576 21374 21374 W app_process: type=1400 audit(0.0:1225): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=221 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 14:00:49.576 21374 21374 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-29 14:00:49.576 21374 21374 W app_process: type=1400 audit(0.0:1228): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=221 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 14:00:49.578 21374 21374 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 14:00:49.579 21374 21374 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-29 14:00:49.579 21374 21374 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-29 14:00:49.579 21374 21374 I AndroidRuntime: Using default boot image
+12-29 14:00:49.579 21374 21374 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-29 14:00:49.579 21374 21374 I AndroidRuntime: Leaving lock profiling enabled
+12-29 14:00:49.579 21374 21374 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-29 14:00:49.611 21374 21374 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-29 14:00:49.611 21374 21374 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-29 14:00:49.613 21374 21374 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-29 14:00:49.614 21374 21374 I app_process: The ClassLoaderContext is a special shared library.
+12-29 14:00:49.619 21374 21374 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-29 14:00:49.622 21374 21374 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 14:00:49.626   468  3457 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:49.627 21374 21374 D AndroidRuntime: Shutting down VM
+12-29 14:00:49.630 19671 19671 D PrismComp: row
+12-29 14:00:49.651   375   400 D installd: Device /data has 5627867136 free; requested 1073741824000; needed 1068113956864
+12-29 14:00:49.651   375   400 W installd: Failed to find storage mount for /data/media
+12-29 14:00:49.691   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/322f7a63bb57f91b.uid size=4096 mod=1798552123 from UID=10076 used=74076160 quota=67108864 ratio=11038
+12-29 14:00:49.691   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/4/0.183924669.1798552124133.v3.exo size=102400 mod=1798552124 from UID=10076 used=74072064 quota=67108864 ratio=11037
+12-29 14:00:49.691   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8/0.0.1798552124007.v3.exo size=8192 mod=1798552124 from UID=10076 used=73969664 quota=67108864 ratio=11022
+12-29 14:00:49.691   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/4 size=8192 mod=1798552124 from UID=10076 used=73961472 quota=67108864 ratio=11021
+12-29 14:00:49.691   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/1/0.36.1798552124200.v3.exo size=5246976 mod=1798552125 from UID=10076 used=73953280 quota=67108864 ratio=11019
+12-29 14:00:49.692   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/6/0.5242916.1798552125485.v3.exo size=5246976 mod=1798552127 from UID=10076 used=68706304 quota=67108864 ratio=10238
+12-29 14:00:49.693   375   400 D installd: Active ratio 9456 isn't over quota, and defy not requested
+12-29 14:00:49.693   375   400 E installd: Failed to free up 1073741824000 on /data; final free space 5638459392: Success
+12-29 14:00:49.694   375   400 D installd: Device /data has 5638459392 free; requested 1073741824000; needed 1068103364608
+12-29 14:00:49.694   375   400 W installd: Failed to find storage mount for /data/media
+12-29 14:00:49.696   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/1/0.10485796.1798552127246.v3.exo size=5246976 mod=1798552129 from UID=10076 used=63459328 quota=67108864 ratio=9456
+12-29 14:00:49.697   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8/0.15728676.1798552129126.v3.exo size=5246976 mod=1798552130 from UID=10076 used=58212352 quota=67108864 ratio=8674
+12-29 14:00:49.698   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/1/0.20971556.1798552130070.v3.exo size=5246976 mod=1798552132 from UID=10076 used=52965376 quota=67108864 ratio=7892
+12-29 14:00:49.699   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7/0.26214436.1798552132295.v3.exo size=5246976 mod=1798552154 from UID=10076 used=47718400 quota=67108864 ratio=7110
+12-29 14:00:49.699   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/7 size=8192 mod=1798552154 from UID=10076 used=42471424 quota=67108864 ratio=6328
+12-29 14:00:49.699   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/5/0.31457316.1798552154459.v3.exo size=5246976 mod=1798552155 from UID=10076 used=42463232 quota=67108864 ratio=6327
+12-29 14:00:49.700   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/0/0.36700196.1798552155329.v3.exo size=5246976 mod=1798552156 from UID=10076 used=37216256 quota=67108864 ratio=5545
+12-29 14:00:49.701   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/6/0.41943076.1798552156535.v3.exo size=5246976 mod=1798552157 from UID=10076 used=31969280 quota=67108864 ratio=4763
+12-29 14:00:49.701   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9/0.47185956.1798552157759.v3.exo size=5246976 mod=1798552179 from UID=10076 used=26722304 quota=67108864 ratio=3981
+12-29 14:00:49.702   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/9 size=8192 mod=1798552179 from UID=10076 used=21475328 quota=67108864 ratio=3200
+12-29 14:00:49.702   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/0/0.52428836.1798552179322.v3.exo size=5246976 mod=1798552180 from UID=10076 used=21467136 quota=67108864 ratio=3198
+12-29 14:00:49.704   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/0 size=8192 mod=1798552180 from UID=10076 used=16220160 quota=67108864 ratio=2416
+12-29 14:00:49.704   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/5/0.57671716.1798552180626.v3.exo size=5246976 mod=1798552181 from UID=10076 used=16211968 quota=67108864 ratio=2415
+12-29 14:00:49.704   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/5 size=8192 mod=1798552181 from UID=10076 used=10964992 quota=67108864 ratio=1633
+12-29 14:00:49.704   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8/0.62914596.1798552181795.v3.exo size=5246976 mod=1798552183 from UID=10076 used=10956800 quota=67108864 ratio=1632
+12-29 14:00:49.706   375   400 D installd: Purging /data/user_de/0/com.google.android.gms/cache/.stage_update.lock size=4096 mod=1798550112 from UID=10050 used=10608640 quota=67108864 ratio=1580
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir/the-real-index size=8192 mod=1798550130 from UID=10050 used=10604544 quota=67108864 ratio=1580
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index size=8192 mod=1798550130 from UID=10050 used=10596352 quota=67108864 ratio=1578
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir size=8192 mod=1798550130 from UID=10050 used=10588160 quota=67108864 ratio=1577
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/version size=8192 mod=1798550130 from UID=10050 used=10579968 quota=67108864 ratio=1576
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache size=8192 mod=1798550130 from UID=10050 used=10571776 quota=67108864 ratio=1575
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp/directory024.pb size=212992 mod=1798550134 from UID=10050 used=10563584 quota=67108864 ratio=1574
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index-dir/the-real-index size=8192 mod=1798550136 from UID=10050 used=10350592 quota=67108864 ratio=1542
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index size=8192 mod=1798550136 from UID=10050 used=10342400 quota=67108864 ratio=1541
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index-dir size=8192 mod=1798550136 from UID=10050 used=10334208 quota=67108864 ratio=1539
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/version size=8192 mod=1798550136 from UID=10050 used=10326016 quota=67108864 ratio=1538
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache size=8192 mod=1798550136 from UID=10050 used=10317824 quota=67108864 ratio=1537
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/nearby_bluetooth_metadata size=8192 mod=1798550140 from UID=10050 used=10309632 quota=67108864 ratio=1536
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp size=8192 mod=1798550198 from UID=10050 used=10301440 quota=67108864 ratio=1535
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/prefs/local_prefs.json size=8192 mod=1798550298 from UID=10050 used=10293248 quota=67108864 ratio=1533
+12-29 14:00:49.706   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/prefs size=8192 mod=1798550298 from UID=10050 used=10285056 quota=67108864 ratio=1532
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms size=8192 mod=1798550298 from UID=10050 used=10276864 quota=67108864 ratio=1531
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs/local_prefs.json size=8192 mod=1798552376 from UID=10050 used=10268672 quota=67108864 ratio=1530
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs size=8192 mod=1798552376 from UID=10050 used=10260480 quota=67108864 ratio=1528
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent size=8192 mod=1798552376 from UID=10050 used=10252288 quota=67108864 ratio=1527
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache size=8192 mod=1798552376 from UID=10050 used=10244096 quota=67108864 ratio=1526
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8/0.68157476.1798552183307.v3.exo size=3059712 mod=1798552194 from UID=10076 used=5709824 quota=67108864 ratio=850
+12-29 14:00:49.707   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku/shizuku.apk size=2576384 mod=1798552327 from UID=10076 used=2650112 quota=67108864 ratio=394
+12-29 14:00:49.708   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer/22efd4f6fab042d3.uid size=4096 mod=1798550114 from UID=10054 used=2068480 quota=67108864 ratio=308
+12-29 14:00:49.708   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer size=8192 mod=1798550114 from UID=10054 used=2064384 quota=67108864 ratio=307
+12-29 14:00:49.708   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1798550130 from UID=10054 used=2056192 quota=67108864 ratio=306
+12-29 14:00:49.708   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/314b9c8184af49228165f8287a2fc733e64a63cf5bb71e3e4f7704338e00972a.0 size=57344 mod=1798550158 from UID=10054 used=2052096 quota=67108864 ratio=305
+12-29 14:00:49.708   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/d339ea7c502e5c3bffd1fb90da44e7c8c83305b836457322604f40c8a64bd744.0 size=61440 mod=1798550158 from UID=10054 used=1994752 quota=67108864 ratio=297
+12-29 14:00:49.708   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/1a2bb79c6e3fb1511da507c0f18f3753c9340be3ec7c13aea50531465f0af2be.0 size=106496 mod=1798550158 from UID=10054 used=1933312 quota=67108864 ratio=288
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/2b5a408a5f41a39f1c9680d0b66b20f889ac0df93210402a30fb02ad944339f2.0 size=98304 mod=1798550158 from UID=10054 used=1826816 quota=67108864 ratio=272
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/8bd86d2b05db04f9e968c3963242ee5847614ce71ceaa89d18c0186ef653c9c1.0 size=53248 mod=1798550166 from UID=10054 used=1728512 quota=67108864 ratio=257
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/7e4250ecabe956583db6dacef9281df754f77dd55f31313fffe65c968bf71644.0 size=57344 mod=1798550166 from UID=10054 used=1675264 quota=67108864 ratio=249
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/a301370c480a671041f62da40482f2a731c5c90659219173de2135361efaa086.0 size=73728 mod=1798550166 from UID=10054 used=1617920 quota=67108864 ratio=241
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/4902edbb058f38374035c19b54d5cc4ffe087e6512825223e140d9baeeac4058.0 size=32768 mod=1798550166 from UID=10054 used=1544192 quota=67108864 ratio=230
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/64a34c204d6547da9e80cd6592aef55e2eafb9665812958498c9ae97c2373206.0 size=20480 mod=1798550166 from UID=10054 used=1511424 quota=67108864 ratio=225
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/ca9145f73b8c05b907bf99a78c4986b7f516ccd2bf0e471a0bb4b77ac0ef74ff.0 size=16384 mod=1798550166 from UID=10054 used=1490944 quota=67108864 ratio=222
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/59ec5471811992dea54e3e3ef6fafb712a7d4a3b1a2f584478f4bff7a045cc5c.0 size=24576 mod=1798550434 from UID=10054 used=1474560 quota=67108864 ratio=219
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/0f14f44ccba2fcd62e98c43044c7dae3d8f4ed7e9bd1b7c4254677a7e4d09efc.0 size=77824 mod=1798550434 from UID=10054 used=1449984 quota=67108864 ratio=216
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/5c5a3cbf28715ed16f6b46df60c02deb475f58f0732c848ff5b4896fc1744063.0 size=16384 mod=1798550434 from UID=10054 used=1372160 quota=67108864 ratio=204
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/1655145693758.jar.cur.prof size=8192 mod=1798552281 from UID=10054 used=1355776 quota=67108864 ratio=202
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/3c1f0b161720bdb4e13e65348056e5f8e667c92c3652ff7b97bdb1cd7626fce2.0 size=8192 mod=1798552281 from UID=10054 used=1347584 quota=67108864 ratio=200
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/bb02d8d2d14355158222128a3714334a0903e948365180933ca8da91482179c1.0 size=8192 mod=1798552281 from UID=10054 used=1339392 quota=67108864 ratio=199
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/8bfdfdaf6b4e1074b38f159916608c7565c746b332940671ba6f743a324e22ea.0 size=8192 mod=1798552281 from UID=10054 used=1331200 quota=67108864 ratio=198
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat size=8192 mod=1798552281 from UID=10054 used=1323008 quota=67108864 ratio=197
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/b64d0cd9cbb733f361e7a566fc03fb8998d7ff5b90ee7f3542c49de3566e2dae.0 size=28672 mod=1798552282 from UID=10054 used=1314816 quota=67108864 ratio=195
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/a52bbc7196c5ceff76f6940c7f32435bc4c7d1b117595ddbc91177777cd19569.0 size=32768 mod=1798552282 from UID=10054 used=1286144 quota=67108864 ratio=191
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/95a3c8379abaf35969b3768b0cfef9def12ecc86de9910f9e2fa4af417336b0c.0 size=118784 mod=1798552282 from UID=10054 used=1253376 quota=67108864 ratio=186
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/b964adce79d6296e8625ef472e32d615a0e7e1050a84f76a28f3cd9349b2281e.0 size=65536 mod=1798552282 from UID=10054 used=1134592 quota=67108864 ratio=169
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/efce315fb7b0f91562d189162432d6f3555ce5177e0cdbcb64cd25d9aae9562e.0 size=479232 mod=1798552282 from UID=10054 used=1069056 quota=67108864 ratio=159
+12-29 14:00:49.709   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/a42961eb545bf082a0b1f3539f126d095afd94db18c1ee6146405ba4adae2df1.0 size=471040 mod=1798552282 from UID=10054 used=589824 quota=67108864 ratio=87
+12-29 14:00:49.711   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/font_unique_name_table.pb size=32768 mod=1798550123 from UID=10049 used=122880 quota=67108864 ratio=18
+12-29 14:00:49.711   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/version size=8192 mod=1798550117 from UID=10060 used=122880 quota=67108864 ratio=18
+12-29 14:00:49.711   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/disk_cache/index-dir/the-real-index size=8192 mod=1798550120 from UID=10060 used=114688 quota=67108864 ratio=17
+12-29 14:00:49.711   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/b5e7de4efa3bff11ef7341e41f6bc6c6a1dc4bc8c454aa4115e3adb5801fcf6f.0 size=65536 mod=1798552284 from UID=10054 used=118784 quota=67108864 ratio=17
+12-29 14:00:49.711   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/disk_cache/index size=8192 mod=1798550120 from UID=10060 used=106496 quota=67108864 ratio=15
+12-29 14:00:49.711   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/disk_cache/index-dir size=8192 mod=1798550120 from UID=10060 used=98304 quota=67108864 ratio=14
+12-29 14:00:49.712   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/directory_service size=8192 mod=1798550123 from UID=10049 used=90112 quota=67108864 ratio=13
+12-29 14:00:49.712   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/disk_cache size=8192 mod=1798550120 from UID=10060 used=90112 quota=67108864 ratio=13
+12-29 14:00:49.712   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cache size=8192 mod=1798550199 from UID=10060 used=81920 quota=67108864 ratio=12
+12-29 14:00:49.779   375   400 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/kb_def/kb_def|app>11.0.02.392406365-tv_preload-x86_65075975|os>30_1669802079000/c74f91323875bd673758764bcf7b8497 size=32768 mod=1798550113 from UID=10064 used=81920 quota=67108864 ratio=12
+12-29 14:00:49.779   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/pref_control size=8192 mod=1798550123 from UID=10049 used=81920 quota=67108864 ratio=12
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup/androidx.work.workdb.lck size=4096 mod=1798550114 from UID=10048 used=77824 quota=67108864 ratio=11
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup size=8192 mod=1798550114 from UID=10048 used=73728 quota=67108864 ratio=10
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/prefs/local_prefs.json size=8192 mod=1798552339 from UID=10060 used=73728 quota=67108864 ratio=10
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/volume_history size=8192 mod=1798550123 from UID=10049 used=73728 quota=67108864 ratio=10
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/shizuku size=8192 mod=1798552327 from UID=10076 used=73728 quota=67108864 ratio=10
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/8 size=8192 mod=1798552849 from UID=10076 used=65536 quota=67108864 ratio=9
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations size=8192 mod=1798550114 from UID=10048 used=65536 quota=67108864 ratio=9
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache/prefs size=8192 mod=1798552339 from UID=10060 used=65536 quota=67108864 ratio=9
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/usonia_fetch_in_progress size=8192 mod=1798550127 from UID=10049 used=65536 quota=67108864 ratio=9
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/1 size=8192 mod=1798552849 from UID=10076 used=57344 quota=67108864 ratio=8
+12-29 14:00:49.780   375   400 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0 size=8192 mod=1798550114 from UID=10048 used=57344 quota=67108864 ratio=8
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cronet_metadata_cache size=8192 mod=1798552339 from UID=10060 used=57344 quota=67108864 ratio=8
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/usonia_trusted_devices_fcm_connected_time size=8192 mod=1798550127 from UID=10049 used=57344 quota=67108864 ratio=8
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/cloud_settings/cloud_settings.prefs size=8192 mod=1798550133 from UID=10049 used=49152 quota=67108864 ratio=7
+12-29 14:00:49.781   375   400 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/kb_def/kb_def|app>11.0.02.392406365-tv_preload-x86_65075975|os>30_1669802079000 size=8192 mod=1798550113 from UID=10064 used=49152 quota=67108864 ratio=7
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials/6 size=8192 mod=1798552849 from UID=10076 used=49152 quota=67108864 ratio=7
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user size=8192 mod=1798550114 from UID=10048 used=49152 quota=67108864 ratio=7
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/-2127181746.cache size=8192 mod=1798552373 from UID=10060 used=49152 quota=67108864 ratio=7
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/journal size=12288 mod=1798552284 from UID=10054 used=53248 quota=67108864 ratio=7
+12-29 14:00:49.781   375   400 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache size=8192 mod=1798552284 from UID=10054 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.783   375   400 D installd: Purging /data/data/com.android.printspooler/cache/icons size=8192 mod=1798550113 from UID=10042 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.783   375   400 D installd: Purging /data/data/com.google.android.apps.mediashell/cache/cloud_settings size=8192 mod=1798550133 from UID=10049 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.783   375   400 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/kb_def size=8192 mod=1798550113 from UID=10064 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.783   375   400 D installd: Purging /data/data/com.prismtv.launcher/cache/aerials size=8192 mod=1798552849 from UID=10076 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.784   375   400 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data size=8192 mod=1798550114 from UID=10048 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.784   375   400 D installd: Purging /data/data/com.google.android.youtube.tv/cache/1991320801.cache size=8192 mod=1798552373 from UID=10060 used=40960 quota=67108864 ratio=6
+12-29 14:00:49.796   375   400 E installd: Failed to free up 1073741824000 on /data; final free space 5704159232: Success
+12-29 14:00:49.798   468   523 W PackageManager: java.io.IOException: Failed to free 1073741824000 on storage device at /data
+12-29 14:00:49.798   468   523 W PackageManager: 	at com.android.server.pm.PackageManagerService.freeStorage(PackageManagerService.java:5206)
+12-29 14:00:49.798   468   523 W PackageManager: 	at com.android.server.pm.PackageManagerService.lambda$freeStorageAndNotify$12$PackageManagerService(PackageManagerService.java:5081)
+12-29 14:00:49.798   468   523 W PackageManager: 	at com.android.server.pm.-$$Lambda$PackageManagerService$vcJIulbAuLTBQYr5Na5yBG3J6SM.run(Unknown Source:10)
+12-29 14:00:49.798   468   523 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-29 14:00:49.798   468   523 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-29 14:00:49.798   468   523 W PackageManager: 	at android.os.Looper.loop(Looper.java:223)
+12-29 14:00:49.798   468   523 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-29 14:00:49.798   468   523 W PackageManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:44)
+12-29 14:00:49.799 21391 21393 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:49.802 19671 19752 I PrismStorage: trim caches: done
+12-29 14:00:49.803 18530 21397 E TransferThread: java.io.IOException: Stream closed
+12-29 14:00:49.803 18530 21397 E TransferThread: 	at java.io.BufferedInputStream.getBufIfOpen(BufferedInputStream.java:172)
+12-29 14:00:49.803 18530 21397 E TransferThread: 	at java.io.BufferedInputStream.read(BufferedInputStream.java:338)
+12-29 14:00:49.803 18530 21397 E TransferThread: 	at java.io.FilterInputStream.read(FilterInputStream.java:107)
+12-29 14:00:49.803 18530 21397 E TransferThread: 	at rikka.shizuku.Jj.run(SourceFile:9)
+12-29 14:00:49.846   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(55)
+12-29 14:00:49.871 19671 19671 D PrismDraw: Full
+12-29 14:00:49.964 19671 19671 D PrismComp: row
+12-29 14:00:50.023   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(55)
+12-29 14:00:50.037 19671 19671 D PrismComp: row
+12-29 14:00:50.037 19671 19671 I chatty  : uid=10076(com.prismtv.launcher) identical 1 line
+12-29 14:00:50.037 19671 19671 D PrismComp: row
+12-29 14:00:50.106 19671 19671 I PrismStorage: cleared all caches (error null): 72396 kB from 2 apps
+12-29 14:00:50.111   325   414 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 14:00:50.111   325   414 D AF::TrackHandle: OpPlayAudio: track:209 usage:13 not muted
+12-29 14:00:50.111 19671 19671 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 14880
+12-29 14:00:50.112   385  5716 D AudioAnalytics: gc(1700, 2000): log size:1700 item map size:103, item map items:1700
+12-29 14:00:50.116   468  1374 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:50.120 19671 19671 D PrismComp: row
+12-29 14:00:50.120 19671 19671 I chatty  : uid=10076(com.prismtv.launcher) identical 1 line
+12-29 14:00:50.120 19671 19671 D PrismComp: row
+12-29 14:00:50.178 19671 19671 D PrismDraw: Top
+12-29 14:00:50.512   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(11)
+12-29 14:00:50.537   468  1374 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:50.668   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(82)
+12-29 14:00:50.729   325   418 D AudioFlinger: mixer(0xf3676030) throttle end: throttle time(10)
+12-29 14:00:50.807   468  1374 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:00:53.731   468  1374 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 14:01:00.121   285   285 D goldfish-address-space: claimShared: Ask to claim region [0x3f0000000 0x3f07e9000]
+12-29 14:01:00.128   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 14:01:00.128 21402 21402 I Gralloc4: mapper 4.x is not supported
+12-29 14:01:00.131 21402 21402 D HostConnection: createUnique: call
+12-29 14:01:00.132 21402 21402 D HostConnection: HostConnection::get() New Host Connection established 0xe84407f0, tid 21402
+12-29 14:01:00.132 21402 21402 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 14:01:00.132 21402 21402 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
+12-29 14:01:00.142 21402 21402 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
