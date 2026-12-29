@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -85,8 +87,8 @@ enum class GlassSource {
 val SupportsLiveBlur: Boolean = Build.VERSION.SDK_INT >= 31
 
 /**
- * Holds the live layers that glass surfaces sample from. Each source is recorded once per frame
- * by its host and a blurred twin (RenderEffect, Android 12+) is drawn by every glass surface.
+ * Holds the live layers that glass surfaces sample from. Each source is recorded by its host when it
+ * changes, with a blurred twin (RenderEffect, Android 12+) that glass draws through [sharedBlur].
  * On older Android versions glass falls back to pre-blurred artwork.
  */
 @Stable
@@ -167,6 +169,26 @@ class BackdropState(
     }
 
     private fun lowKey(source: GlassSource) = if (source == GlassSource.SceneUi) GlassSource.Scene else source
+
+    /**
+     * Android 12+: each source's blurred twin rendered once into a small texture that every glass surface draws
+     * ([PerfSwitches.frostShared], [drawBlurredBackdrop]). Android keeps one blurred result per layer, and only for
+     * the rectangle it was last drawn in (RenderNode::updateSnapshotIfRequired compares the clip), so a layer with a
+     * blur on it that a dozen Control Centre tiles draw was blurred a dozen times in every frame, though nothing
+     * behind them had changed: on the AM9, 40 ms a frame against 18 with Liquid Glass and 12 in Lite Mode (0.2.495).
+     * A quarter of the size, as a blur this wide has no finer detail: a sixteenth of the pixels to blur when Home does
+     * change. Set by the host; empty on Android 11 and older.
+     */
+    var sharedBlur: Map<GlassSource, GraphicsLayer> = emptyMap()
+
+    /** The shared texture glass over [source] draws, or null to draw the blurred twin itself. */
+    fun sharedBlurOf(source: GlassSource): GraphicsLayer? = if (PerfSwitches.frostShared) sharedBlur[source] else null
+
+    /** The blur for a source's twin, [radius] in screen pixels: smaller when the twin is recorded at a quarter of its size. */
+    fun blurEffect(radius: Float): BlurEffect {
+        val r = if (sharedBlur.isEmpty() || !PerfSwitches.frostShared) radius else smallBlurRadius(radius)
+        return BlurEffect(r, r, TileMode.Clamp)
+    }
 
     /** How many glass surfaces on screen draw each source's copy or picture; nothing is made while none does. */
     private val lowUse = mapOf(
@@ -572,13 +594,12 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     // Debug builds: CI counts how often each source is re-recorded (each one re-renders its copy and blur).
     if (com.prismtv.launcher.BuildConfig.DEBUG) android.util.Log.d("PrismDraw", source.name)
     val layer = state.raw(source)
-    val blurLayer = state.blurred(source)
     layer.record { this@drawWithContent.drawContent() }
     drawLayer(layer)
-    blurLayer.record { drawLayer(layer) }
+    recordBlurred(state, source, layer)
     // Settings blurs the same scene with its own radius. Recording is a single draw op; the blur
     // itself only runs in frames where Settings actually draws it.
-    if (source == GlassSource.Scene) state.sceneUiBlur.record { drawLayer(layer) }
+    if (source == GlassSource.Scene) recordBlurred(state, GlassSource.SceneUi, layer)
     // Android 11 and older, while frosted glass shows this source: its small copy, and a new picture if glass
     // shows one (the picture is drawn from this layer when it's taken). Whether one is wanted is read without
     // redrawing on its change: an overlay opening made the background record itself and its copy again, for nothing.
@@ -594,6 +615,51 @@ fun Modifier.backdropSource(state: BackdropState, source: GlassSource): Modifier
     // draws it (Frosted never does).
     state.copyOf(source)?.record { drawLayer(layer) }
 }
+
+/** Records [source]'s blurred twin from [layer], and the small texture every glass surface shares ([BackdropState.sharedBlur]). */
+private fun DrawScope.recordBlurred(state: BackdropState, source: GlassSource, layer: GraphicsLayer) {
+    val twin = state.blurred(source)
+    val shared = state.sharedBlurOf(source)
+    if (shared == null) {
+        twin.record { drawLayer(layer) }
+        return
+    }
+    val small = IntSize(ceil(size.width / BlurScale).toInt().coerceAtLeast(1), ceil(size.height / BlurScale).toInt().coerceAtLeast(1))
+    twin.record(size = small) {
+        withTransform({ scale(1f / BlurScale, 1f / BlurScale, pivot = Offset.Zero) }) { drawLayer(layer) }
+    }
+    // A border around it holds the blur's run-out past the screen's edges, where a lens near an edge looks.
+    shared.record(size = IntSize(small.width + BlurBorder * 2, small.height + BlurBorder * 2)) {
+        translate(BlurBorder.toFloat(), BlurBorder.toFloat()) { drawLayer(twin) }
+    }
+}
+
+/**
+ * Draws [source] blurred, in root pixels (Android 12+). Glass draws it through this, not the blurred layer itself:
+ * see [BackdropState.sharedBlur].
+ */
+fun DrawScope.drawBlurredBackdrop(state: BackdropState, source: GlassSource) {
+    val shared = state.sharedBlurOf(source)
+    if (shared == null) {
+        drawLayer(state.blurred(source))
+        return
+    }
+    withTransform({
+        scale(BlurScale, BlurScale, pivot = Offset.Zero)
+        translate(-BlurBorder.toFloat(), -BlurBorder.toFloat())
+    }) { drawLayer(shared) }
+}
+
+/**
+ * The radius that blurs a picture [BlurScale] times smaller as much as [radius] blurs the full-size one. Android's
+ * blur is 0.57735 x radius + 0.5 pixels wide (sigma), so a quarter of the radius alone would blur a little more.
+ */
+internal fun smallBlurRadius(radius: Float): Float =
+    (((0.57735f * radius + 0.5f) / BlurScale - 0.5f) / 0.57735f).coerceAtLeast(0.1f)
+
+/** How much smaller than the screen the shared blurred texture is, and the border around it, in its own pixels. */
+private const val BlurScale = 4f
+private const val BlurBorder = 8
 
 /** Liquid Glass picks up more colour from what's behind it. */
 val LiquidSaturation: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.45f) })
@@ -625,10 +691,16 @@ fun Modifier.glass(
     /**
      * Liquid Glass over a blurred backdrop (open folders, Control Centre, the Clear keyboard): the lens
      * bends the *blurred* scene, so the panel reads as glass over a soft background rather than over
-     * sharp icons. Every surface shares the source's one blurred layer (Android 12+ keeps its blurred
-     * result until the source changes); before Android 12 it's the pre-blurred artwork.
+     * sharp icons. Every surface shares the source's one blurred texture ([BackdropState.sharedBlur]); before
+     * Android 12 it's a blurred picture, or the pre-blurred artwork.
      */
     blurredLens: Boolean = false,
+    /**
+     * Liquid Glass: the rim bends the glass's own backdrop back into it, instead of pulling in what lies just
+     * outside. Control Centre stands a few pixels from the Top Shelf card, which it dims but its glass doesn't: a
+     * bright strip of the card showed along the left edge of the left-hand tiles.
+     */
+    bendIn: Boolean = false,
     /**
      * Android 11 and older, over the background: lay a little of the blurred wallpaper picture over its copy, which
      * smooths a playing aerial. Off for glass that lies over the Top Shelf card, where the wallpaper isn't what's
@@ -697,7 +769,12 @@ fun Modifier.glass(
             val minSide = minOf(size.width, size.height)
             val bevel = minOf(16.dp.toPx(), minSide * 0.42f)
             val strength = minOf(22.dp.toPx(), minSide * 0.5f)
-            val margin = strength + 4.dp.toPx()
+            // How far past the glass its lens looks (not at all when it bends inwards, bar the edge's smoothing).
+            val margin = (if (bendIn) 0f else strength) + 4.dp.toPx()
+            val bend = if (bendIn) -1f else 1f
+            // The shader bends inwards by much less: at full strength the rim folded back over itself, and where the
+            // Top Shelf card ends behind a tile, what's past it showed as a small oval of its own (Android 14, CI).
+            val lensStrength = if (bendIn) -bevel * InwardBend else strength
             // Corner radius in px, for the shader's rounded-rect model.
             val radius = when (outline) {
                 is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
@@ -705,7 +782,7 @@ fun Modifier.glass(
             }
             val useShader = liquid && lens && !frosted && SupportsLensShader && gpuOk && !backdrop.lensSuspended
             val lensEffect = if (useShader) {
-                LensShader.effect(size.width, size.height, margin, radius, bevel, strength, isDark)
+                LensShader.effect(size.width, size.height, margin, radius, bevel, lensStrength, isDark)
             } else null
             val layerSize = IntSize((size.width + margin * 2).roundToInt(), (size.height + margin * 2).roundToInt())
             // Approximation for Android < 13 (no runtime shaders), kept to two backdrop draws so it stays
@@ -806,7 +883,7 @@ fun Modifier.glass(
                             // reads through as soft colour. A full still hid it, so frosted glass looked like a fixed
                             // pale panel whatever the aerial showed.
                             if (com.prismtv.launcher.aerial.AerialVideoLayer.player != null) drawStill(FrostedVideoStill)
-                            drawLayer(backdrop.blurred(source))
+                            drawBlurredBackdrop(backdrop, source)
                         } else if (!lite && backdrop.snapOf(source) != null) {
                             // Android 11 and older (the SHIELD) can't blur live: a blurred picture of the Home Screen (or
                             // of everything, under menus), so the glass shows what's really behind it. The pre-blurred
@@ -882,7 +959,7 @@ fun Modifier.glass(
                         lensLayer.renderEffect = lensEffect
                         lensLayer.record(size = layerSize) {
                             translate(-origin.x + margin, -origin.y + margin) {
-                                drawLayer(if (blurredLens) backdrop.blurred(source) else backdrop.sharp(source))
+                                if (blurredLens) drawBlurredBackdrop(backdrop, source) else drawLayer(backdrop.sharp(source))
                             }
                         }
                         clipPath(clip) {
@@ -896,7 +973,7 @@ fun Modifier.glass(
                         if (lens) {
                             clipPath(rimBand, clipOp = ClipOp.Difference) {
                                 // A slow GPU draws the blurred backdrop once (Control Centre has a dozen of these).
-                                if (gpuOk) drawBlurred(strength * 0.40f)
+                                if (gpuOk) drawBlurred(strength * 0.40f * bend)
                                 drawRect(rimLight)
                             }
                         }
@@ -913,7 +990,7 @@ fun Modifier.glass(
                                 // (offset, and black where it reached past the screen's edge, on the AM9). The
                                 // glass stays seamless, with its rim light and edge, and draws the backdrop once.
                                 if (gpuOk) {
-                                    if (liveBlur) drawBlurred(strength * 0.40f) else drawRaw(strength * 0.30f, strength * 0.30f)
+                                    if (liveBlur) drawBlurred(strength * 0.40f * bend) else drawRaw(strength * 0.30f * bend, strength * 0.30f * bend)
                                 }
                                 drawRect(rimLight)
                             }
@@ -926,6 +1003,9 @@ fun Modifier.glass(
             }
         }
 }
+
+/** How far the lens shader bends inwards, against its bevel's width: the most that doesn't visibly fold back. */
+private const val InwardBend = 0.35f
 
 /** How much of the blurred still frosted glass draws over an aerial on the video layer (the rest is the moving video). */
 private const val FrostedVideoStill = 0.5f

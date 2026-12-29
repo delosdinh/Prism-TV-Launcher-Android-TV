@@ -393,7 +393,7 @@ internal fun Tile(
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .then(
                 if (focused) Modifier.shadow(20.dp, shape).background(focusFill ?: theme.controlFocused(), shape)
-                else Modifier.glass(shape, tint, GlassSource.Scene, elevation = 6.dp, blurredLens = soft || !theme.clear)
+                else Modifier.glass(shape, tint, GlassSource.Scene, elevation = 6.dp, blurredLens = soft || !theme.clear, bendIn = true)
             )
     ) {
         content(fg)
@@ -490,7 +490,7 @@ private fun ClearAllButton(focused: Boolean) {
             .size(lerpF(h, 76f, open).dp, h.dp)
             .then(
                 if (focused) Modifier.shadow(10.dp, CircleShape).background(theme.controlFocused(), CircleShape)
-                else Modifier.glass(CircleShape, theme.overlayVeil(dark = 0.40f, light = 0.56f), GlassSource.Scene, elevation = 3.dp, blurredLens = !theme.clear)
+                else Modifier.glass(CircleShape, theme.overlayVeil(dark = 0.40f, light = 0.56f), GlassSource.Scene, elevation = 3.dp, blurredLens = !theme.clear, bendIn = true)
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -583,7 +583,7 @@ private fun NowPlayingTile(np: com.prismtv.launcher.system.NowPlaying, focus: In
     val fg = if (p.isDark) Color.White else p.textPrimary
     val shape = RoundedCornerShape(22.dp)
     val tint = theme.overlayVeil(dark = 0.40f, light = 0.56f)
-    Box(modifier.glass(shape, tint, GlassSource.Scene, elevation = 6.dp, blurredLens = true)) {
+    Box(modifier.glass(shape, tint, GlassSource.Scene, elevation = 6.dp, blurredLens = true, bendIn = true)) {
         Row(
             Modifier
                 .fillMaxSize()

@@ -8,6 +8,8 @@ OUT="${2:-shots}"
 PKG=com.prismtv.launcher
 ACT="$PKG/.MainActivity"
 mkdir -p "$OUT"
+# Stops the run, saying where it was, when the emulator dies or stops answering (nothing new for six minutes).
+. "$(dirname "$0")/ci-watchdog.sh"
 
 adb wait-for-device
 for _ in $(seq 1 150); do
@@ -30,6 +32,8 @@ QUICK=0
 RELEASE_APK="${3:-}"
 # The Play edition's debug APK (optional): its Prism Pro page, and what a locked setting looks like.
 PLAY_APK="${4:-}"
+# SHOTS_ONLY: straight to the debug build's shots, without the release build's timings and the Play edition.
+[ -z "${SHOTS_ONLY:-}" ] || { RELEASE_APK=""; PLAY_APK=""; }
 if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   # Smoke-test the optimised (R8) build as a real user would see it: no demo content.
   echo "smoke testing release build"
@@ -118,7 +122,11 @@ adb install -r -g "$APK" || { adb uninstall "$PKG"; adb install -r -g "$APK"; }
 # Dismiss anything the TV setup flow left on screen.
 adb shell input keyevent KEYCODE_WAKEUP || true
 
-start() { timeout 120 adb shell am start -W -n "$ACT" "$@" >/dev/null 2>&1; }
+# PERF_OFF: a drawing shortcut (PerfSwitches) to leave off for the whole run, to tell what it changes.
+start() {
+  timeout 120 adb shell am start -W -n "$ACT" "$@" >/dev/null 2>&1
+  [ -z "${PERF_OFF:-}" ] || timeout 30 adb shell dumpsys activity "$ACT" perf "$PERF_OFF" off >/dev/null 2>&1
+}
 cap() { timeout 120 adb exec-out screencap -p > "$OUT/$1.png"; echo "captured $1"; }
 shot() { local name="$1"; shift; start "$@"; sleep "${WAIT:-4}"; cap "$name"; }
 key() { adb shell input keyevent "$1"; sleep "${2:-0.9}"; }
@@ -211,6 +219,13 @@ shot 08f-cc-remote-battery-light   "${B[@]}" --es appearance light --es glass li
 # Kodi's toggles: Do Not Disturb on (purple moon; focused, a purple disc) and navigation sounds off (red; focused, a red circle).
 shot 08g-cc-dnd-on-focused         "${B[@]}" "${DARK[@]}" --ez dnd true --ez sounds false --es screen controlcentre --ei focus 6
 shot 08h-cc-sounds-off-focused     "${B[@]}" "${DARK[@]}" --ez dnd true --ez sounds false --es screen controlcentre --ei focus 12
+# Clear Liquid Glass beside the Spotlight card: no strip of the card along the left-hand tiles' edges, and a banner's
+# text readable over the tiles. Then the same in Frosted.
+CC_CARD=(--es topShelf spotlight --es wallpaper prism-dusk --es screen controlcentre --ei col 2)
+shot 08i-cc-clear-beside-card       "${B[@]}" --es appearance dark --es glass clear "${CC_CARD[@]}" --ei focus 14
+shot 08j-cc-clear-banner            "${B[@]}" --es appearance dark --es glass clear "${CC_CARD[@]}" --ei focus 7 --es banner "'Your TV will sleep in 15 minutes.'"
+shot 08k-cc-frosted-beside-card     "${B[@]}" --es appearance dark --es glass frosted "${CC_CARD[@]}" --ei focus 14
+shot 08l-cc-liquid-beside-card      "${B[@]}" --es appearance dark --es glass liquid "${CC_CARD[@]}" --ei focus 14
 if [ "$QUICK" = 0 ]; then
 shot 09-app-switcher               "${B[@]}" "${DARK[@]}" --es screen switcher
 shot 09b-app-switcher-app          "${B[@]}" "${DARK[@]}" --es screen switcher --ei focus 3
@@ -492,6 +507,17 @@ perf ccSteadyLens on; perf ccPillAbove on
 overlayopen open-perf-switches
 ccwalk cc-perf-switches
 perf ccSteadyLens off; perf ccPillAbove off
+# Frosted Glass (Android 12+): every tile drawing one shared blurred picture, against each blurring Home for itself
+# (PerfSwitches.frostShared), twice over.
+if [ "${SDK:-0}" -ge 31 ]; then
+  for n in 1 2; do
+    perf frostShared off; ccwalk "cc-frosted-own-blurs-$n" --es glass frosted
+    perf frostShared on; ccwalk "cc-frosted-shared-$n" --es glass frosted
+  done
+  # The same view as 08k, each tile blurring for itself: the two should look alike.
+  perf frostShared off; shot 08m-cc-frosted-own-blurs "${B[@]}" --es appearance dark --es glass frosted "${CC_CARD[@]}" --ei focus 14
+  perf frostShared on
+fi
 # Recent Apps opening and closing as the remote's double-press Home does it (a prism.action intent): frames, and
 # how often the deck and its cards recomposed (every card used to recompose on every frame of the animation).
 # Not on API 34, whose software renderer has stalled with the switcher open.
