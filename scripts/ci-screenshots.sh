@@ -156,17 +156,18 @@ if [ -n "$PLAY_APK" ] && [ -f "$PLAY_APK" ]; then
   fi
 fi
 
-# Warm up (first launch decodes artwork).
-start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6
-
 # Only the menu languages (Android CI started by hand with "shots: languages"): half of them on each emulator.
 if [ "${PRISM_SHOTS:-all}" = languages ]; then
   . "$(dirname "$0")/ci-language-shots.sh"
+  start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6 # first launch decodes artwork
   adb logcat -c || true
   if [ "${SDK:-0}" -ge 31 ]; then language_shots en de fr es it pt-BR; else language_shots vi ja ko zh-Hans zh-Hant; fi
   adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
   exit 0
 fi
+
+# Warm up (first launch decodes artwork).
+start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6
 
 # Reference set (ref-*): Settings & Pop-ups Transparency Low / Medium / High in each colour mode over the
 # same Top Shelf, and Liquid Glass (Tinted, Clear) beside Frosted on each surface.
