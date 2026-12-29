@@ -46,7 +46,8 @@ _watch() {
 # process by the time anything else could look, and leaves no report).
 _stacks() {
   local qemu
-  command -v gdb >/dev/null || sudo -n apt-get install -y -qq gdb >/dev/null 2>&1
+  command -v gdb >/dev/null || { sudo -n apt-get update -qq; sudo -n apt-get install -y -qq gdb; } >/dev/null 2>&1
+  command -v gdb >/dev/null || { echo "::warning::no gdb, so no stacks"; return; }
   qemu="$(pgrep -f 'qemu-system' | head -n 1)"; [ -n "$qemu" ] || return
   sudo -n gdb -p "$qemu" -batch -nx -ex 'set pagination off' -ex 'handle all nostop noprint pass' \
     -ex 'handle SIGSEGV SIGBUS SIGILL SIGFPE SIGABRT stop print' -ex 'continue' -ex 'info program' \
