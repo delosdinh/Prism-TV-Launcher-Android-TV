@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       emulators:
-        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]'
+        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches): [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
         type: string
         default: ""
 
@@ -20,7 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # (A run with hand-picked emulators stands on its own: it neither stops the branch's run nor is stopped by it.)
+  group: ci-${{ github.ref }}${{ inputs.emulators && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -432,7 +433,7 @@ jobs:
         run: exit 1
 
   screenshots:
-    name: TV emulator screenshots (API ${{ matrix.api }}${{ matrix.part == 'glass' && ', glass only' || '' }})
+    name: TV emulator screenshots (API ${{ matrix.api }}${{ matrix.part == 'glass' && ', glass only' || '' }}${{ matrix.tag && format(', {0}', matrix.tag) || '' }})
     # A run takes 40–65 min. When an emulator dies mid-run the script can wait forever (GitHub's own
     # limit is 6 hours), so stop it well before that.
     timeout-minutes: 100
@@ -466,6 +467,8 @@ jobs:
       - name: Boot Android TV emulator and capture
         timeout-minutes: 75
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PERF_OFF: ${{ matrix.off }}
         with:
           api-level: ${{ matrix.api }}
           target: android-tv
@@ -487,12 +490,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: shots-api${{ matrix.api }}-${{ matrix.part }}
+          name: shots-api${{ matrix.api }}-${{ matrix.part }}${{ matrix.tag && format('-{0}', matrix.tag) || '' }}
           path: shots
           retention-days: 14
 
       - name: Publish screenshots
-        if: always() && matrix.part != 'glass'
+        if: always() && matrix.part != 'glass' && !matrix.tag
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/publish-ci-results.sh shots "screenshots/${GITHUB_REF_NAME}/api${{ matrix.api }}"
