@@ -32,6 +32,8 @@ QUICK=0
 RELEASE_APK="${3:-}"
 # The Play edition's debug APK (optional): its Prism Pro page, and what a locked setting looks like.
 PLAY_APK="${4:-}"
+# SHOTS_ONLY: straight to the debug build's shots, without the release build's timings and the Play edition.
+[ -z "${SHOTS_ONLY:-}" ] || { RELEASE_APK=""; PLAY_APK=""; }
 if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   # Smoke-test the optimised (R8) build as a real user would see it: no demo content.
   echo "smoke testing release build"

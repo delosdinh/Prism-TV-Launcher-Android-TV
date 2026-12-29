@@ -42,8 +42,35 @@ _watch() {
     return
   done
 }
+# HANG_STACKS: when a launch or a screenshot has waited for more than 9 s, what each side is doing: the app's threads,
+# and the emulator's (gdb), twice, so that a thread that spins can be told from one that waits. At most four times.
+_stacks() {
+  local n=0 qemu pid
+  command -v gdb >/dev/null || sudo -n apt-get install -y -qq gdb >/dev/null 2>&1
+  while kill -0 "$_main" 2>/dev/null && [ "$n" -lt 4 ]; do
+    sleep 2
+    ps -eo etimes,args | awk '$1 > 9 && /[a]db .*(screencap|am start)/ {f=1} END {exit !f}' || continue
+    qemu="$(pgrep -f 'qemu-system' | head -n 1)"; [ -n "$qemu" ] || return
+    n=$((n + 1))
+    {
+      echo "##### $(date +%T) slow step $n, after $(ls -t "$OUT" | head -n 1)"
+      ps -eo etimes,args | grep -E '[a]db .*shell|[a]db .*exec-out' | cut -c1-200
+      for _ in 1 2; do
+        echo "== busiest emulator threads"; top -H -b -n 1 -d 1 -p "$qemu" | sed -n '7,17p'
+        sudo -n timeout 40 gdb -p "$qemu" -batch -nx -ex 'set pagination off' -ex 'thread apply all bt 14' 2>/dev/null | grep -E '^(Thread|#)' | cut -c1-200
+      done
+      pid="$(timeout 5 adb shell pidof "$PKG" | tr -d '\r')"
+      echo "== $PKG ${pid:-not answering}"
+      [ -z "$pid" ] || timeout 20 adb shell "su 0 debuggerd -b $pid" | grep -A28 -E '"(main|RenderThread|hwuiTask.*)"|name: RenderThread|ncer\.' | head -n 90
+      timeout 10 adb logcat -d -t 60
+    } >> "$_host.stacks" 2>&1
+    sleep 6
+  done
+}
 _started=$(date +%s)
 _host="$(mktemp)"
 _watch &
 _watcher=$!
-trap 'kill "$_watcher" 2>/dev/null; cp "$_host" "$OUT/host.txt" 2>/dev/null' EXIT
+_stacker=""
+[ -z "${HANG_STACKS:-}" ] || { _stacks & _stacker=$!; }
+trap 'kill "$_watcher" $_stacker 2>/dev/null; cp "$_host" "$OUT/host.txt"; [ ! -f "$_host.stacks" ] || cp "$_host.stacks" "$OUT/stacks.txt"' EXIT

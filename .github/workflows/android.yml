@@ -469,6 +469,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           PERF_OFF: ${{ matrix.off }}
+          HANG_STACKS: ${{ matrix.stacks }}
+          SHOTS_ONLY: ${{ matrix.shotsOnly }}
         with:
           api-level: ${{ matrix.api }}
           target: android-tv
