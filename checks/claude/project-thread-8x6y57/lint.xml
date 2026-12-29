@@ -1136,22 +1136,6 @@
     </issue>
 
     <issue
-        id="RememberReturnType"
-        severity="Error"
-        message="`remember` calls must not return `Unit`"
-        category="Correctness"
-        priority="3"
-        summary="`remember` calls must not return `Unit`"
-        explanation="A call to `remember` that returns `Unit` is always an error. This typically happens when using `remember` to mutate variables on an object. `remember` is executed during the composition, which means that if the composition fails or is happening on a separate thread, the mutated variables may not reflect the true state of the composition. Instead, use `SideEffect` to make deferred changes once the composition succeeds, or mutate `MutableState` backed variables directly, as these will handle composition failure for you."
-        errorLine1="        remember(backdrop, shared) {"
-        errorLine2="        ~~~~~~~~">
-        <location
-            file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/MainActivity.kt"
-            line="503"
-            column="9"/>
-    </issue>
-
-    <issue
         id="DiscouragedApi"
         severity="Warning"
         message="Activity should not be non-resizable. With this setting, apps cannot be used in multi-window or free form mode."

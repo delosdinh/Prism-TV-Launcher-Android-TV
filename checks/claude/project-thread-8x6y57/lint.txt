@@ -320,23 +320,6 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
    Identifier: androidx.compose.ui
    Feedback: https://issuetracker.google.com/issues/new?component=612128
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/MainActivity.kt:503: Error: remember calls must not return Unit [RememberReturnType from androidx.compose.runtime]
-        remember(backdrop, shared) {
-        ~~~~~~~~
-
-   Explanation for issues of type "RememberReturnType":
-   A call to remember that returns Unit is always an error. This typically
-   happens when using remember to mutate variables on an object. remember is
-   executed during the composition, which means that if the composition fails
-   or is happening on a separate thread, the mutated variables may not reflect
-   the true state of the composition. Instead, use SideEffect to make deferred
-   changes once the composition succeeds, or mutate MutableState backed
-   variables directly, as these will handle composition failure for you.
-
-   Vendor: Jetpack Compose
-   Identifier: androidx.compose.runtime
-   Feedback: https://issuetracker.google.com/issues/new?component=612128
-
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/AndroidManifest.xml:68: Warning: Activity should not be non-resizable. With this setting, apps cannot be used in multi-window or free form mode. [DiscouragedApi]
             android:resizeableActivity="false"
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -525,4 +508,4 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-1 errors, 86 warnings
+0 errors, 86 warnings
