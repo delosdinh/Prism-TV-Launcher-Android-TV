@@ -21,7 +21,7 @@ language_shots() { # tag…
     # Every row of Settings' first page, so each one's help is drawn (and checked for its length) too.
     page 01-settings Root 0
     for _ in $(seq 1 12); do key KEYCODE_DPAD_DOWN 0.4; done; sleep 1; cap "i18n/$tag/02-settings-middle"
-    for _ in $(seq 1 14); do key KEYCODE_DPAD_DOWN 0.4; done; sleep 1; cap "i18n/$tag/03-settings-end"
+    for _ in $(seq 1 11); do key KEYCODE_DPAD_DOWN 0.4; done; sleep 1; cap "i18n/$tag/03-settings-end"
     WAIT=6 page 04-storage Storage 1
     WAIT=5 page 05-storage-app StorageApp 1 --es pkg com.android.vending
     page 06-phone-companion PhoneCompanion 0
@@ -34,6 +34,10 @@ language_shots() { # tag…
     page 13-access Access 0
     page 14-remote-buttons RemoteButtons 2 --ez demoRemote true
     page 15-backup Backup 0 --ez demoRemote false
+    page 16-keyboard-languages KeyboardLanguages 0
+    page 17-widgets Widgets 1
+    page 18-screen-time ScreenTime 0 --ez demoProfiles true --es activeProfile p-kids --ei screenLimit 60 --es downtime 21:00-07:00 --ei usedMinutes 42
+    page 19-about About 1
     for f in Welcome Home Power Access Look Restore Done; do lang "20-tour-$f" --es screen tour --es tourStep "$f"; done
     lang 20-tour-Pro --es screen tour --es tourStep Pro --ez tourPro true
     lang 30-kids-home "${KIDS[@]}" --es screen home --ei kidsFocus 1

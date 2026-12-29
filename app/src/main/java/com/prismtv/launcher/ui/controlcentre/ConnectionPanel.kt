@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -179,7 +180,8 @@ private fun Details(d: NetDetails?, internet: InternetState, fg: Color, dim: Col
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         rows.forEach { (label, value, bars) ->
             Row(Modifier.fillMaxWidth().height(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                PText(label, 12.sp, FontWeight.Normal, dim, Modifier.width(92.dp))
+                PText(label, 12.sp, FontWeight.Normal, dim, Modifier.widthIn(max = 136.dp))
+                HSpace(8.dp)
                 PText(value, 12.sp, FontWeight.Medium, fg, Modifier.weight(1f), align = TextAlign.End)
                 if (bars > 0) {
                     HSpace(8.dp)

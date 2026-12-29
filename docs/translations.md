@@ -25,7 +25,8 @@ English string to that language's words. `i18n/I18n.kt` loads the chosen file an
   before it's filled. Don't build sentences with `"$n Hidden"` or by joining pieces: there's nothing to look up.
 - **`I18n.tr("colour", "Clear")`** where the same English means two things: the file has the key
   `colour::Clear` for the see-through colour, and `Clear` for the button that empties something. Other contexts so
-  far: `weather::Clear` (the sky), `door::Open` (a door or lock, beside Open the button) and `house::Home`.
+  far: `weather::Clear` (the sky), `door::Open` (a door or lock, beside Open the button),
+  `device::On` / `device::Off` (a lamp or switch, where a setting's On and Off are "Oui" and "Non") and `house::Home`.
 - **`I18n.dateLocale`** for dates: the TV's own way of writing them while the menus are in the TV's language, else
   the menus' language. Don't keep text in a cache that outlives a change of language: keep the numbers, and make
   the text when it's drawn (or make `I18n.tag` part of the cache's key).

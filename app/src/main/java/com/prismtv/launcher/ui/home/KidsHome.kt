@@ -178,6 +178,7 @@ private fun KidsTile(app: LauncherApp, focused: Boolean, ink: Color, modifier: M
                 .offset { IntOffset(0, (KidsLayout.TileH * (scale - 1f) / 2f + 32f).dp.roundToPx()) },
             align = TextAlign.Center,
             shadow = ink == Color.White,
+            raw = true,
         )
     }
 }

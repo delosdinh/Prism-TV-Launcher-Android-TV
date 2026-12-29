@@ -151,12 +151,12 @@ private fun stateLabel(e: HaEntity?, adjusting: Boolean): String = when {
     e == null -> "…"
     e.unavailable -> "Unavailable"
     // The tile's fill shows it's the brightness that's changing; the number has to fit beside the name.
-    adjusting -> if (e.on) "${e.brightnessPct ?: 100}%" else "Off"
+    adjusting -> if (e.on) "${e.brightnessPct ?: 100}%" else I18n.tr("device", "Off")
     e.action == HaAction.Activate -> if (e.domain == "scene") "Scene" else "Run"
     e.action == HaAction.Press -> "Press"
     e.domain == "cover" -> when (e.state) { "open" -> I18n.tr("door", "Open"); "closed" -> "Closed"; "opening" -> "Opening…"; "closing" -> "Closing…"; else -> e.state.replaceFirstChar { it.uppercase() } }
-    e.on -> e.brightnessPct?.let { "$it%" } ?: "On"
-    else -> "Off"
+    e.on -> e.brightnessPct?.let { "$it%" } ?: I18n.tr("device", "On")
+    else -> I18n.tr("device", "Off")
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

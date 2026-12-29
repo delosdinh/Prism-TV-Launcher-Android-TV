@@ -233,7 +233,7 @@ class ConnectionCheck(
         checkJob?.cancel()
         demo = true
         val wifi = NetDetails(
-            connected = true, ethernet = false, name = "Prism Home", rssi = -52, band = "5 GHz · Channel 44",
+            connected = true, ethernet = false, name = "Prism Home", rssi = -52, band = "5 GHz · " + I18n.f("Channel %d", 44),
             standard = "Wi-Fi 6", linkMbps = 1201, ip = "192.168.1.42", router = "192.168.1.1", dns = "1.1.1.1, 1.0.0.1",
             validated = true,
         )
@@ -256,7 +256,7 @@ class ConnectionCheck(
                 speed = SpeedState.Idle
             }
             "weak" -> {
-                details = wifi.copy(rssi = -76, band = "2.4 GHz · Channel 6", standard = "Wi-Fi 4", linkMbps = 52)
+                details = wifi.copy(rssi = -76, band = "2.4 GHz · " + I18n.f("Channel %d", 6), standard = "Wi-Fi 4", linkMbps = 52)
                 internet = InternetState.Online(31, 9)
                 last = SpeedResult(18.6, 31, 9, 16_400_000, System.currentTimeMillis())
                 speed = SpeedState.Done(last!!)
