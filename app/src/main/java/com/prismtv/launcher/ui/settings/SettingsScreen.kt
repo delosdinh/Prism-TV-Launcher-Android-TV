@@ -824,7 +824,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                 Modifier
                     .offset(236.dp, 60.dp)
                     .size(316.dp, 62.dp)
-                    .glass(RoundedCornerShape(20.dp), home.bannerFill(), GlassSource.Background, elevation = 12.dp, rimStrength = 1.1f)
+                    .glass(RoundedCornerShape(20.dp), com.prismtv.launcher.ui.components.bannerVeil(home), GlassSource.Background, elevation = 12.dp, rimStrength = 1.1f, blurredLens = true)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
