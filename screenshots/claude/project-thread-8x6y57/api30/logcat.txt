@@ -1,158 +1,107 @@
 --------- beginning of main
-12-29 12:22:03.005   286  7623 D goldfish-address-space: claimShared: Ask to claim region [0x3f07e9000 0x3f0fd2000]
-12-29 12:22:03.014   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-12-29 12:22:03.014 20336 20336 I Gralloc4: mapper 4.x is not supported
-12-29 12:22:03.017 20336 20336 D HostConnection: createUnique: call
-12-29 12:22:03.018 20336 20336 D HostConnection: HostConnection::get() New Host Connection established 0xea5014a0, tid 20336
-12-29 12:22:03.018 20336 20336 D goldfish-address-space: allocate: Ask for block of size 0x100
-12-29 12:22:03.018 20336 20336 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
-12-29 12:22:03.032 20336 20336 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-29 12:22:03.237 20338 20338 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-29 12:22:03.239 20338 20338 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
-12-29 12:22:03.239 20338 20338 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
-12-29 12:22:03.239 20338 20338 I AndroidRuntime: Using default boot image
-12-29 12:22:03.239 20338 20338 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
-12-29 12:22:03.239 20338 20338 I AndroidRuntime: Leaving lock profiling enabled
-12-29 12:22:03.239 20338 20338 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
-12-29 12:22:03.236 20338 20338 W app_process: type=1400 audit(0.0:1207): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:03.236 20338 20338 I chatty  : uid=2000(shell) app_process identical 1 line
-12-29 12:22:03.236 20338 20338 W app_process: type=1400 audit(0.0:1209): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:03.277 20338 20338 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
-12-29 12:22:03.277 20338 20338 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
-12-29 12:22:03.279 20338 20338 W app_process: Unexpected CPU variant for X86 using defaults: x86
-12-29 12:22:03.280 20338 20338 I app_process: The ClassLoaderContext is a special shared library.
-12-29 12:22:03.236 20338 20338 W app_process: type=1400 audit(0.0:1210): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:03.286 20338 20338 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
-12-29 12:22:03.288 20338 20338 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-29 12:22:03.292 18678 18678 D PrismClose: Prism got Back (overlay Settings)
-12-29 12:22:03.293   324   972 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
-12-29 12:22:03.294   324   972 D AF::TrackHandle: OpPlayAudio: track:197 usage:13 not muted
-12-29 12:22:03.294 18678 18678 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 51264
-12-29 12:22:03.295   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:03.296 20338 20338 D AndroidRuntime: Shutting down VM
-12-29 12:22:03.494   271  2111 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
-12-29 12:22:03.518   271  2111 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
-12-29 12:22:03.518   324   430 D AudioFlinger: mixer(0xf3562030) throttle end: throttle time(24)
-12-29 12:22:03.605   271  2111 W android.hardware.audio.service.ranchu: TinyalsaSink::write:125 pcm_write was late reading frames, dropping 22131 us of audio
-12-29 12:22:03.638 18678 18678 D PrismDraw: Full
-12-29 12:22:03.867   324   430 D AudioFlinger: mixer(0xf3562030) throttle end: throttle time(97)
-12-29 12:22:04.399   470  3698 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:04.540  2428  2428 I chromium: [2428:2428:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=0
-12-29 12:22:05.251   324  6161 D AF::TrackHandle: OpPlayAudio: track:188 usage:13 not muted
-12-29 12:22:05.252 20354 20356 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:05.252   324 20002 D AF::TrackHandle: OpPlayAudio: track:197 usage:13 not muted
-12-29 12:22:05.319 18678 18678 D PrismComp: settings
-12-29 12:22:05.319 18678 18678 D PrismComp: row
-12-29 12:22:05.319 18678 18678 I chatty  : uid=10076(com.prismtv.launcher) identical 20 lines
-12-29 12:22:05.319 18678 18678 D PrismComp: row
-12-29 12:22:05.325 18678 18678 D PrismDraw: Full
-12-29 12:22:05.325 18678 18678 D PrismDraw: Scene
-12-29 12:22:05.325 18678 18678 D PrismDraw: Background
-12-29 12:22:05.814 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:05.845 18678 18678 I PrismStorage: listed 7 apps in 223 ms, measured in 311 ms (usage access true, 7 with data and cache), apps total 238 MB, caches 109 MB, free 5335 MB
-12-29 12:22:07.365   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:10.449   282   282 I WVCdm   : [cdm_engine.cpp(114):OpenSession] Opening session
-12-29 12:22:10.449   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
-12-29 12:22:10.451   282   282 I WVCdm   : [cdm_engine.cpp(148):OpenSession] New session ID: sid49
-12-29 12:22:10.451   282   282 I WVCdm   : [cdm_engine.cpp(871):QueryOemCryptoSessionId] Querying OEMCrypto Session ID: session_id = sid49
-12-29 12:22:10.451   282   282 I WVCdm   : [cdm_engine.cpp(194):CloseSession] Closing session: session_id = sid49
-12-29 12:22:10.452  2428  2548 I cr_ClientAuthCredsWidevine: ensureProvisioned: already provisioned, nothing more to do.
-12-29 12:22:10.452   282   282 I WVCdm   : [cdm_engine.cpp(911):GetProvisioningRequest] Getting provisioning request
-12-29 12:22:10.452   282   282 D WVCdm   : [crypto_session.cpp(714):Open] Opening crypto session: requested_security_level = Default
-12-29 12:22:10.475  2428  2548 D cr_ClientAuthCredsWidevine: [ClientAuthCredsWidevine.java:276] PostRequest:https://www.googleapis.com/certificateprovisioning/v1/devicecertificates/create?key=AIzaSyB-5OLKTx2iU5mko18DfdwK5611JIjbUhE&signedRequest=CugYEgS7OpQ7GhMIARIPY2FzdC5nb29nbGUuY29tKqgYCgx3aWRldmluZS5jb20SEFFDT-KkTHY7zCyCai1u-aca8BUVeO5nwtNwYfO888GkHlsXX7z6X79h3FxkApAEnH5BH0O_WqeKt-pMpeRbP0rwf5eLirwyy75o3ir98VleATwReX0l7qbLKoabV2qSWO3NEaAjbx1-viwypAH_7IGlRvK4J7D69OeIRWi9TsZdTBPsg3WsPjGX7F40zxHM24PRqOM83JEVwdqVxoakrdeAnu0v7MrTAa8LZF3PJUNW4YLv4DCHK3-B7Nsixcwxvt4Kf7onQ1OKYMIaglzi85IWvzsW97D76O9nHKRTu5V_gmtKy48RUlrNuT528jjB-pI7X4BPnbIppRHib20CoanRqbQcyMRkHHuZ_oRURup9XWqOCyVxqrz2wegpJYENGFdnBI242V3yzKliXNeiwvpnCH666eL5oKVgTzDpvSN7cmFaDVYOydu3owK6CkgpWk9JofHWHggfc1fGyj1M0Wzvmzy2Ol7wLv8sUuy1kBR3TExk762XiasYF21H7cZJppWf5ABS6yuh97c4zJ-RjA662Dex51dwf7SryUrUNVHz-aNtx0YiJ2i3iQ0qZdSkCGewr2jnrUdJtB6DlLjlYip201BGPRobufMUBBXGFVKaycU0HwN_8TTnxliqD2b04kW_pL4Ed8JaD8h_NHHCNKuQLboeSjE-1d0DtsJGYFIFZk1UO-xYJavPDgwDsSCHj40tD9MnN4n31wN1k_5oeQCqBsRCErPo_45QEzJlZriET5pa2IBNoNsXSSemwS2tNbzpX5JBk2p19sM9gbmmbEWaGzGDBOxlW5YO_TlqQvIg7UvFT4BRchmbSXsnvkYiQTkaX9ryz76tvvb-Z1fCRHipMcH3ZAEctUpnsU-vg_q44C-ZhS_EanHsBDnwbu_UXHkn4u-ZjEsmkOeNXIENTA-KpIYKtlE2Fk4zDOkYTs4w_1HE7KNzINcFxFjO7ld71BQMkzWyzlZP2oFmrTTMWBIcPIXhMZSIWJovfl77xi-dD7KYij-0T-TsVAECoah5ByX9ylEawVs674w5T0ObQU1Op_0CFP85DlkSAclkDpTAHclKczTQxJID88EaFxwhj3iPQRm_8SNs0VCOdrfao2G_dIONP27Um10MQZo4hR9cSNxMt8L6LfWTw0zLHPXd26ulD5s87ZgH_r6y7TUsfKRkYQto_Kx02ZfD2Lu71GgO8qP8BUpEXIb4DLfdtxc2kpMZ8AGkKb-WMZqC06EpWtZuVeC_zU_2hW3Dd0hvQhB5aJpoqUvO1Ft1a2nl47ZO4RND7HuzpkkV7qpDU9oH-nFRz_umQlN9AQJyAqN1zPP99vpKHP-Hsqr9Um_3Nlt4z4MiaN2vX9p-VcTWnt4EfJiqKO-FHy_q9-KZV3IsqnXWISLFnVM8yGWu7LA3Qh2tUqz8gRGtAqGOoz9BUFdLGfTuf9XqyNl-Hg74fbFVogiZSC2ohpr5ZG1Femy0PIIwiNPyHdc0aHofvr0hQTVXPQk_nIfhB2mE3Xe2gGmwAcUok2sXv9Wb8GwhMVgn7NIotBPBIJ_FobdzxJgL1Ptg8I5IvP4r2kb_V10Yw0lB1fomCUgJM5zrRZVejM-Vk-0Cb-fdcTUeRV_SLygvlZ2D1onipv7wa-YnM7Pbo07aCv3H1Vjq_0g70E7uyOCfYuMfRqnzAWkUj8qayifymBaSVwWKkRjnHdj1q_DqbDfahOegFhso2W3aqbzfEG-ntKRqYA-GiPDVBULxTY7ONKeNp1j2G7ekHhX4iyM3X7xnjlwUelAi0cVHIy5NPRtjTktHhuc0XZKpMk-whFRt3dDaNFZjMYiCUMGZKfvnJX9wyNjI8tD3bq6wG3woezsFzZ2gTGS2oY0o0bzQSAGUy2LDvw8pKYZ7uxJaxnKIPpLjAX5gpwlnd8ZYF0LwrdRFe6iGPLtx-trrORgKKynMecKHS3PnMSGoSI6huuDKtu4FDliYQlwRpyX5K9LGafJhyJgYLwgSGsBh_i3ZeltsTC_BTkgea0A8QkkaZsx5D3sf1XxfynTAEWVExSihbLs8zKphjrhyUuDkhYb8KCMEaIXTK-_kzXHgLYq-YvAe8ZJcgEmryr61aPg6ygFTq15WETAai_nJuk4eUM2PbVg1kGgSOa8nRYfWezZK_wa8F3pg4YKTQbfGY18TNqF_jc4h3_OztDDe0R-c3Sk6h6ysu55N3qtN5BvIej2n-PXH5GeCo0l2O4ZmdhFhR4X11hcWl8AaQLcMb6UmOhTag_5frtb_OkxisMTnJUtdfs0XPsX-IY2wK_RmURH3W2-kex0fiu7Xlj7ley7tWMW1FRDhgJKX7opDdK9HayxzrmLY7BZ9gUQgt9oLFSRIMsD1MwCiCN0S7xGCwwK9Kc_KFkHen4QRknZTjQ5ZkbrCE_Mp6G6p2T_O0bwzv5wo3lWP2pzgOiElfQXUAGqEKXClD_Dg0uVkPTAS2qbnQkx_WuyRYtOpbps5rxQcv5XRuuideRiImid4ebD39S3vQ1Vxsno8vqixg02Q21BZSRbfcbYBqIUBWQZrnLjEC9P96otSxMd_DBsFnh48QcZ1I0YQBnze75dzPidLjP_t5yNxUu7eqiet4CLlWMMr2ry-TOYuAtlZ2Jm_xdKzE74-dj6g_4ESEHpNV13yi_ax-VyNQotBd9pbXyhrfkD4GqlwoRn5kqMQMxm7EJDNkhf4h9av8onuqK8zJMbbWGNKnO4EBiLlDc8y_sppfWzbrHYJYhBF-XcsVYkRF5ls52s-jUcyLBcJrUaNW_zSHsnlTIudBf3O491P7FBTkv189oKqPRlgjRj-kipZP2S0ooNNOkIBf4-ME3tm0q3OjyaNogLmkeBlW8OT4A0gEhLEbRX9ktAO_ZlaFAVSilTxTL_C0_e2arhm8AnY7MsRPLbAuFhxbEjMaQCb4DsFkq2yxkGLHK2dYYZVRRGWVwCdx6cONFvDUoUqusehLou-__wIG9qmUnStEgCnZpDgSiR-vzKl4_yHHha-_k9pgHpbzPnD8xIGxivaBBD34d-gK58Sj0X_ByNsuijN8B1SKsDUQFhnS1YEi957fg3DuG2QH-0TAAHhArWMpMzmA6HVqNX9EyG36XWSCg7_HbGiTg3H9VCJhJNxmgSUTG3Lf55e7hFyCLHm_Gqpzd3hYn1n8MVeTCkhuqxINEiVhcB4Vpvsgu0gtAgQKPji80KNiK-S03l-8dcshnv886bVEfhSrRqBG42q4nzlJvRmHAXECqZF8dwzakRQKhw5gU_z_41Umj7mi0wn9qP34LqenfWDVxYtBvOYOrAUX1yaZddoFs5SaQ0J0nwN9p96I_HQtiasFrUwRfrIzKEhCUugPCKL6zrAZdK4EUsJKCjFuqAlYifFS93ibUKmVsHqW6r8VNRDnHPcjoINie8Y52koyoRzUjYNnDBcbMIjHc60QyyE5fCXwyAkXo_PNan2rRO3qoEDlqNnVKqdY6jXNgAfcEHfH9fvmPT90DV6kJ4AzugaB6yeqbhEO8fB7xcRypmjeyWUp31ZaPzj5OOiT-DY4OJ9Twptxqj9Q4VmN-ehDsZ2Yi9R9Y-Yt5ZqRGDGglijAoaVDZt4t08TXzvpltlyinKPdxaXrW1MbxDlH0kltOi7MqKkNLAWMNHe1fI8D2QhZP8nCxRrseZMLvqHnkUlyqlMEzPkq2M_Lo-mC1wmDBSQDMAXML44XyJFNEG4tKdBx37B_25zKSYEuDKxyWHqXlPIFfCNCeh7yHPYXsHbkEBDrc_TIhAGTh8zBm3wqNehOeQg5KmDKoACKX
-12-29 12:22:10.520  2428  2548 E cr_ClientAuthCredsWidevine: Server returned HTTP error code 401
-12-29 12:22:10.521  2428  2548 E cr_ClientAuthCredsWidevine: attemptCredsProvisioning. Received null response.
-12-29 12:22:10.521  2428  2548 I cr_ClientAuthCredsProvisioning: ClientAuthCredsProvisioning. Next attempt(secs): 60
-12-29 12:22:13.427   286  7623 D goldfish-address-space: claimShared: Ask to claim region [0x3f07e9000 0x3f0fd2000]
-12-29 12:22:13.437   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-12-29 12:22:13.437 20371 20371 I Gralloc4: mapper 4.x is not supported
-12-29 12:22:13.440 20371 20371 D HostConnection: createUnique: call
-12-29 12:22:13.440 20371 20371 D HostConnection: HostConnection::get() New Host Connection established 0xee180400, tid 20371
-12-29 12:22:13.441 20371 20371 D goldfish-address-space: allocate: Ask for block of size 0x100
-12-29 12:22:13.441 20371 20371 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
-12-29 12:22:13.456 20371 20371 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-29 12:22:13.691 20373 20373 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-29 12:22:13.692 20373 20373 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
-12-29 12:22:13.692 20373 20373 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
-12-29 12:22:13.692 20373 20373 I AndroidRuntime: Using default boot image
-12-29 12:22:13.692 20373 20373 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
-12-29 12:22:13.692 20373 20373 I AndroidRuntime: Leaving lock profiling enabled
-12-29 12:22:13.692 20373 20373 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
-12-29 12:22:13.693 20373 20373 W app_process: Could not reserve sentinel fault page
-12-29 12:22:13.688 20373 20373 W app_process: type=1400 audit(0.0:1211): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:13.688 20373 20373 I chatty  : uid=2000(shell) app_process identical 2 lines
-12-29 12:22:13.688 20373 20373 W app_process: type=1400 audit(0.0:1214): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:13.731 20373 20373 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
-12-29 12:22:13.731 20373 20373 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
-12-29 12:22:13.733 20373 20373 W app_process: Unexpected CPU variant for X86 using defaults: x86
-12-29 12:22:13.733 20373 20373 I app_process: The ClassLoaderContext is a special shared library.
-12-29 12:22:13.739 20373 20373 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
-12-29 12:22:13.741 20373 20373 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-29 12:22:13.747   324 20002 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
-12-29 12:22:13.748   324 20002 D AF::TrackHandle: OpPlayAudio: track:198 usage:13 not muted
-12-29 12:22:13.748 18678 18678 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 50208
-12-29 12:22:13.749   470  3698 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:13.749   470  3698 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:13.750 20373 20373 D AndroidRuntime: Shutting down VM
-12-29 12:22:13.793 18678 18678 D PrismDraw: Full
-12-29 12:22:13.961 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:14.816 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:14.834   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:16.244   286  7623 D goldfish-address-space: claimShared: Ask to claim region [0x3f07e9000 0x3f0fd2000]
-12-29 12:22:16.253   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-12-29 12:22:16.253 20391 20391 I Gralloc4: mapper 4.x is not supported
-12-29 12:22:16.256 20391 20391 D HostConnection: createUnique: call
-12-29 12:22:16.256 20391 20391 D HostConnection: HostConnection::get() New Host Connection established 0xf5280fd0, tid 20391
-12-29 12:22:16.257 20391 20391 D goldfish-address-space: allocate: Ask for block of size 0x100
-12-29 12:22:16.257 20391 20391 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
-12-29 12:22:16.272 20391 20391 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
-12-29 12:22:16.479 20393 20393 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-29 12:22:16.480 20393 20393 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
-12-29 12:22:16.480 20393 20393 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
-12-29 12:22:16.480 20393 20393 I AndroidRuntime: Using default boot image
-12-29 12:22:16.480 20393 20393 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
-12-29 12:22:16.480 20393 20393 I AndroidRuntime: Leaving lock profiling enabled
-12-29 12:22:16.480 20393 20393 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
-12-29 12:22:16.476 20393 20393 W app_process: type=1400 audit(0.0:1215): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:16.476 20393 20393 I chatty  : uid=2000(shell) app_process identical 1 line
-12-29 12:22:16.476 20393 20393 W app_process: type=1400 audit(0.0:1217): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:16.518 20393 20393 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
-12-29 12:22:16.518 20393 20393 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
-12-29 12:22:16.520 20393 20393 W app_process: Unexpected CPU variant for X86 using defaults: x86
-12-29 12:22:16.520 20393 20393 I app_process: The ClassLoaderContext is a special shared library.
-12-29 12:22:16.476 20393 20393 W app_process: type=1400 audit(0.0:1218): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8334 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
-12-29 12:22:16.527 20393 20393 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
-12-29 12:22:16.529 20393 20393 D AndroidRuntime: Calling main entry com.android.commands.input.Input
-12-29 12:22:16.534 20393 20393 D AndroidRuntime: Shutting down VM
-12-29 12:22:16.534 18678 20099 I PrismStorage: trim caches: Prism TV Launcher can't reach this TV's debugging.
-12-29 12:22:16.538   470  1018 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:16.539 18678 18678 I PrismStorage: cleared all caches (error Prism TV Launcher can't reach this TV's debugging.): 0 kB from 0 apps
-12-29 12:22:16.562 18678 18678 D PrismDraw: Top
-12-29 12:22:16.563   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:16.696 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:16.717   324   430 D AudioFlinger: mixer(0xf3562030) throttle end: throttle time(24)
-12-29 12:22:16.788 18678 18678 D PrismDraw: Top
-12-29 12:22:16.788 18678 18678 D PrismDraw: Full
-12-29 12:22:16.982   324   430 D AudioFlinger: mixer(0xf3562030) throttle end: throttle time(50)
-12-29 12:22:17.004 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:17.047   324   430 D AudioFlinger: mixer(0xf3562030) throttle end: throttle time(40)
-12-29 12:22:17.101 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:17.534   324   430 D AudioFlinger: mixer(0xf3562030) throttle end: throttle time(157)
-12-29 12:22:17.589 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:17.623   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:17.866 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:18.154   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:18.263 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:19.464 18678 18706 I chatty  : uid=10076(com.prismtv.launcher) RenderThread identical 3 lines
-12-29 12:22:19.864 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:20.452 18678 18678 D PrismDraw: Top
-12-29 12:22:20.457 18678 18706 E FrameEvents: updateAcquireFence: Did not find frame.
-12-29 12:22:21.120   470  2527 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
-12-29 12:22:27.039   286  7623 D goldfish-address-space: claimShared: Ask to claim region [0x3f07e9000 0x3f0fd2000]
-12-29 12:22:27.046   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
-12-29 12:22:27.047 20408 20408 I Gralloc4: mapper 4.x is not supported
-12-29 12:22:27.050 20408 20408 D HostConnection: createUnique: call
-12-29 12:22:27.052 20408 20408 D HostConnection: HostConnection::get() New Host Connection established 0xf74c05c0, tid 20408
-12-29 12:22:27.052 20408 20408 D goldfish-address-space: allocate: Ask for block of size 0x100
-12-29 12:22:27.052 20408 20408 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
-12-29 12:22:27.067 20408 20408 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 17:20:47.548 20547 20549 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:47.569 18875 18875 D PrismComp: settings
+12-29 17:20:47.569 18875 18875 D PrismComp: row
+12-29 17:20:47.569 18875 18875 I chatty  : uid=10076(com.prismtv.launcher) identical 20 lines
+12-29 17:20:47.569 18875 18875 D PrismComp: row
+12-29 17:20:47.578 18875 18875 D PrismDraw: Full
+12-29 17:20:47.578 18875 18875 D PrismDraw: Scene
+12-29 17:20:47.578 18875 18875 D PrismDraw: Background
+12-29 17:20:48.039 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:48.059 18875 18875 I PrismStorage: listed 7 apps in 248 ms, measured in 262 ms (usage access true, 7 with data and cache), apps total 215 MB, caches 86 MB, free 5355 MB
+12-29 17:20:48.063 18875 18875 D PrismComp: row
+12-29 17:20:49.573   476  1418 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:55.588   283   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-29 17:20:55.592   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 17:20:55.592 20552 20552 I Gralloc4: mapper 4.x is not supported
+12-29 17:20:55.596 20552 20552 D HostConnection: createUnique: call
+12-29 17:20:55.596 20552 20552 D HostConnection: HostConnection::get() New Host Connection established 0xf2d40010, tid 20552
+12-29 17:20:55.596 20552 20552 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 17:20:55.596 20552 20552 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-29 17:20:55.606 20552 20552 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 17:20:55.844 20554 20554 W app_process: type=1400 audit(0.0:1213): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1199 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 17:20:55.844 20554 20554 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-29 17:20:55.844 20554 20554 W app_process: type=1400 audit(0.0:1216): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1199 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 17:20:55.845 20554 20554 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 17:20:55.846 20554 20554 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-29 17:20:55.846 20554 20554 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-29 17:20:55.846 20554 20554 I AndroidRuntime: Using default boot image
+12-29 17:20:55.846 20554 20554 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-29 17:20:55.846 20554 20554 I AndroidRuntime: Leaving lock profiling enabled
+12-29 17:20:55.846 20554 20554 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-29 17:20:55.876 20554 20554 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-29 17:20:55.876 20554 20554 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-29 17:20:55.878 20554 20554 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-29 17:20:55.878 20554 20554 I app_process: The ClassLoaderContext is a special shared library.
+12-29 17:20:55.884 20554 20554 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-29 17:20:55.886 20554 20554 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 17:20:55.890   303   303 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-29 17:20:55.890   303   303 D AF::TrackHandle: OpPlayAudio: track:199 usage:13 not muted
+12-29 17:20:55.891 18875 18875 D AudioTrack: createTrack_l(0): AUDIO_OUTPUT_FLAG_FAST denied by server; frameCount 0 -> 50208
+12-29 17:20:55.892   476  1344 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:55.892   476  1344 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:55.892 20554 20554 D AndroidRuntime: Shutting down VM
+12-29 17:20:55.931 18875 18875 D PrismDraw: Full
+12-29 17:20:56.129 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:56.224   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(77)
+12-29 17:20:56.511   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(39)
+12-29 17:20:56.953 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:56.977   476  1418 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:58.420   283   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-29 17:20:58.424   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 17:20:58.425 20572 20572 I Gralloc4: mapper 4.x is not supported
+12-29 17:20:58.428 20572 20572 D HostConnection: createUnique: call
+12-29 17:20:58.428 20572 20572 D HostConnection: HostConnection::get() New Host Connection established 0xedb014a0, tid 20572
+12-29 17:20:58.429 20572 20572 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 17:20:58.429 20572 20572 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-29 17:20:58.439 20572 20572 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-29 17:20:58.648 20574 20574 W app_process: type=1400 audit(0.0:1217): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1199 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 17:20:58.648 20574 20574 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-29 17:20:58.648 20574 20574 W app_process: type=1400 audit(0.0:1220): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1199 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-29 17:20:58.651 20574 20574 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 17:20:58.652 20574 20574 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-29 17:20:58.652 20574 20574 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-29 17:20:58.652 20574 20574 I AndroidRuntime: Using default boot image
+12-29 17:20:58.652 20574 20574 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-29 17:20:58.652 20574 20574 I AndroidRuntime: Leaving lock profiling enabled
+12-29 17:20:58.652 20574 20574 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-29 17:20:58.683 20574 20574 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-29 17:20:58.683 20574 20574 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-29 17:20:58.685 20574 20574 W app_process: Unexpected CPU variant for X86 using defaults: x86
+12-29 17:20:58.685 20574 20574 I app_process: The ClassLoaderContext is a special shared library.
+12-29 17:20:58.691 20574 20574 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-29 17:20:58.693 20574 20574 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-29 17:20:58.698 20574 20574 D AndroidRuntime: Shutting down VM
+12-29 17:20:58.698 18875 20281 I PrismStorage: trim caches: Prism TV Launcher can't reach this TV's debugging.
+12-29 17:20:58.702 18875 18875 I PrismStorage: cleared all caches (error Prism TV Launcher can't reach this TV's debugging.): 0 kB from 0 apps
+12-29 17:20:58.705   476   926 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:58.725   476   926 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:58.734 18875 18875 D PrismDraw: Top
+12-29 17:20:58.857   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(9)
+12-29 17:20:58.886 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:58.969 18875 18875 D PrismDraw: Top
+12-29 17:20:58.969 18875 18875 D PrismDraw: Full
+12-29 17:20:59.220 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:59.233   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(100)
+12-29 17:20:59.376 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:59.455   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(56)
+12-29 17:20:59.681   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(11)
+12-29 17:20:59.774 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:20:59.790   476   926 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:20:59.809   303   421 D AudioFlinger: mixer(0xf3b6b030) throttle end: throttle time(90)
+12-29 17:21:00.018 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:21:00.319   476   926 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:21:00.418 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:21:01.636 18875 18901 I chatty  : uid=10076(com.prismtv.launcher) RenderThread identical 3 lines
+12-29 17:21:02.035 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:21:02.635 18875 18875 D PrismDraw: Top
+12-29 17:21:02.640 18875 18901 E FrameEvents: updateAcquireFence: Did not find frame.
+12-29 17:21:03.284   476   926 I system_server: oneway function results will be dropped but finished with status OK and parcel size 4
+12-29 17:21:09.168   283   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-29 17:21:09.173   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-29 17:21:09.174 20589 20589 I Gralloc4: mapper 4.x is not supported
+12-29 17:21:09.177 20589 20589 D HostConnection: createUnique: call
+12-29 17:21:09.178 20589 20589 D HostConnection: HostConnection::get() New Host Connection established 0xe7dc0710, tid 20589
+12-29 17:21:09.178 20589 20589 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-29 17:21:09.178 20589 20589 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-29 17:21:09.188 20589 20589 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
