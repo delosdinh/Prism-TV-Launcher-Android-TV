@@ -9,12 +9,12 @@
         priority="6"
         summary="Use `apply()` on `SharedPreferences`"
         explanation="Consider using `apply()` instead of `commit` on shared preferences. Whereas `commit` blocks and writes its data to persistent storage immediately, `apply` will handle it in the background."
-        errorLine1="        sp.edit().putString(&quot;state&quot;, if (earlier) Existing else Pending).putInt(&quot;decidedBy&quot;, BuildConfig.VERSION_CODE).commit()"
-        errorLine2="                                                                                                                       ~~~~~~~~">
+        errorLine1="        sp.edit().putString(&quot;state&quot;, if (usedBefore(ctx)) Existing else Pending).putInt(&quot;decidedBy&quot;, BuildConfig.VERSION_CODE).commit()"
+        errorLine2="                                                                                                                               ~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/data/SetupTour.kt"
-            line="45"
-            column="120"/>
+            line="38"
+            column="128"/>
     </issue>
 
     <issue
@@ -1405,7 +1405,7 @@
         errorLine2="                       ~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt"
-            line="4722"
+            line="4723"
             column="24"/>
     </issue>
 
@@ -1421,7 +1421,7 @@
         errorLine2="                                  ~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt"
-            line="5258"
+            line="5259"
             column="35"/>
     </issue>
 
@@ -1485,7 +1485,23 @@
         errorLine2="                 ~~~~~~">
         <location
             file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/settings/SettingsScreen.kt"
-            line="666"
+            line="668"
+            column="18"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        severity="Warning"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        category="Performance"
+        priority="3"
+        summary="Modifier.offset{ } is preferred over Modifier.offset() for `State` backed arguments."
+        explanation="`Modifier.offset()` is recommended to be used with static arguments only to avoid unnecessary recompositions. `Modifier.offset{ }` is preferred in the cases where the arguments are backed by a `State`."
+        errorLine1="                .offset((SwitchInset + (SwitchW - 2 * SwitchInset - SwitchThumb) * pos).dp, ((SwitchH - SwitchThumb) / 2f).dp)"
+        errorLine2="                 ~~~~~~">
+        <location
+            file="/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/settings/SettingsScreen.kt"
+            line="1146"
             column="18"/>
     </issue>
 
