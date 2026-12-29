@@ -141,7 +141,7 @@ private fun colourFor(domain: String): Color = when (domain) {
     "light" -> LightOn
     "fan" -> FanOn
     "scene", "script", "button", "input_button" -> SceneOn
-    "cover" -> Color(0xFF0A84FF)
+    "cover" -> com.prismtv.launcher.ui.theme.AppleBlue.Dark
     else -> SwitchOn
 }
 

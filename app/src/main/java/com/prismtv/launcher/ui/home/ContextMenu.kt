@@ -86,7 +86,7 @@ fun ContextMenuHost(vm: LauncherViewModel) {
         }
         theme.clear -> Color.White.copy(alpha = if (p.isDark) 0.34f else 0.42f)
         theme.liquid -> if (p.isDark) Color(0xFF1C1C22).copy(alpha = 0.58f) else Color.White.copy(alpha = 0.62f)
-        else -> theme.controlGlass()
+        else -> theme.menuFrost()
     }
     val ink = if (lightSheet) Color(0xFF111114) else Color.White
 

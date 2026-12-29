@@ -409,17 +409,9 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
                 if (h >= 19 || h < 7) Appearance.Dark else Appearance.Light
             }
         }
-        // Same as PrismTheme.settingsVeil(), which the side keyboard's backdrop uses.
+        // Same as PrismTheme.popUpVeil(), which the side keyboard's backdrop uses.
         val pal = com.prismtv.launcher.ui.theme.Palettes.of(system)
-        veil = if (pal.isDark) pal.bgBase.copy(alpha = when (prefs.uiTransparency) {
-            com.prismtv.launcher.data.UiTransparency.High -> 0.50f
-            com.prismtv.launcher.data.UiTransparency.Medium -> 0.64f
-            com.prismtv.launcher.data.UiTransparency.Low -> 0.80f
-        }) else Color.White.copy(alpha = when (prefs.uiTransparency) {
-            com.prismtv.launcher.data.UiTransparency.High -> 0.42f
-            com.prismtv.launcher.data.UiTransparency.Medium -> 0.56f
-            com.prismtv.launcher.data.UiTransparency.Low -> 0.72f
-        })
+        veil = com.prismtv.launcher.ui.theme.uiVeil(pal, prefs.uiTransparency)
         // Brighter and frostier than the Settings veil: the same opacity, a third of the way to white.
         veil = androidx.compose.ui.graphics.lerp(veil.copy(alpha = 1f), Color.White, 0.35f).copy(alpha = veil.alpha)
         glow = pal.bgAccent

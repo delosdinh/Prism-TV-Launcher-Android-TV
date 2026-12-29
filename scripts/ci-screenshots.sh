@@ -158,7 +158,7 @@ fi
 # Warm up (first launch decodes artwork).
 start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6
 
-# Reference set (ref-*): Settings & Pop-ups Transparency Low / Medium / High in each colour mode over the
+# Reference set (ref-*): Settings Background's three blurred steps in each System Colour over the
 # same Top Shelf, and Liquid Glass (Tinted, Clear) beside Frosted on each surface.
 REF=(--es screen settings --ei col 2 --ei focus 1)
 for mode in dark light balanced; do
@@ -172,7 +172,8 @@ for ui in low high; do
 done
 for look in "liquid-dark:--es appearance dark --es glass liquid" "liquid-light:--es appearance light --es glass liquid" \
   "liquid-balanced:--es appearance balanced --es glass liquid" "clear-dark:--es appearance dark --es glass clear" \
-  "frosted-dark:--es appearance dark --es glass frosted"; do
+  "frosted-dark:--es appearance dark --es glass frosted" "thin-dark:--es appearance dark --es material ThinLiquid" \
+  "start:--es appearance balanced --es material SolidLiquid --es glassColour clear"; do
   name="${look%%:*}"; args=(${look#*:})
   WAIT=5 shot "ref-10-home-$name"           "${B[@]}" "${args[@]}" --es screen home --ei col 2
   WAIT=5 shot "ref-11-grid-$name"           "${B[@]}" "${args[@]}" --es screen grid --ei row 1 --ei col 2
@@ -223,10 +224,13 @@ shot 12b-settings-glass-colour     "${B[@]}" --es appearance dark --es glassColo
 # Appearance's sliders, each with its live preview of the Home Screen glass.
 shot 12d-slider-colour-light       "${B[@]}" --es appearance light --es glass liquid --es screen settings --es page Colour
 shot 12e-slider-material-clear     "${B[@]}" --es appearance dark --es material ClearLiquid --es screen settings --es page Material
+shot 12e2-slider-material-thin     "${B[@]}" --es appearance balanced --es material ThinLiquid --es screen settings --es page Material
 shot 12f-slider-material-frosted   "${B[@]}" --es appearance balanced --es material SolidFrosted --es screen settings --es page Material
 shot 12g-slider-material-opaque    "${B[@]}" --es appearance dark --es material Opaque --es screen settings --es page Material
 shot 12h-slider-glass-colour-clear "${B[@]}" --es appearance dark --es material ClearLiquid --es glassColour clear --es screen settings --es page MaterialColour
 shot 12i-slider-settings-background "${B[@]}" --es appearance dark --es glass liquid --es ui low --es screen settings --es page SettingsBackground
+shot 12j-slider-settings-plain     "${B[@]}" --es appearance dark --es glass liquid --es ui plain --es screen settings --es page SettingsBackground
+shot 12k-settings-plain-light      "${B[@]}" --es appearance light --es glass liquid --es ui plain --es screen settings --es page Appearance --ei focus 3
 shot 12c-cc-dark-ui-light-glass     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen controlcentre --ei focus 4
 shot 13-settings-dialog-light      "${B[@]}" --es appearance light --es glass liquid --es screen dialog
 shot 14-home-frosted-light         "${B[@]}" --es appearance light --es glass frosted --es screen home --ei col 1
@@ -270,6 +274,7 @@ shot 35-keyboard-dark              "${B[@]}" "${DARK[@]}" --es screen keyboard -
 shot 35b-keyboard-light            "${B[@]}" --es appearance light --es glass liquid --es screen keyboard --ei keyRow 3 --ei keyCol 2
 shot 35c-keyboard-balanced-123     "${B[@]}" --es appearance balanced --es glass liquid --es screen keyboard --ei layer 1 --ei keyRow 0 --ei keyCol 3
 shot 36-settings-text-size         "${B[@]}" "${DARK[@]}" --es screen settings --es page TextSize --ei textSize 4
+shot 36b-settings-text-size-kept    "${B[@]}" "${DARK[@]}" --es screen settings --es page TextSize --ei textPercent 133
 shot 37-cc-notifications           "${B[@]}" "${DARK[@]}" --ei notify 4 --es screen controlcentre --ei focus 100
 shot 37b-time-pill-badge           "${B[@]}" "${DARK[@]}" --ei notify 2 --es screen top --ei button 0
 # The time pill's Wi-Fi: weak signal (dark), offline (light), nothing on Ethernet; and its switch in Settings.
@@ -283,7 +288,7 @@ shot 38-settings-wallpaper         "${B[@]}" "${DARK[@]}" --es screen settings -
 shot 38b-settings-wallpaper-aerial  "${B[@]}" "${DARK[@]}" --es screen settings --es page Wallpaper --ei focus 1
 shot 39-context-menu-balanced      "${B[@]}" --es appearance balanced --es glass liquid --es screen menu --ei row 1 --ei col 1 --ei focus 1
 shot 40-grid-liquid-dark-labels    "${B[@]}" "${DARK[@]}" --es screen grid --ei row 2 --ei col 0
-# Appearance (Colour Mode, Material, Material Colour, Settings & Pop-ups Transparency), Keyboard, Profile,
+# Appearance (System Colour, Material Design, Material Colour, Settings Background), Keyboard, Profile,
 # widget apps and order, wallpaper shuffle, title logos, the four Control Centre circles.
 shot 42-settings-appearance-ui     "${B[@]}" "${DARK[@]}" --es screen settings --es page Appearance --ei focus 11
 shot 42b-settings-ui-high          "${B[@]}" "${DARK[@]}" --es ui high --es screen settings --ei focus 0

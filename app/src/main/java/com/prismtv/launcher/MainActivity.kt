@@ -56,6 +56,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.prismtv.launcher.data.AppearanceSetting
 import com.prismtv.launcher.data.GlassColour
 import com.prismtv.launcher.data.GlassMaterial
+import com.prismtv.launcher.data.MaterialStyle
 import com.prismtv.launcher.data.KeyboardColour
 import com.prismtv.launcher.ui.keyboard.KeyboardOverlay
 import com.prismtv.launcher.ui.components.BannerHost
@@ -476,13 +477,13 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         focusEffect = vm.prefs.focusEffect,
         labels = vm.prefs.labels,
         clearTint = vm.prefs.glassColour == GlassColour.Clear,
-        clearGlass = vm.prefs.materialStyle.clear,
+        step = vm.prefs.materialStyle,
         ui = vm.prefs.uiTransparency,
         wobble = vm.prefs.focusWobble && !vm.prefs.liteMode,
-        liquidControls = vm.prefs.material != GlassMaterial.Frosted && !vm.prefs.liteMode,
         lite = vm.prefs.liteMode,
     )
-    val uiTheme = theme.copy(palette = Palettes.of(appearance), material = GlassMaterial.Frosted, clearTint = false, clearGlass = false)
+    val uiTheme = theme.copy(palette = Palettes.of(appearance), material = GlassMaterial.Frosted, clearTint = false,
+        step = if (theme.reduceTransparency) MaterialStyle.Opaque else MaterialStyle.SolidFrosted)
     // Banners Over Apps look like Prism TV's own banners: the Home Screen's Material and Material Colour.
     SideEffect { com.prismtv.launcher.system.BannerOverlay.style = overlayBannerStyle(theme) }
 
@@ -551,7 +552,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     }
     SideEffect { backdrop.sharpCopies = vm.sharpCopies }
     val blurPx = with(density) { blurRadiusFor(theme.liquid).toPx() }
-    // Settings and pop-ups: always frosted, as transparent as Settings & Pop-ups Transparency says.
+    // Settings and pop-ups: always frosted, as see-through as Settings Background says.
     val uiBlurPx = with(density) { uiBlurRadius(vm.prefs.uiTransparency).toPx() }
     val uiSat = uiSaturation(vm.prefs.uiTransparency)
     // The picture glass falls back to (Android 11 and older, Lite Mode, and under an aerial on the video layer) is

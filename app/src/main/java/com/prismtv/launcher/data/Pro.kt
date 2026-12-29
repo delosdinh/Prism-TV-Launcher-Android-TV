@@ -67,7 +67,7 @@ object Pro {
         val rb = com.prismtv.launcher.system.RemoteButtons
         return p.copy(
             glassColour = GlassColour.Automatic,
-            uiTransparency = UiTransparency.High,
+            uiTransparency = if (p.uiTransparency in FreeSettingsBackgrounds) p.uiTransparency else UiTransparency.Medium,
             topShelfStyle = TopShelfStyle.FullScreen,
             titleLogos = false,
             widgets = emptyMap(),
@@ -98,6 +98,12 @@ object Pro {
             homeHold = "default",
         )
     }
+
+    /**
+     * Settings Background without Pro: Blurred, where new installs start, and Blurred, More See-Through, the free one
+     * before December 2026 (so nobody's Settings change).
+     */
+    val FreeSettingsBackgrounds = setOf(UiTransparency.Medium, UiTransparency.High)
 
     /** Remote Buttons without Pro: this many changed buttons, press only. */
     const val FreeRemoteButtons = 1
