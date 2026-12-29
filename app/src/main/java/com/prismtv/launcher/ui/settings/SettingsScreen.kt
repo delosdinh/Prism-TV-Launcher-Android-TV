@@ -625,9 +625,10 @@ private fun TextSizePage(vm: LauncherViewModel, p: PrismPalette) {
             VSpace(64.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { PText("A", 14.sp, FontWeight.SemiBold, p.textPrimary) }
-                HSpace(18.dp)
+                // Room for the knob, which reaches 24 dp past the track at either end.
+                HSpace(28.dp)
                 SliderTrack(step, steps, 460f, p)
-                HSpace(18.dp)
+                HSpace(28.dp)
                 Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { PText("A", 30.sp, FontWeight.SemiBold, p.textPrimary) }
             }
             StopLabels(vm.textSizeLabels(), step, 460f, p)
