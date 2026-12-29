@@ -193,7 +193,7 @@ private fun ResultCard(vm: LauncherViewModel, r: SearchResult, focused: Boolean,
             is AppSearchResult -> "App"
             is TitleSearchResult -> r.item.meta.ifBlank { r.item.appLabel }
             is SettingSearchResult -> r.where
-            is InAppSearchResult -> "Search \u201C${r.query}\u201D"
+            is InAppSearchResult -> com.prismtv.launcher.i18n.I18n.f("Search \u201C%s\u201D", r.query)
         }
         PText(
             r.label, 12.sp, FontWeight.SemiBold, searchInk().copy(alpha = if (focused) 1f else 0.85f),

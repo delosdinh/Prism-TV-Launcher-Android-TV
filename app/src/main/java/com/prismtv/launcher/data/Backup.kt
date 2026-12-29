@@ -55,7 +55,7 @@ object Backup {
         } else {
             val dir = File(ctx.getExternalFilesDir(null), "backups").apply { mkdirs() }
             File(dir, name).writeBytes(json)
-            "Prism TV's storage"
+            "Prism TV Launcher's storage"
         }
     }.getOrNull()
 

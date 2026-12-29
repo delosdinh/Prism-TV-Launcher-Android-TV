@@ -10,6 +10,11 @@ on:
         description: "Also put the GitHub-edition APK up as this branch's own test prerelease (test-<branch suffix>), for installing on a test TV by hand. No TV updates from it."
         type: boolean
         default: false
+      shots:
+        description: "Screenshots to take: all, or only the newer screens in every menu language (docs/translations.md)."
+        type: choice
+        options: [all, languages]
+        default: all
 
 # Read-only by default. Each job below asks for only what it needs, and says why.
 permissions:
@@ -442,7 +447,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 31, 30]
+        # The languages' screenshots are shared out between two emulators; API 34's is too slow for them.
+        api: ${{ fromJSON(inputs.shots == 'languages' && '[31, 30]' || '[34, 31, 30]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -459,6 +465,8 @@ jobs:
 
       - name: Boot Android TV emulator and capture
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PRISM_SHOTS: ${{ inputs.shots || 'all' }}
         with:
           api-level: ${{ matrix.api }}
           target: android-tv

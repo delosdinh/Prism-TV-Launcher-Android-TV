@@ -31,6 +31,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import com.prismtv.launcher.R
+import com.prismtv.launcher.i18n.I18n
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -124,11 +125,11 @@ class CameraActivity : ComponentActivity() {
         val id = ids.getOrNull(i) ?: return
         val e = SmartHome.states[id]
         title.text = e?.name ?: HaEntity.prettyId(id)
-        status("Connecting…", keep = true)
+        status(I18n.tr("Connecting…"), keep = true)
         picture.setImageDrawable(null)
         val c = SmartHome.connection()
         if (c == null) {
-            status("Sign in to Home Assistant in Settings › Smart Home.", keep = true)
+            status(I18n.tr("Sign in to Home Assistant in Settings › Smart Home."), keep = true)
             return
         }
         feed = lifecycleScope.launch {
@@ -173,7 +174,7 @@ class CameraActivity : ComponentActivity() {
             override fun onPlayerError(error: PlaybackException) {
                 Log.i(Tag, "Stream stopped: ${error.errorCodeName}")
                 if (!result.isCompleted) result.complete(false)
-                else status("The stream stopped. Press OK to try again.", keep = true)
+                else status(streamStopped, keep = true)
             }
             override fun onVideoSizeChanged(videoSize: VideoSize) = fit(videoSize)
         })
@@ -257,10 +258,10 @@ class CameraActivity : ComponentActivity() {
             if (bmp != null) {
                 picture.visibility = View.VISIBLE
                 picture.setImageBitmap(bmp)
-                if (!shown) status("A new picture every few seconds")
+                if (!shown) status(I18n.tr("A new picture every few seconds"))
                 shown = true
             } else if (!shown) {
-                status("Home Assistant can't show this camera right now.", keep = true)
+                status(I18n.tr("Home Assistant can't show this camera right now."), keep = true)
             }
             delay(2_000)
         }
@@ -275,7 +276,9 @@ class CameraActivity : ComponentActivity() {
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    private fun liveText(): String = if (ids.size > 1) "Live  ·  ◀ ▶ Other Cameras" else "Live"
+    private fun liveText(): String = I18n.tr("Live") + if (ids.size > 1) "  ·  ◀ ▶ " + I18n.tr("Other Cameras") else ""
+
+    private val streamStopped: String get() = I18n.tr("The stream stopped. Press OK to try again.")
 
     /** The caption at the top; it fades after a few seconds unless it's something to act on. */
     private fun status(text: String, keep: Boolean = false) {
@@ -310,7 +313,7 @@ class CameraActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> status(detail.text.toString())
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 // OK on a stream that stopped: try again; otherwise, back to Control Centre.
-                if (detail.text.startsWith("The stream stopped")) show(index) else finish()
+                if (detail.text.toString() == streamStopped) show(index) else finish()
             }
             else -> finish()
         }
