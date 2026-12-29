@@ -205,7 +205,7 @@ private fun ResultCard(vm: LauncherViewModel, r: SearchResult, focused: Boolean,
     }
 }
 
-/** White over the Home Screen; the Colour Mode's text colour over the ABC keyboard's Settings-style backdrop. */
+/** White over the Home Screen; the System Colour's text colour over the ABC keyboard's Settings-style backdrop. */
 @Composable
 private fun searchInk(): Color =
     if (com.prismtv.launcher.ui.keyboard.KeyboardLayout.alphabetical) com.prismtv.launcher.ui.theme.LocalPrism.current.palette.textPrimary else Color.White

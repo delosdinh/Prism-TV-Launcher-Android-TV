@@ -110,12 +110,12 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
     private var soundsOn = true
     private var look by mutableStateOf(Appearance.Dark)
     private var clear by mutableStateOf(false)
-    /** The Settings backdrop's veil and glow for the launcher's Colour Mode, as on the side keyboard. */
+    /** The Settings backdrop's veil and glow for the launcher's System Colour, as on the side keyboard. */
     private var veil by mutableStateOf(Color(0xFF454B76).copy(alpha = 0.50f))
     private var glow by mutableStateOf(Color(0xFF71628E))
     /** How much of the Settings veil's opacity the bottom grid uses: all of it in Light, which read too see-through. */
     private var veilScale by mutableStateOf(0.8f)
-    /** The veil is a dark Colour Mode's (Dark, Balanced) rather than Light's. */
+    /** The veil is a dark System Colour's (Dark, Balanced) rather than Light's. */
     private var veilDark by mutableStateOf(true)
     /** True when Android blurs the app behind the ABC grid (Android 12+ with cross-window blur on). */
     private var frosted by mutableStateOf(false)
@@ -257,7 +257,7 @@ class PrismKeyboardService : InputMethodService(), LifecycleOwner, SavedStateReg
                 // letters (the veil alone left an app's text as strong as the keys).
                 val tint = when {
                     frosted -> Color.Transparent
-                    // The veil is the Colour Mode's. Over keys in another colour (Dark keys in Light mode) it would
+                    // The veil is the System Colour's. Over keys in another colour (Dark keys in Light mode) it would
                     // wash their letters out, so there the keyboard colour's own lighter shade takes its place.
                     veilDark == (c.ink.luminance() > 0.5f) -> veil.copy(alpha = veil.alpha * veilScale)
                     else -> lift(solid).copy(alpha = veil.alpha * veilScale)

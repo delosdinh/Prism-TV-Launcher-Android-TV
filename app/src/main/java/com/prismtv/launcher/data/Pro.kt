@@ -13,7 +13,7 @@ import com.prismtv.launcher.BuildConfig
  * packs and banners, keyboard colours, predictions, dictation and more keyboard languages, more profiles,
  * Kids Home, Restrictions and Screen Time, Banners Over Apps, more than one Remote Button and hold actions,
  * and the screensaver's Shuffle, 4K, Dolby Vision, Large and Centred clocks, weather and Now Playing.
- * Colour Mode and Material Colour › Automatic stay free, and so does the screensaver's small clock.
+ * System Colour and Material Colour › Same as System Colour stay free, and so does the screensaver's small clock.
  *
  * Kept in its own preferences file, so Reset Launcher (and restoring a backup) leave it alone.
  */

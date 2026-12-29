@@ -266,6 +266,9 @@ shot 71-tour-home                  "${B[@]}" "${DARK[@]}" --es screen tour --es 
 shot 72-tour-power                 "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Power
 shot 73-tour-access                "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Access
 shot 74-tour-look-light            "${B[@]}" --es appearance light --es glass liquid --es screen tour --es tourStep Look --ei focus 7
+# Choosing a glass there changes Home behind the page (Frosted Glass, from Liquid Glass).
+start "${B[@]}" --es appearance dark --es material SolidLiquid --es screen tour --es tourStep Look --ei focus 5; sleep 4
+key KEYCODE_DPAD_CENTER 3; cap 74b-tour-look-frosted
 shot 75-tour-restore               "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Restore
 shot 76-tour-done                  "${B[@]}" "${DARK[@]}" --es screen tour --es tourStep Done
 # Spotlight Top Shelf, widget rows, keyboard, Text Size, notifications, wallpapers, Balanced menu.

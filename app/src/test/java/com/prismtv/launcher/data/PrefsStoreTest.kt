@@ -128,6 +128,11 @@ class PrefsStoreTest {
             store.save(LauncherPrefs(textScale = scale))
             assertEquals(scale, store.load().textScale)
         }
+        // An older version put back on for a while writes only its own number: the size chosen there counts.
+        store.save(LauncherPrefs())
+        ApplicationProvider.getApplicationContext<android.content.Context>()
+            .getSharedPreferences("prism_prefs", android.content.Context.MODE_PRIVATE).edit().putInt("textSize", 8).commit()
+        assertEquals(1.4f, store.load().textScale)
         assertEquals(null, TextSize.at(1.33f))
         assertEquals(TextSize.Default, TextSize.entries[TextSize.entries.size / 2])
     }

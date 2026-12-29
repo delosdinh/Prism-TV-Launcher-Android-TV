@@ -428,10 +428,13 @@ class PrefsStore(private val context: Context) {
     }
 
     /** Null when no size was ever chosen. */
-    private fun loadTextScale(): Float? = when {
-        sp.contains("textScale") -> sp.getFloat("textScale", 1f).takeIf { TextSize.at(it) != null || TextSize.kept(it) }
-        sp.contains("textSize") -> TextSize.fromBefore(sp.getInt("textSize", 1))
-        else -> null
+    private fun loadTextScale(): Float? {
+        val before = if (sp.contains("textSize")) sp.getInt("textSize", 1) else null
+        val scale = if (sp.contains("textScale")) sp.getFloat("textScale", 1f) else null
+        // [save] writes both. Where they disagree, a build from before the five steps was put back on and saved its own.
+        val current = scale != null && (before == null || before == TextSize.toBefore(scale)) &&
+            (TextSize.at(scale) != null || TextSize.kept(scale))
+        return if (current) scale else before?.let(TextSize::fromBefore)
     }
 
     /**

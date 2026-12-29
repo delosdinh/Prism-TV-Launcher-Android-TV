@@ -657,7 +657,7 @@ private fun SideKeyboard(
             .graphicsLayer { alpha = t }
             // Solid underneath, so no edge of the screen (or a video-layer aerial) shows through the frost.
             .background(theme.popUpVeil().copy(alpha = 1f))
-            // The Settings backdrop: frosted screen in the Colour Mode's veil, a glow of its accent. It reads
+            // The Settings backdrop: frosted screen in the System Colour's veil, a glow of its accent. It reads
             // the whole screen (Full): the Home-only source sat a few pixels off out here, showing sharp
             // slivers of wallpaper at the left and top edges.
             .glass(androidx.compose.ui.graphics.RectangleShape, theme.popUpVeil(), GlassSource.Full, rimStrength = 0f, lens = false, frosted = true)

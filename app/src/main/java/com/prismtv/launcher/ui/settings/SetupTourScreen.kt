@@ -74,7 +74,8 @@ fun SetupTourScreen(vm: LauncherViewModel) {
                 scaleX = s
                 scaleY = s
             }
-            .glass(RectangleShape, theme.settingsVeil(), GlassSource.SceneUi, rimStrength = 0f, lens = false, frosted = true)
+            // Never Plain: Choose a Look says Home changes behind the page.
+            .glass(RectangleShape, theme.popUpVeil(), GlassSource.SceneUi, rimStrength = 0f, lens = false, frosted = true)
             .drawBehind {
                 drawRect(
                     Brush.radialGradient(

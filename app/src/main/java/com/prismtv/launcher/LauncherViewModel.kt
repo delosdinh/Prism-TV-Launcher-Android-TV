@@ -1226,13 +1226,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 "appearance",
                 AppearanceSetting.entries.map {
                     SettingsRow(
-                        "ap:${it.name}", it.label, "COLOUR MODE",
+                        "ap:${it.name}", it.label, "SYSTEM COLOUR",
                         value = if (it == AppearanceSetting.Automatic) automaticLabel() else null,
                         selectable = true, checked = prefs.appearance == it,
                     )
                 } + listOf(
-                    SettingsRow("mat:Liquid", "Liquid Glass", "MATERIAL", selectable = true, checked = prefs.material != GlassMaterial.Frosted),
-                    SettingsRow("mat:Frosted", "Frosted Glass", "MATERIAL", selectable = true, checked = prefs.material == GlassMaterial.Frosted),
+                    SettingsRow("mat:Liquid", "Liquid Glass", "MATERIAL DESIGN", selectable = true, checked = prefs.material != GlassMaterial.Frosted),
+                    SettingsRow("mat:Frosted", "Frosted Glass", "MATERIAL DESIGN", selectable = true, checked = prefs.material == GlassMaterial.Frosted),
                 ) + TourWallpapers.map { name ->
                     SettingsRow(
                         "wp:scene:$name", wallpaperName(name), "WALLPAPER",
@@ -7369,6 +7369,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 layout = null
             }
             r.id.startsWith("ap:") -> updatePrefs(p.copy(appearance = AppearanceSetting.valueOf(r.id.removePrefix("ap:"))))
+            // The setup tour's two glasses; a glass that's already on keeps its step.
+            r.id == "mat:Liquid" -> if (p.material == GlassMaterial.Frosted) {
+                updatePrefs(p.copy(materialStyle = com.prismtv.launcher.data.MaterialStyle.SolidLiquid))
+            }
+            r.id == "mat:Frosted" -> if (p.material != GlassMaterial.Frosted || p.reduceTransparency) {
+                updatePrefs(p.copy(materialStyle = com.prismtv.launcher.data.MaterialStyle.SolidFrosted))
+            }
             r.id == "kbLayout" -> updatePrefs(p.copy(keyboardLayout = KeyboardLayoutStyle.entries[(p.keyboardLayout.ordinal + 1) % KeyboardLayoutStyle.entries.size]))
             r.id == "kbColour" -> updatePrefs(p.copy(keyboardColour = KeyboardColour.entries[(p.keyboardColour.ordinal + 1) % KeyboardColour.entries.size]))
             r.id == "kbField" -> updatePrefs(p.copy(keyboardFieldColour = KeyboardColour.entries[(p.keyboardFieldColour.ordinal + 1) % KeyboardColour.entries.size]))
