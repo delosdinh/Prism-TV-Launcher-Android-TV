@@ -31,14 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import com.prismtv.launcher.ui.theme.uiBlurRadius
 import com.prismtv.launcher.ui.theme.uiSaturation
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -499,6 +497,14 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     val topBlur = rememberGraphicsLayer()
     val topSharp = rememberGraphicsLayer()
     val backdrop = remember { BackdropState(bg, bgBlur, scene, sceneBlur, full, fullBlur, sceneUiBlur, sceneSharp, fullSharp, top, topBlur, topSharp) }
+    // Android 12+: the small blurred texture of each source that all its glass draws (BackdropState.sharedBlur).
+    if (SupportsLiveBlur) {
+        val shared = List(GlassSource.entries.size) { rememberGraphicsLayer() }
+        remember(backdrop, shared) {
+            shared.forEach { it.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
+            backdrop.sharedBlur = GlassSource.entries.zip(shared).toMap()
+        }
+    }
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
     if (!SupportsLiveBlur) {
         val lows = List(11) { rememberGraphicsLayer() }
@@ -564,7 +570,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     // Blur settings are applied only when they change: setting a new RenderEffect re-renders the blurred
     // layers, and this composable also recomposes for unrelated things (art, grid mode).
     val blurKey = remember { arrayOfNulls<Any>(1) }
-    val blurConfig = listOf(theme.lite, theme.liquid, blurPx, uiBlurPx, uiSat)
+    val blurConfig = listOf(theme.lite, theme.liquid, blurPx, uiBlurPx, uiSat, com.prismtv.launcher.ui.glass.PerfSwitches.frostShared)
     SideEffect {
         if (blurKey[0] == blurConfig) {
             // unchanged
@@ -578,11 +584,11 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         } else if (SupportsLiveBlur) {
             blurKey[0] = blurConfig
             listOf(backdrop.bgBlur, backdrop.sceneBlur).forEach {
-                it.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                it.renderEffect = backdrop.blurEffect(blurPx)
                 it.colorFilter = if (theme.liquid) LiquidSaturation else null
             }
             listOf(backdrop.fullBlur, backdrop.topBlur, backdrop.sceneUiBlur).forEach {
-                it.renderEffect = BlurEffect(uiBlurPx, uiBlurPx, TileMode.Clamp)
+                it.renderEffect = backdrop.blurEffect(uiBlurPx)
                 it.colorFilter = if (uiSat > 1.01f) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(uiSat) }) else null
             }
         }

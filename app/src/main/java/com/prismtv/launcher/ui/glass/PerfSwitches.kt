@@ -45,6 +45,12 @@ object PerfSwitches {
      */
     var ccPillAbove by mutableStateOf(false)
 
+    /**
+     * Android 12+: every glass surface over a blurred backdrop draws one small blurred texture of it, instead of each
+     * blurring its own part of the screen again in every frame ([BackdropState.sharedBlur]).
+     */
+    var frostShared by mutableStateOf(true)
+
     /*
      * Frosted glass on Android 11 and older (no live blur; BackdropState.low and its pictures). Each part can be
      * turned off to time it against the others on a TV; all of them off draws the pre-blurred wallpaper picture,
@@ -111,6 +117,7 @@ object PerfSwitches {
         "switcherHomeCopy" to ({ switcherHomeCopy } to { v: Boolean -> switcherHomeCopy = v }),
         "ccSteadyLens" to ({ ccSteadyLens } to { v: Boolean -> ccSteadyLens = v }),
         "ccPillAbove" to ({ ccPillAbove } to { v: Boolean -> ccPillAbove = v }),
+        "frostShared" to ({ frostShared } to { v: Boolean -> frostShared = v }),
         "frostPictures" to ({ frostPictures } to { v: Boolean -> frostPictures = v }),
         "frostLiveBackground" to ({ frostLiveBackground } to { v: Boolean -> frostLiveBackground = v }),
         "frostChainClip" to ({ frostChainClip } to { v: Boolean -> frostChainClip = v }),
