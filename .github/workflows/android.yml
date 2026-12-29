@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       emulators:
-        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches); "apks" is another run whose build to use, to compare with: [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
+        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches); "gpu" is the emulator''s -gpu mode; "apks" is another run whose build to use, to compare with: [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
         type: string
         default: ""
 
@@ -483,7 +483,7 @@ jobs:
           profile: tv_1080p
           disable-animations: false
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: bash scripts/${{ matrix.part == 'glass' && 'ci-glass-check.sh' || 'ci-screenshots.sh' }} apks/github/debug/app-github-debug.apk shots apks/github/release/app-github-release.apk apks/play/debug/app-play-debug.apk
 
       - name: Convert recordings to GIF
