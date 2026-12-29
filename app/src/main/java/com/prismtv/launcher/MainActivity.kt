@@ -500,9 +500,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     // Android 12+: the small blurred texture of each source that all its glass draws (BackdropState.sharedBlur).
     if (SupportsLiveBlur) {
         val shared = List(GlassSource.entries.size) { rememberGraphicsLayer() }
-        remember(backdrop, shared) {
+        backdrop.sharedBlur = remember(backdrop, shared) {
             shared.forEach { it.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
-            backdrop.sharedBlur = GlassSource.entries.zip(shared).toMap()
+            GlassSource.entries.zip(shared).toMap()
         }
     }
     // Android 11 and older: small copies of each source for frosted glass to stretch (BackdropState.low).
