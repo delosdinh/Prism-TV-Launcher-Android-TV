@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       emulators:
-        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches): [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
+        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches); "apks" is another run whose build to use, to compare with: [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
         type: string
         default: ""
 
@@ -444,6 +444,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # only to save screenshots to the ci-results branch
+      actions: read     # to try another run's build ("apks", a run's id)
     strategy:
       fail-fast: false
       matrix:
@@ -461,6 +462,8 @@ jobs:
         with:
           name: prism-tv-apks
           path: apks
+          run-id: ${{ matrix.apks || github.run_id }}
+          github-token: ${{ github.token }}
 
       # Its own limit, well inside the job's: publishing took up to 13 min, and a run stopped by the job's limit
       # (2026-12-29, API 34) got 5 min for it and lost every shot.

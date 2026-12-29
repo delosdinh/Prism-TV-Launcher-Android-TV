@@ -69,6 +69,7 @@ _stacks() {
 }
 _started=$(date +%s)
 _host="$(mktemp)"
+lscpu | grep -E 'Model name|^Flags' | sed -E 's/Flags:.*(avx512f).*/\1/; s/^Flags.*/no avx512/' | tee "$_host"
 _watch &
 _watcher=$!
 _stacker=""
