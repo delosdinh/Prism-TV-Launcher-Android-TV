@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.prismtv.launcher.CC
 import com.prismtv.launcher.LauncherViewModel
+import com.prismtv.launcher.i18n.I18n
 import com.prismtv.launcher.system.InternetState
 import com.prismtv.launcher.system.NetDetails
 import com.prismtv.launcher.system.NetMath
@@ -152,7 +153,7 @@ private fun Details(d: NetDetails?, internet: InternetState, fg: Color, dim: Col
         if (d != null && d.connected) {
             if (!d.ethernet && d.rssi != null) {
                 val (word, bars) = NetMath.signal(d.rssi)
-                add(Triple("Signal", "$word · ${d.rssi} dBm", bars))
+                add(Triple("Signal", I18n.tr(word) + " · ${d.rssi} dBm", bars))
             }
             if (!d.ethernet && d.band != null) add(Triple("Band", listOfNotNull(d.band, d.standard).joinToString(" · "), 0))
             else if (!d.ethernet && d.standard != null) add(Triple("Standard", d.standard, 0))
@@ -162,7 +163,7 @@ private fun Details(d: NetDetails?, internet: InternetState, fg: Color, dim: Col
             d.dns?.let { add(Triple("DNS", it, 0)) }
         }
         val ping = when (internet) {
-            is InternetState.Online -> internet.pingMs?.let { ms -> "$ms ms" + (internet.jitterMs?.let { " · Jitter $it ms" } ?: "") } ?: "Test server unreachable"
+            is InternetState.Online -> internet.pingMs?.let { ms -> "$ms ms" + (internet.jitterMs?.let { " · " + I18n.f("Jitter %d ms", it) } ?: "") } ?: "Test server unreachable"
             InternetState.Checking -> "Checking…"
             else -> null
         }
@@ -210,7 +211,7 @@ private fun SpeedSection(d: NetDetails?, internet: InternetState, speed: SpeedSt
             ProgressBar(speed.fraction, fg)
             VSpace(6.dp)
             PText(
-                if (speed.pinging) "Measuring ping…" else "Downloading… ${speed.bytes / 1_000_000} MB",
+                if (speed.pinging) "Measuring ping…" else I18n.f("Downloading… %d MB", speed.bytes / 1_000_000),
                 12.sp, FontWeight.Normal, dim,
             )
         }
@@ -223,13 +224,13 @@ private fun SpeedSection(d: NetDetails?, internet: InternetState, speed: SpeedSt
             }
             VSpace(4.dp)
             // The ping is in the rows above; this line is about the test itself.
-            val meta = "Used ${(shown.bytes + 500_000) / 1_000_000} MB · Tested ${whenText(ctx, shown.at)}"
+            val meta = I18n.f("Used %d MB", (shown.bytes + 500_000) / 1_000_000) + " · " + I18n.f("Tested %s", whenText(ctx, shown.at))
             PText(meta, 11.sp, FontWeight.Normal, dim)
         }
         internet is InternetState.Problem && d?.connected != false ->
             PText(internet.hint, 12.sp, FontWeight.Normal, dim, maxLines = 3, lineHeight = 16.sp)
         else -> PText(
-            "How fast the internet is here, for streaming. A test uses up to ${SpeedTest.MaxBytes / 1_000_000} MB.",
+            I18n.f("How fast the internet is here, for streaming. A test uses up to %d MB.", SpeedTest.MaxBytes / 1_000_000),
             12.sp, FontWeight.Normal, dim, maxLines = 2, lineHeight = 16.sp,
         )
     }
@@ -247,10 +248,10 @@ private fun hint(d: NetDetails?, r: SpeedResult): String? = when {
 private fun linkText(mbps: Int): String =
     if (mbps >= 1000 && mbps % 1000 == 0) "${mbps / 1000} Gbps" else "$mbps Mbps"
 
-/** "3:42 PM" today, else "26 Nov". */
+/** "3:42 PM" today, else "26 Nov" (in the menus' language). */
 private fun whenText(ctx: android.content.Context, at: Long): String =
     if (DateUtils.isToday(at)) DateFormat.getTimeFormat(ctx).format(java.util.Date(at))
-    else DateUtils.formatDateTime(ctx, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR)
+    else I18n.dateLocale.let { l -> java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(l, "dMMM"), l).format(java.util.Date(at)) }
 
 @Composable
 private fun Divider(fg: Color) {

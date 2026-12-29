@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.prismtv.launcher.LauncherViewModel
 import com.prismtv.launcher.Overlay
 import com.prismtv.launcher.data.LauncherApp
+import com.prismtv.launcher.i18n.I18n
 import com.prismtv.launcher.ui.KidsLayout
 import com.prismtv.launcher.ui.components.AppArtwork
 import com.prismtv.launcher.ui.components.Avatar
@@ -81,7 +82,7 @@ fun KidsHome(vm: LauncherViewModel, clock: String) {
             Avatar(52.dp)
             HSpace(16.dp)
             Column(Modifier.weight(1f)) {
-                PText("Hi, ${vm.profileName()}!", 30.sp, FontWeight.Bold, ink, shadow = ink == Color.White, letterSpacing = (-0.4).sp)
+                PText(I18n.f("Hi, %s!", vm.profileName()), 30.sp, FontWeight.Bold, ink, shadow = ink == Color.White, letterSpacing = (-0.4).sp)
             }
             // Control Centre shows the time in its own header.
             val clockAlpha by animateFloatAsState(if (vm.overlay == Overlay.ControlCentre) 0f else 1f, tween(250), label = "kidsClock")

@@ -128,7 +128,7 @@ class VoiceInputActivity : Activity() {
         if (savedInstanceState != null) return
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to type")
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, com.prismtv.launcher.i18n.I18n.tr("Speak to type"))
             .withKeyboardLanguage()
         if (runCatching { startActivityForResult(intent, REQ) }.isFailure) finish()
     }

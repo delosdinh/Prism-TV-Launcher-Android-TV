@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.prismtv.launcher.i18n.I18n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -395,7 +396,7 @@ object NetInfo {
 
     private fun dns(lp: LinkProperties): String? {
         if (Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive) {
-            return lp.privateDnsServerName?.let { "$it (Private)" } ?: "Private DNS"
+            return lp.privateDnsServerName?.let { I18n.f("%s (Private)", it) } ?: "Private DNS"
         }
         val servers = lp.dnsServers
         val shown = servers.filterIsInstance<Inet4Address>().ifEmpty { servers }.take(2)
@@ -451,7 +452,7 @@ object NetMath {
             freq in 5925..7125 -> "6 GHz" to (freq - 5950) / 5
             else -> return null
         }
-        return "$band · Channel $channel"
+        return "$band · " + I18n.f("Channel %d", channel)
     }
 
     /** Signal quality in words, from dBm, with 1–4 bars. */

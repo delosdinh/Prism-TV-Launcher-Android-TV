@@ -30,6 +30,7 @@ QUICK=0
 RELEASE_APK="${3:-}"
 # The Play edition's debug APK (optional): its Prism Pro page, and what a locked setting looks like.
 PLAY_APK="${4:-}"
+[ "${PRISM_SHOTS:-all}" = languages ] && RELEASE_APK="" PLAY_APK=""
 if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   # Smoke-test the optimised (R8) build as a real user would see it: no demo content.
   echo "smoke testing release build"
@@ -157,6 +158,15 @@ fi
 
 # Warm up (first launch decodes artwork).
 start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6
+
+# Only the menu languages (Android CI started by hand with "shots: languages"): half of them on each emulator.
+if [ "${PRISM_SHOTS:-all}" = languages ]; then
+  . "$(dirname "$0")/ci-language-shots.sh"
+  adb logcat -c || true
+  if [ "${SDK:-0}" -ge 31 ]; then language_shots en de fr es it pt-BR; else language_shots vi ja ko zh-Hans zh-Hant; fi
+  adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
+  exit 0
+fi
 
 # Reference set (ref-*): Settings & Pop-ups Transparency Low / Medium / High in each colour mode over the
 # same Top Shelf, and Liquid Glass (Tinted, Clear) beside Frosted on each surface.

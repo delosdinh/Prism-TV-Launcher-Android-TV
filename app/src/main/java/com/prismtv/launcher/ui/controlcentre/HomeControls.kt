@@ -48,6 +48,7 @@ import com.prismtv.launcher.home.HaAction
 import com.prismtv.launcher.home.HaEntity
 import com.prismtv.launcher.home.SmartHomeLayout
 import com.prismtv.launcher.home.SmartHome
+import com.prismtv.launcher.i18n.I18n
 import com.prismtv.launcher.ui.components.HSpace
 import com.prismtv.launcher.ui.components.PIcon
 import com.prismtv.launcher.ui.components.PText
@@ -84,7 +85,7 @@ internal fun HomeColumn(focus: Int, t: Float, left: Float, clusterRight: Float) 
         ) {
             PIcon(Icons.Rounded.Home, Color.White, 18.dp)
             HSpace(6.dp)
-            PText(sh.name.ifEmpty { "Home" }, 16.sp, FontWeight.SemiBold, Color.White, shadow = true)
+            PText(sh.name.ifEmpty { I18n.tr("house", "Home") }, 16.sp, FontWeight.SemiBold, Color.White, shadow = true)
             val note = when (sh.status) {
                 SmartHome.Status.Connecting -> if (sh.states.isEmpty()) "Connecting…" else null
                 SmartHome.Status.Offline -> "Can't Connect"
@@ -153,7 +154,7 @@ private fun stateLabel(e: HaEntity?, adjusting: Boolean): String = when {
     adjusting -> if (e.on) "${e.brightnessPct ?: 100}%" else "Off"
     e.action == HaAction.Activate -> if (e.domain == "scene") "Scene" else "Run"
     e.action == HaAction.Press -> "Press"
-    e.domain == "cover" -> when (e.state) { "open" -> "Open"; "closed" -> "Closed"; "opening" -> "Opening…"; "closing" -> "Closing…"; else -> e.state.replaceFirstChar { it.uppercase() } }
+    e.domain == "cover" -> when (e.state) { "open" -> I18n.tr("door", "Open"); "closed" -> "Closed"; "opening" -> "Opening…"; "closing" -> "Closing…"; else -> e.state.replaceFirstChar { it.uppercase() } }
     e.on -> e.brightnessPct?.let { "$it%" } ?: "On"
     else -> "Off"
 }

@@ -387,6 +387,7 @@ class MainActivity : ComponentActivity() {
                 val tag = if (want == "auto") "" else com.prismtv.launcher.i18n.I18n.Languages.firstOrNull { it.tag.equals(want, true) }?.tag
                 if (tag != null) {
                     val done = java.util.concurrent.CountDownLatch(1)
+                    com.prismtv.launcher.i18n.I18n.watching = true
                     runOnUiThread { runCatching { com.prismtv.launcher.i18n.I18n.choose(this, tag) }; done.countDown() }
                     done.await(3, java.util.concurrent.TimeUnit.SECONDS)
                 } else writer.println("$prefix  i18n: no language $want (${com.prismtv.launcher.i18n.I18n.Languages.joinToString { it.tag }}, auto)")
