@@ -775,6 +775,9 @@ fun Modifier.glass(
             // How far past the glass its lens looks (not at all when it bends inwards, bar the edge's smoothing).
             val margin = (if (bendIn) 0f else strength) + 4.dp.toPx()
             val bend = if (bendIn) -1f else 1f
+            // The shader bends inwards by much less: at full strength the rim folded back over itself, and where the
+            // Top Shelf card ends behind a tile, what's past it showed as a small oval of its own (Android 14, CI).
+            val lensStrength = if (bendIn) -bevel * InwardBend else strength
             // Corner radius in px, for the shader's rounded-rect model.
             val radius = when (outline) {
                 is Outline.Rounded -> outline.roundRect.topLeftCornerRadius.x
@@ -782,7 +785,7 @@ fun Modifier.glass(
             }
             val useShader = liquid && lens && !frosted && SupportsLensShader && gpuOk && !backdrop.lensSuspended
             val lensEffect = if (useShader) {
-                LensShader.effect(size.width, size.height, margin, radius, bevel, strength * bend, isDark)
+                LensShader.effect(size.width, size.height, margin, radius, bevel, lensStrength, isDark)
             } else null
             val layerSize = IntSize((size.width + margin * 2).roundToInt(), (size.height + margin * 2).roundToInt())
             // Approximation for Android < 13 (no runtime shaders), kept to two backdrop draws so it stays
@@ -1005,6 +1008,9 @@ fun Modifier.glass(
             }
         }
 }
+
+/** How far the lens shader bends inwards, against its bevel's width: the most that doesn't visibly fold back. */
+private const val InwardBend = 0.35f
 
 /** How much of the blurred still frosted glass draws over an aerial on the video layer (the rest is the moving video). */
 private const val FrostedVideoStill = 0.5f

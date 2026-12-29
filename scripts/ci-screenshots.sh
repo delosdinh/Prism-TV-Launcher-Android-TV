@@ -8,6 +8,8 @@ OUT="${2:-shots}"
 PKG=com.prismtv.launcher
 ACT="$PKG/.MainActivity"
 mkdir -p "$OUT"
+# Stops the run, saying where it was, when the emulator dies or stops answering (nothing new for six minutes).
+. "$(dirname "$0")/ci-watchdog.sh"
 
 adb wait-for-device
 for _ in $(seq 1 150); do
@@ -118,7 +120,11 @@ adb install -r -g "$APK" || { adb uninstall "$PKG"; adb install -r -g "$APK"; }
 # Dismiss anything the TV setup flow left on screen.
 adb shell input keyevent KEYCODE_WAKEUP || true
 
-start() { timeout 120 adb shell am start -W -n "$ACT" "$@" >/dev/null 2>&1; }
+# PERF_OFF: a drawing shortcut (PerfSwitches) to leave off for the whole run, to tell what it changes.
+start() {
+  timeout 120 adb shell am start -W -n "$ACT" "$@" >/dev/null 2>&1
+  [ -z "${PERF_OFF:-}" ] || timeout 30 adb shell dumpsys activity "$ACT" perf "$PERF_OFF" off >/dev/null 2>&1
+}
 cap() { timeout 120 adb exec-out screencap -p > "$OUT/$1.png"; echo "captured $1"; }
 shot() { local name="$1"; shift; start "$@"; sleep "${WAIT:-4}"; cap "$name"; }
 key() { adb shell input keyevent "$1"; sleep "${2:-0.9}"; }

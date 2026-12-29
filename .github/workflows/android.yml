@@ -10,13 +10,18 @@ on:
         description: "Also put the GitHub-edition APK up as this branch's own test prerelease (test-<branch suffix>), for installing on a test TV by hand. No TV updates from it."
         type: boolean
         default: false
+      emulators:
+        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches): [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
+        type: string
+        default: ""
 
 # Read-only by default. Each job below asks for only what it needs, and says why.
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # (A run with hand-picked emulators stands on its own: it neither stops the branch's run nor is stopped by it.)
+  group: ci-${{ github.ref }}${{ inputs.emulators && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -428,7 +433,7 @@ jobs:
         run: exit 1
 
   screenshots:
-    name: TV emulator screenshots (API ${{ matrix.api }})
+    name: TV emulator screenshots (API ${{ matrix.api }}${{ matrix.part == 'glass' && ', glass only' || '' }}${{ matrix.tag && format(', {0}', matrix.tag) || '' }})
     # A run takes 40–65 min. When an emulator dies mid-run the script can wait forever (GitHub's own
     # limit is 6 hours), so stop it well before that.
     timeout-minutes: 100
@@ -442,7 +447,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 31, 30]
+        include: ${{ fromJSON(inputs.emulators || '[{"api":34,"part":"all"},{"api":31,"part":"all"},{"api":30,"part":"all"}]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -457,8 +462,13 @@ jobs:
           name: prism-tv-apks
           path: apks
 
+      # Its own limit, well inside the job's: publishing took up to 13 min, and a run stopped by the job's limit
+      # (2026-12-29, API 34) got 5 min for it and lost every shot.
       - name: Boot Android TV emulator and capture
+        timeout-minutes: 75
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PERF_OFF: ${{ matrix.off }}
         with:
           api-level: ${{ matrix.api }}
           target: android-tv
@@ -467,7 +477,7 @@ jobs:
           disable-animations: false
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: bash scripts/ci-screenshots.sh apks/github/debug/app-github-debug.apk shots apks/github/release/app-github-release.apk apks/play/debug/app-play-debug.apk
+          script: bash scripts/${{ matrix.part == 'glass' && 'ci-glass-check.sh' || 'ci-screenshots.sh' }} apks/github/debug/app-github-debug.apk shots apks/github/release/app-github-release.apk apks/play/debug/app-play-debug.apk
 
       - name: Convert recordings to GIF
         if: always()
@@ -475,8 +485,17 @@ jobs:
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           bash scripts/make-gifs.sh shots || true
 
-      - name: Publish screenshots
+      # Kept with the run as well, at once: the branch below is slow to fetch, and has one set per branch and API.
+      - name: Keep the screenshots with the run
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-api${{ matrix.api }}-${{ matrix.part }}${{ matrix.tag && format('-{0}', matrix.tag) || '' }}
+          path: shots
+          retention-days: 14
+
+      - name: Publish screenshots
+        if: always() && matrix.part != 'glass' && !matrix.tag
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/publish-ci-results.sh shots "screenshots/${GITHUB_REF_NAME}/api${{ matrix.api }}"
