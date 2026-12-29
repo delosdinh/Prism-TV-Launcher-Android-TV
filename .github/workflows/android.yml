@@ -483,7 +483,10 @@ jobs:
           profile: tv_1080p
           disable-animations: false
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu ${{ matrix.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back none -no-snapshot
+          # Android 14 draws through ANGLE: emulator 37.3.10's own GLES SwiftShader crashes in long runs (a segfault
+          # in its generated shader code), with main's build too: on 2026-12-29 it ended 2 of 6 runs of main and
+          # nearly every run of the shared blur. All three swangle runs finished, with the same pictures.
+          emulator-options: -no-window -gpu ${{ matrix.gpu || (matrix.api == 34 && 'swangle' || 'swiftshader_indirect') }} -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: bash scripts/${{ matrix.part == 'glass' && 'ci-glass-check.sh' || 'ci-screenshots.sh' }} apks/github/debug/app-github-debug.apk shots apks/github/release/app-github-release.apk apks/play/debug/app-play-debug.apk
 
       - name: Convert recordings to GIF
