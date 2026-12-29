@@ -8,6 +8,8 @@ OUT="${2:-shots}"
 PKG=com.prismtv.launcher
 ACT="$PKG/.MainActivity"
 mkdir -p "$OUT"
+# Stops the run, saying where the app was, when the emulator stops answering (nothing new for six minutes).
+. "$(dirname "$0")/ci-watchdog.sh"
 
 adb wait-for-device
 for _ in $(seq 1 150); do
