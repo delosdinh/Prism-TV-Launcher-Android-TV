@@ -3,6 +3,7 @@ package com.prismtv.launcher.ui
 import com.prismtv.launcher.data.FocusEffect
 import com.prismtv.launcher.data.GlassMaterial
 import com.prismtv.launcher.data.LabelMode
+import com.prismtv.launcher.data.MaterialStyle
 import com.prismtv.launcher.ui.components.bannerVeil
 import com.prismtv.launcher.ui.glass.smallBlurRadius
 import com.prismtv.launcher.ui.theme.Palettes
@@ -30,13 +31,13 @@ class GlassTest {
 
     @Test
     fun clearBannersKeepEnoughTintToRead() {
-        val clear = PrismTheme(Palettes.Dark, GlassMaterial.Clear, false, FocusEffect.GrowShrink, LabelMode.Focused, clearTint = true, clearGlass = true)
+        val clear = PrismTheme(Palettes.Dark, GlassMaterial.Clear, false, FocusEffect.GrowShrink, LabelMode.Focused, clearTint = true, step = MaterialStyle.ClearLiquid)
         assertTrue(clear.bannerFill().alpha < 0.3f)
         assertEquals(0.55f, bannerVeil(clear).alpha, 0.01f)
         // The other steps already have more, and keep it.
         val liquid = PrismTheme(Palettes.Dark, GlassMaterial.Liquid, false, FocusEffect.GrowShrink, LabelMode.Focused)
         assertEquals(liquid.bannerFill(), bannerVeil(liquid))
-        val frosted = PrismTheme(Palettes.Dark, GlassMaterial.Frosted, false, FocusEffect.GrowShrink, LabelMode.Focused, clearGlass = true)
+        val frosted = PrismTheme(Palettes.Dark, GlassMaterial.Frosted, false, FocusEffect.GrowShrink, LabelMode.Focused, step = MaterialStyle.ClearFrosted)
         assertEquals(frosted.bannerFill(), bannerVeil(frosted))
     }
 }

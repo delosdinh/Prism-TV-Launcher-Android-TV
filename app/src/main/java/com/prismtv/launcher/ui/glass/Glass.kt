@@ -709,6 +709,9 @@ fun Modifier.glass(
     mixStill: Boolean = true,
 ): Modifier = composed {
     val theme = LocalPrism.current
+    // Liquid Glass at its full step is blurred inside wherever it is; Clear and Thin only where the caller asks.
+    @Suppress("NAME_SHADOWING")
+    val blurredLens = blurredLens || theme.blurredInside
     val backdrop = LocalBackdrop.current
     // Lite Mode draws every glass as frosted over pre-blurred artwork: no live blur, no refraction.
     val lite = theme.lite
@@ -859,13 +862,15 @@ fun Modifier.glass(
 
                 // Lens glass over an aerial on the video layer shows the video through it (the app can't bend or
                 // blur it); a little of the blurred still under it frosts the glass a touch there. Over anything
-                // else the lens draws opaque on top, so this only shows where the video does.
+                // else the lens draws opaque on top, so this only shows where the video does. Glass that is blurred
+                // inside takes as much of it as Frosted Glass.
                 fun DrawScope.frostOverVideo() {
                     if (com.prismtv.launcher.aerial.AerialVideoLayer.player == null) return
-                    translate(-origin.x, -origin.y) { drawStill(LensVideoFrost) }
+                    translate(-origin.x, -origin.y) { drawStill(if (theme.blurredInside) FrostedVideoStill else LensVideoFrost) }
                 }
 
-                fun DrawScope.drawBlurred(d: Float = 0f) {
+                // [rim]: the second draw of the frame, in the rim, which takes its own layer (chainRimLayer).
+                fun DrawScope.drawBlurred(d: Float = 0f, rim: Boolean = false) {
                     val sx = (1f - 2f * d / size.width).coerceAtLeast(0.2f)
                     val sy = (1f - 2f * d / size.height).coerceAtLeast(0.2f)
                     withTransform({
@@ -915,7 +920,7 @@ fun Modifier.glass(
                                 // Through a layer of this glass's own, clipped to it (with room for a bent rim's
                                 // stretch), so the copy being drawn by several surfaces makes Android redraw only
                                 // this rectangle around each, not everything up to the screen (PerfSwitches).
-                                val own = if (d == 0f) chainLayer else chainRimLayer
+                                val own = if (rim) chainRimLayer else chainLayer
                                 val left = kotlin.math.floor(origin.x - margin).toInt()
                                 val topEdge = kotlin.math.floor(origin.y - margin).toInt()
                                 val w = ceil(origin.x + glassW + margin).toInt() - left
@@ -947,7 +952,7 @@ fun Modifier.glass(
                             // Bend the (blurred) backdrop around the rim: thick-glass edges without
                             // sharp fragments of what's behind showing through.
                             clipPath(bentBand, clipOp = ClipOp.Difference) {
-                                drawBlurred(strength * 0.30f)
+                                drawBlurred(strength * 0.30f, rim = true)
                                 drawRect(tint)
                             }
                         }
@@ -970,7 +975,7 @@ fun Modifier.glass(
                         if (lens) {
                             clipPath(rimBand, clipOp = ClipOp.Difference) {
                                 // A slow GPU draws the blurred backdrop once (Control Centre has a dozen of these).
-                                if (gpuOk) drawBlurred(strength * 0.40f * bend)
+                                if (gpuOk) drawBlurred(strength * 0.40f * bend, rim = true)
                                 drawRect(rimLight)
                             }
                         }
@@ -987,7 +992,7 @@ fun Modifier.glass(
                                 // (offset, and black where it reached past the screen's edge, on the AM9). The
                                 // glass stays seamless, with its rim light and edge, and draws the backdrop once.
                                 if (gpuOk) {
-                                    if (liveBlur) drawBlurred(strength * 0.40f * bend) else drawRaw(strength * 0.30f * bend, strength * 0.30f * bend)
+                                    if (liveBlur) drawBlurred(strength * 0.40f * bend, rim = true) else drawRaw(strength * 0.30f * bend, strength * 0.30f * bend)
                                 }
                                 drawRect(rimLight)
                             }
@@ -1078,5 +1083,8 @@ private const val PrepareWaitMs = 300L
 /** How much of the blurred still frosts lens glass over an aerial on the video layer (the rest is the video). */
 private const val LensVideoFrost = 0.20f
 
-/** Width of the blur applied to live backdrops, per material. */
-fun blurRadiusFor(liquid: Boolean): Dp = if (liquid) 22.dp else 34.dp
+/**
+ * Width of the blur applied to live backdrops, per material. Liquid Glass's comes to 10 dp (sigma) on a 1080p TV, as
+ * inside Prism TV's: Android's blur is 0.57735 x this in pixels, and half a pixel.
+ */
+fun blurRadiusFor(liquid: Boolean): Dp = if (liquid) 17.dp else 34.dp
