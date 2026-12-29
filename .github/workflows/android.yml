@@ -368,9 +368,11 @@ jobs:
           gh release upload preview dist/prismtv.apk dist/prismtv-debug.apk dist/update.json --clobber
 
   # Android Lint and the JVM unit tests, beside the build (so they add no time). Reports go to
-  # ci-results under checks/<branch>/; the job fails if a unit test fails.
+  # ci-results under checks/<branch>/; the job fails if a unit test fails. Not for hand-picked emulators, which run
+  # several at once: two runs publishing the same branch's reports failed on each other's (all tests had passed).
   checks:
     name: Lint and unit tests
+    if: ${{ !inputs.emulators }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
