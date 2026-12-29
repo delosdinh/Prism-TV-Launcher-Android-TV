@@ -42,8 +42,23 @@ _watch() {
     return
   done
 }
+# HANG_STACKS: gdb watches the emulator from the start, for the stack it crashes with (its own crash reporter holds the
+# process by the time anything else could look, and leaves no report).
+_stacks() {
+  local qemu
+  command -v gdb >/dev/null || { sudo -n apt-get update -qq; sudo -n apt-get install -y -qq gdb; } >/dev/null 2>&1
+  command -v gdb >/dev/null || { echo "::warning::no gdb, so no stacks"; return; }
+  qemu="$(pgrep -f 'qemu-system' | head -n 1)"; [ -n "$qemu" ] || return
+  sudo -n gdb -p "$qemu" -batch -nx -ex 'set pagination off' -ex 'handle all nostop noprint pass' \
+    -ex 'handle SIGSEGV SIGBUS SIGILL SIGFPE SIGABRT stop print' -ex 'continue' -ex 'info program' \
+    -ex 'bt 40' -ex 'info registers' -ex 'x/8i $pc' -ex 'info sharedlibrary' -ex 'thread apply all bt 10' -ex 'kill' \
+    2>&1 | grep -vE '^\[(New|Thread .* exited|Switching)|^warning|Reading symbols|No debugging symbols' > "$_host.stacks"
+}
 _started=$(date +%s)
 _host="$(mktemp)"
+lscpu | grep -E 'Model name|^Flags' | sed -E 's/Flags:.*(avx512f).*/\1/; s/^Flags.*/no avx512/' | tee "$_host"
 _watch &
 _watcher=$!
-trap 'kill "$_watcher" 2>/dev/null; cp "$_host" "$OUT/host.txt" 2>/dev/null' EXIT
+_stacker=""
+[ -z "${HANG_STACKS:-}" ] || { _stacks & _stacker=$!; }
+trap 'kill "$_watcher" $_stacker 2>/dev/null; cp "$_host" "$OUT/host.txt"; [ ! -f "$_host.stacks" ] || cp "$_host.stacks" "$OUT/stacks.txt"' EXIT

@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
       emulators:
-        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches): [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
+        description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches); "gpu" is the emulator''s -gpu mode; "apks" is another run whose build to use, to compare with: [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
         type: string
         default: ""
 
@@ -368,9 +368,11 @@ jobs:
           gh release upload preview dist/prismtv.apk dist/prismtv-debug.apk dist/update.json --clobber
 
   # Android Lint and the JVM unit tests, beside the build (so they add no time). Reports go to
-  # ci-results under checks/<branch>/; the job fails if a unit test fails.
+  # ci-results under checks/<branch>/; the job fails if a unit test fails. Not for hand-picked emulators, which run
+  # several at once: two runs publishing the same branch's reports failed on each other's (all tests had passed).
   checks:
     name: Lint and unit tests
+    if: ${{ !inputs.emulators }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -444,6 +446,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # only to save screenshots to the ci-results branch
+      actions: read     # to try another run's build ("apks", a run's id)
     strategy:
       fail-fast: false
       matrix:
@@ -461,6 +464,8 @@ jobs:
         with:
           name: prism-tv-apks
           path: apks
+          run-id: ${{ matrix.apks || github.run_id }}
+          github-token: ${{ github.token }}
 
       # Its own limit, well inside the job's: publishing took up to 13 min, and a run stopped by the job's limit
       # (2026-12-29, API 34) got 5 min for it and lost every shot.
@@ -469,6 +474,8 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           PERF_OFF: ${{ matrix.off }}
+          HANG_STACKS: ${{ matrix.stacks }}
+          SHOTS_ONLY: ${{ matrix.shotsOnly }}
         with:
           api-level: ${{ matrix.api }}
           target: android-tv
@@ -476,7 +483,10 @@ jobs:
           profile: tv_1080p
           disable-animations: false
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          # Android 14 draws through ANGLE: emulator 37.3.10's own GLES SwiftShader crashes in long runs (a segfault
+          # in its generated shader code), with main's build too: on 2026-12-29 it ended 2 of 6 runs of main and
+          # nearly every run of the shared blur. All three swangle runs finished, with the same pictures.
+          emulator-options: -no-window -gpu ${{ matrix.gpu || (matrix.api == 34 && 'swangle' || 'swiftshader_indirect') }} -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: bash scripts/${{ matrix.part == 'glass' && 'ci-glass-check.sh' || 'ci-screenshots.sh' }} apks/github/debug/app-github-debug.apk shots apks/github/release/app-github-release.apk apks/play/debug/app-play-debug.apk
 
       - name: Convert recordings to GIF
