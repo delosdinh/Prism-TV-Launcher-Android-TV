@@ -44,7 +44,12 @@ import com.prismtv.launcher.ui.glass.glass
 import com.prismtv.launcher.ui.theme.Appearance
 import com.prismtv.launcher.ui.theme.LocalPrism
 
-private val DestructiveRed = Color(0xFFFF453A)
+/**
+ * The removing row's red. Prism TV's own (FF453A) didn't read at this size on see-through glass, on the SHIELD in every
+ * style, so it's deeper under dark words and on the focused row, and paler under white words.
+ */
+private val DestructiveOnLight = Color(0xFFD70015)
+private val DestructiveOnDark = Color(0xFFFF9C94)
 
 /**
  * Hold-OK context menu in the iOS 26 style: a rounded glass sheet beside the lifted tile, icons leading
@@ -146,20 +151,20 @@ fun ContextMenuHost(vm: LauncherViewModel) {
             }
             val first = ContextMenuLayout.firstVisible(vm.contextFocus, m.actions.size)
             m.actions.drop(first).take(ContextMenuLayout.MaxRows).forEachIndexed { i, action ->
-                MenuRow(action, focused = live != null && first + i == vm.contextFocus, ink = ink)
+                MenuRow(action, focused = live != null && first + i == vm.contextFocus, ink = ink, lightSheet = lightSheet)
             }
         }
     }
 }
 
 @Composable
-private fun MenuRow(action: MenuAction, focused: Boolean, ink: Color) {
+private fun MenuRow(action: MenuAction, focused: Boolean, ink: Color, lightSheet: Boolean) {
     val theme = LocalPrism.current
     val p = theme.palette
     val scale by animateFloatAsState(if (focused) 1.03f else 1f, spring(dampingRatio = 0.7f, stiffness = 480f), label = "menuRow")
     val shape = RoundedCornerShape(50)
     val fg = when {
-        action.destructive -> DestructiveRed
+        action.destructive -> if (focused || lightSheet) DestructiveOnLight else DestructiveOnDark
         focused -> p.textFocused
         else -> ink
     }
