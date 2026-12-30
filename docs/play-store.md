@@ -85,7 +85,7 @@ installs beside the GitHub one (it's a separate app, `com.prismtv.launcher.play`
   > dock, the Top Shelf shows what's new in the app you're on, and Control Centre puts Wi-Fi, Bluetooth,
   > the Sleep Timer and Picture settings one press away.
   >
-  > Free: the dock, folders, the Top Shelf, Liquid and Frosted Glass, Colour Mode, Control Centre, the App
+  > Free: the dock, folders, the Top Shelf, Liquid and Frosted Glass, System Colour, Control Centre, the App
   > Switcher, Prism Keyboard, Prism's own wallpapers and screensaver, Backup & Restore and a Home button
   > that comes back to Prism.
   >

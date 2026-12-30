@@ -53,7 +53,6 @@ private const val PanelW = 340f
 private const val PanelRight = 960f - 34f
 private const val PanelTop = 24f + 44f
 
-private val Blue = Color(0xFF0A84FF)
 /** Status colours: the bright system ones on dark glass, deeper ones that stay legible on light glass. */
 private fun green(dark: Boolean) = if (dark) Color(0xFF30D158) else Color(0xFF1E8A3A)
 private fun orange(dark: Boolean) = if (dark) Color(0xFFFF9F0A) else Color(0xFFC25400)
@@ -122,7 +121,7 @@ private fun Header(d: NetDetails?, internet: InternetState, fg: Color, dim: Colo
         Box(
             Modifier
                 .size(36.dp)
-                .background(if (connected) Blue else fg.copy(alpha = 0.22f), CircleShape),
+                .background(if (connected) LocalPrism.current.palette.accent else fg.copy(alpha = 0.22f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             val icon = when {
@@ -275,7 +274,7 @@ private fun ProgressBar(fraction: Float, fg: Color) {
             Modifier
                 .fillMaxWidth(shown.coerceAtLeast(0.02f))
                 .height(4.dp)
-                .background(Blue, CircleShape)
+                .background(LocalPrism.current.palette.accent, CircleShape)
         )
     }
 }

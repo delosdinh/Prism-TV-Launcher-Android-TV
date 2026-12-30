@@ -6,16 +6,26 @@ enum class AppearanceSetting(val label: String) {
     Light("Light"), Balanced("Balanced"), Dark("Dark"), Automatic("Automatic")
 }
 
-/** Material Colour: the Home Screen glass (dock, sidebar, Control Centre, menus, folders). */
+/** Settings › Appearance › Material Colour: the Home Screen glass (dock, sidebar, Control Centre, menus, folders). */
 enum class GlassColour(val label: String) {
-    /** System: follows Colour (stored as Automatic, its name before the sliders). */
-    Automatic("System"), Light("Light"), Balanced("Balanced"), Dark("Dark"),
-    /** The most see-through glass: no tint, colours follow Colour Mode. */
-    Clear("Clear"),
+    /** Follows System Colour (stored as Automatic, its name before the sliders). */
+    Automatic("Same as System Colour"), Light("Light"), Balanced("Balanced"), Dark("Dark"),
+    /** The most see-through glass: no tint, colours follow System Colour. */
+    Clear("Clear Glass"),
 }
 
-/** How much of the Home Screen shows through Settings and pop-ups (always frosted glass). */
-enum class UiTransparency(val label: String) { High("High"), Medium("Medium"), Low("Low") }
+/**
+ * Settings › Appearance › Settings Background: how much of the Home Screen shows through Settings and pop-ups (always
+ * frosted glass). High, Medium and Low are the names they're stored under, from before Prism TV's names.
+ */
+enum class UiTransparency(val label: String) {
+    High("Blurred, More See-Through"), Medium("Blurred"), Low("Blurred, Less See-Through"),
+    /** The page's own colour behind Settings, with no picture. Pop-ups stay [Medium]. */
+    Plain("Plain"),
+}
+
+/** Settings Background's slider, from the most solid to the most see-through. */
+val SettingsBackgroundStops = listOf(UiTransparency.Plain, UiTransparency.Low, UiTransparency.Medium, UiTransparency.High)
 
 /** Wallpaper › Shuffle intervals, in seconds (0 = Off). */
 val ShuffleChoices = listOf(0, 30, 60, 300, 900, 1800, 3600, 86400)
@@ -41,18 +51,20 @@ enum class GlassMaterial(val label: String) {
 enum class TopShelfStyle(val label: String) { FullScreen("Full Screen"), Spotlight("Card Spotlight") }
 
 /**
- * Settings › Appearance › Material, a slider from the most see-through glass to none (as on Prism for Kodi):
- * which glass the Home Screen is made of, and how solid it is. Opaque is the old Reduce Transparency.
+ * Settings › Appearance › Material Design, a slider from the most see-through glass to none (as on Prism for Kodi):
+ * which glass the Home Screen is made of, and how solid it is. Opaque is the old Reduce Transparency. SolidLiquid and
+ * SolidFrosted are the names Liquid Glass and Frosted Glass are stored under, from when they were "More Solid".
  */
 enum class MaterialStyle(val label: String, val frosted: Boolean = false, val clear: Boolean = false) {
     ClearLiquid("Clear Liquid Glass", clear = true),
-    SolidLiquid("More Solid Liquid Glass"),
+    ThinLiquid("Thin Liquid Glass"),
+    SolidLiquid("Liquid Glass"),
     ClearFrosted("Clear Frosted Glass", frosted = true, clear = true),
-    SolidFrosted("More Solid Frosted Glass", frosted = true),
+    SolidFrosted("Frosted Glass", frosted = true),
     Opaque("Opaque", frosted = true),
 }
 
-/** Settings › Appearance › Colour slider stops; Automatic (Light by day, Dark at night) is the last. */
+/** Settings › Appearance › System Colour slider stops; Automatic (Light by day, Dark at night) is the last. */
 val ColourStops = listOf(AppearanceSetting.Light, AppearanceSetting.Balanced, AppearanceSetting.Dark, AppearanceSetting.Automatic)
 
 /** Colour of Prism TV's on-screen keyboard; Automatic follows Appearance. */
@@ -65,9 +77,39 @@ enum class KeyboardLayoutStyle(val label: String) { Qwerty("QWERTY"), Abc("ABC")
 /** Where a widget row sits on the Home Screen. */
 enum class WidgetPlace(val label: String) { Off("Off"), Above("Above Dock"), Below("Below Dock") }
 
-/** Settings › Appearance › Text Size steps; index [DefaultTextSize] is the standard size. */
-val TextScales = listOf(0.9f, 1f, 1.05f, 1.1f, 1.15f, 1.2f, 1.27f, 1.33f, 1.4f)
-const val DefaultTextSize = 1
+/** Settings › Appearance › Text Size: five steps, as in Prism TV and on Prism for Kodi. */
+enum class TextSize(val label: String, val scale: Float) {
+    Smaller("Smaller", 0.84f), Small("Small", 0.92f), Default("Default", 1f), Large("Large", 1.08f), Larger("Larger", 1.16f);
+
+    companion object {
+        /** The nine sizes before December 2026, which were stored by their place in this list. */
+        private val Before = listOf(0.9f, 1f, 1.05f, 1.1f, 1.15f, 1.2f, 1.27f, 1.33f, 1.4f)
+
+        /** The step at exactly [scale], or null for a [kept] size. */
+        fun at(scale: Float): TextSize? = entries.firstOrNull { it.scale == scale }
+
+        /**
+         * Sizes from 120 % up have no step to move to, and shrinking them would make the text harder to read, so they
+         * stay as they are until someone moves the slider.
+         */
+        fun kept(scale: Float): Boolean = scale > Larger.scale && scale in Before
+
+        /** What the size stored as [index] before the five steps becomes: the nearest step, or itself if [kept]. */
+        fun fromBefore(index: Int): Float {
+            val old = Before[index.coerceIn(0, Before.size - 1)]
+            return when {
+                kept(old) -> old
+                old == 1.15f -> Larger.scale
+                old > 1f -> Large.scale
+                old < 1f -> Small.scale
+                else -> Default.scale
+            }
+        }
+
+        /** The nearest of the old sizes to [scale], for a build from before the five steps. */
+        fun toBefore(scale: Float): Int = Before.indices.minBy { kotlin.math.abs(Before[it] - scale) }
+    }
+}
 
 enum class FocusEffect(val label: String) {
     Grow("Grow"), GrowShrink("Grow & Shrink"), Lift("Lift & Shine")
@@ -120,8 +162,8 @@ const val DoNotDisturbKey = "doNotDisturb"
 
 data class LauncherPrefs(
     val appearance: AppearanceSetting = AppearanceSetting.Balanced,
-    /** Settings › Appearance › Material (sets [material] and [reduceTransparency]). */
-    val materialStyle: MaterialStyle = MaterialStyle.ClearLiquid,
+    /** Settings › Appearance › Material Design (sets [material] and [reduceTransparency]). */
+    val materialStyle: MaterialStyle = MaterialStyle.SolidLiquid,
     val focusEffect: FocusEffect = FocusEffect.GrowShrink,
     val labels: LabelMode = LabelMode.Focused,
     val heroEnabled: Boolean = true,
@@ -153,10 +195,10 @@ data class LauncherPrefs(
     val sounds: Boolean = true,
     /** Control Centre's Do Not Disturb (as Prism TV for Kodi's): no banners for new notifications; they still gather in Control Centre. */
     val doNotDisturb: Boolean = false,
-    /** Material Colour; Automatic (System) follows [appearance] (Colour), Clear has no tint. */
+    /** Material Colour; Automatic follows [appearance] (System Colour), Clear has no tint. */
     val glassColour: GlassColour = GlassColour.Clear,
-    /** Settings & Pop-ups Transparency. */
-    val uiTransparency: UiTransparency = UiTransparency.High,
+    /** Settings Background (pop-ups follow it too). */
+    val uiTransparency: UiTransparency = UiTransparency.Medium,
     /** Minutes without a button press on the Home Screen before the aerials start; 0 = Never. */
     val screensaverAfter: Int = 2,
     /** Don't start the screensaver while music or a video is playing. */
@@ -171,8 +213,8 @@ data class LauncherPrefs(
     val screensaverWeather: Boolean = true,
     /** What's playing, with its artwork, over the screensaver (Prism Pro; needs Notification access). */
     val screensaverNowPlaying: Boolean = true,
-    /** Index into [TextScales]. */
-    val textSize: Int = DefaultTextSize,
+    /** A [TextSize] step's scale, or an older, larger size that was kept ([TextSize.kept]). */
+    val textScale: Float = TextSize.Default.scale,
     val topShelfStyle: TopShelfStyle = TopShelfStyle.Spotlight,
     /** "scene:<name>" (a Prism wallpaper) or "photo:<content uri>" (one of the user's pictures). */
     val wallpaper: String = "scene:aurora",
@@ -255,7 +297,7 @@ data class LauncherPrefs(
     /** Liquid or Frosted, from [materialStyle] (Opaque is drawn as solid frosted panels). */
     val material: GlassMaterial get() = if (materialStyle.frosted) GlassMaterial.Frosted else GlassMaterial.Liquid
 
-    /** Material › Opaque: every glass surface drawn solid (tvOS Reduce Transparency). */
+    /** Material Design › Opaque: every glass surface drawn solid (tvOS Reduce Transparency). */
     val reduceTransparency: Boolean get() = materialStyle == MaterialStyle.Opaque
 
     /** The material glass is drawn with: Liquid Glass (Tinted or Clear) or Frosted. */
@@ -265,8 +307,6 @@ data class LauncherPrefs(
             glassColour == GlassColour.Clear -> GlassMaterial.Clear
             else -> GlassMaterial.Liquid
         }
-
-    val textScale: Float get() = TextScales[textSize.coerceIn(0, TextScales.size - 1)]
 }
 
 /** Settings › Open at Startup › Wait choices, in seconds. */
@@ -275,11 +315,34 @@ val StartupDelays = listOf(0, 5, 10, 20, 30)
 /** Settings › Screensaver › Start After choices, in minutes (0 = Never). */
 val StartAfterChoices = listOf(0, 2, 5, 10, 15, 30)
 
-class PrefsStore(context: Context) {
+class PrefsStore(private val context: Context) {
     private val sp = context.getSharedPreferences("prism_prefs", Context.MODE_PRIVATE)
 
+    companion object {
+        /** Which starting look this TV has had: absent before December 2026, when Clear Liquid Glass was the first. */
+        const val LooksKey = "looks"
+        private const val LooksNow = 2
+    }
+
     fun load(): LauncherPrefs {
-        val d = LauncherPrefs()
+        // New installs start on Liquid Glass over a Blurred Settings Background. A TV that has been used before keeps the
+        // look it has, chosen or not, so the old starting look is written down once, before anything asks again.
+        val settled = sp.getInt(LooksKey, 0) >= LooksNow
+        val keepOld = !settled && SetupTour.usedBefore(context)
+        val p = read(if (keepOld) LauncherPrefs(materialStyle = MaterialStyle.ClearLiquid, uiTransparency = UiTransparency.High) else LauncherPrefs())
+        if (!settled) sp.edit().apply {
+            putInt(LooksKey, LooksNow)
+            // Only on a TV that has been used: a new install's file has to look new to SetupTour.
+            if (keepOld) {
+                putString("materialStyle", p.materialStyle.name)
+                putString("glassColour", p.glassColour.name)
+                putString("uiTransparency", p.uiTransparency.name)
+            }
+        }.apply()
+        return p
+    }
+
+    private fun read(d: LauncherPrefs): LauncherPrefs {
         // Clear was once a material, then a Liquid Glass look; it's now a Material Colour.
         val storedMaterial = enumOr(sp.getString("material", null), GlassMaterial.Liquid)
         val wasClear = storedMaterial == GlassMaterial.Clear || sp.getString("liquidTint", null) == "Clear"
@@ -303,7 +366,7 @@ class PrefsStore(context: Context) {
             avatar = sp.getString("avatar", null) ?: d.avatar,
             profileName = sp.getString("profileName", null) ?: d.profileName,
             liteMode = sp.getBoolean("liteMode", d.liteMode),
-            textSize = sp.getInt("textSize", d.textSize).coerceIn(0, TextScales.size - 1),
+            textScale = loadTextScale() ?: d.textScale,
             topShelfStyle = enumOr(sp.getString("topShelfStyle", null), d.topShelfStyle),
             wallpaper = sp.getString("wallpaper", null) ?: d.wallpaper,
             // Never saved → the default rows; saved empty → you turned every row off.
@@ -364,6 +427,16 @@ class PrefsStore(context: Context) {
         )
     }
 
+    /** Null when no size was ever chosen. */
+    private fun loadTextScale(): Float? {
+        val before = if (sp.contains("textSize")) sp.getInt("textSize", 1) else null
+        val scale = if (sp.contains("textScale")) sp.getFloat("textScale", 1f) else null
+        // [save] writes both. Where they disagree, a build from before the five steps was put back on and saved its own.
+        val current = scale != null && (before == null || before == TextSize.toBefore(scale)) &&
+            (TextSize.at(scale) != null || TextSize.kept(scale))
+        return if (current) scale else before?.let(TextSize::fromBefore)
+    }
+
     /**
      * The Material slider's stop. Before it, Material was Liquid or Frosted, the clear look was Material
      * Colour › Clear and solid glass was Reduce Transparency: those become the stop that looks the same
@@ -384,6 +457,7 @@ class PrefsStore(context: Context) {
     fun save(p: LauncherPrefs) {
         sp.edit()
             .putString("appearance", p.appearance.name)
+            .putInt(LooksKey, LooksNow)
             .putString("materialStyle", p.materialStyle.name)
             // Still written, so a build from before the sliders reads the nearest look.
             .putString("material", p.material.name)
@@ -453,7 +527,9 @@ class PrefsStore(context: Context) {
             .putString("avatar", p.avatar)
             .putString("profileName", p.profileName)
             .putBoolean("liteMode", p.liteMode)
-            .putInt("textSize", p.textSize)
+            .putFloat("textScale", p.textScale)
+            // Still written, so a build from before the five steps reads the nearest size.
+            .putInt("textSize", TextSize.toBefore(p.textScale))
             .putString("topShelfStyle", p.topShelfStyle.name)
             .putString("wallpaper", p.wallpaper)
             .putString("widgets", p.widgets.entries.joinToString("\n") { "${it.key}\t${it.value.name}" })

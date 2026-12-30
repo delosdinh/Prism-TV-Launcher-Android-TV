@@ -66,21 +66,24 @@ launcher counterpart to the Prism TV skin for Kodi.
   °C/°F in Settings › Home Screen.
 
 **Appearance** (Settings › Appearance)
-- **Colour Mode**: Light / Balanced (the default) / Dark / Automatic, using the tvOS design-sheet tokens. It
+- **System Colour**: Light / Balanced (the default) / Dark / Automatic, using the tvOS design-sheet tokens. It
   colours Settings and pop-ups. **Automatic** is dark from sunset to sunrise where you are (from the
   weather), else 7 PM – 7 AM.
-- **Material** for the Home Screen glass: **Liquid Glass** or **Frosted Glass**.
-- **Material Colour**: Automatic (follows Colour Mode), Light, Balanced, Dark or **Clear** (no
-  tint). Liquid Glass takes the control-library tints: frosty #F4F6FF, lavender #8F8FB5, smoked
-  #30343D.
-- **Settings & Pop-ups Transparency**: High, Medium or Low. Settings and pop-ups are always frosted
-  glass; High shows the most of the Home Screen through them, Low the least.
-- **Text Size**: a tvOS-style slider that scales Prism's text. Reduce Transparency option.
+- **Material Design** for the Home Screen glass: Clear, Thin or full **Liquid Glass** (the default),
+  Clear or full **Frosted Glass**, or Opaque. Clear and Thin Liquid Glass are sharp inside; Liquid
+  Glass is blurred, so words on it read easily. The tints are Prism TV's and the Kodi skin's
+  (`ui/theme/GlassTints.kt`).
+- **Material Colour**: Same as System Colour, Light, Balanced, Dark or **Clear Glass** (no tint, the
+  default).
+- **Settings Background**: Plain (the page's own colour), or the Home Screen **Blurred** (the
+  default), Less or More See-Through. Pop-ups are always frosted glass and follow it too, except that
+  they stay Blurred under Plain.
+- **Text Size**: a tvOS-style slider that scales Prism's text: Smaller, Small, Default, Large, Larger.
 - **Lite Mode** (Performance): glass uses pre-blurred artwork instead of live blur and Liquid Glass
   refraction, the extra motion is off, and backdrops are kept at 720p in 16-bit colour (about a fifth
   of the memory). For slower or 2 GB boxes. Everything else works the same.
-- On/off settings are **switches**; with Liquid Glass the knob turns into a clear glass lens as it
-  slides, like iOS 26. Notification **banners** follow Material (Liquid Glass or Frosted).
+- On/off settings are small green **switches**, as on tvOS. Notification **banners** follow Material
+  Design (Liquid Glass or Frosted).
 
 **Prism Keyboard** (Settings › Keyboard)
 - The iOS keyboard for **every app**, driven by the D-pad: letters, 123, #+=, **emoji** (with
@@ -96,7 +99,7 @@ launcher counterpart to the Prism TV skin for Kodi.
 - **Dictation**: the mic key (or the remote's Search / mic button while the keyboard is up) listens
   through the remote's microphone once Dictation Microphone is allowed, or opens Android's voice
   input screen.
-- Light, Balanced, Dark or **Clear** — **Keyboard Colour** follows Colour Mode or is set by hand;
+- Light, Balanced, Dark or **Clear** — **Keyboard Colour** follows System Colour or is set by hand;
   **Text Field Colour** gives Prism's own text field its own colour (or matches the keyboard).
   Clear is clear Liquid Glass over the Home Screen; in other apps (which a keyboard can't see
   through to blur or bend) it's smoked see-through glass. Prism uses the same keyboard for its own

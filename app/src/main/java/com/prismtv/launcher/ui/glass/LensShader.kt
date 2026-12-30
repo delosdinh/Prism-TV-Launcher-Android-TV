@@ -12,6 +12,7 @@ val SupportsLensShader: Boolean = Build.VERSION.SDK_INT >= 33
  * Liquid Glass lens (Android 13+). The content behind the glass stays sharp; a rounded-rect bevel
  * refracts what's just outside the shape into the rim (stronger toward the edge, like a thick
  * convex slab), with slight chromatic dispersion and a specular highlight from the top-left.
+ * A negative strength bends the other way: the rim shows what's inside the shape again, never what's beside it.
  */
 private const val LENS_AGSL = """
 uniform shader content;
