@@ -24,7 +24,10 @@ class SettingsColoursTest {
     }
 
     @Test
-    fun balancedStays() = assertEquals(Palettes.Balanced, Palettes.settings(Appearance.Balanced))
+    fun balancedChangesOnlyItsSecondWords() {
+        assertEquals(Palettes.Balanced.copy(textSecondary = Color(0xFFE0E1F6)), Palettes.settings(Appearance.Balanced))
+        assertEquals(Palettes.Balanced.textSecondary, Palettes.settings(Appearance.Balanced).track)
+    }
 
     @Test
     fun lightsFadedWordsAreMoreSolid() {

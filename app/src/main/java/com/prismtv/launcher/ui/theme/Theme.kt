@@ -121,11 +121,13 @@ object Palettes {
 
     /**
      * Settings and the setup tour, in the same colours as Prism TV's Settings (the user's pick, 31 December 2026):
-     * Dark is neutral greys on black instead of navy, and the second words in Light and Dark are the ones Prism TV and
-     * Prism for Kodi use. Light's surfaces and all of Balanced stay the launcher's. Pop-ups, keyboards and the Home
+     * Dark is neutral greys on black instead of navy, and the second words are the ones Prism TV and Prism for Kodi
+     * use. Light's and Balanced's surfaces stay the launcher's. Pop-ups, keyboards and the Home
      * Screen's glass keep [of].
      */
     private val SettingsLight = Light.copy(textSecondary = Color(0xFF222226))
+
+    private val SettingsBalanced = Balanced.copy(textSecondary = Color(0xFFE0E1F6))
 
     private val SettingsDark = Dark.copy(
         bgBase = Color(0xFF000000), bgAccent = Color(0xFF2C2C2E),
@@ -136,7 +138,7 @@ object Palettes {
 
     fun settings(a: Appearance): PrismPalette = when (a) {
         Appearance.Light -> SettingsLight
-        Appearance.Balanced -> Balanced
+        Appearance.Balanced -> SettingsBalanced
         Appearance.Dark -> SettingsDark
     }
 }
