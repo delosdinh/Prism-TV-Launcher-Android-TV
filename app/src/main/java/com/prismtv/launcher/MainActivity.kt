@@ -482,6 +482,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     )
     val uiTheme = theme.copy(palette = Palettes.of(appearance), material = GlassMaterial.Frosted, clearTint = false,
         step = if (theme.reduceTransparency) MaterialStyle.Opaque else MaterialStyle.SolidFrosted)
+    val settingsTheme = uiTheme.copy(palette = Palettes.settings(appearance))
     // Banners Over Apps look like Prism TV's own banners: the Home Screen's Material and Material Colour.
     SideEffect { com.prismtv.launcher.system.BannerOverlay.style = overlayBannerStyle(theme) }
 
@@ -713,9 +714,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
                     Sidebar(vm, clock)
                     ControlCentre(vm, clock)
                     AppSwitcher(vm)
-                    CompositionLocalProvider(LocalPrism provides uiTheme) { SettingsScreen(vm) }
+                    CompositionLocalProvider(LocalPrism provides settingsTheme) { SettingsScreen(vm) }
                     // Inside the backdrop, so the dialogs its steps open frost the tour, not the Home Screen under it.
-                    CompositionLocalProvider(LocalPrism provides uiTheme) { com.prismtv.launcher.ui.settings.SetupTourScreen(vm) }
+                    CompositionLocalProvider(LocalPrism provides settingsTheme) { com.prismtv.launcher.ui.settings.SetupTourScreen(vm) }
                 }
                 ContextMenuHost(vm)
                 CompositionLocalProvider(LocalPrism provides uiTheme) { DialogLayer(vm) }

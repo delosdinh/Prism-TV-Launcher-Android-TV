@@ -646,7 +646,7 @@ private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
             Modifier
                 .offset(0.dp, 25.dp)
                 .size(trackW.dp, 6.dp)
-                .background(p.textSecondary.copy(alpha = 0.32f), RoundedCornerShape(3.dp))
+                .background(p.track.copy(alpha = 0.32f), RoundedCornerShape(3.dp))
         )
         Box(
             Modifier
@@ -660,7 +660,7 @@ private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
                 Modifier
                     .offset((trackW * i / (steps - 1).coerceAtLeast(1) - 2f).dp, 44.dp)
                     .size(4.dp)
-                    .background(p.textSecondary.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
+                    .background(p.track.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
             )
         }
         // Knob: a little glass capsule.
@@ -730,7 +730,7 @@ private fun StopLabels(labels: List<String>, step: Int, trackW: Float, p: PrismP
             val on = i == step
             PText(
                 label, 13.sp, if (on) FontWeight.SemiBold else FontWeight.Normal,
-                if (on) p.textPrimary else p.textSecondary.copy(alpha = 0.8f),
+                if (on) p.textPrimary else p.textSecondary.copy(alpha = p.wordsAlpha(0.8f)),
                 Modifier
                     .offset((60f + gap * i - w / 2f).dp, 0.dp)
                     .width(w.dp),
@@ -1127,7 +1127,7 @@ private fun SettingsRowView(r: SettingsRow, focused: Boolean, modifier: Modifier
 private fun Switch(on: Boolean, focused: Boolean) {
     val p = LocalPrism.current.palette
     val pos by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.72f, stiffness = 380f), label = "switchPos")
-    val off = if (focused) SwitchOffFocused else p.switchOff
+    val off = if (focused) p.switchOffFocused else p.switchOff
     val round = RoundedCornerShape(50)
     fun edge(top: Float, foot: Float) = Brush.verticalGradient(listOf(Color.White.copy(alpha = top), Color.White.copy(alpha = foot)))
     Box(
@@ -1159,7 +1159,6 @@ private const val SwitchThumb = 13f
 private const val SwitchInset = 1.5f
 private val SwitchOnTop = Color(0xFF4CD964)
 private val SwitchOnFoot = Color(0xFF34C759)
-private val SwitchOffFocused = Color(0xFF7C8296).copy(alpha = 0.42f)
 
 /** Settings › Smart Home › Sign In: the code the phone scans, on white so every phone camera reads it. */
 @Composable

@@ -54,7 +54,18 @@ data class PrismPalette(
     // Settings: a row at rest (its rim in Dark only), and a switch that's off
     val rowIdle: Color,
     val switchOff: Color,
-)
+    /** The same switch on the focused (white) row. */
+    val switchOffFocused: Color = Color(0xFF7C8296).copy(alpha = 0.42f),
+    /** A slider's track and step dots. */
+    val track: Color = textSecondary,
+) {
+    /**
+     * How solid faded words are on a Settings page: in Light, words at half strength or more keep only 30 % of their
+     * distance to solid (80 % becomes 94 %), so they read over the Home Screen showing through. The same as in Prism TV.
+     */
+    fun wordsAlpha(alpha: Float): Float =
+        if (appearance == Appearance.Light && alpha >= 0.5f) 1f - (1f - alpha) * 0.3f else alpha
+}
 
 /**
  * Apple's system blue as iOS 26 and tvOS 26 set it (Human Interface Guidelines, Color): [Light], and [Dark] on dark
@@ -106,6 +117,27 @@ object Palettes {
         Appearance.Light -> Light
         Appearance.Balanced -> Balanced
         Appearance.Dark -> Dark
+    }
+
+    /**
+     * Settings and the setup tour, in the same colours as Prism TV's Settings (the user's pick, 31 December 2026):
+     * Dark is neutral greys on black instead of navy, and the second words in Light and Dark are the ones Prism TV and
+     * Prism for Kodi use. Light's surfaces and all of Balanced stay the launcher's. Pop-ups, keyboards and the Home
+     * Screen's glass keep [of].
+     */
+    private val SettingsLight = Light.copy(textSecondary = Color(0xFF222226))
+
+    private val SettingsDark = Dark.copy(
+        bgBase = Color(0xFF000000), bgAccent = Color(0xFF2C2C2E),
+        textSecondary = Color(0xFFA1A1A6), track = Color(0xFFA1A1A6),
+        rowIdle = Color(0xFF48484A).copy(alpha = 0.50f),
+        switchOff = Color(0xFF39393D).copy(alpha = 0.85f), switchOffFocused = Color(0xFF7C7C80).copy(alpha = 0.42f),
+    )
+
+    fun settings(a: Appearance): PrismPalette = when (a) {
+        Appearance.Light -> SettingsLight
+        Appearance.Balanced -> Balanced
+        Appearance.Dark -> SettingsDark
     }
 }
 
