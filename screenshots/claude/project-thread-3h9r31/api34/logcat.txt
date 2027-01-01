@@ -1,0 +1,619 @@
+--------- beginning of system
+01-01 06:42:32.740   461  2437 W ActivityTaskManager: callingPackage for (uid=2000, pid=14190) has no WPC
+--------- beginning of main
+01-01 06:42:32.740   461  2437 E CellBroadcastUtils: getDefaultCellBroadcastReceiverPackageName: no package found
+01-01 06:42:32.741   461  2437 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.prismtv.launcher/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+01-01 06:42:32.742   786   819 V WindowManagerShell: Transition requested: android.os.BinderProxy@a210de4 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=2579294 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4a6924d} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{df102 com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 06:42:32.743   461   506 V WindowManager: Sent Transition #390 createdAt=01-01 06:42:32.740 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=42 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10008000 cmp=com.prismtv.launcher/.MainActivity } baseActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} topActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} origActivity=null realActivity=ComponentInfo{com.prismtv.launcher/com.prismtv.launcher.MainActivity} numActivities=1 lastActiveTime=2579294 supportsMultiWindow=false resizeMode=0 isResizeable=false minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{dbe2a4e Task{2c1e90 #42 type=home A=10122:com.prismtv.launcher}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=true launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{12ff76f com.prismtv.launcher.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+01-01 06:42:32.743   461   506 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+01-01 06:42:32.743   461   506 V WindowManager:     info={id=390 t=OPEN f=0x0 trk=0 r=[] c=[]}
+01-01 06:42:32.743   786   819 V WindowManagerShell: onTransitionReady android.os.BinderProxy@a210de4: {id=390 t=OPEN f=0x0 trk=0 r=[] c=[]}
+01-01 06:42:32.743   786   819 V WindowManagerShell: No transition roots in (#390)android.os.BinderProxy@a210de4@0 so abort
+01-01 06:42:32.743   786   819 V WindowManagerShell: Transition animation finished (aborted=true), notifying core (#390)android.os.BinderProxy@a210de4@0
+01-01 06:42:32.744   461   506 V WindowManager: Finish Transition #390: created at 01-01 06:42:32.740 collect-started=0.03ms request-sent=0.663ms started=1.621ms ready=1.605ms sent=2.17ms finished=3.331ms
+01-01 06:42:32.744   786   819 V WindowManagerShell: Track 0 became idle
+01-01 06:42:32.744   786   819 V WindowManagerShell: All active transition animations finished
+01-01 06:42:32.904 13708 13708 D PrismComp: settings
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.904 13708 13708 D PrismComp: row
+01-01 06:42:32.941 13708 13708 D PrismDraw: Full
+01-01 06:42:32.941 13708 13708 D PrismDraw: Scene
+01-01 06:42:32.941 13708 13708 D PrismDraw: Background
+01-01 06:42:32.992 13695 13695 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+01-01 06:42:32.993 13695 13695 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+01-01 06:42:33.000 13695 13695 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+01-01 06:42:33.019 13708 13791 D EGL_emulation: app_time_stats: avg=327.25ms min=29.41ms max=1425.62ms count=5
+01-01 06:42:33.706 13708 13708 I PrismStorage: listed 8 apps in 320 ms, measured in 615 ms (usage access true, 8 with data and cache), apps total 117 MB, caches 1 MB, free 5266 MB
+01-01 06:42:33.897 13708 13737 I OpenGLRenderer: Davey! duration=783ms; Flags=0, FrameTimelineVsyncId=168309, IntendedVsync=2586041300174, Vsync=2586491300156, InputEventId=0, HandleInputStart=2586502283336, AnimationStart=2586502286233, PerformTraversalsStart=2586558610860, DrawStart=2586558750300, FrameDeadline=2586724633480, FrameInterval=2586501799345, FrameStartTime=16666666, SyncQueued=2586560694436, SyncStart=2586561562052, IssueDrawCommandsStart=2586561839066, SwapBuffers=2586697229782, FrameCompleted=2586825574351, DequeueBufferDuration=96815299, QueueBufferDuration=250395, GpuCompleted=2586825574351, SwapBuffersCompleted=2586796052313, DisplayPresentTime=1601335602718840221, CommandSubmissionCompleted=2586697229782, 
+01-01 06:42:36.499   461   567 D ActivityManager: freezing 14109 com.android.tv.settings
+01-01 06:42:40.805 14195 14195 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-01 06:42:40.805 14195 14195 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-01 06:42:40.826   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-01 06:42:40.826 14195 14196 I Gralloc4: mapper 4.x is not supported
+01-01 06:42:41.249   381   402 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+01-01 06:42:41.249   381   402 D AF::TrackHandle: OpPlayAudio: track:175 usage:13 not muted
+01-01 06:42:41.251   381   402 D audioserver: FGS Logger Transaction failed
+01-01 06:42:41.251   381   402 D audioserver: -129
+01-01 06:42:41.252   381   402 D audioserver: FGS Logger Transaction failed
+01-01 06:42:41.252   381   402 D audioserver: -129
+01-01 06:42:41.297   381   492 D AudioFlinger: mixer(0xf3669e20) throttle end: throttle time(33)
+01-01 06:42:41.305 13708 13791 D EGL_emulation: app_time_stats: avg=2002.80ms min=45.39ms max=7438.76ms count=4
+01-01 06:42:42.363   381   492 D audioserver: FGS Logger Transaction failed
+01-01 06:42:42.363   381   492 D audioserver: -129
+01-01 06:42:43.315 14207 14207 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-01 06:42:43.315 14207 14207 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-01 06:42:43.325   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-01 06:42:43.326 14207 14208 I Gralloc4: mapper 4.x is not supported
+01-01 06:42:43.619   381   402 D audioserver: FGS Logger Transaction failed
+01-01 06:42:43.619   381   402 D audioserver: -129
+01-01 06:42:43.622 13708 13848 D TrafficStats: tagSocket(170) with statsTag=0xffffffff, statsUid=-1
+01-01 06:42:43.622  1392 14215 I adbd    : host-25: write thread spawning
+01-01 06:42:43.623  1392 14214 I adbd    : host-25: read thread spawning
+01-01 06:42:43.624  1392  1392 I adbd    : host-25: already offline
+01-01 06:42:43.624  1392  1392 I adbd    : Calling send_auth_request...
+01-01 06:42:43.643  1392  1392 I adbd    : adbd_auth: loading keys from /data/misc/adb/adb_keys
+01-01 06:42:43.643  1392  1392 I adbd    : adb client authorized
+01-01 06:42:43.659   427   427 D installd: Device /data has 5522599936 free; requested 1073741824000; needed 1068219224064
+01-01 06:42:43.659   427   427 W installd: Failed to find storage mount for /data/media
+01-01 06:42:43.660 13708 13708 D PrismComp: row
+01-01 06:42:43.675   427   427 D installd: Active ratio 874 isn't over quota, and defy not requested
+01-01 06:42:43.675   427   427 E installd: Failed to free up 1073741824000 on /data; final free space 5522599936: Success
+01-01 06:42:43.675   427  6087 D installd: Device /data has 5522599936 free; requested 1073741824000; needed 1068219224064
+01-01 06:42:43.675   427  6087 W installd: Failed to find storage mount for /data/media
+01-01 06:42:43.679   427  6087 D installd: Purging /data/user_de/0/com.google.android.gms/cache/.stage_update.lock size=4096 mod=1798783190 from UID=10085 used=6561792 quota=75066332 ratio=874
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/StatementServiceVerificationRequest.db.lck size=4096 mod=1798783193 from UID=10085 used=6557696 quota=75066332 ratio=873
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp/directory025.pb size=241664 mod=1798783194 from UID=10085 used=6553600 quota=75066332 ratio=873
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary/x86/GoogleServicesFramework.art size=28672 mod=1798783196 from UID=10085 used=6311936 quota=75066332 ratio=840
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary/x86/PrebuiltGmsCorePano.art size=995328 mod=1798783196 from UID=10085 used=6283264 quota=75066332 ratio=837
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary/x86 size=8192 mod=1798783196 from UID=10085 used=5287936 quota=75066332 ratio=704
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary/x86 size=8192 mod=1798783196 from UID=10085 used=5279744 quota=75066332 ratio=703
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/oat_primary size=8192 mod=1798783196 from UID=10085 used=5271552 quota=75066332 ratio=702
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gsf/cache/oat_primary size=8192 mod=1798783196 from UID=10085 used=5263360 quota=75066332 ratio=701
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index-dir/the-real-index size=8192 mod=1798783197 from UID=10085 used=5255168 quota=75066332 ratio=700
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index size=8192 mod=1798783197 from UID=10085 used=5246976 quota=75066332 ratio=698
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache/index-dir size=8192 mod=1798783197 from UID=10085 used=5238784 quota=75066332 ratio=697
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/version size=8192 mod=1798783197 from UID=10085 used=5230592 quota=75066332 ratio=696
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/disk_cache size=8192 mod=1798783197 from UID=10085 used=5222400 quota=75066332 ratio=695
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir/the-real-index size=8192 mod=1798783198 from UID=10085 used=5214208 quota=75066332 ratio=694
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index size=8192 mod=1798783198 from UID=10085 used=5206016 quota=75066332 ratio=693
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache/index-dir size=8192 mod=1798783198 from UID=10085 used=5197824 quota=75066332 ratio=692
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/version size=8192 mod=1798783198 from UID=10085 used=5189632 quota=75066332 ratio=691
+01-01 06:42:43.679   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/disk_cache size=8192 mod=1798783198 from UID=10085 used=5181440 quota=75066332 ratio=690
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/nearby_bluetooth_metadata size=8192 mod=1798783198 from UID=10085 used=5173248 quota=75066332 ratio=689
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/httpclient_tmp size=8192 mod=1798783208 from UID=10085 used=5165056 quota=75066332 ratio=688
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index-dir/the-real-index size=8192 mod=1798783232 from UID=10085 used=5156864 quota=75066332 ratio=686
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index size=8192 mod=1798783232 from UID=10085 used=5148672 quota=75066332 ratio=685
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache/index-dir size=8192 mod=1798783232 from UID=10085 used=5140480 quota=75066332 ratio=684
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/version size=8192 mod=1798783232 from UID=10085 used=5132288 quota=75066332 ratio=683
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/disk_cache size=8192 mod=1798783232 from UID=10085 used=5124096 quota=75066332 ratio=682
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/games-sign-in-db.lck size=4096 mod=1798783233 from UID=10085 used=5115904 quota=75066332 ratio=681
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/prefs/local_prefs.json size=8192 mod=1798783302 from UID=10085 used=5111808 quota=75066332 ratio=680
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms/prefs size=8192 mod=1798783302 from UID=10085 used=5103616 quota=75066332 ratio=679
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms size=8192 mod=1798783302 from UID=10085 used=5095424 quota=75066332 ratio=678
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/prefs/local_prefs.json size=8192 mod=1798783310 from UID=10085 used=5087232 quota=75066332 ratio=677
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable/prefs size=8192 mod=1798783310 from UID=10085 used=5079040 quota=75066332 ratio=676
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.unstable size=8192 mod=1798783310 from UID=10085 used=5070848 quota=75066332 ratio=675
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs/local_prefs.json size=8192 mod=1798785279 from UID=10085 used=5062656 quota=75066332 ratio=674
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent/prefs size=8192 mod=1798785279 from UID=10085 used=5054464 quota=75066332 ratio=673
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache/com.google.android.gms.persistent size=8192 mod=1798785279 from UID=10085 used=5046272 quota=75066332 ratio=672
+01-01 06:42:43.680   427  6087 D installd: Purging /data/data/com.google.android.gms/cache/cronet-cache size=8192 mod=1798785279 from UID=10085 used=5038080 quota=75066332 ratio=671
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer/59b4ba839de607ab.uid size=4096 mod=1798783191 from UID=10078 used=2310144 quota=92443968 ratio=249
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/exoplayer size=8192 mod=1798783191 from UID=10078 used=2306048 quota=92443968 ratio=249
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1798783193 from UID=10078 used=2297856 quota=92443968 ratio=248
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary/x86/TVLauncher.art size=626688 mod=1798783196 from UID=10078 used=2293760 quota=92443968 ratio=248
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary/x86 size=8192 mod=1798783196 from UID=10078 used=1667072 quota=92443968 ratio=180
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat_primary size=8192 mod=1798783196 from UID=10078 used=1658880 quota=92443968 ratio=179
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/753f60831264ab7a3cbb176eaae7227709ad2a9ac439c78a3528e722d21e483e.0 size=90112 mod=1798783255 from UID=10078 used=1650688 quota=92443968 ratio=178
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/8e1d2362467f5ebdc3deb1bc9c4aa93a6937782d0b49b3b89a9fa219366b273d.0 size=102400 mod=1798783255 from UID=10078 used=1560576 quota=92443968 ratio=168
+01-01 06:42:43.681   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/36ea1239363cb7398b08078f93fbf4909153cb0450504cb687970202244bc55a.0 size=102400 mod=1798783255 from UID=10078 used=1458176 quota=92443968 ratio=157
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary/x86/Katniss.art size=1077248 mod=1798783197 from UID=10080 used=1171456 quota=75066332 ratio=156
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c7e8648d31f52b994552793e06fa85407c191a3e4b09d5150c5ee4a24d1bdd15.0 size=118784 mod=1798783255 from UID=10078 used=1355776 quota=92443968 ratio=146
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/15217225c305c0be14919379cb9f565024faa667d097373557eb48a8d132116a.0 size=94208 mod=1798783255 from UID=10078 used=1236992 quota=92443968 ratio=133
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher/no_backup/androidx.work.workdb.lck size=4096 mod=1798785174 from UID=10078 used=1142784 quota=92443968 ratio=123
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher/no_backup size=8192 mod=1798785174 from UID=10078 used=1138688 quota=92443968 ratio=123
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0/com.google.android.tvlauncher size=8192 mod=1798785174 from UID=10078 used=1130496 quota=92443968 ratio=122
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/x86/1689111357674.vdex size=8192 mod=1798785174 from UID=10078 used=1122304 quota=92443968 ratio=121
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user/0 size=8192 mod=1798785174 from UID=10078 used=1114112 quota=92443968 ratio=120
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data/user size=8192 mod=1798785174 from UID=10078 used=1105920 quota=92443968 ratio=119
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/x86 size=8192 mod=1798785174 from UID=10078 used=1097728 quota=92443968 ratio=118
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/Dialog.db.lck size=4096 mod=1798785174 from UID=10078 used=1089536 quota=92443968 ratio=117
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/Page.db.lck size=4096 mod=1798785174 from UID=10078 used=1085440 quota=92443968 ratio=117
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/epg.db.lck size=4096 mod=1798785174 from UID=10078 used=1081344 quota=92443968 ratio=116
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/data size=8192 mod=1798785174 from UID=10078 used=1077248 quota=92443968 ratio=116
+01-01 06:42:43.682   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/d719db87875cef146c9ca20019a7d34aad9deef222e3034f6f61c3a6825bfa55.0 size=507904 mod=1798785175 from UID=10078 used=1069056 quota=92443968 ratio=115
+01-01 06:42:43.683   427  6087 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary/x86/SystemUI.art size=790528 mod=1798783194 from UID=10097 used=839680 quota=75066332 ratio=111
+01-01 06:42:43.683   427  6087 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean/kb_def|app>110128547|os>34_1715338930000/e1f443696984733a824b74e874e8a60e size=32768 mod=1798783190 from UID=10089 used=753664 quota=75066332 ratio=100
+01-01 06:42:43.683   427  6087 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean/kb_def|app>110128547|os>34_1715338930000 size=8192 mod=1798783190 from UID=10089 used=720896 quota=75066332 ratio=96
+01-01 06:42:43.683   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts/no_backup/androidx.work.workdb.lck size=4096 mod=1798785161 from UID=10091 used=720896 quota=75066332 ratio=96
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts/no_backup size=8192 mod=1798785161 from UID=10091 used=716800 quota=75066332 ratio=95
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0/com.google.android.tts size=8192 mod=1798785161 from UID=10091 used=708608 quota=75066332 ratio=94
+01-01 06:42:43.684   427  6087 D installd: Purging /data/user_de/0/com.google.android.inputmethod.latin/cache/auto_clean size=8192 mod=1798783190 from UID=10089 used=712704 quota=75066332 ratio=94
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary/x86/LatinIMEGoogleTvPrebuilt.art size=655360 mod=1798783194 from UID=10089 used=704512 quota=75066332 ratio=93
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/data/user/0 size=8192 mod=1798785161 from UID=10091 used=700416 quota=75066332 ratio=93
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/data/user size=8192 mod=1798785161 from UID=10091 used=692224 quota=75066332 ratio=92
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/data size=8192 mod=1798785161 from UID=10091 used=684032 quota=75066332 ratio=91
+01-01 06:42:43.684   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary/x86/GoogleTTS.art size=626688 mod=1798785166 from UID=10091 used=675840 quota=75066332 ratio=90
+01-01 06:42:43.685   427  6087 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary/x86/TvSettings.art size=81920 mod=1798783194 from UID=1000 used=561152 quota=62914282 ratio=89
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary/x86/MultiDisplayProvider.art size=16384 mod=1798783194 from UID=1000 used=479232 quota=62914282 ratio=76
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=1000 used=462848 quota=62914282 ratio=73
+01-01 06:42:43.685   427  6087 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=1000 used=454656 quota=62914282 ratio=72
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.emulator.multidisplay/cache/oat_primary size=8192 mod=1798783194 from UID=1000 used=446464 quota=62914282 ratio=70
+01-01 06:42:43.685   427  6087 D installd: Purging /data/user_de/0/com.android.tv.settings/cache/oat_primary size=8192 mod=1798783194 from UID=1000 used=438272 quota=62914282 ratio=69
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.keychain/cache/oat_primary/x86/KeyChain.art size=20480 mod=1798783195 from UID=1000 used=430080 quota=62914282 ratio=68
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.keychain/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=1000 used=409600 quota=62914282 ratio=65
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.keychain/cache/oat_primary size=8192 mod=1798783195 from UID=1000 used=401408 quota=62914282 ratio=63
+01-01 06:42:43.685   427  6087 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary/x86/LocalTransport.art size=16384 mod=1798783198 from UID=1000 used=393216 quota=62914282 ratio=62
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar/no_backup/androidx.work.workdb.lck size=4096 mod=1798783195 from UID=10093 used=462848 quota=75066332 ratio=61
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar/no_backup size=8192 mod=1798783195 from UID=10093 used=458752 quota=75066332 ratio=61
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0/com.google.android.syncadapters.calendar size=8192 mod=1798783195 from UID=10093 used=450560 quota=75066332 ratio=60
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/bb02d8d2d14355158222128a3714334a0903e948365180933ca8da91482179c1.0 size=8192 mod=1798785175 from UID=10078 used=561152 quota=92443968 ratio=60
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/8bfdfdaf6b4e1074b38f159916608c7565c746b332940671ba6f743a324e22ea.0 size=8192 mod=1798785175 from UID=10078 used=552960 quota=92443968 ratio=59
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary/x86/DynamicSystemInstallationService.art size=16384 mod=1798783198 from UID=1000 used=376832 quota=62914282 ratio=59
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user/0 size=8192 mod=1798783195 from UID=10093 used=442368 quota=75066332 ratio=58
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/c43af716d7690797ced8b5a89d7b7829a8760a7d7a59f74b4b359a6d5a0dfb79.0 size=8192 mod=1798785175 from UID=10078 used=544768 quota=92443968 ratio=58
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/a42961eb545bf082a0b1f3539f126d095afd94db18c1ee6146405ba4adae2df1.0 size=471040 mod=1798785176 from UID=10078 used=536576 quota=92443968 ratio=58
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary/x86 size=8192 mod=1798783198 from UID=1000 used=360448 quota=62914282 ratio=57
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data/user size=8192 mod=1798783195 from UID=10093 used=434176 quota=75066332 ratio=57
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/data size=8192 mod=1798783195 from UID=10093 used=425984 quota=75066332 ratio=56
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/pseudonymous_room_notifications.db.lck size=4096 mod=1798783196 from UID=10093 used=417792 quota=75066332 ratio=55
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary/x86/GoogleCalendarSyncAdapter.art size=364544 mod=1798783199 from UID=10093 used=413696 quota=75066332 ratio=55
+01-01 06:42:43.686   427  6087 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary/x86 size=8192 mod=1798783198 from UID=1000 used=352256 quota=62914282 ratio=55
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.android.dynsystem/cache/oat_primary size=8192 mod=1798783198 from UID=1000 used=344064 quota=62914282 ratio=54
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.android.localtransport/cache/oat_primary size=8192 mod=1798783198 from UID=1000 used=335872 quota=62914282 ratio=53
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games/no_backup/androidx.work.workdb.lck size=4096 mod=1798783192 from UID=10088 used=352256 quota=75066332 ratio=46
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games/no_backup size=8192 mod=1798783192 from UID=10088 used=348160 quota=75066332 ratio=46
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0/com.google.android.play.games size=8192 mod=1798783192 from UID=10088 used=339968 quota=75066332 ratio=45
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/data/user/0 size=8192 mod=1798783192 from UID=10088 used=331776 quota=75066332 ratio=44
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/data/user size=8192 mod=1798783192 from UID=10088 used=323584 quota=75066332 ratio=43
+01-01 06:42:43.687   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/data size=8192 mod=1798783192 from UID=10088 used=315392 quota=75066332 ratio=42
+01-01 06:42:43.688   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary/x86/YouTubeLeanback.art size=360448 mod=1798783196 from UID=10094 used=503808 quota=119933114 ratio=42
+01-01 06:42:43.688   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary/x86/PlayGamesPano.art size=258048 mod=1798783197 from UID=10088 used=307200 quota=75066332 ratio=40
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup/androidx.work.workdb.lck size=4096 mod=1798783190 from UID=10081 used=278528 quota=75066332 ratio=37
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations/no_backup size=8192 mod=1798783190 from UID=10081 used=274432 quota=75066332 ratio=36
+01-01 06:42:43.689   427  6087 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/bluetooth_db.lck size=4096 mod=1798783189 from UID=1002 used=274432 quota=75066332 ratio=36
+01-01 06:42:43.689   427  6087 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary/x86/BluetoothGoogle.art size=221184 mod=1798783194 from UID=1002 used=270336 quota=75066332 ratio=36
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary/x86/AtvRemoteService.art size=221184 mod=1798783194 from UID=10083 used=270336 quota=75066332 ratio=36
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0/com.google.android.tvrecommendations size=8192 mod=1798783190 from UID=10081 used=266240 quota=75066332 ratio=35
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user/0 size=8192 mod=1798783190 from UID=10081 used=258048 quota=75066332 ratio=34
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data/user size=8192 mod=1798783190 from UID=10081 used=249856 quota=75066332 ratio=33
+01-01 06:42:43.689   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/data size=8192 mod=1798783190 from UID=10081 used=241664 quota=75066332 ratio=32
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller/no_backup/androidx.work.workdb.lck size=4096 mod=1798783193 from UID=10107 used=245760 quota=75066332 ratio=32
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller/no_backup size=8192 mod=1798783193 from UID=10107 used=241664 quota=75066332 ratio=32
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0/com.google.android.devicelockcontroller size=8192 mod=1798783193 from UID=10107 used=233472 quota=75066332 ratio=31
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary/x86/TVRecommendations.art size=184320 mod=1798783195 from UID=10081 used=233472 quota=75066332 ratio=31
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user/0 size=8192 mod=1798783193 from UID=10107 used=225280 quota=75066332 ratio=30
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data/user size=8192 mod=1798783193 from UID=10107 used=217088 quota=75066332 ratio=28
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/data size=8192 mod=1798783193 from UID=10107 used=208896 quota=75066332 ratio=27
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary/x86/DeviceLockControllerGoogle.art size=151552 mod=1798783195 from UID=10107 used=200704 quota=75066332 ratio=26
+01-01 06:42:43.690   427  6087 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary/x86/base.art size=385024 mod=1798783210 from UID=10122 used=434176 quota=171851297 ratio=25
+01-01 06:42:43.691 13708 13708 D PrismDraw: Top
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp/no_backup/androidx.work.workdb.lck size=4096 mod=1798783194 from UID=10112 used=184320 quota=75066332 ratio=24
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp/no_backup size=8192 mod=1798783194 from UID=10112 used=180224 quota=75066332 ratio=24
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0/com.google.android.rkpdapp size=8192 mod=1798783194 from UID=10112 used=172032 quota=75066332 ratio=22
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user/0 size=8192 mod=1798783194 from UID=10112 used=163840 quota=75066332 ratio=21
+01-01 06:42:43.691   427  6087 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary/x86/GooglePermissionController.art size=110592 mod=1798783193 from UID=10115 used=159744 quota=75066332 ratio=21
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data/user size=8192 mod=1798783194 from UID=10112 used=155648 quota=75066332 ratio=20
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/data size=8192 mod=1798783194 from UID=10112 used=147456 quota=75066332 ratio=19
+01-01 06:42:43.691   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary/x86/rkpdapp.google.art size=86016 mod=1798783199 from UID=10112 used=139264 quota=75066332 ratio=18
+01-01 06:42:43.692   427  6087 D installd: Purging /data/data/com.android.providers.contacts/cache/oat_primary/x86/ContactsProvider.art size=57344 mod=1798783195 from UID=10054 used=139264 quota=75066332 ratio=18
+01-01 06:42:43.692   427  6087 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary/x86/TetheringGoogle.art size=53248 mod=1798783193 from UID=1073 used=135168 quota=75066332 ratio=18
+01-01 06:42:43.694   427  6087 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary/x86/DownloadProvider.art size=20480 mod=1798783196 from UID=10058 used=135168 quota=75066332 ratio=18
+01-01 06:42:43.694   427  6087 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary/x86/MediaProviderGoogle.art size=73728 mod=1798783194 from UID=10109 used=122880 quota=75066332 ratio=16
+01-01 06:42:43.694   427  6087 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary/x86 size=8192 mod=1798783196 from UID=10058 used=114688 quota=75066332 ratio=15
+01-01 06:42:43.694   427  6087 D installd: Purging /data/data/com.android.providers.media/cache/oat_primary size=8192 mod=1798783196 from UID=10058 used=106496 quota=75066332 ratio=14
+01-01 06:42:43.696   427  6087 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary/x86/TvProvision.art size=16384 mod=1798783195 from UID=10074 used=65536 quota=46758545 ratio=14
+01-01 06:42:43.696   427  6087 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary/x86/ManagedProvisioning.art size=40960 mod=1798783195 from UID=10056 used=90112 quota=75066332 ratio=12
+01-01 06:42:43.696   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary/x86 size=8192 mod=1798783197 from UID=10080 used=94208 quota=75066332 ratio=12
+01-01 06:42:43.697   427  6087 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary/x86/talkback.art size=45056 mod=1798783195 from UID=10095 used=94208 quota=75066332 ratio=12
+01-01 06:42:43.697   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary/x86 size=8192 mod=1798783196 from UID=10094 used=143360 quota=119933114 ratio=11
+01-01 06:42:43.697   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/oat_primary size=8192 mod=1798783196 from UID=10094 used=135168 quota=119933114 ratio=11
+01-01 06:42:43.697   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/oat_primary size=8192 mod=1798783197 from UID=10080 used=86016 quota=75066332 ratio=11
+01-01 06:42:43.697   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss/no_backup/androidx.work.workdb.lck size=4096 mod=1798783257 from UID=10080 used=77824 quota=75066332 ratio=10
+01-01 06:42:43.697   427  6087 D installd: Purging /data/data/com.android.providers.contacts/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10054 used=81920 quota=75066332 ratio=10
+01-01 06:42:43.698   427  6087 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary/x86 size=8192 mod=1798783193 from UID=1073 used=81920 quota=75066332 ratio=10
+01-01 06:42:43.698   427  6087 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10074 used=49152 quota=46758545 ratio=10
+01-01 06:42:43.698   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/1991320801.0 size=8192 mod=1798783251 from UID=10094 used=126976 quota=119933114 ratio=10
+01-01 06:42:43.698   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/journal size=8192 mod=1798783251 from UID=10094 used=118784 quota=119933114 ratio=9
+01-01 06:42:43.698   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache/-2127181746.0 size=8192 mod=1798783251 from UID=10094 used=110592 quota=119933114 ratio=9
+01-01 06:42:43.698   427  6087 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary/x86/GooglePackageInstaller_tv.art size=20480 mod=1798783199 from UID=10063 used=69632 quota=75066332 ratio=9
+01-01 06:42:43.699   427  6087 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary/x86/ConfigUpdater.art size=24576 mod=1798783198 from UID=10077 used=73728 quota=75066332 ratio=9
+01-01 06:42:43.699   427  6087 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary/x86/TvProvider.art size=24576 mod=1798783195 from UID=10061 used=73728 quota=75066332 ratio=9
+01-01 06:42:43.699   427  6087 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary/x86/CalendarProvider.art size=24576 mod=1798783196 from UID=10053 used=73728 quota=75066332 ratio=9
+01-01 06:42:43.699   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss/no_backup size=8192 mod=1798783257 from UID=10080 used=73728 quota=75066332 ratio=9
+01-01 06:42:43.699   427  6087 D installd: Purging /data/data/com.android.providers.contacts/cache/oat_primary size=8192 mod=1798783195 from UID=10054 used=73728 quota=75066332 ratio=9
+01-01 06:42:43.699   427  6087 D installd: Purging /data/user_de/0/com.google.android.networkstack/cache/oat_primary size=8192 mod=1798783193 from UID=1073 used=73728 quota=75066332 ratio=9
+01-01 06:42:43.700   427  6087 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary/x86/ExternalStorageProvider.art size=12288 mod=1798783199 from UID=10059 used=61440 quota=75066332 ratio=8
+01-01 06:42:43.700   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache/volleyCache size=8192 mod=1798783251 from UID=10094 used=102400 quota=119933114 ratio=8
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary/x86/GoogleExtServices.art size=16384 mod=1798783194 from UID=10105 used=65536 quota=75066332 ratio=8
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.android.tv.provision/cache/oat_primary size=8192 mod=1798783195 from UID=10074 used=40960 quota=46758545 ratio=8
+01-01 06:42:43.701   427  6087 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary/x86/Shell.art size=16384 mod=1798783198 from UID=2000 used=65536 quota=75066332 ratio=8
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0/com.google.android.katniss size=8192 mod=1798783257 from UID=10080 used=65536 quota=75066332 ratio=8
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache/journal size=8192 mod=1798785176 from UID=10078 used=65536 quota=92443968 ratio=7
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary/x86 size=8192 mod=1798783199 from UID=10112 used=53248 quota=75066332 ratio=7
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/glide_disk_cache size=8192 mod=1798783251 from UID=10094 used=94208 quota=119933114 ratio=7
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/cache size=8192 mod=1798783262 from UID=10094 used=86016 quota=119933114 ratio=7
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/data/user/0 size=8192 mod=1798783257 from UID=10080 used=57344 quota=75066332 ratio=7
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/data/user size=8192 mod=1798783257 from UID=10080 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary/x86 size=8192 mod=1798785166 from UID=10091 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10107 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=10105 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10061 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=10097 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary/x86 size=8192 mod=1798783197 from UID=10088 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary/x86 size=8192 mod=1798783199 from UID=10093 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.701   427  6087 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary/x86 size=8192 mod=1798783199 from UID=10063 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=10109 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=10083 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary/x86 size=8192 mod=1798783199 from UID=10059 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary/x86 size=8192 mod=1798783193 from UID=10115 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10056 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10095 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary/x86 size=8192 mod=1798783198 from UID=2000 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv/no_backup/androidx.work.workdb.lck size=4096 mod=1798785682 from UID=10094 used=77824 quota=119933114 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv/no_backup size=8192 mod=1798785682 from UID=10094 used=73728 quota=119933114 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary/x86 size=8192 mod=1798783198 from UID=10077 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary/x86 size=8192 mod=1798783196 from UID=10053 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/image_manager_disk_cache size=8192 mod=1798785176 from UID=10078 used=57344 quota=92443968 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/oat_primary size=8192 mod=1798783199 from UID=10112 used=45056 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=10089 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary/x86 size=8192 mod=1798783194 from UID=1002 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary/x86 size=8192 mod=1798783195 from UID=10081 used=49152 quota=75066332 ratio=6
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.tvrecommendations/cache/oat_primary size=8192 mod=1798783195 from UID=10081 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.tts/cache/oat_primary size=8192 mod=1798785166 from UID=10091 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.devicelockcontroller/cache/oat_primary size=8192 mod=1798783195 from UID=10107 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.syncadapters.calendar/cache/oat_primary size=8192 mod=1798783199 from UID=10093 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.android.externalstorage/cache/oat_primary size=8192 mod=1798783199 from UID=10059 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.702   427  6087 D installd: Purging /data/user_de/0/com.google.android.bluetooth/cache/oat_primary size=8192 mod=1798783194 from UID=1002 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.702   427  6087 D installd: Purging /data/data/com.google.android.ext.services/cache/oat_primary size=8192 mod=1798783194 from UID=10105 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.play.games/cache/oat_primary size=8192 mod=1798783197 from UID=10088 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.android.providers.tv/cache/oat_primary size=8192 mod=1798783195 from UID=10061 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/user_de/0/com.android.systemui/cache/oat_primary size=8192 mod=1798783194 from UID=10097 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/user_de/0/com.google.android.packageinstaller/cache/oat_primary size=8192 mod=1798783199 from UID=10063 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.tv.remote.service/cache/oat_primary size=8192 mod=1798783194 from UID=10083 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.providers.media.module/cache/oat_primary size=8192 mod=1798783194 from UID=10109 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/user_de/0/com.google.android.permissioncontroller/cache/oat_primary size=8192 mod=1798783193 from UID=10115 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.android.managedprovisioning/cache/oat_primary size=8192 mod=1798783195 from UID=10056 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.katniss/cache/data size=8192 mod=1798783257 from UID=10080 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/user_de/0/com.android.shell/cache/oat_primary size=8192 mod=1798783198 from UID=2000 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat/1689111357674.jar.cur.prof size=8192 mod=1798785310 from UID=10078 used=49152 quota=92443968 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.inputmethod.latin/cache/oat_primary size=8192 mod=1798783194 from UID=10089 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.marvin.talkback/cache/oat_primary size=8192 mod=1798783195 from UID=10095 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0/com.google.android.youtube.tv size=8192 mod=1798785682 from UID=10094 used=65536 quota=119933114 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.android.providers.calendar/cache/oat_primary size=8192 mod=1798783196 from UID=10053 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.703   427  6087 D installd: Purging /data/data/com.google.android.configupdater/cache/oat_primary size=8192 mod=1798783198 from UID=10077 used=40960 quota=75066332 ratio=5
+01-01 06:42:43.708   427  6087 D installd: Purging /data/data/com.google.android.rkpdapp/cache/rkpd_database.lck size=4096 mod=1798783201 from UID=10112 used=36864 quota=75066332 ratio=4
+01-01 06:42:43.710 13708 13791 D EGL_emulation: app_time_stats: avg=405.49ms min=34.97ms max=1614.36ms count=5
+01-01 06:42:43.723   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user/0 size=8192 mod=1798785682 from UID=10094 used=57344 quota=119933114 ratio=4
+01-01 06:42:43.723   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data/user size=8192 mod=1798785682 from UID=10094 used=49152 quota=119933114 ratio=4
+01-01 06:42:43.740   427  6087 D installd: Purging /data/data/com.google.android.tvlauncher/cache/oat size=8192 mod=1798785310 from UID=10078 used=40960 quota=92443968 ratio=4
+01-01 06:42:43.749   427  6087 D installd: Purging /data/data/com.google.android.youtube.tv/cache/data size=8192 mod=1798785682 from UID=10094 used=40960 quota=119933114 ratio=3
+01-01 06:42:43.749   427  6087 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary/x86 size=8192 mod=1798783210 from UID=10122 used=49152 quota=171851297 ratio=2
+01-01 06:42:43.749   427  6087 D installd: Purging /data/data/com.prismtv.launcher/cache/oat_primary size=8192 mod=1798783210 from UID=10122 used=40960 quota=171851297 ratio=2
+01-01 06:42:43.749   427  6087 E installd: Failed to free up 1073741824000 on /data; final free space 5529403392: Success
+01-01 06:42:43.753  1157  1699 I ExternalStorageServiceImpl: Free cache requested for 1068212420608 bytes
+01-01 06:42:43.754   461   540 W PackageManager: java.io.IOException: Failed to free 1073741824000 on storage device at /data
+01-01 06:42:43.754   461   540 W PackageManager: 	at com.android.server.pm.PackageManagerService.freeStorage(PackageManagerService.java:2879)
+01-01 06:42:43.754   461   540 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.lambda$freeStorageAndNotify$4(PackageManagerService.java:5001)
+01-01 06:42:43.754   461   540 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.$r8$lambda$mk_FmXjfAQUOoECCi_hYeAkg57A(PackageManagerService.java:0)
+01-01 06:42:43.754   461   540 W PackageManager: 	at com.android.server.pm.PackageManagerService$IPackageManagerImpl$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+01-01 06:42:43.754   461   540 W PackageManager: 	at android.os.Handler.handleCallback(Handler.java:958)
+01-01 06:42:43.754   461   540 W PackageManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+01-01 06:42:43.754   461   540 W PackageManager: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-01 06:42:43.754   461   540 W PackageManager: 	at android.os.Looper.loop(Looper.java:294)
+01-01 06:42:43.754   461   540 W PackageManager: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+01-01 06:42:43.754   461   540 W PackageManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+01-01 06:42:43.757  1392 14214 I adbd    : host-25: read failed: Connection reset by peer
+01-01 06:42:43.757  1392 14214 I adbd    : host-25: connection terminated: read failed
+01-01 06:42:43.757  1392  1392 I adbd    : host-25: offline
+01-01 06:42:43.757  1392  1392 I adbd    : destroying transport host-25
+01-01 06:42:43.757  1392  1392 I adbd    : BlockingConnectionAdapter(host-25): stopping
+01-01 06:42:43.757  1392  1392 I adbd    : BlockingConnectionAdapter(host-25): stopped
+01-01 06:42:43.757  1392  1392 I adbd    : BlockingConnectionAdapter(host-25): destructing
+01-01 06:42:43.757  1392  1392 I adbd    : BlockingConnectionAdapter(host-25): already stopped
+01-01 06:42:43.759 13708 13848 I PrismStorage: trim caches: done
+01-01 06:42:43.970 13708 13708 D PrismDraw: Top
+01-01 06:42:44.175 13708 13708 D PrismComp: row
+01-01 06:42:44.354 13708 13708 I PrismStorage: cleared all caches (error null): 868 kB from 4 apps
+01-01 06:42:44.363   381   402 W AudioFlinger: createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+01-01 06:42:44.363   381   402 D AF::TrackHandle: OpPlayAudio: track:176 usage:13 not muted
+01-01 06:42:44.365   381   402 D audioserver: FGS Logger Transaction failed
+01-01 06:42:44.365   381   402 D audioserver: -129
+01-01 06:42:44.379   381   492 D AudioFlinger: mixer(0xf3669e20) throttle end: throttle time(3)
+01-01 06:42:44.494 13708 13708 D PrismComp: row
+01-01 06:42:44.494 13708 13708 D PrismComp: row
+01-01 06:42:44.494 13708 13708 D PrismComp: row
+01-01 06:42:44.494 13708 13708 D PrismComp: row
+01-01 06:42:44.791   381   492 D audioserver: FGS Logger Transaction failed
+01-01 06:42:44.791   381   492 D audioserver: -129
+01-01 06:42:44.813   381   492 D audioserver: FGS Logger Transaction failed
+01-01 06:42:44.813   381   492 D audioserver: -129
+01-01 06:42:44.872 13708 13791 D EGL_emulation: app_time_stats: avg=147.47ms min=35.04ms max=254.48ms count=6
+01-01 06:42:47.679   330  2159 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 30091904
+01-01 06:42:48.022 13708 13791 D EGL_emulation: app_time_stats: avg=3150.54ms min=3150.54ms max=3150.54ms count=1
+01-01 06:42:50.001  6727  6752 I katniss_interactor_KatnissReaper: Killing Katniss to refresh Experiment Configuration.
+01-01 06:42:50.002  6727  6752 I Process : Sending signal. PID: 6851 SIG: 9
+01-01 06:42:50.005  6727  6752 I Process : Sending signal. PID: 6727 SIG: 9
+01-01 06:42:50.008   461  2437 I ActivityManager: Process com.google.android.katniss:search (pid 6851) has died: cch+15 CEM 
+01-01 06:42:50.009   461   519 I libprocessgroup: Successfully killed process cgroup uid 10080 pid 6851 in 0ms
+01-01 06:42:50.018   325   325 I Zygote  : Process 6851 exited due to signal 9 (Killed)
+01-01 06:42:50.019   325   325 I Zygote  : Process 6727 exited due to signal 9 (Killed)
+01-01 06:42:50.023   461  3497 I ActivityManager: Process com.google.android.katniss:interactor (pid 6727) has died: vis BFGS
+01-01 06:42:50.024   461   519 I libprocessgroup: Successfully killed process cgroup uid 10080 pid 6727 in 0ms
+01-01 06:42:50.024   461  3497 W ActivityManager: Scheduling restart of crashed service com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService in 1000ms for connection
+01-01 06:42:50.025   461   561 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10080; state: ENABLED
+01-01 06:42:50.025   461   507 D DisplayManagerService: Drop pending events for gone uid 10080
+01-01 06:42:51.026   461   517 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10080; state: DISABLED
+01-01 06:42:51.027   461   518 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10080; state: ENABLED
+01-01 06:42:51.031   325   325 D Zygote  : Forked child process 14223
+01-01 06:42:51.031   461   518 I ActivityManager: Start proc 14223:com.google.android.katniss:interactor/u0a80 for service {com.google.android.katniss/com.google.android.katniss.search.serviceapi.KatnissVoiceInteractionService}
+01-01 06:42:51.051 14223 14223 I niss:interactor: Using CollectorTypeCC GC.
+01-01 06:42:51.051 14223 14223 W niss:interactor: Unexpected CPU variant for x86: x86.
+01-01 06:42:51.051 14223 14223 W niss:interactor: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-01 06:42:51.053 14223 14223 E niss:interactor: Not starting debugger since process cannot load the jdwp agent.
+01-01 06:42:51.056   461  3497 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10080; state: DISABLED
+01-01 06:42:51.056   461  3497 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10080; state: DISABLED
+01-01 06:42:51.059 14223 14223 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10080; state: ENABLED
+01-01 06:42:51.059 14223 14223 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10080; state: ENABLED
+01-01 06:42:51.060   461  3497 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10080; state: ENABLED
+01-01 06:42:51.061 14223 14223 D nativeloader: Configuring clns-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/priv-app/Katniss/lib/x86:/product/priv-app/Katniss/Katniss.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.katniss
+01-01 06:42:51.061 14223 14223 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+01-01 06:42:51.061 14223 14223 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+01-01 06:42:51.062 14223 14223 D nativeloader: InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-i686-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+01-01 06:42:51.063 14223 14223 D nativeloader: Configuring product-clns-7 for unbundled product apk /product/priv-app/Katniss/Katniss.apk. target_sdk_version=34, uses_libraries=, library_path=/product/priv-app/Katniss/lib/x86:/product/priv-app/Katniss/Katniss.apk!/lib/x86:/product/lib:/system/product/lib, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.katniss:/product/lib:/system/product/lib
+01-01 06:42:51.063 14223 14223 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+01-01 06:42:51.082 14223 14223 V GraphicsEnvironment: Currently set values for:
+01-01 06:42:51.082 14223 14223 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+01-01 06:42:51.082 14223 14223 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+01-01 06:42:51.082 14223 14223 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.katniss: false
+01-01 06:42:51.082 14223 14223 V GraphicsEnvironment: com.google.android.katniss is not listed in per-application setting
+01-01 06:42:51.082 14223 14223 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+01-01 06:42:51.086 14223 14223 I MultiDex: Installing application
+01-01 06:42:51.086 14223 14223 I MultiDex: VM with version 2.1.0 has multidex support
+01-01 06:42:51.086 14223 14223 I MultiDex: VM has multidex support, MultiDex support library is disabled.
+01-01 06:42:51.093 14223 14238 W niss:interactor: Accessing hidden field Ljava/util/Collections$SynchronizedCollection;->mutex:Ljava/lang/Object; (max-target-o, reflection, denied)
+01-01 06:42:51.094 14223 14238 W niss:interactor: Accessing hidden method Ljava/util/Collections$SynchronizedSet;-><init>(Ljava/util/Set;Ljava/lang/Object;)V (max-target-o, reflection, denied)
+01-01 06:42:51.094 14223 14238 W niss:interactor: Accessing hidden method Ljava/util/Collections$SynchronizedCollection;-><init>(Ljava/util/Collection;Ljava/lang/Object;)V (max-target-o, reflection, denied)
+01-01 06:42:51.095 14223 14223 D CompatibilityChangeReporter: Compat change id reported: 3400644; UID 10080; state: ENABLED
+01-01 06:42:51.133   461  3497 D ActivityManager: sync unfroze 9700 com.google.android.gms for 4
+01-01 06:42:51.133   461  3497 W ProcessStats: Tracking association SourceState{16eac31 com.google.android.katniss:interactor/10080 BFgs #9845} whose proc state 4 is better than process ProcessState{b696ca0 com.google.android.gms/10085 pkg=com.google.android.gms} proc state 6 (9 skipped)
+01-01 06:42:51.141   461  3480 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10080; state: ENABLED
+01-01 06:42:51.142 14223 14223 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10080; state: ENABLED
+01-01 06:42:51.162 14223 14223 I katniss_interactor_StartupTaskManager: Starting 29 task(s)
+01-01 06:42:51.162 14223 14223 I katniss_interactor_StartupTaskManager: Running 3 critical task(s)
+01-01 06:42:51.162 14223 14223 I katniss_interactor_StartupTaskManager: Running critical startup task: SAFE_LIBRARY_LOADER
+01-01 06:42:51.162 14223 14223 I katniss_interactor_StartupTaskManager: Running critical startup task: GSERVICES
+01-01 06:42:51.163   461  3497 D ActivityManager: sync unfroze 10963 com.google.process.gservices for 7
+01-01 06:42:51.165 14223 14223 I katniss_interactor_StartupTaskManager: Running critical startup task: PRIMES
+01-01 06:42:51.165 14223 14223 I katniss_interactor_StartupTaskManager: Launching 20 async task(s)
+01-01 06:42:51.166 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: AssistantWrapperStartupTask
+01-01 06:42:51.166 14223 14223 I katniss_interactor_StartupTaskManager: All async tasks launched
+01-01 06:42:51.166   461  3497 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10080. pid: 14223
+01-01 06:42:51.169 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: BuildTypeStartupTask
+01-01 06:42:51.169 14223 14246 I katniss_interactor_SearchProcessClient: Create the SearchProcessClient
+01-01 06:42:51.169 14223 14247 I katniss_interactor_BuildTypeStartupTask: This is a RELEASE build.
+01-01 06:42:51.169 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: BuildTypeStartupTask
+01-01 06:42:51.169 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: CastStartupTask
+01-01 06:42:51.169 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: ConfigStartupTask
+01-01 06:42:51.169 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: ConfigStartupTask
+01-01 06:42:51.169 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: DeviceDataStoreStartupTask
+01-01 06:42:51.170 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: DscAccessorCacheStartupTask
+01-01 06:42:51.170 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: EventLoggerStartupTask
+01-01 06:42:51.171 14223 14246 W SystemServiceRegistry: No service published for: hdmi_control
+01-01 06:42:51.171 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: EventLoggerStartupTask
+01-01 06:42:51.171 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: FileCleanerStartupTask
+01-01 06:42:51.171 14223 14247 I katniss_interactor_FileCleanerStartupTask: Waiting for all data stores to be ready
+01-01 06:42:51.171 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: GsaStrictModeStartupTask
+01-01 06:42:51.171 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: GsaStrictModeStartupTask
+01-01 06:42:51.171 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: KatnissVoiceInteractionServiceStartupTask
+01-01 06:42:51.172 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: KatnissVoiceInteractionServiceStartupTask
+01-01 06:42:51.172 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: LibAssistantStartupTask
+01-01 06:42:51.173 14223 14246 W katniss_interactor_SingletonModule: HdmiControlManager isn't supported
+01-01 06:42:51.174 14223 14246 W SystemServiceRegistry: No service published for: hdmi_control
+01-01 06:42:51.175 14223 14246 W katniss_interactor_SingletonModule: HdmiControlManager isn't supported
+01-01 06:42:51.175 14223 14246 I katniss_interactor_CecConfigFactory: Using HdmiControlManager for CEC settings
+01-01 06:42:51.175 14223 14246 W SystemServiceRegistry: No service published for: hdmi_control
+01-01 06:42:51.177 14223 14246 W SystemServiceRegistry: No service published for: hdmi_control
+01-01 06:42:51.177 14223 14246 W katniss_interactor_SingletonModule: HdmiControlManager isn't supported
+01-01 06:42:51.179 14223 14249 I katniss_interactor_SearchTabDataMigration: PDS migration required: false
+01-01 06:42:51.179 14223 14249 I katniss_interactor_AppsAllowedForKidMigration: PDS migration required: false
+01-01 06:42:51.179 14223 14249 I katniss_interactor_AppsSearchEnabledMigration: PDS migration required: false
+01-01 06:42:51.179 14223 14250 I katniss_interactor_AppContextDataMigration: PDS migration required: false
+01-01 06:42:51.180 14223 14246 E ActivityThread: Failed to find provider info for atv.hotwordmic
+01-01 06:42:51.181 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: AssistantWrapperStartupTask
+01-01 06:42:51.182 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: LoggerStartupTask
+01-01 06:42:51.183 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: LoggerStartupTask
+01-01 06:42:51.183 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: NetworkStateStartupTask
+01-01 06:42:51.183 14223 14223 W SystemServiceRegistry: No service published for: hdmi_control
+01-01 06:42:51.183 14223 14223 W katniss_interactor_SingletonModule: HdmiControlManager isn't supported
+01-01 06:42:51.183 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: LocationStartupTask
+01-01 06:42:51.183 14223 14247 I katniss_interactor_LocationStartupTask: Getting current location
+01-01 06:42:51.184 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: PackageCacheStartupTask
+01-01 06:42:51.184 14223 14247 I katniss_interactor_PackageCache: Initializing package cache
+01-01 06:42:51.184 14223 14247 I katniss_interactor_StartupTaskManager: Running async startup task: PhenotypeStartupTask
+01-01 06:42:51.184 14223 14223 I katniss_interactor_CecConfigFactory: Using HdmiControlManager for CEC settings
+01-01 06:42:51.186 14223 14223 W SystemServiceRegistry: No service published for: hdmi_control
+01-01 06:42:51.187 14223 14223 I katniss_interactor_KatnissVoiceInteractionServicePeer: onBind(Intent { act=android.service.voice.VoiceInteractionService cmp=com.google.android.katniss/.search.serviceapi.KatnissVoiceInteractionService })
+01-01 06:42:51.188 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: NetworkStateStartupTask
+01-01 06:42:51.188 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: ProcessExitReasonStartupTask
+01-01 06:42:51.188 14223 14223 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.google.android.katniss
+01-01 06:42:51.191 14223 14246 I katniss_interactor_ProcessExitReasonStartupTask: INTERACTOR was restarted due to REASON_SIGNALED(9)
+01-01 06:42:51.191 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: ProcessExitReasonStartupTask
+01-01 06:42:51.191 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: SecurityProviderStartupTask
+01-01 06:42:51.191 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: TokenUpdaterStartupTask
+01-01 06:42:51.192 14223 14246 I katniss_interactor_TokenUpdaterImpl: Starting TokenUpdater.
+01-01 06:42:51.192 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: TokenUpdaterStartupTask
+01-01 06:42:51.192 14223 14246 I katniss_interactor_StartupTaskManager: Running async startup task: UserDataStoreStartupTask
+01-01 06:42:51.192 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: UserDataStoreStartupTask
+01-01 06:42:51.192 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: CastStartupTask
+01-01 06:42:51.192 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: DscAccessorCacheStartupTask
+01-01 06:42:51.194 14223 14251 I katniss_interactor_PackageCache: Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.LEANBACK_LAUNCHER] }: [AppInfo(applicationLabel=Settings, enabled=true, isSystemApp=true, longVersionCode=1, packageName=com.android.tv.settings, uid=1000, versionCode=1, versionName=1.0), AppInfo(applicationLabel=Live TV, enabled=true, isSystemApp=true, longVersionCode=417000452, packageName=com.android.tv, uid=10082, versionCode=417000452, versionName=1.24-asop), AppInfo(applicationLabel=Google Play Store, enabled=true, isSystemApp=true, longVersionCode=85481328, packageName=com.android.vending, uid=10084, versionCode=85481328, versionName=54.8.13-34 [8] [PR] 1040377673), AppInfo(applicationLabel=YouTube, enabled=true, isSystemApp=true, longVersionCode=218009360, packageName=com.google.android.youtube.tv, uid=10094, versionCode=218009360, versionName=2.18.009), AppInfo(applicationLabel=YouTube Music, enabled=true, isSystemApp=true, longVersionCode=110003320, packageName=com.google.android.youtube.tvmusic, uid=10090, versionCode=110003320, versionName=1.10.03), AppInfo(applicationLabel=Google Play Games, enabled=true, isSystemApp=true, longVersionCode=462434070, packageName=com.google.android.play.games, uid=10088, versionCode=462434070, versionName=2023.08.46243 (567560229.567560229-000700)), AppInfo(applicationLabel=Prism TV Launcher, enabled=true, isSystemApp=false, longVersionCode=1530, packageName=com.prismtv.launcher, uid=10122, versionCode=1530, versionName=0.2.530)]
+01-01 06:42:51.194 14223 14249 W DynamiteModule: Local module descriptor class for com.google.android.gms.providerinstaller.dynamite not found.
+01-01 06:42:51.194 14223 14251 I katniss_interactor_PackageCache: Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.LEANBACK_SETTINGS] }: [AppInfo(applicationLabel=Settings, enabled=true, isSystemApp=true, longVersionCode=1, packageName=com.android.tv.settings, uid=1000, versionCode=1, versionName=1.0), AppInfo(applicationLabel=Settings, enabled=true, isSystemApp=true, longVersionCode=1, packageName=com.android.tv.settings, uid=1000, versionCode=1, versionName=1.0)]
+01-01 06:42:51.195 14223 14246 W AudioManager: attempt to call unregisterAudioPlaybackCallback() on a callback that was never registered
+01-01 06:42:51.195 14223 14246 I katniss_interactor_ScreenOffModeAudioPolicyEnforcerImpl: handleScreenOn: unmuting the device
+01-01 06:42:51.196 14223 14223 I katniss_interactor_KatnissVoiceInteractionServicePeer: onReady
+01-01 06:42:51.196 14223 14246 I katniss_interactor_KatnissVoiceInteractionServicePeer: Setting up Katniss.
+01-01 06:42:51.198 14223 14263 I katniss_interactor_KatnissVoiceInteractionServicePeer: Mirrored settings already exist. Skipping mirrored settings initialization.
+01-01 06:42:51.198 14223 14251 I katniss_interactor_PackageCache: Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }: [AppInfo(applicationLabel=Android TV Home, enabled=true, isSystemApp=true, longVersionCode=1010919201, packageName=com.google.android.tvlauncher, uid=10078, versionCode=1010919201, versionName=6.4.6-580192592-f), AppInfo(applicationLabel=Prism TV Launcher, enabled=true, isSystemApp=false, longVersionCode=1530, packageName=com.prismtv.launcher, uid=10122, versionCode=1530, versionName=0.2.530), AppInfo(applicationLabel=Settings, enabled=true, isSystemApp=true, longVersionCode=1, packageName=com.android.tv.settings, uid=1000, versionCode=1, versionName=1.0)]
+01-01 06:42:51.199  3624  3781 W ProviderHelper: Unknown dynamite feature providerinstaller.dynamite
+01-01 06:42:51.200 14223 14250 I katniss_interactor_CastDataMigrationBuilder: Migrating data to PDS
+01-01 06:42:51.200 14223 14251 I katniss_interactor_PackageCache: Apps for Intent { act=com.google.assistant.DATA_SHARING_CONSENT }: [AppInfo(applicationLabel=Google, enabled=true, isSystemApp=true, longVersionCode=15000514, packageName=com.google.android.katniss, uid=10080, versionCode=15000514, versionName=7.9.20231101.4)]
+01-01 06:42:51.200 14223 14249 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:0 and remote module com.google.android.gms.providerinstaller.dynamite:0
+01-01 06:42:51.200 14223 14249 W ProviderInstaller: Failed to load providerinstaller module: No acceptable module com.google.android.gms.providerinstaller.dynamite found. Local version is 0 and remote version is 0.
+01-01 06:42:51.201 14223 14246 I katniss_interactor_GlobalEnvironmentProvider: Retrieved zero Google account from GMS.
+01-01 06:42:51.202 14223 14246 I katniss_interactor_AssistantWrapperImpl: In state[UNINITIALIZED] received signal[TOKEN_REFRESHED].
+01-01 06:42:51.204 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: PackageCacheStartupTask
+01-01 06:42:51.204 14223 14246 E ActivityThread: Failed to find provider info for atv.hotwordmic
+01-01 06:42:51.204 14223 14246 I katniss_interactor_AssistantWrapperImpl: Method[maybeToggleHotwordStateWithReason] called while Assistant is not running.
+01-01 06:42:51.205 14223 14246 W Settings: Setting device_provisioned has moved from android.provider.Settings.Secure to android.provider.Settings.Global.
+01-01 06:42:51.206 14223 14246 I katniss_interactor_KatnissVoiceInteractionServicePeer: Skip DspManager check.
+01-01 06:42:51.207 14223 14246 I katniss_interactor_AssistantWrapperImpl: In state[UNINITIALIZED] received signal[INITIALIZE].
+01-01 06:42:51.207 14223 14246 W katniss_interactor_CastIdUpdaterImpl: CastIdUpdater job not running. Ignoring stop().
+01-01 06:42:51.207 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: DeviceDataStoreStartupTask
+01-01 06:42:51.208 14223 14247 I katniss_interactor_GlobalEnvironmentProvider: Retrieved zero Google account from GMS.
+01-01 06:42:51.208 14223 14246 I katniss_interactor_KatnissVoiceInteractionServicePeer: isActiveVIS: true
+01-01 06:42:51.208 14223 14246 I katniss_interactor_DspManager: Screen state changed to: true
+01-01 06:42:51.208 14223 14246 I katniss_interactor_DspManager: DspManager not initialized yet.
+01-01 06:42:51.208 14223 14246 I katniss_interactor_AssistantWrapperImpl: Method[maybeToggleHotwordStateWithReason] called while Assistant is not running.
+01-01 06:42:51.209 14223 14246 I katniss_interactor_FileCleanerStartupTask: Deleting obsolete files and directories
+01-01 06:42:51.209 14223 14246 D StrictMode: StrictMode policy violation: android.os.strictmode.DiskReadViolation
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1666)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:282)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.io.File.isFile(File.java:876)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at kos.a(PG:12)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at koq.b(Unknown Source:11)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at anol.e(PG:5)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at anxa.run(PG:12)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at abky.run(PG:1)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at rbd.run(PG:1)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at rah.run(PG:2)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at rbj.run(PG:5)
+01-01 06:42:51.209 14223 14246 D StrictMode: StrictMode policy violation: android.os.strictmode.DiskReadViolation
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1666)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:282)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.io.File.isDirectory(File.java:843)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at kos.a(PG:12)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at koq.b(Unknown Source:11)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at anol.e(PG:5)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at anxa.run(PG:12)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at abky.run(PG:1)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at rbd.run(PG:1)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at rah.run(PG:2)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 06:42:51.209 14223 14246 D StrictMode: 	at rbj.run(PG:5)
+01-01 06:42:51.210 14223 14247 I katniss_interactor_KatnissVoiceInteractionServicePeer: #doSetup in #startSetup succeeded
+01-01 06:42:51.210 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: FileCleanerStartupTask
+01-01 06:42:51.210 14223 14276 I katniss_interactor_CastIdRetrievalTask: Kicking off CastIdRetrievalTask
+01-01 06:42:51.211 14223 14223 I katniss_interactor_CastIdRetrievalTask: Loading Cast Info...
+01-01 06:42:51.211 14223 14223 I katniss_interactor_CastServiceInfoImpl: startLoadingCastInfo
+01-01 06:42:51.222 14223 14278 D TrafficStats: tagSocket(84) with statsTag=0xffffffff, statsUid=-1
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: unable to connect to cast service
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: java.net.ConnectException: Failed to connect to localhost/127.0.0.1:8008
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.io.RealConnection.connectSocket(RealConnection.java:147)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:116)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at kkk.call(PG:3)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at etm.a(Unknown Source:2)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at txo.call(PG:2)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at rbd.run(PG:1)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at ral.run(PG:2)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 06:42:51.225 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at rbj.run(PG:5)
+01-01 06:42:51.227 14223 14278 W katniss_interactor_LoadCastServiceInfoTaskImpl: Failed to get cast id and certificate from cast service.
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: [LoadCastServiceInfoTask] attempt failed. Potentially retrying...
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: java.lang.Exception: Failed to get cast id and certificate.
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at kkk.call(PG:66)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at etm.a(Unknown Source:2)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at txo.call(PG:2)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at rbd.run(PG:1)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at ral.run(PG:2)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 06:42:51.227 14223 14276 I katniss_interactor_RetryingFuture: 	at rbj.run(PG:5)
+01-01 06:42:51.228 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: LibAssistantStartupTask
+01-01 06:42:51.229 14223 14249 D nativeloader: Configuring clns-8 for other apk /system/framework/com.android.location.provider.jar. target_sdk_version=33, uses_libraries=ALL, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCorePano.apk!/lib/x86, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+01-01 06:42:51.229 14223 14249 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+01-01 06:42:51.229 14223 14249 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+01-01 06:42:51.230 14223 14249 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCorePano.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCorePano.apk!/lib/x86:/product/lib:/system/product/lib, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib:/system/product/lib
+01-01 06:42:51.233 14223 14249 V NativeCrypto: Registering com/google/android/gms/org/conscrypt/NativeCrypto's 302 native methods...
+01-01 06:42:51.237 14223 14249 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+01-01 06:42:51.237 14223 14249 I katniss_interactor_SecurityProviderStartupTask: Security provider installed.
+01-01 06:42:51.238 14223 14247 I katniss_interactor_StartupTaskManager: Finished async startup task: SecurityProviderStartupTask
+01-01 06:42:51.252 14223 14246 I katniss_interactor_StartupTaskManager: Finished async startup task: PhenotypeStartupTask
+01-01 06:42:52.228 14223 14278 D TrafficStats: tagSocket(88) with statsTag=0xffffffff, statsUid=-1
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: unable to connect to cast service
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: java.net.ConnectException: Failed to connect to localhost/127.0.0.1:8008
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.io.RealConnection.connectSocket(RealConnection.java:147)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.io.RealConnection.connect(RealConnection.java:116)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:186)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:128)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:97)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.HttpEngine.connect(HttpEngine.java:289)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.http.HttpEngine.sendRequest(HttpEngine.java:232)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:465)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at kkk.call(PG:3)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at etm.a(Unknown Source:2)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at txo.call(PG:2)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at rbd.run(PG:1)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at ral.run(PG:2)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 06:42:52.229 14223 14278 E katniss_interactor_LoadCastServiceInfoTaskImpl: 	at rbj.run(PG:5)
+01-01 06:42:52.229 14223 14278 W katniss_interactor_LoadCastServiceInfoTaskImpl: Failed to get cast id and certificate from cast service.
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: [LoadCastServiceInfoTask] attempt failed. Potentially retrying...
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: java.lang.Exception: Failed to get cast id and certificate.
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at kkk.call(PG:66)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at etm.a(Unknown Source:2)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at txo.call(PG:2)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at rbd.run(PG:1)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at ral.run(PG:2)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 06:42:52.229 14223 14276 I katniss_interactor_RetryingFuture: 	at rbj.run(PG:5)
+01-01 06:42:53.679 14285 14285 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+01-01 06:42:53.680 14285 14285 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+01-01 06:42:53.700   134   134 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+01-01 06:42:53.700 14285 14286 I Gralloc4: mapper 4.x is not supported
