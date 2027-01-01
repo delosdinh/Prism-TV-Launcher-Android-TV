@@ -50,8 +50,8 @@ object PhotoLibrary {
     }
 
     /**
-     * The pictures the screensaver shows: everything (newest first), or just the chosen albums
-     * ("album:<id>") and pictures ("photo:<id>").
+     * The pictures the screensaver shows, in a random order: from everything, or just the chosen albums
+     * ("album:<id>") and pictures ("photo:<id>"). Of more than [limit], a different [limit] each time.
      */
     fun chosen(ctx: Context, all: Boolean, picks: Set<String>, limit: Int = 200): List<Uri> {
         val albums = picks.filter { it.startsWith("album:") }.map { it.removePrefix("album:") }
@@ -62,12 +62,12 @@ object PhotoLibrary {
             if (photos.isNotEmpty()) add("${MediaStore.Images.Media._ID} IN (${photos.joinToString(",")})")
         }.joinToString(" OR ")
         val args = if (all) null else albums.toTypedArray()
-        val out = ArrayList<Uri>()
+        val ids = ArrayList<Long>()
         runCatching {
-            ctx.contentResolver.query(images, arrayOf(MediaStore.Images.Media._ID), where, args, MediaStore.Images.Media.DATE_ADDED + " DESC")?.use { c ->
-                while (c.moveToNext() && out.size < limit) out += ContentUris.withAppendedId(images, c.getLong(0))
+            ctx.contentResolver.query(images, arrayOf(MediaStore.Images.Media._ID), where, args, null)?.use { c ->
+                while (c.moveToNext()) ids += c.getLong(0)
             }
         }
-        return out
+        return ids.shuffled().take(limit).map { ContentUris.withAppendedId(images, it) }
     }
 }
