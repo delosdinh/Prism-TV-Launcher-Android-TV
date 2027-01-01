@@ -479,6 +479,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         step = vm.prefs.materialStyle,
         ui = vm.prefs.uiTransparency,
         wobble = vm.prefs.focusWobble && !vm.prefs.liteMode,
+        tiltSize = vm.prefs.tiltSize / 100f,
         lite = vm.prefs.liteMode,
     )
     val uiTheme = theme.copy(palette = Palettes.popUp(appearance), material = GlassMaterial.Frosted, clearTint = false,

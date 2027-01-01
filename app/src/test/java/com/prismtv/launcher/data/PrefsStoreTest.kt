@@ -71,6 +71,19 @@ class PrefsStoreTest {
         }
     }
 
+    /** The lean stays as it was until someone moves the slider, and every stop is kept. */
+    @Test
+    fun aTiltSizeIsKept() {
+        assertEquals(100, loadOld("focusWobble" to true).tiltSize)
+        assertEquals(listOf(50, 75, 100, 125, 150, 175, 200, 225, 250), TiltSizeStops)
+        val store = PrefsStore(ApplicationProvider.getApplicationContext())
+        for (size in TiltSizeStops) {
+            store.save(LauncherPrefs(tiltSize = size))
+            assertEquals(size, store.load().tiltSize)
+        }
+        assertEquals("not a stop", 100, loadOld("tiltSize" to 1000).tiltSize)
+    }
+
     /** New installs start on Liquid Glass, Clear Glass, Balanced and a Blurred Settings Background. */
     @Test
     fun aNewInstallStartsOnLiquidGlass() {

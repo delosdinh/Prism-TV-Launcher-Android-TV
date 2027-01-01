@@ -226,6 +226,8 @@ data class LauncherPrefs(
     val openAtStartup: Boolean = true,
     /** tvOS-style focus motion: a springy settle, a lean toward the move and a nudge at edges. */
     val focusWobble: Boolean = true,
+    /** With [focusWobble]: how far the lean goes, one of [TiltSizeStops]. */
+    val tiltSize: Int = DefaultTiltSize,
     /** Prism Keyboard: fix misspelt words on space, and show suggestions above the keys. */
     val autoCorrect: Boolean = true,
     val predictive: Boolean = true,
@@ -309,6 +311,10 @@ data class LauncherPrefs(
         }
 }
 
+/** Settings › Home Screen › Tilt Size's stops, in per cent, as in Prism TV: 100 is the lean Prism TV Launcher has always had. */
+val TiltSizeStops = (50..250 step 25).toList()
+const val DefaultTiltSize = 100
+
 /** Settings › Open at Startup › Wait choices, in seconds. */
 val StartupDelays = listOf(0, 5, 10, 20, 30)
 
@@ -355,6 +361,7 @@ class PrefsStore(private val context: Context) {
             glassColour = glassColour,
             uiTransparency = enumOr(sp.getString("uiTransparency", null), d.uiTransparency),
             focusWobble = sp.getBoolean("focusWobble", d.focusWobble),
+            tiltSize = sp.getInt("tiltSize", d.tiltSize).takeIf { it in TiltSizeStops } ?: d.tiltSize,
             autoCorrect = sp.getBoolean("autoCorrect", d.autoCorrect),
             predictive = sp.getBoolean("predictive", d.predictive),
             keyboardLanguages = sp.getString("keyboardLanguages", null) ?: d.keyboardLanguages,
@@ -516,6 +523,7 @@ class PrefsStore(private val context: Context) {
             .remove("liquidTint")
             .putString("uiTransparency", p.uiTransparency.name)
             .putBoolean("focusWobble", p.focusWobble)
+            .putInt("tiltSize", p.tiltSize)
             .putBoolean("autoCorrect", p.autoCorrect)
             .putBoolean("predictive", p.predictive)
             .putString("keyboardLanguages", p.keyboardLanguages)

@@ -43,8 +43,8 @@ launcher counterpart to the Prism TV skin for Kodi.
 - **Focus effects**: Grow, Grow & Shrink (tvOS: a quick grow and lift; neighbours stay put), or
   Lift & Shine — with an app-coloured glow under the focused tile. **Focus Wobble** gives the
   Apple TV feel without a touch remote: the focused tile settles with a little spring, leans toward
-  the move, and nudges when you press past the end of a row. App names switch to dark ink over
-  bright backdrops.
+  the move, and nudges when you press past the end of a row; **Tilt Size** sets how far it leans, from
+  50% to 250%. App names switch to dark ink over bright backdrops.
 - **Folders** are glass tiles (Liquid or Frosted, following Material); opening one grows it out of
   its tile over the blurred Home Screen, like iOS, and it shrinks back when closed.
 - **Hold OK** on any app for an iOS-style context menu (icons on the left, destructive actions in
