@@ -256,6 +256,9 @@ shot 12g-slider-material-opaque    "${B[@]}" --es appearance dark --es material 
 shot 12h-slider-glass-colour-clear "${B[@]}" --es appearance dark --es material ClearLiquid --es glassColour clear --es screen settings --es page MaterialColour
 shot 12i-slider-settings-background "${B[@]}" --es appearance dark --es glass liquid --es ui low --es screen settings --es page SettingsBackground
 shot 12j-slider-settings-plain     "${B[@]}" --es appearance dark --es glass liquid --es ui plain --es screen settings --es page SettingsBackground
+# Home Screen's slider, over three of its apps, and its row under Focus Wobble.
+shot 12l-slider-tilt-size          "${B[@]}" "${DARK[@]}" --ei tilt 150 --es screen settings --es page TiltSize
+shot 12m-settings-tilt-size        "${B[@]}" "${DARK[@]}" --ei tilt 150 --es screen settings --es page HomeScreen --ei focus 4
 shot 12k-settings-plain-light      "${B[@]}" --es appearance light --es glass liquid --es ui plain --es screen settings --es page Appearance --ei focus 3
 shot 12c-cc-dark-ui-light-glass     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen controlcentre --ei focus 4
 shot 13-settings-dialog-light      "${B[@]}" --es appearance light --es glass liquid --es screen dialog
@@ -313,7 +316,7 @@ shot 37b-time-pill-badge           "${B[@]}" "${DARK[@]}" --ei notify 2 --es scr
 shot 37e-time-pill-wifi-weak      "${B[@]}" "${DARK[@]}" --es net wifi1 --es screen top --ei button 0
 shot 37f-time-pill-offline-light  "${B[@]}" --es appearance light --es glass liquid --es net offline --es screen home
 shot 37g-time-pill-ethernet-none  "${B[@]}" "${DARK[@]}" --es net ethernet --es screen home
-shot 37h-settings-wifi-row        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 14
+shot 37h-settings-wifi-row        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 16
 shot 37c-cc-notification-clear     "${B[@]}" "${DARK[@]}" --ei notify 4 --es screen controlcentre --ei focus 200
 shot 37d-cc-clear-all              "${B[@]}" --es appearance light --es glass liquid --ei notify 4 --es screen controlcentre --ei focus 30
 shot 38-settings-wallpaper         "${B[@]}" "${DARK[@]}" --es screen settings --es page Wallpaper --ei focus 2
@@ -432,13 +435,13 @@ shot 69d-search-settings-light     "${B[@]}" --es appearance light --es glass li
 shot 69e-search-in-apps            "${B[@]}" "${DARK[@]}" --es screen search --es text ci --es focusOn inapp
 shot 69f-search-in-apps-only       "${B[@]}" "${DARK[@]}" --es screen search --es text "'planet earth'" --ei focus 1
 shot 69g-search-in-apps-abc        "${B[@]}" --es appearance balanced --es glass liquid --es kbLayout abc --es screen search --es text ci --es focusOn inapp
-shot 70-settings-banners-over      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 16
-shot 70b-settings-snapshots        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 17
+shot 70-settings-banners-over      "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 18
+shot 70b-settings-snapshots        "${B[@]}" "${DARK[@]}" --es screen settings --es page HomeScreen --ei focus 19
 # Set-up dialogs: Power & Home Button (Turn On for Me), wallpaper with a Full Screen Top Shelf.
 start "${B[@]}" "${DARK[@]}" --es screen settings --ei focus 15; sleep 3
 key KEYCODE_DPAD_CENTER 2; cap 75-power-home-turn-on
 key KEYCODE_BACK 1.5
-start "${B[@]}" "${DARK[@]}" --es topShelf fullscreen --es screen settings --es page HomeScreen --ei focus 10; sleep 3
+start "${B[@]}" "${DARK[@]}" --es topShelf fullscreen --es screen settings --es page HomeScreen --ei focus 11; sleep 3
 cap 75b-settings-wallpaper-not-shown
 key KEYCODE_DPAD_CENTER 2; cap 75c-wallpaper-not-shown-dialog
 key KEYCODE_BACK 1.5

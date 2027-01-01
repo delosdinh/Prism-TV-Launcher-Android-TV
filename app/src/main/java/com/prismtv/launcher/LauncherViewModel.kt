@@ -56,6 +56,7 @@ import com.prismtv.launcher.data.KeyboardColour
 import com.prismtv.launcher.data.KeyboardLayoutStyle
 import com.prismtv.launcher.ui.keyboard.KeyboardLanguage
 import com.prismtv.launcher.data.SettingsBackgroundStops
+import com.prismtv.launcher.data.TiltSizeStops
 import com.prismtv.launcher.data.TextSize
 import com.prismtv.launcher.data.TopShelfStyle
 import com.prismtv.launcher.data.UriArt
@@ -188,11 +189,14 @@ enum class SettingsPage(val title: String) {
     // Appearance's sliders, each with a live preview (as Text Size).
     Colour("System Colour"), Material("Material Design"), MaterialColour("Material Colour"),
     SettingsBackground("Settings Background"),
+    // Home Screen's own slider, after Focus Wobble.
+    TiltSize("Tilt Size"),
 }
 
 /** Settings pages that are a single slider (Left / Right move it, Select or Back return). */
 val SliderPages = setOf(
     SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour, SettingsPage.SettingsBackground,
+    SettingsPage.TiltSize,
 )
 
 /** Settings › Appearance › Material Colour's stops, left to right (Automatic is shown as Same as System Colour). */
@@ -4916,6 +4920,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingSearchResult("Light Mode", "Appearance", SettingsPage.Appearance, "colour"),
             SettingSearchResult("Material Colour", "Appearance", SettingsPage.Appearance, "glassColour"),
             SettingSearchResult("Focus Effect", "Home Screen", SettingsPage.HomeScreen),
+            SettingSearchResult("Tilt Size", "Home Screen", SettingsPage.HomeScreen, "tilt"),
             SettingSearchResult("Top Shelf", "Home Screen", SettingsPage.HomeScreen, "hero"),
             SettingSearchResult("Banners Over Apps", "Home Screen", SettingsPage.HomeScreen, "bannersOver"),
             SettingSearchResult("Remote Battery", "Remote Buttons", SettingsPage.RemoteButtons, "rb:battery"),
@@ -6869,6 +6874,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("fx:${it.name}", it.label, "FOCUS EFFECT", selectable = true, checked = prefs.focusEffect == it)
         } + listOfNotNull(
             SettingsRow("wobble", "Focus Wobble", "FOCUS EFFECT", onOff(prefs.focusWobble)),
+            // Only while apps lean: Lift & Shine and Lite Mode don't.
+            if (prefs.focusWobble && !prefs.liteMode && prefs.focusEffect != FocusEffect.Lift) {
+                SettingsRow("tilt", "Tilt Size", "FOCUS EFFECT", "${prefs.tiltSize}%", chevron = true)
+            } else null,
             SettingsRow("hero", "Top Shelf", "TOP SHELF", onOff(prefs.heroEnabled)),
             SettingsRow("topShelf", "Top Shelf Style", "TOP SHELF", prefs.topShelfStyle.label),
             SettingsRow("source", "Artwork Source", "TOP SHELF", prefs.heroSource.label),
@@ -6931,7 +6940,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             SettingsRow("upd:ver", "Installed Version", "PRISM TV LAUNCHER", BuildConfig.VERSION_NAME),
         )
         SettingsPage.TextSize, SettingsPage.Colour, SettingsPage.Material, SettingsPage.MaterialColour,
-        SettingsPage.SettingsBackground -> emptyList()
+        SettingsPage.SettingsBackground, SettingsPage.TiltSize -> emptyList()
         // With Shuffle on, the checkmarks are the wallpapers in the shuffle (pick as many as you like).
         SettingsPage.Wallpaper -> {
             val shuffling = prefs.wallpaperShuffle > 0
@@ -7128,6 +7137,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         SettingsPage.Material -> prefs.materialStyle.ordinal to com.prismtv.launcher.data.MaterialStyle.entries.size
         SettingsPage.MaterialColour -> MaterialColourStops.indexOf(prefs.glassColour).coerceAtLeast(0) to MaterialColourStops.size
         SettingsPage.SettingsBackground -> SettingsBackgroundStops.indexOf(prefs.uiTransparency) to SettingsBackgroundStops.size
+        SettingsPage.TiltSize -> TiltSizeStops.indexOf(prefs.tiltSize).coerceAtLeast(0) to TiltSizeStops.size
         else -> 0 to 1
     }
 
@@ -7150,6 +7160,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val u = SettingsBackgroundStops[to]
                 if (!proActive && u !in com.prismtv.launcher.data.Pro.FreeSettingsBackgrounds) openPro("Settings Background") else updatePrefs(p.copy(uiTransparency = u))
             }
+            SettingsPage.TiltSize -> updatePrefs(p.copy(tiltSize = TiltSizeStops[to]))
             else -> Unit
         }
     }
@@ -7265,6 +7276,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             r.id.startsWith("ui:") -> updatePrefs(p.copy(uiTransparency = UiTransparency.valueOf(r.id.removePrefix("ui:"))))
             r.id == "wobble" -> updatePrefs(p.copy(focusWobble = !p.focusWobble))
+            r.id == "tilt" -> pushPage(SettingsPage.TiltSize)
             r.id == "lite" -> {
                 updatePrefs(p.copy(liteMode = !p.liteMode))
                 showBanner(
@@ -8533,6 +8545,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             titleLogos = b.getBoolean("logos", true),
             wallpaperShuffle = b.getInt("shuffle", 0).takeIf { it in com.prismtv.launcher.data.ShuffleChoices } ?: 0,
             liteMode = b.getBoolean("lite", false),
+            // Focus Wobble is on, as it starts out (see predictive), with Tilt Size in per cent ("--ei tilt 250").
+            focusWobble = b.getBoolean("wobble", true),
+            tiltSize = b.getInt("tilt").takeIf { it in TiltSizeStops } ?: com.prismtv.launcher.data.DefaultTiltSize,
             profiles = if (b.getBoolean("demoProfiles", false)) demoProfiles() else emptyList(),
             activeProfile = b.getString("activeProfile") ?: "",
         )

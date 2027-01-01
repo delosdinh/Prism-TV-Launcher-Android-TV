@@ -169,6 +169,8 @@ data class PrismTheme(
     val ui: UiTransparency = UiTransparency.Medium,
     /** tvOS focus motion (springy settle, lean, edge nudge). */
     val wobble: Boolean = true,
+    /** Settings › Home Screen › Tilt Size: how far the lean goes, 1 = as it was before there was a setting. */
+    val tiltSize: Float = 1f,
     /** Lite Mode: glass uses pre-blurred artwork (no live blur, no refraction) and motion is pared back. */
     val lite: Boolean = false,
 ) {

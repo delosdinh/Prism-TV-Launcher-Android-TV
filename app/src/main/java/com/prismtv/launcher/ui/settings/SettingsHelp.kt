@@ -22,6 +22,9 @@ private fun rawHelp(page: SettingsPage, id: String?): String? {
 private const val PicturesNeeded = "Save pictures to the TV's Pictures or Download folder to see them here."
 private const val AllowPictures = "Lets Prism TV Launcher see the pictures saved on this TV."
 
+/** Tilt Size, on its row and on its own page. */
+internal const val TiltSizeHelp = "How far the focused app leans as you move. More is easier to see from far away."
+
 private val Exact: Map<String, String> = mapOf(
     // Settings
     "profile" to "Who uses this TV: names, pictures, passcodes and the apps each person can see.",
@@ -147,6 +150,7 @@ private val Exact: Map<String, String> = mapOf(
     "fx:GrowShrink" to "The focused app grows and the others shrink back a little.",
     "fx:Lift" to "The focused app lifts with a moving shine, like tvOS.",
     "wobble" to "The focused app leans as you move and nudges at the edges.",
+    "tilt" to TiltSizeHelp,
     "hero" to "The large artwork area at the top of the Home Screen.",
     "topShelf" to "Full-screen artwork behind everything, or a Card Spotlight above the dock.",
     "source" to "Top Shelf artwork from apps' recommendations, or from their own branding.",

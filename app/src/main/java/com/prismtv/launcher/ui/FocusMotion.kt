@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -16,6 +17,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.prismtv.launcher.ui.theme.LocalPrism
 import kotlinx.coroutines.launch
 
 /**
@@ -60,6 +62,9 @@ class WobbleState {
     val nudge = Animatable(0f)
     var dx by mutableFloatStateOf(0f)
     var dy by mutableFloatStateOf(0f)
+
+    /** Settings › Home Screen › Tilt Size: how far the lean goes (the nudge keeps its size), 1 = 100%. */
+    var size by mutableFloatStateOf(1f)
 }
 
 /**
@@ -70,6 +75,8 @@ class WobbleState {
 fun rememberWobble(focused: Boolean, enabled: Boolean): WobbleState {
     val state = remember { WobbleState() }
     val motion = LocalFocusMotion.current
+    val size = LocalPrism.current.tiltSize
+    SideEffect { state.size = size }
     LaunchedEffect(focused, enabled) {
         if (!focused || !enabled) {
             state.lean.snapTo(0f)
@@ -94,9 +101,12 @@ fun rememberWobble(focused: Boolean, enabled: Boolean): WobbleState {
     return state
 }
 
-/** Applies a wobble: a small shift and tilt toward the move. */
+/**
+ * Applies a wobble: a small shift and tilt toward the move. The spring peaks at 0.35, so at 100% the lean is
+ * [shift] x 0.35 dp and [tilt] x 0.35 degrees (3 of each for an app).
+ */
 fun Modifier.wobble(w: WobbleState, shift: Float = 9f, tilt: Float = 9f, bump: Float = 11f): Modifier = graphicsLayer {
-    val l = w.lean.value
+    val l = w.lean.value * w.size
     val n = w.nudge.value
     translationX = (w.dx * (l * shift + n * bump)).dp.toPx()
     translationY = (w.dy * (l * shift * 0.7f + n * bump)).dp.toPx()

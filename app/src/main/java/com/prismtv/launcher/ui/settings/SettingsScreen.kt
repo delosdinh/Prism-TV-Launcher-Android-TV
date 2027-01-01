@@ -7,6 +7,7 @@ import com.prismtv.launcher.ui.glass.GlassSource
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.core.Animatable
@@ -164,6 +165,9 @@ import com.prismtv.launcher.Overlay
 import com.prismtv.launcher.SettingsPage
 import com.prismtv.launcher.SettingsRow
 import com.prismtv.launcher.data.LauncherApp
+import com.prismtv.launcher.ui.FocusMotion
+import com.prismtv.launcher.ui.HomeLayout
+import com.prismtv.launcher.ui.LocalFocusMotion
 import com.prismtv.launcher.ui.components.AppArtwork
 import com.prismtv.launcher.ui.components.HSpace
 import com.prismtv.launcher.ui.components.PIcon
@@ -172,8 +176,10 @@ import com.prismtv.launcher.ui.components.PrismLogo
 import com.prismtv.launcher.ui.components.PrismLogoMark
 import com.prismtv.launcher.ui.components.VSpace
 import com.prismtv.launcher.ui.components.lerpF
+import com.prismtv.launcher.ui.home.GridTile
 import com.prismtv.launcher.ui.theme.LocalPrism
 import com.prismtv.launcher.ui.theme.PrismPalette
+import kotlinx.coroutines.delay
 
 private val RowShape = RoundedCornerShape(12.dp)
 private const val RowH = 40f
@@ -367,6 +373,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "kb:predictive" to glyph(Icons.AutoMirrored.Rounded.ShortText, 0xFF5E5CE6, 0xFF3634A3),
     "kb:mic" to glyph(Icons.Rounded.Mic, 0xFFFF6482, 0xFFE0264A),
     "wobble" to glyph(Icons.Rounded.Animation, 0xFF8E8BFF, 0xFF5E5BDA),
+    "tilt" to glyph(Icons.Rounded.Animation, 0xFF8E8BFF, 0xFF5E5BDA),
     "logos" to glyph(Icons.Rounded.Title, 0xFFFF9F0A, 0xFFE06A00),
     "wp:shuffle" to glyph(Icons.Rounded.Shuffle, 0xFF4CD0DF, 0xFF1C8AA6),
     "w:order" to glyph(Icons.Rounded.SwapVert, 0xFF5E5CE6, 0xFF3634A3),
@@ -492,6 +499,7 @@ private fun pageGlyph(page: SettingsPage): Any = when (page) {
     SettingsPage.Material -> Glyphs.getValue("material")
     SettingsPage.MaterialColour -> Glyphs.getValue("glassColour")
     SettingsPage.SettingsBackground -> Glyphs.getValue("uiBlur")
+    SettingsPage.TiltSize -> Glyphs.getValue("tilt")
     SettingsPage.Wallpaper -> Glyphs.getValue("wallpaper")
     SettingsPage.Widgets, SettingsPage.WidgetApps, SettingsPage.WidgetOrder -> Glyphs.getValue("widgets")
     SettingsPage.Keyboard -> Glyphs.getValue("keyboard")
@@ -677,7 +685,8 @@ private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
 
 /**
  * Settings › Appearance › System Colour, Material Design, Material Colour and Settings Background: a slider like Text Size's,
- * each stop named under it, over a live preview of the Home Screen's glass on the wallpaper.
+ * each stop named under it, over a live preview of the Home Screen's glass on the wallpaper. Settings › Home Screen ›
+ * Tilt Size is one too, over three of the Home Screen's apps.
  */
 @Composable
 private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPalette) {
@@ -686,15 +695,17 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
         SettingsPage.Colour -> com.prismtv.launcher.data.ColourStops.map { it.label }
         SettingsPage.Material -> com.prismtv.launcher.data.MaterialStyle.entries.map { it.label }
         SettingsPage.SettingsBackground -> com.prismtv.launcher.data.SettingsBackgroundStops.map { it.label }
+        SettingsPage.TiltSize -> com.prismtv.launcher.data.TiltSizeStops.map { "$it%" }
         else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
     }
     val intro = when (page) {
         SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass while Material Colour is Same as System Colour. Automatic is Light by day and Dark at night."
         SettingsPage.Material -> "What the Home Screen's glass is made of, from clear Liquid Glass to opaque."
         SettingsPage.SettingsBackground -> "What's behind Settings: a plain colour, or the Home Screen, blurred. This page's own background changes as you move it."
+        SettingsPage.TiltSize -> TiltSizeHelp
         else -> "The tint of the Home Screen's glass. It can follow System Colour; Clear Glass has no tint."
     }
-    // Material Design has six stops: a longer track, so their names keep clear of each other.
+    // Material Design has six stops and Tilt Size nine: a longer track, so their names keep clear of each other.
     val trackW = if (steps > 5) 600f else 520f
     Box(Modifier.fillMaxSize()) {
         Column(
@@ -711,8 +722,11 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
             )
             VSpace(16.dp)
             // Settings' own frosted background is the preview here: a sample of Settings' rows stands on it.
-            if (page == SettingsPage.SettingsBackground) BackgroundPreview(Modifier.size(600.dp, 232.dp), p)
-            else LookPreview(vm, Modifier.size(600.dp, 232.dp))
+            when (page) {
+                SettingsPage.SettingsBackground -> BackgroundPreview(Modifier.size(600.dp, 232.dp), p)
+                SettingsPage.TiltSize -> LookPreview(vm, Modifier.size(600.dp, 232.dp)) { TiltPreview(vm, step) }
+                else -> LookPreview(vm, Modifier.size(600.dp, 232.dp))
+            }
             VSpace(14.dp)
             SliderTrack(step, steps, trackW, p)
             StopLabels(labels, step, trackW, p)
@@ -742,10 +756,11 @@ private fun StopLabels(labels: List<String>, step: Int, trackW: Float, p: PrismP
 
 /**
  * A window onto the wallpaper with a few of the Home Screen's glass surfaces on it (a Control Centre panel, a
- * banner, the time pill and the dock), drawn with the Home Screen's own theme and glass: what the slider sets.
+ * banner, the time pill and the dock), or with [sample] instead, drawn with the Home Screen's own theme and glass:
+ * what the slider sets.
  */
 @Composable
-private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
+private fun LookPreview(vm: LauncherViewModel, modifier: Modifier, sample: (@Composable () -> Unit)? = null) {
     val home = com.prismtv.launcher.ui.theme.LocalHomeTheme.current ?: LocalPrism.current
     val screen = com.prismtv.launcher.ui.glass.LocalBackdrop.current
     // The preview's own backdrop: the wallpaper alone, full screen, so its glass shows the wallpaper (or the aerial's
@@ -798,6 +813,10 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
             .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
     ) {
         CompositionLocalProvider(LocalPrism provides home, com.prismtv.launcher.ui.glass.LocalBackdrop provides own) {
+            if (sample != null) {
+                sample()
+                return@CompositionLocalProvider
+            }
             val hp = home.palette
             // Control Centre panel.
             Column(
@@ -858,6 +877,56 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                             .border(0.5.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Tilt Size: three of the Home Screen's own apps in a piece of its dock, at their real size. The middle one leans, as if
+ * the focus had just arrived on it, when the page opens and then the way the slider moves ([step] is its stop).
+ */
+@Composable
+private fun TiltPreview(vm: LauncherViewModel, step: Int) {
+    val apps = vm.items.filterIsInstance<com.prismtv.launcher.data.AppItem>().take(3)
+    val cols = vm.prefs.columns
+    val w = HomeLayout.iconW(cols)
+    val h = HomeLayout.iconH(cols)
+    val trayW = apps.size * w + (apps.size - 1).coerceAtLeast(0) * HomeLayout.Gap + HomeLayout.TrayInset * 2
+    val left = (600f - trayW) / 2f
+    val top = (232f - HomeLayout.trayH(cols)) / 2f
+    val motion = remember { FocusMotion() }
+    var last by remember { mutableIntStateOf(-1) }
+    // A new number is a new arrival: the middle app starts again with the focus on it, and its lean plays.
+    var arrivals by remember { mutableIntStateOf(0) }
+    LaunchedEffect(step) {
+        if (last < 0) delay(450) // once the page has slid in
+        motion.moved(if (step < last) -1f else 1f, 0f)
+        last = step
+        arrivals++
+    }
+    Box(
+        Modifier
+            .offset(left.dp, top.dp)
+            .size(trayW.dp, HomeLayout.trayH(cols).dp)
+            .glass(RoundedCornerShape(34.dp), LocalPrism.current.trayFill(), GlassSource.Background, rimStrength = 1.1f)
+    )
+    CompositionLocalProvider(LocalFocusMotion provides motion) {
+        apps.forEachIndexed { i, app ->
+            val focused = i == apps.size / 2
+            key(i, if (focused) arrivals else 0) {
+                GridTile(
+                    item = app,
+                    focused = focused,
+                    unfocusedScale = 1f,
+                    showLabel = false,
+                    labelColor = Color.White,
+                    labelOffset = 0f,
+                    modifier = Modifier
+                        .offset((left + HomeLayout.TrayInset + i * (w + HomeLayout.Gap)).dp, (top + HomeLayout.TrayPad).dp)
+                        .size(w.dp, h.dp),
+                    tileH = h,
+                )
             }
         }
     }
