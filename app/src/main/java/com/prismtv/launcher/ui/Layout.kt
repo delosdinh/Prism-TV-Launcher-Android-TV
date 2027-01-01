@@ -111,6 +111,50 @@ object KidsLayout {
     }
 }
 
+/**
+ * The hold-OK context menu, the size of the long-press menu in Prism TV (the Android TV app; its MenuPlace and
+ * PopMenuView): 276 dp wide, rows 31 dp high, at most nine of them, the rest scrolled to.
+ */
+object ContextMenuLayout {
+    const val W = 276f
+    const val RowH = 31f
+    const val Pad = 6f
+    const val Radius = 20f
+    /** The folder picker's small title. */
+    const val TitleH = 32f
+    const val MaxRows = 9
+    /** Between the menu and the held tile, grown as it is. */
+    private const val Gap = 12f
+    private const val EdgeX = 18f
+    private const val EdgeY = 10f
+
+    enum class Side { Below, Above, Left, Right }
+
+    data class Place(val left: Float, val top: Float, val side: Side)
+
+    fun height(rows: Int, title: Boolean): Float =
+        (if (title) TitleH else 0f) + rows.coerceAtMost(MaxRows) * RowH + Pad * 2
+
+    /** Below the tile [a] if it fits, else above, else beside it (vertically centred on the tile). */
+    fun place(a: Rect, rows: Int, title: Boolean): Place {
+        val h = height(rows, title)
+        val growX = a.width * (HomeLayout.FocusScale - 1f) / 2f
+        val growY = a.height * (HomeLayout.FocusScale - 1f) / 2f
+        val centred = (a.center.x - W / 2f).coerceIn(EdgeX, HomeLayout.ScreenW - EdgeX - W)
+        val below = a.bottom + growY + Gap
+        if (below + h < HomeLayout.ScreenH - EdgeY) return Place(centred, below, Side.Below)
+        val above = a.top - growY - Gap - h
+        if (above > EdgeY) return Place(centred, above, Side.Above)
+        val top = (a.center.y - h / 2f).coerceIn(EdgeY, HomeLayout.ScreenH - EdgeY - h)
+        return if (a.center.x < HomeLayout.ScreenW / 2f) Place(a.right + growX + Gap, top, Side.Right)
+        else Place(a.left - growX - Gap - W, top, Side.Left)
+    }
+
+    /** First row shown so the focused one stays on screen. */
+    fun firstVisible(focus: Int, rows: Int): Int =
+        (focus - MaxRows + 1).coerceIn(0, (rows - MaxRows).coerceAtLeast(0))
+}
+
 /** Widget rows: a title over a row of 16:9 cards. */
 object WidgetLayout {
     const val CardW = 168f

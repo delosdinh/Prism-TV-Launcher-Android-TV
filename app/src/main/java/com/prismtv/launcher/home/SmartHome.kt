@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.prismtv.launcher.i18n.I18n
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -218,7 +219,7 @@ object SmartHome {
     private fun fail(e: Exception) {
         Log.i(Tag, "Can't reach Home Assistant: $e")
         status = Status.Offline
-        problem = "Prism TV Launcher can't reach Home Assistant at ${HaAuth.shortAddress(base)}."
+        problem = I18n.f("Prism TV Launcher can't reach Home Assistant at %s.", HaAuth.shortAddress(base))
     }
 
     private suspend fun chooseDefaults(c: HaConnection) {
@@ -280,7 +281,7 @@ object SmartHome {
         val c = conn ?: return
         val e = states[id] ?: return
         if (e.unavailable) {
-            onBanner?.invoke(e.name, "${e.name} isn't available in Home Assistant right now.")
+            onBanner?.invoke(e.name, I18n.f("%s isn't available in Home Assistant right now.", e.name))
             return
         }
         val (service, flip) = when (e.action) {
@@ -296,7 +297,7 @@ object SmartHome {
                 c.callService(e.domain, service, id)
             } catch (x: Exception) {
                 Log.i(Tag, "$service $id failed: $x")
-                onBanner?.invoke(e.name, "Home Assistant couldn't change ${e.name}.")
+                onBanner?.invoke(e.name, I18n.f("Home Assistant couldn't change %s.", e.name))
                 // The subscription brings the real state back; without one, put it back by hand.
                 if (flip && subscription == null) assume(id, e.state)
             }
@@ -331,7 +332,7 @@ object SmartHome {
                 if (next == 0) c.callService("light", "turn_off", id)
                 else c.callService("light", "turn_on", id, JSONObject().put("brightness_pct", next))
             } catch (x: Exception) {
-                onBanner?.invoke(e.name, "Home Assistant couldn't change ${e.name}.")
+                onBanner?.invoke(e.name, I18n.f("Home Assistant couldn't change %s.", e.name))
             }
         }
     }
@@ -566,7 +567,7 @@ object SmartHome {
                 fail(e)
             }
         }
-        onBanner?.invoke("Smart Home", "Connected to ${name.ifEmpty { "Home Assistant" }}. Your lights and cameras are in Control Centre.")
+        onBanner?.invoke("Smart Home", I18n.f("Connected to %s. Your lights and cameras are in Control Centre.", name.ifEmpty { "Home Assistant" }))
         onSignedIn?.invoke()
     }
 

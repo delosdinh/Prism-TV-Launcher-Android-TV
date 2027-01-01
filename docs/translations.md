@@ -24,11 +24,19 @@ English string to that language's words. `i18n/I18n.kt` loads the chosen file an
   `%1$s` / `%2$s` where a language needs the parts in another order) is the key, so a template is looked up
   before it's filled. Don't build sentences with `"$n Hidden"` or by joining pieces: there's nothing to look up.
 - **`I18n.tr("colour", "Clear")`** where the same English means two things: the file has the key
-  `colour::Clear` for the see-through colour, and `Clear` for the button that empties something.
+  `colour::Clear` for the see-through colour, and `Clear` for the button that empties something. Other contexts so
+  far: `weather::Clear` (the sky), `door::Open` (a door or lock, beside Open the button),
+  `device::On` / `device::Off` (a lamp or switch, where a setting's On and Off are "Oui" and "Non") and `house::Home`.
+- **`I18n.dateLocale`** for dates: the TV's own way of writing them while the menus are in the TV's language, else
+  the menus' language. Don't keep text in a cache that outlives a change of language: keep the numbers, and make
+  the text when it's drawn (or make `I18n.tag` part of the cache's key).
 - Lines made of parts joined with `" · "` are translated part by part, so a name in one stays as it is.
 - Text that's already been translated passes through unchanged, so translating twice is harmless.
 - The Play edition's wording (`Edition.text`, `Edition.shellIntro`) has its own entries, since it's different
   English.
+
+The pages Prism TV Launcher serves to a phone (Phone Companion, Smart Home sign-in) and its answers to the phone are
+in English for now: only what the TV shows is translated.
 
 Search matches a setting by its translated name or its English one, ignoring accents.
 
@@ -62,6 +70,11 @@ adb shell dumpsys activity com.prismtv.launcher/.MainActivity i18n ja
 switches Prism TV Launcher to Japanese (or `de`, `vi`… or `auto` for Automatic) and prints the language, how many strings
 it has, and the English drawn since then that had no translation. Open the screens to check, then run it again
 without a tag to see the list. App names and titles show up there too; those are meant to stay as they are.
+Below that is the text that was cut short because it didn't fit, to shorten or to give more room.
+
+Android CI does this for every language: Actions › Android CI › Run workflow, with **shots: languages**. It opens the
+newer screens in each one (`scripts/ci-language-shots.sh`) and puts the pictures and both lists in the `ci-results`
+branch, under `screenshots/<branch>/api30/i18n` and `api31/i18n`.
 
 ## Adding a language
 

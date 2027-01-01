@@ -13,7 +13,7 @@ import com.prismtv.launcher.BuildConfig
  * packs and banners, keyboard colours, predictions, dictation and more keyboard languages, more profiles,
  * Kids Home, Restrictions and Screen Time, Banners Over Apps, more than one Remote Button and hold actions,
  * and the screensaver's Shuffle, 4K, Dolby Vision, Large and Centred clocks, weather and Now Playing.
- * Colour Mode and Material Colour › Automatic stay free, and so does the screensaver's small clock.
+ * System Colour and Material Colour › Same as System Colour stay free, and so does the screensaver's small clock.
  *
  * Kept in its own preferences file, so Reset Launcher (and restoring a backup) leave it alone.
  */
@@ -67,7 +67,7 @@ object Pro {
         val rb = com.prismtv.launcher.system.RemoteButtons
         return p.copy(
             glassColour = GlassColour.Automatic,
-            uiTransparency = UiTransparency.High,
+            uiTransparency = if (p.uiTransparency in FreeSettingsBackgrounds) p.uiTransparency else UiTransparency.Medium,
             topShelfStyle = TopShelfStyle.FullScreen,
             titleLogos = false,
             widgets = emptyMap(),
@@ -98,6 +98,12 @@ object Pro {
             homeHold = "default",
         )
     }
+
+    /**
+     * Settings Background without Pro: Blurred, where new installs start, and Blurred, More See-Through, the free one
+     * before December 2026 (so nobody's Settings change).
+     */
+    val FreeSettingsBackgrounds = setOf(UiTransparency.Medium, UiTransparency.High)
 
     /** Remote Buttons without Pro: this many changed buttons, press only. */
     const val FreeRemoteButtons = 1

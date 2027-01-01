@@ -62,6 +62,12 @@ object I18n {
     /** [tag] as a Locale, for numbers and dates in the same language as the words. */
     val locale: Locale get() = current.value.locale
 
+    /**
+     * The locale to write dates in: the TV's own while Prism TV speaks the TV's language (so an Australian TV
+     * keeps "27 November" and an American one "November 27"), else [locale].
+     */
+    val dateLocale: Locale get() = Locale.getDefault().let { if (match(it) == tag) it else locale }
+
     val isEnglish: Boolean get() = current.value.words.isEmpty()
 
     /** Called once per process (PrismApplication). Cheap in English: a file is only read for another language. */
@@ -124,7 +130,7 @@ object I18n {
             current.value = Table(tag, Locale.forLanguageTag(tag), words, shown)
             Log.i(TAG, "$tag: ${words.size} strings in ${android.os.SystemClock.elapsedRealtime() - t0} ms")
         }
-        synchronized(missing) { missing.clear(); joined.clear() }
+        synchronized(missing) { missing.clear(); joined.clear(); cut.clear() }
     }
 
     private fun read(ctx: Context, tag: String): Map<String, String> =
@@ -198,7 +204,7 @@ object I18n {
 
     private fun noteMissing(s: String) {
         if (!hasWords(s)) return
-        if (synchronized(made) { made.containsKey(s) }) return
+        if (synchronized(made) { made.containsKey(s) || s.split(" · ").any { it in made } }) return
         synchronized(missing) {
             if (s in missing || s in joined) return
             val words = current.value.words
@@ -209,13 +215,26 @@ object I18n {
     }
 
     /**
-     * `adb shell dumpsys activity com.prismtv.launcher/.MainActivity i18n [tag|auto]`: the language, and the
-     * English text drawn since it was chosen that has no translation yet (app names and titles show up too).
+     * On once a tester has picked a language through dumpsys: PText then says which text was cut short. Off
+     * otherwise, because listening for a text's layout makes Compose draw it the slower way.
+     */
+    @Volatile var watching = false
+
+    /** Text that ended in "…" because it didn't fit. */
+    private val cut = LinkedHashSet<String>()
+
+    fun noteCut(s: String) = synchronized(missing) { if (cut.size < 500) cut.add(s) }
+
+    /**
+     * `adb shell dumpsys activity com.prismtv.launcher/.MainActivity i18n [tag|auto]`: the language, the
+     * English text drawn since it was chosen that has no translation yet (app names and titles show up too),
+     * and the text that was cut short.
      */
     fun report(): List<String> {
         val t = current.value
         val head = "language ${t.tag} (${nameOf(t.tag)}), ${t.words.size} strings; chosen: ${app?.let { choice(it) }?.ifEmpty { "Automatic" } ?: "?"}; TV: ${systemTag()}"
-        val miss = synchronized(missing) { missing.toList() }
-        return listOf(head, "drawn without a translation: ${miss.size}") + miss.map { "  " + it.replace("\n", "\\n") }
+        val (miss, short) = synchronized(missing) { missing.toList() to cut.toList() }
+        fun lines(l: List<String>) = l.map { "  " + it.replace("\n", "\\n") }
+        return listOf(head, "drawn without a translation: ${miss.size}") + lines(miss) + "cut short: ${short.size}" + lines(short)
     }
 }

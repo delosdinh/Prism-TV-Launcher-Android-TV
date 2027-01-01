@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -114,7 +113,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import com.prismtv.launcher.data.TextScales
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Dashboard
@@ -207,12 +205,15 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 scaleX = s
                 scaleY = s
             }
-            // Settings are always frosted glass over the Home Screen, whatever the material; Settings &
-            // Pop-ups Transparency sets the blur (SceneUi) and the tint.
-            .glass(
-                RectangleShape,
-                theme.settingsVeil(),
-                GlassSource.SceneUi, rimStrength = 0f, lens = false, frosted = true,
+            // Settings are always frosted glass over the Home Screen, whatever the material; Settings Background
+            // sets the blur (SceneUi) and the tint, or leaves the Home Screen out (Plain).
+            .then(
+                if (theme.ui == com.prismtv.launcher.data.UiTransparency.Plain) Modifier.background(theme.settingsVeil())
+                else Modifier.glass(
+                    RectangleShape,
+                    theme.settingsVeil(),
+                    GlassSource.SceneUi, rimStrength = 0f, lens = false, frosted = true,
+                )
             )
             .drawBehind {
                 drawRect(
@@ -234,7 +235,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
             label = "settingsPage",
         ) { pg ->
             if (pg == SettingsPage.TextSize) {
-                TextSizePage(vm.prefs.textSize, p)
+                TextSizePage(vm, p)
                 return@AnimatedContent
             }
             SmartHomeEffects(pg, vm.smartHomeTarget)
@@ -392,7 +393,7 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "hero" to glyph(Icons.Rounded.Panorama, 0xFF5AC8FA, 0xFF0A6CFF),
     "source" to glyph(Icons.Rounded.Collections, 0xFFFF9F0A, 0xFFE06A00),
     "autorotate" to glyph(Icons.Rounded.Autorenew, 0xFF4CD964, 0xFF239B3E),
-    "ss:show" to glyph(Icons.Rounded.PlayCircle, 0xFF5AC8FA, 0xFF0A84FF),
+    "ss:show" to glyph(Icons.Rounded.PlayCircle, 0xFF5AC8FA, 0xFF0091FF),
     "ss:after" to glyph(Icons.Rounded.Timer, 0xFF9C9CA3, 0xFF5E5E64),
     "ss:source" to glyph(Icons.Rounded.Landscape, 0xFF64D2FF, 0xFF1A8FB8),
     "ss:location" to glyph(Icons.Rounded.Place, 0xFFFF6961, 0xFFD63A31),
@@ -449,10 +450,10 @@ private val Glyphs: Map<String, Glyph> = mapOf(
     "weather" to glyph(Icons.Rounded.WbSunny, 0xFF5AB8FF, 0xFF2B7BE4),
     "tempUnit" to glyph(Icons.Rounded.DeviceThermostat, 0xFFFF9F0A, 0xFFE06A00),
     "wifi" to glyph(Icons.Rounded.Wifi, 0xFF3D9BFF, 0xFF0A5FE0),
-    "companion" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0A84FF),
-    "cp:on" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0A84FF),
-    "cp:none" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
-    "cp:phone" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0A84FF),
+    "companion" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0091FF),
+    "cp:on" to glyph(Icons.Rounded.QrCode2, 0xFF5AC8FA, 0xFF0091FF),
+    "cp:none" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0091FF),
+    "cp:phone" to glyph(Icons.Rounded.Smartphone, 0xFF5AC8FA, 0xFF0091FF),
     "cp:forgetAll" to glyph(Icons.Rounded.PhonelinkErase, 0xFFFF6961, 0xFFD63A31),
     "storage" to glyph(Icons.Rounded.Storage, 0xFF9C9CA3, 0xFF5E5E64),
     "sg:space" to glyph(Icons.Rounded.Storage, 0xFF9C9CA3, 0xFF5E5E64),
@@ -605,8 +606,8 @@ private fun QrCard(url: String) {
 
 /** Settings › Appearance › Text Size: a tvOS-style slider from small to large type. */
 @Composable
-private fun TextSizePage(step: Int, p: PrismPalette) {
-    val steps = TextScales.size
+private fun TextSizePage(vm: LauncherViewModel, p: PrismPalette) {
+    val (step, steps) = vm.sliderStop(SettingsPage.TextSize)
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -624,11 +625,13 @@ private fun TextSizePage(step: Int, p: PrismPalette) {
             VSpace(64.dp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { PText("A", 14.sp, FontWeight.SemiBold, p.textPrimary) }
-                HSpace(18.dp)
+                // Room for the knob, which reaches 24 dp past the track at either end.
+                HSpace(28.dp)
                 SliderTrack(step, steps, 460f, p)
-                HSpace(18.dp)
+                HSpace(28.dp)
                 Box(Modifier.width(40.dp), contentAlignment = Alignment.Center) { PText("A", 30.sp, FontWeight.SemiBold, p.textPrimary) }
             }
+            StopLabels(vm.textSizeLabels(), step, 460f, p)
         }
     }
 }
@@ -643,7 +646,7 @@ private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
             Modifier
                 .offset(0.dp, 25.dp)
                 .size(trackW.dp, 6.dp)
-                .background(p.textSecondary.copy(alpha = 0.32f), RoundedCornerShape(3.dp))
+                .background(p.track.copy(alpha = 0.32f), RoundedCornerShape(3.dp))
         )
         Box(
             Modifier
@@ -657,7 +660,7 @@ private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
                 Modifier
                     .offset((trackW * i / (steps - 1).coerceAtLeast(1) - 2f).dp, 44.dp)
                     .size(4.dp)
-                    .background(p.textSecondary.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
+                    .background(p.track.copy(alpha = 0.7f), RoundedCornerShape(2.dp))
             )
         }
         // Knob: a little glass capsule.
@@ -673,7 +676,7 @@ private fun SliderTrack(step: Int, steps: Int, trackW: Float, p: PrismPalette) {
 }
 
 /**
- * Settings › Appearance › Colour, Material and Material Colour (as on Prism for Kodi): a slider like Text Size's,
+ * Settings › Appearance › System Colour, Material Design, Material Colour and Settings Background: a slider like Text Size's,
  * each stop named under it, over a live preview of the Home Screen's glass on the wallpaper.
  */
 @Composable
@@ -682,19 +685,17 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
     val labels = when (page) {
         SettingsPage.Colour -> com.prismtv.launcher.data.ColourStops.map { it.label }
         SettingsPage.Material -> com.prismtv.launcher.data.MaterialStyle.entries.map { it.label }
-        SettingsPage.SettingsBackground -> com.prismtv.launcher.data.UiTransparency.entries.map { it.label }
-        // The last stop is Clear the colour (no tint), not Clear the button.
-        else -> com.prismtv.launcher.MaterialColourStops.map {
-            if (it == com.prismtv.launcher.data.GlassColour.Clear) com.prismtv.launcher.i18n.I18n.tr("colour", it.label) else it.label
-        }
+        SettingsPage.SettingsBackground -> com.prismtv.launcher.data.SettingsBackgroundStops.map { it.label }
+        else -> com.prismtv.launcher.MaterialColourStops.map { it.label }
     }
     val intro = when (page) {
-        SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass when Material Colour is System. Automatic is Light by day and Dark at night."
+        SettingsPage.Colour -> "The colour of Settings, menus and pop-ups, and of the Home Screen's glass while Material Colour is Same as System Colour. Automatic is Light by day and Dark at night."
         SettingsPage.Material -> "What the Home Screen's glass is made of, from clear Liquid Glass to opaque."
-        SettingsPage.SettingsBackground -> "How much of the Home Screen shows through Settings and pop-ups. This page's own background changes as you move it."
-        else -> "The tint of the Home Screen's glass. System follows Colour; Clear has no tint."
+        SettingsPage.SettingsBackground -> "What's behind Settings: a plain colour, or the Home Screen, blurred. This page's own background changes as you move it."
+        else -> "The tint of the Home Screen's glass. It can follow System Colour; Clear Glass has no tint."
     }
-    val trackW = 520f
+    // Material Design has six stops: a longer track, so their names keep clear of each other.
+    val trackW = if (steps > 5) 600f else 520f
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -714,21 +715,27 @@ private fun LookSliderPage(vm: LauncherViewModel, page: SettingsPage, p: PrismPa
             else LookPreview(vm, Modifier.size(600.dp, 232.dp))
             VSpace(14.dp)
             SliderTrack(step, steps, trackW, p)
-            // Each stop's name under its dot; the one in use stands out.
-            Box(Modifier.size((trackW + 120f).dp, 40.dp)) {
-                labels.forEachIndexed { i, label ->
-                    val x = 60f + trackW * i / (steps - 1).coerceAtLeast(1)
-                    val on = i == step
-                    PText(
-                        label, 13.sp, if (on) FontWeight.SemiBold else FontWeight.Normal,
-                        if (on) p.textPrimary else p.textSecondary.copy(alpha = 0.8f),
-                        Modifier
-                            .offset((x - 60f).dp, 0.dp)
-                            .width(120.dp),
-                        maxLines = 2, align = TextAlign.Center, lineHeight = 16.sp,
-                    )
-                }
-            }
+            StopLabels(labels, step, trackW, p)
+        }
+    }
+}
+
+/** Each stop's name under its dot; the one in use stands out. */
+@Composable
+private fun StopLabels(labels: List<String>, step: Int, trackW: Float, p: PrismPalette) {
+    val gap = trackW / (labels.size - 1).coerceAtLeast(1)
+    val w = minOf(150f, gap - 6f)
+    Box(Modifier.size((trackW + 120f).dp, 40.dp)) {
+        labels.forEachIndexed { i, label ->
+            val on = i == step
+            PText(
+                label, 13.sp, if (on) FontWeight.SemiBold else FontWeight.Normal,
+                if (on) p.textPrimary else p.textSecondary.copy(alpha = p.wordsAlpha(0.8f)),
+                Modifier
+                    .offset((60f + gap * i - w / 2f).dp, 0.dp)
+                    .width(w.dp),
+                maxLines = 2, align = TextAlign.Center, lineHeight = 16.sp,
+            )
         }
     }
 }
@@ -800,7 +807,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                     .glass(RoundedCornerShape(22.dp), home.controlGlass(), GlassSource.Background, elevation = 6.dp)
                     .padding(14.dp),
             ) {
-                PreviewTile(Icons.Rounded.Wifi, "Wi-Fi", Color(0xFF0A84FF), hp)
+                PreviewTile(Icons.Rounded.Wifi, "Wi-Fi", hp.accent, hp)
                 VSpace(10.dp)
                 PreviewTile(Icons.Rounded.Timer, "Sleep Timer", Color(0xFFFF9F0A), hp)
             }
@@ -811,13 +818,13 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                     .size(80.dp, 30.dp)
                     .glass(RoundedCornerShape(15.dp), home.pillFill(), GlassSource.Background),
                 contentAlignment = Alignment.Center,
-            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true) }
+            ) { PText("9:41", 14.sp, FontWeight.SemiBold, home.pillInk, raw = true) }
             // A banner.
             Row(
                 Modifier
                     .offset(236.dp, 60.dp)
                     .size(316.dp, 62.dp)
-                    .glass(RoundedCornerShape(20.dp), home.bannerFill(), GlassSource.Background, elevation = 12.dp, rimStrength = 1.1f)
+                    .glass(RoundedCornerShape(20.dp), com.prismtv.launcher.ui.components.bannerVeil(home), GlassSource.Background, elevation = 12.dp, rimStrength = 1.1f, blurredLens = true)
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -860,14 +867,14 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
 @Composable
 private fun BackgroundPreview(modifier: Modifier, p: PrismPalette) {
     Column(modifier.padding(horizontal = 72.dp, vertical = 20.dp)) {
-        listOf("colour" to "Colour", "material" to "Material", "wallpaper" to "Wallpaper").forEachIndexed { i, (id, title) ->
+        listOf("colour" to "System Colour", "material" to "Material Design", "wallpaper" to "Wallpaper").forEachIndexed { i, (id, title) ->
             if (i > 0) VSpace(10.dp)
             val focused = i == 0
             Row(
                 Modifier
                     .fillMaxWidth()
                     .height(54.dp)
-                    .background(if (focused) Color.White.copy(alpha = if (p.isDark) 0.92f else 1f) else p.textPrimary.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
+                    .background(if (focused) Color.White.copy(alpha = if (p.isDark) 0.92f else 1f) else p.rowIdle, RoundedCornerShape(12.dp))
                     .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1048,9 +1055,13 @@ private fun SettingsRowView(r: SettingsRow, focused: Boolean, modifier: Modifier
             .shadow(16.dp, RowShape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.32f))
             .background(theme.controlFocused(), RowShape)
     } else {
+        // Dark has a faint rim, so its rows stand out from the page; Light and Balanced have none.
         Modifier
-            .background(p.buttonUnfocused.copy(alpha = if (p.isDark) 0.46f else 0.62f), RowShape)
-            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.04f))), RowShape)
+            .background(p.rowIdle, RowShape)
+            .then(
+                if (p.appearance != com.prismtv.launcher.ui.theme.Appearance.Dark) Modifier
+                else Modifier.border(0.5.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.10f))), RowShape)
+            )
     }
     Row(
         modifier
@@ -1096,7 +1107,7 @@ private fun SettingsRowView(r: SettingsRow, focused: Boolean, modifier: Modifier
         // On/off settings are switches, as on iOS; text values stay text.
         val toggle = r.toggle ?: if (!r.chevron && !r.selectable && (value == "On" || value == "Off")) value == "On" else null
         if (toggle != null) {
-            Switch(toggle)
+            Switch(toggle, focused)
         } else if (value != null) {
             PText(value, 14.sp, FontWeight.Normal, if (focused) p.textFocused.copy(alpha = 0.55f) else p.textSecondary)
         }
@@ -1111,62 +1122,43 @@ private fun SettingsRowView(r: SettingsRow, focused: Boolean, modifier: Modifier
     }
 }
 
-/**
- * An iOS 26 switch. With Liquid Glass the knob turns into a clear glass lens and stretches as it slides
- * across, then settles back into a white knob; Frosted (classic) just slides.
- */
+/** The small green switch of tvOS, the same as in Prism TV and on Prism for Kodi: the thumb slides, the trough fills. */
 @Composable
-private fun Switch(on: Boolean) {
-    val theme = LocalPrism.current
-    val p = theme.palette
+private fun Switch(on: Boolean, focused: Boolean) {
+    val p = LocalPrism.current.palette
     val pos by animateFloatAsState(if (on) 1f else 0f, spring(dampingRatio = 0.72f, stiffness = 380f), label = "switchPos")
-    val morph = remember { Animatable(0f) }
-    var first by remember { mutableStateOf(true) }
-    LaunchedEffect(on) {
-        if (first) { first = false; return@LaunchedEffect }
-        if (!theme.liquidControls) return@LaunchedEffect
-        morph.animateTo(1f, tween(130, easing = FastOutLinearInEasing))
-        morph.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 260f))
-    }
-    val trackW = 46f
-    val trackH = 28f
-    val onColour = p.toggleOn
-    val offColour = if (p.isDark) Color.White.copy(alpha = 0.22f) else Color(0xFF787880).copy(alpha = 0.24f)
-    val track = androidx.compose.ui.graphics.lerp(offColour, onColour, pos)
+    val off = if (focused) p.switchOffFocused else p.switchOff
+    val round = RoundedCornerShape(50)
+    fun edge(top: Float, foot: Float) = Brush.verticalGradient(listOf(Color.White.copy(alpha = top), Color.White.copy(alpha = foot)))
     Box(
         Modifier
-            .size(trackW.dp, trackH.dp)
-            .background(track, RoundedCornerShape(50)),
+            .size(SwitchW.dp, SwitchH.dp)
+            // The spring runs a little past either end; the colour doesn't.
+            .background(
+                pos.coerceIn(0f, 1f).let { t ->
+                    Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(off, SwitchOnTop, t), androidx.compose.ui.graphics.lerp(off, SwitchOnFoot, t)))
+                },
+                round,
+            )
+            .border(0.5.dp, edge(0.30f, 0.04f), round),
     ) {
-        val m = morph.value.coerceIn(0f, 1.2f)
-        val knobW = 24f + 14f * m
-        val knobH = 24f + 6f * m
-        val x = 2f + (trackW - 4f - knobW) * pos
-        val y = (trackH - knobH) / 2f
-        val shape = RoundedCornerShape(50)
         Box(
             Modifier
-                .offset(x.dp, y.dp)
-                .size(knobW.dp, knobH.dp)
-                .shadow(lerpF(3f, 8f, m).dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.3f))
-                .background(Color.White.copy(alpha = lerpF(1f, 0.18f, m.coerceAtMost(1f))), shape)
-                .border(
-                    lerpF(0f, 1.4f, m.coerceAtMost(1f)).dp,
-                    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.6f))),
-                    shape,
-                )
-                .drawBehind {
-                    if (m > 0.01f) {
-                        // The lens catches light along its top edge.
-                        drawRoundRect(
-                            Brush.verticalGradient(0f to Color.White.copy(alpha = 0.45f * m.coerceAtMost(1f)), 0.5f to Color.Transparent),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f),
-                        )
-                    }
-                }
+                .offset((SwitchInset + (SwitchW - 2 * SwitchInset - SwitchThumb) * pos).dp, ((SwitchH - SwitchThumb) / 2f).dp)
+                .size(SwitchThumb.dp)
+                .shadow(1.5.dp, round, ambientColor = Color.Black.copy(alpha = 0.30f), spotColor = Color.Black.copy(alpha = 0.30f))
+                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFE6EAF4))), round)
+                .border(0.5.dp, edge(0.9f, 0.2f), round),
         )
     }
 }
+
+private const val SwitchW = 34f
+private const val SwitchH = 16f
+private const val SwitchThumb = 13f
+private const val SwitchInset = 1.5f
+private val SwitchOnTop = Color(0xFF4CD964)
+private val SwitchOnFoot = Color(0xFF34C759)
 
 /** Settings › Smart Home › Sign In: the code the phone scans, on white so every phone camera reads it. */
 @Composable

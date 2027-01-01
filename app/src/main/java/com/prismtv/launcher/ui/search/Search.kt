@@ -193,7 +193,7 @@ private fun ResultCard(vm: LauncherViewModel, r: SearchResult, focused: Boolean,
             is AppSearchResult -> "App"
             is TitleSearchResult -> r.item.meta.ifBlank { r.item.appLabel }
             is SettingSearchResult -> r.where
-            is InAppSearchResult -> "Search \u201C${r.query}\u201D"
+            is InAppSearchResult -> com.prismtv.launcher.i18n.I18n.f("Search \u201C%s\u201D", r.query)
         }
         PText(
             r.label, 12.sp, FontWeight.SemiBold, searchInk().copy(alpha = if (focused) 1f else 0.85f),
@@ -205,7 +205,7 @@ private fun ResultCard(vm: LauncherViewModel, r: SearchResult, focused: Boolean,
     }
 }
 
-/** White over the Home Screen; the Colour Mode's text colour over the ABC keyboard's Settings-style backdrop. */
+/** White over the Home Screen; the System Colour's text colour over the ABC keyboard's Settings-style backdrop. */
 @Composable
 private fun searchInk(): Color =
     if (com.prismtv.launcher.ui.keyboard.KeyboardLayout.alphabetical) com.prismtv.launcher.ui.theme.LocalPrism.current.palette.textPrimary else Color.White

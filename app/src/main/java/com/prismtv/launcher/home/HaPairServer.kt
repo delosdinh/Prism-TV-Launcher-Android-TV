@@ -201,8 +201,8 @@ class HaPairServer(
 <meta name="referrer" content="no-referrer">
 <title>Prism TV · Home Assistant</title>
 <style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--sub:#6c6c70;--line:#d1d1d6;--accent:#0a84ff;--err:#d70015}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989f;--line:#38383a;--err:#ff6961}}
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--sub:#6c6c70;--line:#d1d1d6;--accent:#0088ff;--err:#d70015}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989f;--line:#38383a;--accent:#0091ff;--err:#ff6961}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
 main{max-width:460px;margin:0 auto}.brand{font-weight:600;color:var(--sub);font-size:15px;margin:0 0 12px 4px}
 .card{background:var(--card);border-radius:16px;padding:20px;margin-bottom:16px}h1{font-size:24px;margin:0 0 8px}p{color:var(--sub);margin:0 0 16px}
