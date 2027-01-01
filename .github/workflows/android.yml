@@ -14,6 +14,11 @@ on:
         description: 'Emulator jobs to run, as JSON. Empty: the full screenshots on Android 14, 12 and 11. Part "glass" is ten minutes of Control Centre only, e.g. [{"api":34,"part":"glass"}]. With a "tag" the shots stay with the run, and "off" turns a drawing shortcut off (PerfSwitches); "gpu" is the emulator''s -gpu mode; "apks" is another run whose build to use, to compare with: [{"api":34,"part":"all","tag":"own-blurs","off":"frostShared"}]'
         type: string
         default: ""
+      shots:
+        description: "Screenshots to take: all, or only the newer screens in every menu language (docs/translations.md)."
+        type: choice
+        options: [all, languages]
+        default: all
 
 # Read-only by default. Each job below asks for only what it needs, and says why.
 permissions:
@@ -450,7 +455,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.emulators || '[{"api":34,"part":"all"},{"api":31,"part":"all"},{"api":30,"part":"all"}]') }}
+        # The languages' screenshots are shared out between two emulators; API 34's is too slow for them.
+        include: ${{ fromJSON(inputs.emulators || (inputs.shots == 'languages' && '[{"api":31,"part":"all"},{"api":30,"part":"all"}]') || '[{"api":34,"part":"all"},{"api":31,"part":"all"},{"api":30,"part":"all"}]') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -476,6 +482,7 @@ jobs:
           PERF_OFF: ${{ matrix.off }}
           HANG_STACKS: ${{ matrix.stacks }}
           SHOTS_ONLY: ${{ matrix.shotsOnly }}
+          PRISM_SHOTS: ${{ inputs.shots || 'all' }}
         with:
           api-level: ${{ matrix.api }}
           target: android-tv

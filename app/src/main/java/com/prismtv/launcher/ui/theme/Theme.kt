@@ -60,11 +60,11 @@ data class PrismPalette(
     val track: Color = textSecondary,
 ) {
     /**
-     * How solid faded words are on a Settings page: in Light, words at half strength or more keep only 30 % of their
+     * How solid faded words are on a Settings page: in Light and Balanced, words at half strength or more keep only 30 % of their
      * distance to solid (80 % becomes 94 %), so they read over the Home Screen showing through. The same as in Prism TV.
      */
     fun wordsAlpha(alpha: Float): Float =
-        if (appearance == Appearance.Light && alpha >= 0.5f) 1f - (1f - alpha) * 0.3f else alpha
+        if (appearance != Appearance.Dark && alpha >= 0.5f) 1f - (1f - alpha) * 0.3f else alpha
 }
 
 /**
@@ -122,19 +122,23 @@ object Palettes {
     /**
      * Settings and the setup tour, in the same colours as Prism TV's Settings (the user's pick, 31 December 2026):
      * Dark is neutral greys on black instead of navy, and the second words are the ones Prism TV and Prism for Kodi
-     * use. Light's and Balanced's surfaces stay the launcher's. Pop-ups, keyboards and the Home
-     * Screen's glass keep [of].
+     * use. Light's and Balanced's surfaces stay the launcher's. The Home Screen's glass
+     * keeps [of].
      */
     private val SettingsLight = Light.copy(textSecondary = Color(0xFF222226))
 
-    private val SettingsBalanced = Balanced.copy(textSecondary = Color(0xFFE0E1F6))
+    private val SettingsBalanced = Balanced.copy(textSecondary = Color(0xFFF2F2FC))
 
-    private val SettingsDark = Dark.copy(
-        bgBase = Color(0xFF000000), bgAccent = Color(0xFF2C2C2E),
+    private val PopUpDark = Dark.copy(bgBase = Color(0xFF000000), bgAccent = Color(0xFF2C2C2E))
+
+    private val SettingsDark = PopUpDark.copy(
         textSecondary = Color(0xFFA1A1A6), track = Color(0xFFA1A1A6),
         rowIdle = Color(0xFF48484A).copy(alpha = 0.50f),
         switchOff = Color(0xFF39393D).copy(alpha = 0.85f), switchOffFocused = Color(0xFF7C7C80).copy(alpha = 0.42f),
     )
+
+    /** Pop-ups, Search, the side keyboard and the passcode pad: in Dark, black behind them as in Settings (not navy). */
+    fun popUp(a: Appearance): PrismPalette = if (a == Appearance.Dark) PopUpDark else of(a)
 
     fun settings(a: Appearance): PrismPalette = when (a) {
         Appearance.Light -> SettingsLight
@@ -200,18 +204,27 @@ data class PrismTheme(
     /** Veil strength for lens glass. */
     private fun veil(a: Float): Float = a * keep(0.6f, 0.6f)
 
-    /** The dock's and every button's Frosted tint. Opaque is drawn solid, in its own colour. */
-    private fun frost(): Color =
-        if (step == MaterialStyle.Opaque) palette.panelGlass.copy(alpha = palette.panelOpacity) else GlassTints.frosted(look, palette.appearance, step).colour()
+    /**
+     * The dock's and every button's Frosted tint. Opaque is drawn solid, in its own colour. [luma] is how bright the
+     * picture under it is, for the one glass that needs to know ([GlassTints.brightDim]).
+     */
+    private fun frost(luma: Float): Color {
+        if (step == MaterialStyle.Opaque) return palette.panelGlass.copy(alpha = palette.panelOpacity)
+        val t = GlassTints.frosted(look, palette.appearance, step)
+        return (if (whiteOnFrost) GlassTints.over(GlassTints.brightDim(luma), t) else t).colour()
+    }
+
+    private val whiteOnFrost: Boolean get() = !liquid && GlassTints.whiteWords(look, step)
+
+    /** Words on [pillFill]: white, but dark on Light's pale glass. */
+    val pillInk: Color get() = if (palette.isDark || whiteOnFrost) Color.White else palette.textPrimary
 
     /**
      * Frosted glass over a dimmed screen (Control Centre, the sidebar) or with a banner's words on it. It blurs the
-     * undimmed screen, so in Clear Glass, the thinnest frost, it keeps the fuller tint it had for its words.
+     * undimmed screen, so it's this launcher's denser frost, as Prism TV keeps for its panels; its words follow the
+     * palette's.
      */
-    private fun fullFrost(share: Float): Color {
-        val f = frost()
-        return f.copy(alpha = maxOf(f.alpha, if (clear) palette.panelOpacity * share * keep(0.7f, 0.72f) else 0f))
-    }
+    private fun fullFrost(share: Float): Color = palette.panelGlass.copy(alpha = palette.panelOpacity * share * keep(0.7f, 0.72f))
 
     /** Menus' Frosted tint: their own, whatever the dock's (their look wasn't part of the shared design). */
     fun menuFrost(): Color = palette.panelGlass.copy(alpha = palette.panelOpacity * 0.9f * keep(0.7f, 0.72f))
@@ -253,12 +266,12 @@ data class PrismTheme(
     fun bannerFill(): Color = if (liquid) liquidVeil(0.56f, 0.64f, 0.68f) else fullFrost(0.94f)
 
     /** The dock tray on the Home Screen. */
-    fun trayFill(): Color =
-        if (liquid) GlassTints.liquid(look, palette.appearance, step, GlassTints.Role.Dock).colour() else frost()
+    fun trayFill(luma: Float = 0f): Color =
+        if (liquid) GlassTints.liquid(look, palette.appearance, step, GlassTints.Role.Dock).colour() else frost(luma)
 
     /** Small floating pills (time pill, hero buttons). */
-    fun pillFill(): Color =
-        if (liquid) GlassTints.liquid(look, palette.appearance, step, GlassTints.Role.Control).colour() else frost()
+    fun pillFill(luma: Float = 0f): Color =
+        if (liquid) GlassTints.liquid(look, palette.appearance, step, GlassTints.Role.Control).colour() else frost(luma)
 
     fun controlIdle(): Color = if (liquid) palette.liquidIdle.copy(alpha = 0.42f) else palette.classicBase.copy(alpha = 0.78f)
 

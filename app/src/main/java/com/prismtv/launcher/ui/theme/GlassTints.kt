@@ -12,7 +12,9 @@ data class Tint(val rgb: Int, val alpha: Float)
  *
  *  - Liquid: each step is halfway between the skin's older, smokier tint and this launcher's own light veil. Thin
  *    Liquid Glass is halfway between Clear Liquid Glass and Liquid Glass.
- *  - Frosted: one shade for the dock and every button.
+ *  - Frosted: this launcher's own frost at one strength, the dock's 55 %, on the dock and every button (the user's pick,
+ *    1 January 2027; Prism TV and the Kodi skin took it from here). In Light, Clear Frosted Glass is a see-through grey
+ *    under white words ([whiteWords]).
  *
  * [Look.Clear] is Material Colour › Clear Glass, whose colours come from System Colour.
  */
@@ -61,15 +63,38 @@ object GlassTints {
     }
 
     fun frosted(look: Look, system: Appearance, step: MaterialStyle): Tint {
-        val clear = step == MaterialStyle.ClearFrosted
-        return when (look) {
-            Look.Light -> Tint(0xE8EAF6, if (clear) 0.62f else 0.82f)
-            Look.Balanced -> Tint(0x666D94, if (clear) 0.60f else 0.80f)
-            Look.Dark -> Tint(0x30343D, if (clear) 0.62f else 0.80f)
-            // Prism TV puts white words on Clear Glass whatever the System Colour. Here Light keeps its dark words, and
-            // those need a pale frost to stand on, so Light takes its own frost at Clear Glass's strength.
-            Look.Clear -> Tint(if (system == Appearance.Light) 0xE8EAF6 else 0x30343D, if (clear) 0.28f else 0.40f)
+        if (whiteWords(look, step)) return LightClearGrey
+        val rgb = when (paletteOf(look, system)) {
+            Appearance.Light -> 0xE4E7EF
+            Appearance.Balanced -> 0x777BA5
+            Appearance.Dark -> 0x30343D
         }
+        val keep = (if (step == MaterialStyle.ClearFrosted) 0.7f else 1f) * (if (look == Look.Clear) 0.72f else 1f)
+        return Tint(rgb, Frost * keep)
+    }
+
+    private const val Frost = 0.55f
+    private val LightClearGrey = Tint(0x8E8E96, 0.40f)
+
+    /** Light's Clear Frosted Glass: the one Light glass with white words on the dock's and buttons' tint. */
+    fun whiteWords(look: Look, step: MaterialStyle): Boolean = look == Look.Light && step == MaterialStyle.ClearFrosted
+
+    /**
+     * How much black goes under [LightClearGrey] so that white words read over a bright picture: none, 30 %, then a
+     * quarter more, as in Prism TV. [luma] is the picture's mean (0..1, as HeroArt.luma).
+     */
+    fun brightDim(luma: Float): Float = when {
+        luma > 0.60f -> 1f - 0.70f * 0.75f
+        luma > 0.45f -> 0.30f
+        else -> 0f
+    }
+
+    /** [tint] with a black layer of [black] under it, as one tint. */
+    fun over(black: Float, tint: Tint): Tint {
+        val alpha = 1f - (1f - black) * (1f - tint.alpha)
+        if (alpha <= 0f) return tint
+        fun channel(shift: Int) = Math.round((tint.rgb shr shift and 0xFF) * tint.alpha / alpha).coerceIn(0, 255) shl shift
+        return Tint(channel(16) or channel(8) or channel(0), alpha)
     }
 
     private fun paletteOf(look: Look, system: Appearance): Appearance = when (look) {

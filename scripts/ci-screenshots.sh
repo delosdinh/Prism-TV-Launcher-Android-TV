@@ -34,6 +34,7 @@ RELEASE_APK="${3:-}"
 PLAY_APK="${4:-}"
 # SHOTS_ONLY: straight to the debug build's shots, without the release build's timings and the Play edition.
 [ -z "${SHOTS_ONLY:-}" ] || { RELEASE_APK=""; PLAY_APK=""; }
+[ "${PRISM_SHOTS:-all}" = languages ] && RELEASE_APK="" PLAY_APK=""
 if [ -n "$RELEASE_APK" ] && [ -f "$RELEASE_APK" ]; then
   # Smoke-test the optimised (R8) build as a real user would see it: no demo content.
   echo "smoke testing release build"
@@ -163,6 +164,16 @@ if [ -n "$PLAY_APK" ] && [ -f "$PLAY_APK" ]; then
   fi
 fi
 
+# Only the menu languages (Android CI started by hand with "shots: languages"): half of them on each emulator.
+if [ "${PRISM_SHOTS:-all}" = languages ]; then
+  . "$(dirname "$0")/ci-language-shots.sh"
+  start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6 # first launch decodes artwork
+  adb logcat -c || true
+  if [ "${SDK:-0}" -ge 31 ]; then language_shots en de fr es it pt-BR; else language_shots vi ja ko zh-Hans zh-Hant; fi
+  adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
+  exit 0
+fi
+
 # Warm up (first launch decodes artwork).
 start "${B[@]}" "${DARK[@]}" --es screen home --ei col 0; sleep 6
 
@@ -249,6 +260,9 @@ shot 12k-settings-plain-light      "${B[@]}" --es appearance light --es glass li
 shot 12c-cc-dark-ui-light-glass     "${B[@]}" --es appearance dark --es glassColour light --es glass liquid --es screen controlcentre --ei focus 4
 shot 13-settings-dialog-light      "${B[@]}" --es appearance light --es glass liquid --es screen dialog
 shot 14-home-frosted-light         "${B[@]}" --es appearance light --es glass frosted --es screen home --ei col 1
+shot 14b-home-clear-frosted-light "${B[@]}" --es appearance light --es material ClearFrosted --es glassColour automatic --es screen home --ei col 1
+shot 14c-clear-frosted-light-bright "${B[@]}" --es appearance light --es material ClearFrosted --es glassColour automatic --es topShelf spotlight --es wallpaper prism-light --es screen home --ei col 0
+shot 14d-home-frosted-balanced    "${B[@]}" --es appearance balanced --es glass frosted --es screen home --ei col 1
 shot 15-grid-frosted-light         "${B[@]}" --es appearance light --es glass frosted --es screen grid --ei row 2 --ei col 2
 shot 16-control-centre-light       "${B[@]}" --es appearance light --es glass liquid --es screen controlcentre --ei row 1 --ei col 1 --ei focus 4
 shot 20-context-menu-grid          "${B[@]}" "${DARK[@]}" --es screen menu --ei row 1 --ei col 1 --ei focus 1

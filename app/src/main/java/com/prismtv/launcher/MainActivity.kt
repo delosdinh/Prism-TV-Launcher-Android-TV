@@ -386,6 +386,7 @@ class MainActivity : ComponentActivity() {
                 val tag = if (want == "auto") "" else com.prismtv.launcher.i18n.I18n.Languages.firstOrNull { it.tag.equals(want, true) }?.tag
                 if (tag != null) {
                     val done = java.util.concurrent.CountDownLatch(1)
+                    com.prismtv.launcher.i18n.I18n.watching = true
                     runOnUiThread { runCatching { com.prismtv.launcher.i18n.I18n.choose(this, tag) }; done.countDown() }
                     done.await(3, java.util.concurrent.TimeUnit.SECONDS)
                 } else writer.println("$prefix  i18n: no language $want (${com.prismtv.launcher.i18n.I18n.Languages.joinToString { it.tag }}, auto)")
@@ -480,7 +481,7 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
         wobble = vm.prefs.focusWobble && !vm.prefs.liteMode,
         lite = vm.prefs.liteMode,
     )
-    val uiTheme = theme.copy(palette = Palettes.of(appearance), material = GlassMaterial.Frosted, clearTint = false,
+    val uiTheme = theme.copy(palette = Palettes.popUp(appearance), material = GlassMaterial.Frosted, clearTint = false,
         step = if (theme.reduceTransparency) MaterialStyle.Opaque else MaterialStyle.SolidFrosted)
     val settingsTheme = uiTheme.copy(palette = Palettes.settings(appearance))
     // Banners Over Apps look like Prism TV's own banners: the Home Screen's Material and Material Colour.

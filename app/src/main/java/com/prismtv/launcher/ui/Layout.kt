@@ -113,10 +113,10 @@ object KidsLayout {
 
 /**
  * The hold-OK context menu, the size of the long-press menu in Prism TV (the Android TV app; its MenuPlace and
- * PopMenuView): 228 dp wide, rows 31 dp high, at most nine of them, the rest scrolled to.
+ * PopMenuView): 276 dp wide, rows 31 dp high, at most nine of them, the rest scrolled to.
  */
 object ContextMenuLayout {
-    const val W = 228f
+    const val W = 276f
     const val RowH = 31f
     const val Pad = 6f
     const val Radius = 20f

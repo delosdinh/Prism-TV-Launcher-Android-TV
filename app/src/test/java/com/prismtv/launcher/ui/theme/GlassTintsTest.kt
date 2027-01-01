@@ -7,6 +7,9 @@ import com.prismtv.launcher.data.MaterialStyle
 import com.prismtv.launcher.data.UiTransparency
 import com.prismtv.launcher.ui.theme.GlassTints.Look
 import com.prismtv.launcher.ui.theme.GlassTints.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -45,18 +48,34 @@ class GlassTintsTest {
     }
 
     @Test
-    fun frostedIsPrismTvs() {
+    fun frostedIsThisLaunchersOwnAtOneStrength() {
         fun f(look: Look, step: MaterialStyle, system: Appearance = Appearance.Balanced) = GlassTints.frosted(look, system, step)
-        check("E8EAF6 0.6200", f(Look.Light, MaterialStyle.ClearFrosted))
-        check("E8EAF6 0.8200", f(Look.Light, MaterialStyle.SolidFrosted))
-        check("666D94 0.6000", f(Look.Balanced, MaterialStyle.ClearFrosted))
-        check("666D94 0.8000", f(Look.Balanced, MaterialStyle.SolidFrosted))
-        check("30343D 0.6200", f(Look.Dark, MaterialStyle.ClearFrosted))
-        check("30343D 0.8000", f(Look.Dark, MaterialStyle.SolidFrosted))
-        check("30343D 0.2800", f(Look.Clear, MaterialStyle.ClearFrosted))
-        check("30343D 0.4000", f(Look.Clear, MaterialStyle.SolidFrosted))
-        // Light's dark words need pale glass.
-        check("E8EAF6 0.4000", f(Look.Clear, MaterialStyle.SolidFrosted, Appearance.Light))
+        check("E4E7EF 0.5500", f(Look.Light, MaterialStyle.SolidFrosted))
+        check("777BA5 0.3850", f(Look.Balanced, MaterialStyle.ClearFrosted))
+        check("777BA5 0.5500", f(Look.Balanced, MaterialStyle.SolidFrosted))
+        check("30343D 0.3850", f(Look.Dark, MaterialStyle.ClearFrosted))
+        check("30343D 0.5500", f(Look.Dark, MaterialStyle.SolidFrosted))
+        // Clear Glass takes System Colour's, thinner; Light keeps a pale frost there for its dark words.
+        check("30343D 0.2772", f(Look.Clear, MaterialStyle.ClearFrosted, Appearance.Dark))
+        check("E4E7EF 0.3960", f(Look.Clear, MaterialStyle.SolidFrosted, Appearance.Light))
+    }
+
+    @Test
+    fun lightsClearFrostedIsGreyUnderWhiteWords() {
+        check("8E8E96 0.4000", GlassTints.frosted(Look.Light, Appearance.Light, MaterialStyle.ClearFrosted))
+        val grey = theme(MaterialStyle.ClearFrosted, look = Appearance.Light)
+        assertEquals(Color.White, grey.pillInk)
+        assertEquals(Palettes.Light.textPrimary, theme(MaterialStyle.SolidFrosted, look = Appearance.Light).pillInk)
+        assertEquals(Palettes.Light.textPrimary, theme(MaterialStyle.ClearFrosted, clear = true, look = Appearance.Light).pillInk)
+        // White words keep at least 3 : 1 (Prism TV's own limit) whatever the picture's brightness.
+        for (i in 0..100) {
+            val luma = i / 100f
+            val glass = grey.pillFill(luma)
+            val under = Color(luma, luma, luma)
+            val mixed = glass.compositeOver(under)
+            val contrast = 1.05f / (mixed.luminance() + 0.05f)
+            assertTrue("$luma: $contrast", contrast >= 3f)
+        }
     }
 
     private fun theme(step: MaterialStyle, clear: Boolean = false, look: Appearance = Appearance.Dark, ui: UiTransparency = UiTransparency.Medium) = PrismTheme(

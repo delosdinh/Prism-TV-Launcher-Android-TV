@@ -292,7 +292,7 @@ fun ControlCentre(vm: LauncherViewModel, clock: String) {
                     CC.Bluetooth -> when {
                         battery != null -> "${battery.name} · ${battery.percent}%"
                         vm.remoteBatteryNeedsAccess -> "Hold OK to Show Remote Battery"
-                        vm.prefs.remoteBattery -> vm.remoteBatterySilent.firstOrNull()?.let { "$it Doesn't Report Its Battery" }
+                        vm.prefs.remoteBattery -> vm.remoteBatterySilent.firstOrNull()?.let { com.prismtv.launcher.i18n.I18n.f("%s Doesn't Report Its Battery", it) }
                         else -> null
                     }
                     CC.GrownUps -> "Asks for a Grown-Up's Passcode"

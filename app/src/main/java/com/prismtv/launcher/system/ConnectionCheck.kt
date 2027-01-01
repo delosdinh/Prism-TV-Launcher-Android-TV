@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.prismtv.launcher.i18n.I18n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -232,7 +233,7 @@ class ConnectionCheck(
         checkJob?.cancel()
         demo = true
         val wifi = NetDetails(
-            connected = true, ethernet = false, name = "Prism Home", rssi = -52, band = "5 GHz · Channel 44",
+            connected = true, ethernet = false, name = "Prism Home", rssi = -52, band = "5 GHz · " + I18n.f("Channel %d", 44),
             standard = "Wi-Fi 6", linkMbps = 1201, ip = "192.168.1.42", router = "192.168.1.1", dns = "1.1.1.1, 1.0.0.1",
             validated = true,
         )
@@ -255,7 +256,7 @@ class ConnectionCheck(
                 speed = SpeedState.Idle
             }
             "weak" -> {
-                details = wifi.copy(rssi = -76, band = "2.4 GHz · Channel 6", standard = "Wi-Fi 4", linkMbps = 52)
+                details = wifi.copy(rssi = -76, band = "2.4 GHz · " + I18n.f("Channel %d", 6), standard = "Wi-Fi 4", linkMbps = 52)
                 internet = InternetState.Online(31, 9)
                 last = SpeedResult(18.6, 31, 9, 16_400_000, System.currentTimeMillis())
                 speed = SpeedState.Done(last!!)
@@ -395,7 +396,7 @@ object NetInfo {
 
     private fun dns(lp: LinkProperties): String? {
         if (Build.VERSION.SDK_INT >= 28 && lp.isPrivateDnsActive) {
-            return lp.privateDnsServerName?.let { "$it (Private)" } ?: "Private DNS"
+            return lp.privateDnsServerName?.let { I18n.f("%s (Private)", it) } ?: "Private DNS"
         }
         val servers = lp.dnsServers
         val shown = servers.filterIsInstance<Inet4Address>().ifEmpty { servers }.take(2)
@@ -451,7 +452,7 @@ object NetMath {
             freq in 5925..7125 -> "6 GHz" to (freq - 5950) / 5
             else -> return null
         }
-        return "$band · Channel $channel"
+        return "$band · " + I18n.f("Channel %d", channel)
     }
 
     /** Signal quality in words, from dBm, with 1–4 bars. */

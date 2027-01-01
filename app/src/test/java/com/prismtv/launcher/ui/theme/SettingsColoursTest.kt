@@ -17,6 +17,13 @@ class SettingsColoursTest {
     }
 
     @Test
+    fun popUpsInDarkAreOnBlackAndOtherwiseUnchanged() {
+        val p = Palettes.popUp(Appearance.Dark)
+        assertEquals(Palettes.Dark.copy(bgBase = Color.Black, bgAccent = Color(0xFF2C2C2E)), p)
+        for (a in listOf(Appearance.Light, Appearance.Balanced)) assertEquals(Palettes.of(a), Palettes.popUp(a))
+    }
+
+    @Test
     fun lightChangesOnlyItsSecondWords() {
         assertEquals(Palettes.Light.copy(textSecondary = Color(0xFF222226)), Palettes.settings(Appearance.Light))
         // The sliders' tracks keep the launcher's grey.
@@ -25,15 +32,15 @@ class SettingsColoursTest {
 
     @Test
     fun balancedChangesOnlyItsSecondWords() {
-        assertEquals(Palettes.Balanced.copy(textSecondary = Color(0xFFE0E1F6)), Palettes.settings(Appearance.Balanced))
+        assertEquals(Palettes.Balanced.copy(textSecondary = Color(0xFFF2F2FC)), Palettes.settings(Appearance.Balanced))
         assertEquals(Palettes.Balanced.textSecondary, Palettes.settings(Appearance.Balanced).track)
     }
 
     @Test
-    fun lightsFadedWordsAreMoreSolid() {
+    fun lightsAndBalancedsFadedWordsAreMoreSolid() {
         assertEquals(0.94f, Palettes.Light.wordsAlpha(0.8f), 0.001f)
         assertEquals(0.4f, Palettes.Light.wordsAlpha(0.4f), 0.001f)
-        assertEquals(0.8f, Palettes.Balanced.wordsAlpha(0.8f), 0.001f)
+        assertEquals(0.94f, Palettes.Balanced.wordsAlpha(0.8f), 0.001f)
         assertEquals(0.8f, Palettes.Dark.wordsAlpha(0.8f), 0.001f)
     }
 }

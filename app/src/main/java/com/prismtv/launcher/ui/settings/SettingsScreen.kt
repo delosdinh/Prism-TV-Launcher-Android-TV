@@ -818,7 +818,7 @@ private fun LookPreview(vm: LauncherViewModel, modifier: Modifier) {
                     .size(80.dp, 30.dp)
                     .glass(RoundedCornerShape(15.dp), home.pillFill(), GlassSource.Background),
                 contentAlignment = Alignment.Center,
-            ) { PText("9:41", 14.sp, FontWeight.SemiBold, hp.textPrimary, raw = true) }
+            ) { PText("9:41", 14.sp, FontWeight.SemiBold, home.pillInk, raw = true) }
             // A banner.
             Row(
                 Modifier

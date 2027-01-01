@@ -52,6 +52,7 @@ import com.prismtv.launcher.data.kind
 import com.prismtv.launcher.data.label
 import com.prismtv.launcher.system.MediaWatcher
 import com.prismtv.launcher.system.NowPlaying
+import com.prismtv.launcher.i18n.I18n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -62,6 +63,10 @@ import java.util.Locale
 import kotlin.random.Random
 
 private const val Wrap = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+
+/** Today, written out ("Donnerstag, 27. November") in [locale]. */
+private fun dateIn(locale: Locale): String =
+    java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).format(java.util.Date())
 
 /**
  * What the screensaver shows over the aerials (Settings › Screensaver): the clock (Small in the corner,
@@ -112,9 +117,14 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
         }
     }
 
-    /** "Thursday, 27 November", in the TV's language and order. */
+    /** "Thursday, 27 November", in the TV's language and order (or the language chosen for Prism TV's menus). */
     private val date: TextClock? = if (clockStyle == ScreensaverClock.Large || clockStyle == ScreensaverClock.Centred) {
-        TextClock(context).apply {
+        val locale = I18n.dateLocale
+        // A TextClock only writes the TV's language, so for another one its text is written here each time it changes.
+        val clock = if (locale == Locale.getDefault()) TextClock(context) else object : TextClock(context) {
+            override fun setText(text: CharSequence?, type: BufferType?) = super.setText(dateIn(I18n.dateLocale), type)
+        }
+        clock.apply {
             val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM")
             format12Hour = pattern
             format24Hour = pattern
@@ -313,7 +323,7 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
         }
         weatherIcon.set(weatherLayers(w))
         temperature.text = w.label(prefs.temperatureUnit)
-        forecast.text = listOfNotNull(w.conditions(), w.highLow(prefs.temperatureUnit)).joinToString("  ·  ")
+        forecast.text = listOfNotNull(I18n.tr(w.conditions()), w.highLow(prefs.temperatureUnit)).joinToString("  ·  ")
         weatherRow.visibility = VISIBLE
     }
 
