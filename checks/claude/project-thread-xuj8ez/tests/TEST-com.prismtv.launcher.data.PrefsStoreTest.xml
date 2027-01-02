@@ -1,10 +1,64 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.prismtv.launcher.data.PrefsStoreTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-01T08:34:37.525Z" hostname="runnervmtxfie" time="0.118">
+<testsuite name="com.prismtv.launcher.data.PrefsStoreTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:00:04.104Z" hostname="ip-10-0-135-153" time="0.251">
   <properties/>
-  <testcase name="everySwitchSurvivesASaveAndLoad" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.028"/>
-  <testcase name="aSliderStopIsKept" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.031"/>
-  <testcase name="oldLooksBecomeSliderStops" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.036"/>
-  <testcase name="defaultsSurviveASaveAndLoad" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.022"/>
+  <testcase name="everySwitchSurvivesASaveAndLoad" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.043"/>
+  <testcase name="readingANewInstallLeavesItNew" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.03"/>
+  <testcase name="aSliderStopIsKept" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.023"/>
+  <testcase name="oldTextSizesMoveToTheNearestStep" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.06"/>
+  <testcase name="aUsedTvKeepsTheOldStartingLook" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.02"/>
+  <testcase name="oldLooksBecomeSliderStops" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.026"/>
+  <testcase name="chosenLooksAreKept" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.015"/>
+  <testcase name="aNewInstallStartsOnLiquidGlass" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.016"/>
+  <testcase name="defaultsSurviveASaveAndLoad" classname="com.prismtv.launcher.data.PrefsStoreTest" time="0.015"/>
   <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
+  <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+java.lang.Throwable: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:288)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.robolectric.shadows.ShadowCloseGuard$CloseGuardReflector$$Reflector111.open(Unknown Source)
+	at org.robolectric.shadows.ShadowCloseGuard.open(ShadowCloseGuard.java:38)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.os.ParcelFileDescriptor.$$robo$$android_os_ParcelFileDescriptor$__constructor__(ParcelFileDescriptor.java:207)
+	at android.os.ParcelFileDescriptor.<init>(ParcelFileDescriptor.java:194)
+	at android.os.ParcelFileDescriptor.<init>(ParcelFileDescriptor.java:190)
+	at org.robolectric.shadows.ShadowParcelFileDescriptor.newParcelFileDescriptor(ShadowParcelFileDescriptor.java:116)
+	at org.robolectric.shadows.ShadowParcelFileDescriptor.open(ShadowParcelFileDescriptor.java:121)
+	at android.os.ParcelFileDescriptor.open(ParcelFileDescriptor.java)
+	at android.content.ContentResolver.$$robo$$android_content_ContentResolver$openAssetFileDescriptor(ContentResolver.java:1853)
+	at android.content.ContentResolver.openAssetFileDescriptor(ContentResolver.java)
+	at android.content.ContentResolver.$$robo$$android_content_ContentResolver$openAssetFileDescriptor(ContentResolver.java:1773)
+	at android.content.ContentResolver.openAssetFileDescriptor(ContentResolver.java)
+	at android.graphics.ImageDecoder$ContentResolverSource.$$robo$$android_graphics_ImageDecoder_ContentResolverSource$createImageDecoder(ImageDecoder.java:286)
+	at android.graphics.ImageDecoder$ContentResolverSource.createImageDecoder(ImageDecoder.java)
+	at android.graphics.ImageDecoder.$$robo$$android_graphics_ImageDecoder$decodeBitmapImpl(ImageDecoder.java:1981)
+	at android.graphics.ImageDecoder.decodeBitmapImpl(ImageDecoder.java)
+	at android.graphics.ImageDecoder.$$robo$$android_graphics_ImageDecoder$decodeBitmap(ImageDecoder.java:1973)
+	at android.graphics.ImageDecoder.decodeBitmap(ImageDecoder.java)
+	at com.prismtv.launcher.data.PhotoDecoder.modern(PhotoDecoder.kt:34)
+	at com.prismtv.launcher.data.PhotoDecoder.decode(PhotoDecoder.kt:27)
+	at com.prismtv.launcher.data.PhotoDecoder.decode$default(PhotoDecoder.kt:24)
+	at com.prismtv.launcher.data.PhotosTest.theSizeItIsAskedAboutIsTheTurnedOne(PhotosTest.kt:85)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+]]></system-err>
 </testsuite>

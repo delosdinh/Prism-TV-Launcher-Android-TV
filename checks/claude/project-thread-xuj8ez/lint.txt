@@ -1,6 +1,6 @@
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/data/SetupTour.kt:45: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
-        sp.edit().putString("state", if (earlier) Existing else Pending).putInt("decidedBy", BuildConfig.VERSION_CODE).commit()
-                                                                                                                       ~~~~~~~~
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/data/SetupTour.kt:38: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        sp.edit().putString("state", if (usedBefore(ctx)) Existing else Pending).putInt("decidedBy", BuildConfig.VERSION_CODE).commit()
+                                                                                                                               ~~~~~~~~
 
    Explanation for issues of type "ApplySharedPref":
    Consider using apply() instead of commit on shared preferences. Whereas
@@ -313,7 +313,7 @@ robolectric-android15 = { group = "org.robolectric", name = "android-all-instrum
    approach. However, you may simply not be aware that this situation happens,
    and that is what this lint check helps find.
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/components/Primitives.kt:190: Warning: Optional Modifier parameter should have a default value of Modifier [ModifierParameter from androidx.compose.ui]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/components/Primitives.kt:192: Warning: Optional Modifier parameter should have a default value of Modifier [ModifierParameter from androidx.compose.ui]
 fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
                                  ~~~~~~~~
 
@@ -407,10 +407,10 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
 
    ViewModel classes should never point to Views or non-application Contexts.
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:4722: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:4735: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     var searchFocus by mutableStateOf(-1)
                        ~~~~~~~~~~~~~~
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:5258: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/LauncherViewModel.kt:5271: Information: Prefer mutableIntStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
     private var screenTimeTick by mutableStateOf(0)
                                   ~~~~~~~~~~~~~~
 /home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ime/PrismKeyboardService.kt:117: Information: Prefer mutableFloatStateOf instead of mutableStateOf [AutoboxingStateCreation from androidx.compose.runtime]
@@ -456,8 +456,11 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
    you are already using the new API, consider moving the calls to the same
    file or suppressing the warning.
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/settings/SettingsScreen.kt:666: Warning: State backed values should use the lambda overload of Modifier.offset [UseOfNonLambdaOffsetOverload from androidx.compose.foundation]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/settings/SettingsScreen.kt:669: Warning: State backed values should use the lambda overload of Modifier.offset [UseOfNonLambdaOffsetOverload from androidx.compose.foundation]
                 .offset((knobX - 24f).dp, 13.dp)
+                 ~~~~~~
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/ui/settings/SettingsScreen.kt:1147: Warning: State backed values should use the lambda overload of Modifier.offset [UseOfNonLambdaOffsetOverload from androidx.compose.foundation]
+                .offset((SwitchInset + (SwitchW - 2 * SwitchInset - SwitchThumb) * pos).dp, ((SwitchH - SwitchThumb) / 2f).dp)
                  ~~~~~~
 
    Explanation for issues of type "UseOfNonLambdaOffsetOverload":
@@ -484,7 +487,7 @@ fun AppArtwork(app: LauncherApp, modifier: Modifier = Modifier.fillMaxSize()) {
 
    https://developer.android.com/guide/practices/screens_support.html
 
-/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/aerial/AerialInfoLayer.kt:76: Warning: Custom view AerialInfoLayer is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+/home/runner/work/Prism-TV-Launcher-Android-TV/Prism-TV-Launcher-Android-TV/app/src/main/java/com/prismtv/launcher/aerial/AerialInfoLayer.kt:81: Warning: Custom view AerialInfoLayer is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
 class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : FrameLayout(context) {
       ~~~~~~~~~~~~~~~
 
@@ -517,4 +520,4 @@ class AerialInfoLayer(context: Context, private val prefs: LauncherPrefs) : Fram
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-0 errors, 87 warnings
+0 errors, 88 warnings
