@@ -493,13 +493,12 @@ class ArtRepository(private val context: Context) {
             if (stream != null) {
                 stream.use { BitmapFactory.decodeStream(it) }
             } else {
-                // The user's own pictures can be huge: read the size first and sample down.
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                var sample = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
-                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+                // The user's own pictures can be huge, so they're sampled down as they're read (and turned upright).
+                PhotoDecoder.decode(context.contentResolver, uri) { w, h ->
+                    var sample = 1
+                    while (maxOf(w, h) / (sample * 2) >= maxSide) sample *= 2
+                    sample
+                }
             }
         }
     }

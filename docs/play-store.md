@@ -173,6 +173,7 @@ Still under **App content**:
   photo picker. The answer: the screensaver and wallpaper show the user's whole Pictures folder as a
   rotating slideshow, which a one-off picker can't do. If they push back, Claude can switch Your Pictures
   to the system photo picker.
+  Folders on a USB drive need no permission or form: the user picks one in Android's folder picker.
 
 ## 9. Closed test: 12 testers for 14 days (personal accounts)
 

@@ -2,7 +2,6 @@ package com.prismtv.launcher.aerial
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
@@ -25,6 +24,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.prismtv.launcher.R
 import com.prismtv.launcher.data.AerialSource
 import com.prismtv.launcher.data.LauncherPrefs
+import com.prismtv.launcher.data.PhotoDecoder
 import com.prismtv.launcher.data.PrefsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +49,13 @@ class AerialView(context: Context) : FrameLayout(context) {
     private val surface = SurfaceView(context)
     private val sceneA = sceneImage()
     private val sceneB = sceneImage()
+    /** The stills, on black: a picture shown whole has nothing but black beside it. */
+    private val stage = FrameLayout(context).apply {
+        setBackgroundColor(Color.BLACK)
+        visibility = GONE
+        addView(sceneB, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(sceneA, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
     private val curtain = View(context).apply { setBackgroundColor(Color.BLACK) }
     private val location = TextView(context).apply {
         setTextColor(Color.WHITE)
@@ -96,8 +103,7 @@ class AerialView(context: Context) : FrameLayout(context) {
     init {
         setBackgroundColor(Color.BLACK)
         addView(surface, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(sceneB, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(sceneA, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(stage, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(curtain, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(
             location,
@@ -166,8 +172,7 @@ class AerialView(context: Context) : FrameLayout(context) {
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     private fun startVideos(list: List<AerialVideo>, saved: androidx.media3.datasource.DataSource.Factory?) {
         videos = list
-        sceneA.visibility = GONE
-        sceneB.visibility = GONE
+        stage.visibility = GONE
         val p = ExoPlayer.Builder(context)
             .setLoadControl(AerialBuffer.screensaver())
             .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(saved ?: AerialNet.dataSource(context)))
@@ -438,15 +443,13 @@ class AerialView(context: Context) : FrameLayout(context) {
     private fun photoStills(): List<Still> =
         com.prismtv.launcher.data.PhotoLibrary.chosen(context, prefs.screensaverAllPictures, prefs.screensaverPictures)
             .map { Still(uri = it) }
-            .shuffled()
 
     /** A slideshow of [list] (Prism Scenes, Your Pictures, or Shuffle without a network). */
     private fun startStills(list: List<Still>) {
         stills = list.ifEmpty { sceneStills() }
         shuffle = false
         surface.visibility = GONE
-        sceneA.visibility = VISIBLE
-        sceneB.visibility = VISIBLE
+        stage.visibility = VISIBLE
         sceneB.alpha = 0f
         sceneA.alpha = 1f
         stillIndex = (stills.indices).random()
@@ -465,12 +468,12 @@ class AerialView(context: Context) : FrameLayout(context) {
         }
         showingStills = true
         stillsLeft = STILLS_PER_RUN
-        sceneA.visibility = VISIBLE
-        sceneB.visibility = VISIBLE
+        stage.visibility = VISIBLE
         sceneB.alpha = 0f
         sceneA.alpha = 1f
         frontIsA = true
         sceneA.bringToFront()
+        stage.bringToFront()
         curtain.bringToFront()
         location.bringToFront()
         info.bringToFront()
@@ -491,8 +494,7 @@ class AerialView(context: Context) : FrameLayout(context) {
             showingStills = false
             sceneA.animate().cancel()
             sceneB.animate().cancel()
-            sceneA.visibility = GONE
-            sceneB.visibility = GONE
+            stage.visibility = GONE
             p.seekToNextMediaItem()
             p.play()
         }.start()
@@ -510,30 +512,44 @@ class AerialView(context: Context) : FrameLayout(context) {
             val outgoing = if (frontIsA) sceneA else sceneB
             frontIsA = !frontIsA
             incoming.bringToFront()
-            curtain.bringToFront()
-            location.bringToFront()
-            info.bringToFront()
             incoming.alpha = 0f
             showStill(incoming) {
-                incoming.animate().alpha(1f).setDuration(1800).withEndAction { outgoing.animate().cancel() }.start()
+                // A picture shown whole doesn't cover the one before it, so that one fades away as it comes.
+                val uncovered = incoming.scaleType == ImageView.ScaleType.FIT_CENTER
+                if (uncovered) outgoing.animate().alpha(0f).setDuration(1800).start()
+                incoming.animate().alpha(1f).setDuration(1800).withEndAction {
+                    outgoing.animate().cancel()
+                    if (uncovered) outgoing.alpha = 0f
+                }.start()
             }
             handler.postDelayed(this, SCENE_MS)
         }
     }
 
-    /** Puts the current still on [view] (pictures load in the background) with a slow Ken Burns drift. */
+    /**
+     * Puts the current still on [view] (pictures load in the background) with a slow Ken Burns drift. A tall
+     * or very wide picture, which filling the screen would cut to a strip, is shown whole instead ([StillFit]):
+     * it comes a little closer but never past the screen's edges.
+     */
     private fun showStill(view: ImageView, ready: () -> Unit) {
         val still = stills.getOrNull(stillIndex) ?: return
         val index = stillIndex
-        fun drift() {
+        fun drift(picture: Bitmap? = null) {
             view.animate().cancel()
+            val whole = picture != null && StillFit.whole(picture.width, picture.height, screenWidth, screenHeight)
+            // A panorama reaches both sides already: no room to move sideways.
+            val aside = if (whole && picture!!.width > picture.height) 0f else dp(28f)
+            view.scaleType = if (whole) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
             val dir = if (index % 2 == 0) 1f else -1f
-            view.scaleX = 1.04f
-            view.scaleY = 1.04f
-            view.translationX = -dir * dp(28f)
+            // Filling the screen, it starts far enough in that the move aside never uncovers an edge.
+            val from = if (whole) 0.92f else 1.06f
+            val to = if (whole) 1f else 1.16f
+            view.scaleX = from
+            view.scaleY = from
+            view.translationX = -dir * aside
             view.animate()
-                .scaleX(1.16f).scaleY(1.16f)
-                .translationX(dir * dp(28f))
+                .scaleX(to).scaleY(to)
+                .translationX(dir * aside)
                 .setDuration(SCENE_MS + 2500)
                 .setInterpolator(LinearInterpolator())
                 .start()
@@ -550,28 +566,19 @@ class AerialView(context: Context) : FrameLayout(context) {
             val bitmap = withContext(Dispatchers.IO) { decode(uri) }
             if (!started) return@launch
             if (bitmap != null) view.setImageBitmap(bitmap) else view.setImageResource(scenes[index % scenes.size].first)
-            drift()
+            drift(bitmap)
         }
     }
 
-    /** A picture at about screen size (never the full camera resolution). */
-    private fun decode(uri: Uri): Bitmap? = runCatching {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        val target = maxOf(resources.displayMetrics.widthPixels, 1280)
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= target && bounds.outHeight / (sample * 2) >= target * 9 / 16) sample *= 2
-        val opts = BitmapFactory.Options().apply {
-            inSampleSize = sample
-            // Straight into graphics memory: nothing for the app's heap to hold or the GC to sweep.
-            if (android.os.Build.VERSION.SDK_INT >= 26) inPreferredConfig = Bitmap.Config.HARDWARE
-        }
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
-    }.getOrNull()
+    /** A picture at about screen size (never the full camera resolution), straight into graphics memory. */
+    private fun decode(uri: Uri): Bitmap? =
+        PhotoDecoder.decode(context.contentResolver, uri, hardware = true) { w, h -> StillFit.sample(w, h, screenWidth, screenHeight) }
+
+    private val screenWidth: Int get() = maxOf(resources.displayMetrics.widthPixels, 1280)
+    private val screenHeight: Int get() = screenWidth * 9 / 16
 
     private fun sceneImage() = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
-        visibility = GONE
     }
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density

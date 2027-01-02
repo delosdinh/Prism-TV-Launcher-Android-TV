@@ -214,6 +214,16 @@ class MainActivity : ComponentActivity() {
             .onFailure { vm.noFilePicker() }
     }
 
+    /** Settings › Screensaver › Pictures › Choose a Folder on a USB Drive (Android's folder picker). */
+    private val photoFolderPicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.data?.let { vm.addPhotoFolder(it) }
+    }
+
+    fun pickPhotoFolder() {
+        val picker = com.prismtv.launcher.data.PhotoFolders.picker(this)
+        if (picker == null || runCatching { photoFolderPicker.launch(picker) }.isFailure) vm.noFolderPicker()
+    }
+
     /** Settings › Wallpaper › Your Pictures. */
     fun requestPhotoAccess() {
         val perm = if (Build.VERSION.SDK_INT >= 33) android.Manifest.permission.READ_MEDIA_IMAGES else android.Manifest.permission.READ_EXTERNAL_STORAGE
@@ -624,6 +634,9 @@ private fun PrismCanvas(vm: LauncherViewModel, windowW: Int, windowH: Int) {
     }
     LaunchedEffect(vm.photoPermissionTick) {
         if (vm.consumeTick("photos", vm.photoPermissionTick)) (activity as? MainActivity)?.requestPhotoAccess()
+    }
+    LaunchedEffect(vm.photoFolderTick) {
+        if (vm.consumeTick("photoFolder", vm.photoFolderTick)) (activity as? MainActivity)?.pickPhotoFolder()
     }
     LaunchedEffect(vm.micPermissionTick) {
         if (vm.consumeTick("mic", vm.micPermissionTick)) (activity as? MainActivity)?.requestMicAccess()
