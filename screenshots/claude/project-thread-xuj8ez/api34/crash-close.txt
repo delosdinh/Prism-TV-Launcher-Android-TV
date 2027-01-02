@@ -1,0 +1,16 @@
+--------- beginning of crash
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: FATAL EXCEPTION: main
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: Process: com.prismtv.launcher, PID: 11223
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'android.content.Context android.view.View.mContext' on a null object reference in method 'boolean android.view.ViewRootImpl.getAccessibilityFocusedRect(android.graphics.Rect)'
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.view.ViewRootImpl.getAccessibilityFocusedRect(ViewRootImpl.java:5085)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.view.ViewRootImpl.updateKeepClearForAccessibilityFocusRect(ViewRootImpl.java:5189)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.view.ViewRootImpl.setAccessibilityFocus(ViewRootImpl.java:5429)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.view.ViewRootImpl$ViewRootHandler.handleMessageImpl(ViewRootImpl.java:6029)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.view.ViewRootImpl$ViewRootHandler.handleMessage(ViewRootImpl.java:5862)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+01-02 01:42:26.026 11223 11223 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
