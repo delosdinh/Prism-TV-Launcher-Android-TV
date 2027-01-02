@@ -13,6 +13,9 @@ object PhotoLibrary {
     data class Album(val id: String, val name: String, val count: Int, val cover: Uri)
     data class Photo(val id: Long, val uri: Uri, val name: String, val album: String)
 
+    /** What a folder's pick starts with; its tree follows. */
+    const val Folder = "folder:"
+
     private val images: Uri get() = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
     /** Albums, largest first, each with its newest picture as the cover. */
@@ -51,12 +54,16 @@ object PhotoLibrary {
 
     /**
      * The pictures the screensaver shows, in a random order: from everything, or just the chosen albums
-     * ("album:<id>") and pictures ("photo:<id>"). Of more than [limit], a different [limit] each time.
+     * ("album:<id>"), pictures ("photo:<id>") and folders on a USB drive ("folder:<tree>", see [PhotoFolders]).
+     * Of more than [limit], a different [limit] each time.
      */
     fun chosen(ctx: Context, all: Boolean, picks: Set<String>, limit: Int = 200): List<Uri> {
         val albums = picks.filter { it.startsWith("album:") }.map { it.removePrefix("album:") }
         val photos = picks.filter { it.startsWith("photo:") }.mapNotNull { it.removePrefix("photo:").toLongOrNull() }
-        if (!all && albums.isEmpty() && photos.isEmpty()) return emptyList()
+        val folders = if (all) PhotoFolders.known(ctx) else picks.filter { it.startsWith(Folder) }.map { it.removePrefix(Folder) }
+        // A moment at most for each: a slow drive shows what was found by then rather than holding up the screensaver.
+        val onDrives = folders.flatMap { PhotoFolders.pictures(ctx, it, millis = 4_000).orEmpty() }
+        if (!all && albums.isEmpty() && photos.isEmpty()) return onDrives.shuffled().take(limit)
         val where = if (all) null else buildList {
             if (albums.isNotEmpty()) add("${MediaStore.Images.Media.BUCKET_ID} IN (${albums.joinToString(",") { "?" }})")
             if (photos.isNotEmpty()) add("${MediaStore.Images.Media._ID} IN (${photos.joinToString(",")})")
@@ -68,6 +75,6 @@ object PhotoLibrary {
                 while (c.moveToNext()) ids += c.getLong(0)
             }
         }
-        return ids.shuffled().take(limit).map { ContentUris.withAppendedId(images, it) }
+        return (ids.map { ContentUris.withAppendedId(images, it) } + onDrives).shuffled().take(limit)
     }
 }

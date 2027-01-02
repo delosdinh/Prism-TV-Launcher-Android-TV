@@ -180,6 +180,7 @@ private val Exact: Map<String, String> = mapOf(
     "ss:system" to "Use Prism Aerials as Android's own screensaver, so it also runs over other apps.",
     "sp:all" to "Show every picture on the TV.",
     "sp:allow" to AllowPictures,
+    "sp:usb" to "Opens Android's folder picker: plug in the drive, find it there and choose a folder on it. Its pictures are shown from the drive, not copied to the TV.",
     "sp:none" to PicturesNeeded,
 
     // Keyboard
@@ -312,6 +313,7 @@ private val Prefixes: List<Pair<String, String>> = listOf(
     "bn:photo:" to "Use this picture as the app's banner.",
     "pr:switch:" to "Switch to this profile. A profile with a passcode asks for it.",
     "rs:" to "On shows this app on this profile, and off hides it. For a Kids Home, only the apps turned on appear.",
+    "sp:folder:" to "Show the pictures in this folder and the folders inside it. While the drive is unplugged, they're left out.",
     "sp:album:" to "Show every picture in this album.",
     "sp:photo:" to "Show this picture.",
     "pf:preset:" to "Use this avatar as your profile picture.",

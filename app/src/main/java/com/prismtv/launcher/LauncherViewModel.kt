@@ -76,6 +76,7 @@ import com.prismtv.launcher.data.TemperatureUnit
 import com.prismtv.launcher.data.Weather
 import com.prismtv.launcher.data.WeatherRepository
 import com.prismtv.launcher.data.AerialSource
+import com.prismtv.launcher.data.PhotoFolders
 import com.prismtv.launcher.data.ScreensaverClock
 import com.prismtv.launcher.data.AppItem
 import com.prismtv.launcher.data.AppRepository
@@ -1482,6 +1483,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     var photos by mutableStateOf<List<Pair<String, String>>>(emptyList())
         private set
     var photoPermissionTick by mutableIntStateOf(0)
+    var photoFolderTick by mutableIntStateOf(0)
 
     val spotlight: Boolean get() = prefs.topShelfStyle == TopShelfStyle.Spotlight && prefs.heroEnabled
 
@@ -7538,6 +7540,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     showBanner("Pictures", "Choose the albums or pictures to show below.", Icons.Rounded.Info)
                 }
             }
+            r.id == "sp:usb" -> photoFolderTick++
+            r.id.startsWith("sp:folder:") -> togglePicturePick(com.prismtv.launcher.data.PhotoLibrary.Folder + r.id.removePrefix("sp:folder:"))
             r.id.startsWith("sp:album:") -> togglePicturePick("album:" + r.id.removePrefix("sp:album:"))
             r.id.startsWith("sp:photo:") -> {
                 val id = r.id.removePrefix("sp:photo:")
@@ -7835,6 +7839,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var libraryPhotos by mutableStateOf<List<com.prismtv.launcher.data.PhotoLibrary.Photo>>(emptyList())
         private set
+    /** The folders chosen on USB drives (and any still switched on that Android no longer lets Prism read). */
+    var photoFolders by mutableStateOf<List<PhotoFolders.Folder>>(emptyList())
+        private set
     /** CI: show the picture page with pretend albums (the emulator has no photos or access). */
     private var demoLibrary = false
     /** CI: the demo App Switcher's first card shows this (real) app's snapshot. */
@@ -7842,6 +7849,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadPhotoLibrary() {
         if (demoLibrary) return
+        loadPhotoFolders()
         if (!hasPhotoAccess()) {
             photoAlbums = emptyList()
             libraryPhotos = emptyList()
@@ -7856,24 +7864,79 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Names first, then each folder as it's looked through (a big one on a slow drive takes a few seconds). */
+    private fun loadPhotoFolders() {
+        viewModelScope.launch {
+            val on = pickedFolders()
+            val trees = (withContext(Dispatchers.IO) { PhotoFolders.known(ctx) } + on).distinct()
+            val before = photoFolders.associateBy { it.tree }
+            photoFolders = trees.map { before[it] ?: PhotoFolders.Folder(it, PhotoFolders.name(it)) }
+            for (tree in trees) {
+                val now = withContext(Dispatchers.IO) { PhotoFolders.look(ctx, tree) }
+                // One that's switched off and away has nothing to offer: it's listed again when its drive is back.
+                photoFolders = if (now.here || tree in pickedFolders()) photoFolders.map { if (it.tree == tree) now else it }
+                else photoFolders.filterNot { it.tree == tree }
+            }
+        }
+    }
+
+    private fun pickedFolders(): List<String> {
+        val mark = com.prismtv.launcher.data.PhotoLibrary.Folder
+        return prefs.screensaverPictures.filter { it.startsWith(mark) }.map { it.removePrefix(mark) }
+    }
+
+    /** A folder chosen in Android's picker: kept, listed, and switched on. */
+    fun addPhotoFolder(uri: android.net.Uri) {
+        val tree = uri.toString()
+        viewModelScope.launch {
+            val kept = withContext(Dispatchers.IO) { PhotoFolders.keep(ctx, uri) }
+            val found = if (kept) withContext(Dispatchers.IO) { PhotoFolders.look(ctx, tree) } else null
+            if (found == null || found.count <= 0) {
+                showBanner("USB Drive", "No pictures were found in that folder. Choose one with photos in it.", Icons.Rounded.Info, Cue.Error)
+                return@launch
+            }
+            val p = prefs
+            val picks = if (p.screensaverAllPictures) emptySet() else p.screensaverPictures
+            updatePrefs(p.copy(screensaverAllPictures = false, screensaverPictures = picks + (com.prismtv.launcher.data.PhotoLibrary.Folder + tree)))
+            photoFolders = photoFolders.filterNot { it.tree == tree } + found
+            showBanner("USB Drive", I18n.f("The screensaver now shows the pictures in %s.", found.name), Icons.Rounded.CheckCircle, Cue.Confirm)
+        }
+    }
+
+    fun noFolderPicker() {
+        showBanner(
+            "USB Drive",
+            "This TV has no folder picker, so a USB drive can't be opened here. Phone Companion can send photos from your phone.",
+            Icons.Rounded.Info, Cue.Error,
+        )
+    }
+
     private fun screensaverPicturesLabel(): String {
         if (prefs.screensaverAllPictures) return "All Pictures"
         val picks = prefs.screensaverPictures
         val albums = picks.count { it.startsWith("album:") }
         val photos = picks.count { it.startsWith("photo:") }
+        val folders = pickedFolders().size
         return listOfNotNull(
+            folders.takeIf { it > 0 }?.let { if (it == 1) I18n.tr("1 Folder") else I18n.f("%d Folders", it) },
             albums.takeIf { it > 0 }?.let { if (it == 1) I18n.tr("1 Album") else I18n.f("%d Albums", it) },
             photos.takeIf { it > 0 }?.let { if (it == 1) I18n.tr("1 Picture") else I18n.f("%d Pictures", it) },
         ).joinToString(", ").ifEmpty { "None" }
     }
 
     private fun screensaverPictureRows(): List<SettingsRow> {
-        if (!hasPhotoAccess() && !demoLibrary) {
-            return listOf(SettingsRow("sp:allow", "Allow Access to Your Pictures", "PICTURES", chevron = true))
-        }
         val all = prefs.screensaverAllPictures
         val picks = prefs.screensaverPictures
+        val drive = photoFolders.map { f ->
+            val now = if (!f.here) "  ·  Not Connected" else if (f.count >= 0) "  ·  ${f.count}" else ""
+            SettingsRow("sp:folder:${f.tree}", f.name + now, "USB DRIVE", toggle = all || com.prismtv.launcher.data.PhotoLibrary.Folder + f.tree in picks)
+        } + SettingsRow("sp:usb", "Choose a Folder on a USB Drive", "USB DRIVE", chevron = true)
+        // A USB drive's folders need no access to the TV's own pictures: choosing one in Android's picker is the yes.
+        if (!hasPhotoAccess() && !demoLibrary) {
+            return listOf(SettingsRow("sp:allow", "Allow Access to Your Pictures", "PICTURES", chevron = true)) + drive
+        }
         val rows = mutableListOf(SettingsRow("sp:all", "All Pictures", "PICTURES", toggle = all))
+        rows += drive
         photoAlbums.forEach { a ->
             rows += SettingsRow("sp:album:${a.id}", "${a.name}  ·  ${a.count}", "ALBUMS", toggle = all || "album:${a.id}" in picks)
         }
@@ -7892,6 +7955,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     /** Settings › Screensaver › Pictures: the focused album's cover or picture. */
     fun picturePreview(rowId: String): Any? = when {
         rowId.startsWith("sp:album:") -> photoAlbums.firstOrNull { it.id == rowId.removePrefix("sp:album:") }?.let { thumb(UriArt(it.cover.toString())) }
+        rowId.startsWith("sp:folder:") -> photoFolders.firstOrNull { it.tree == rowId.removePrefix("sp:folder:") }?.cover?.let { thumb(UriArt(it.toString())) }
         rowId.startsWith("sp:photo:") -> libraryPhotos.firstOrNull { it.id.toString() == rowId.removePrefix("sp:photo:") }?.let { thumb(UriArt(it.uri.toString())) }
         else -> null
     }
@@ -8675,6 +8739,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                             com.prismtv.launcher.data.PhotoLibrary.Album("dl", "Download", 38, fake),
                             com.prismtv.launcher.data.PhotoLibrary.Album("trip", "Japan 2026", 96, fake),
                         )
+                        photoFolders = listOf(PhotoFolders.Folder("content://demo/tree/usb", "Holiday", 412, fake))
                         libraryPhotos = listOf("Sunset", "Shibuya", "Harbour", "Mount Fuji").mapIndexed { i, n ->
                             com.prismtv.launcher.data.PhotoLibrary.Photo(i.toLong(), fake, n, if (i == 3) "trip" else "cam")
                         }

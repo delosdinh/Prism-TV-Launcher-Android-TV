@@ -148,7 +148,9 @@ launcher counterpart to the Prism TV skin for Kodi.
   next aerial). **Black** shows nothing at all, no clock or weather either, so an OLED TV's pixels are
   off. **Pictures** chooses which of your photos they use: all of them, whole albums
   (Camera, Download…) or single pictures. Photos show the right way up; upright photos and panoramas are
-  shown whole on black instead of being cut to a strip, and a big library shows a different 200 each time. **Wait While Media Plays** (on by default) holds the screensaver back while music
+  shown whole on black instead of being cut to a strip, and a big library shows a different 200 each time. **Choose a
+  Folder on a USB Drive** shows a folder from a drive through Android's own folder picker, with no permission and
+  nothing copied; while the drive is unplugged its pictures are left out. TVs without that picker say so. **Wait While Media Plays** (on by default) holds the screensaver back while music
   or a video is playing. Available on demand and as the system screensaver ("Prism Aerials").
   The aerials (screensaver and wallpaper) pause while no TV shows them — the TV off, or an HDMI switch
   on another box — and carry on when it's back; Start After waits for the TV too.
