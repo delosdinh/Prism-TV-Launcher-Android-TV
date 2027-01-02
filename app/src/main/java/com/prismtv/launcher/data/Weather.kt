@@ -53,7 +53,7 @@ fun degrees(celsius: Double, unit: TemperatureUnit): String {
 
 /** The conditions in words, as the screensaver shows them ("Sunny" by day, "Clear" at night). */
 fun Weather.conditions(): String = when (kind()) {
-    WeatherKind.Clear -> if (isDay) "Sunny" else "Clear"
+    WeatherKind.Clear -> if (isDay) "Sunny" else com.prismtv.launcher.i18n.I18n.tr("weather", "Clear") // not Clear the button
     WeatherKind.PartlyCloudy -> "Partly Cloudy"
     WeatherKind.Cloudy -> "Cloudy"
     WeatherKind.Fog -> "Fog"
@@ -67,7 +67,7 @@ fun Weather.conditions(): String = when (kind()) {
 fun Weather.highLow(unit: TemperatureUnit): String? {
     val h = highC ?: return null
     val l = lowC ?: return null
-    return "H ${degrees(h, unit)}  L ${degrees(l, unit)}"
+    return com.prismtv.launcher.i18n.I18n.f("H %1\$s  L %2\$s", degrees(h, unit), degrees(l, unit))
 }
 
 /**

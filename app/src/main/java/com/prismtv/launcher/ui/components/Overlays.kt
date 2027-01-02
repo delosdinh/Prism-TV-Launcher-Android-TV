@@ -1,7 +1,6 @@
 package com.prismtv.launcher.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.ui.graphics.layer.drawLayer
 import com.prismtv.launcher.ui.glass.SupportsLiveBlur
 import com.prismtv.launcher.ui.glass.LocalBackdrop
 import com.prismtv.launcher.LaunchAnim
@@ -58,8 +57,10 @@ import com.prismtv.launcher.DialogSpec
 import com.prismtv.launcher.LauncherViewModel
 import com.prismtv.launcher.ui.HomeLayout
 import com.prismtv.launcher.ui.glass.GlassSource
+import com.prismtv.launcher.ui.glass.drawBlurredBackdrop
 import com.prismtv.launcher.ui.glass.glass
 import com.prismtv.launcher.ui.theme.LocalPrism
+import com.prismtv.launcher.ui.theme.PrismTheme
 
 /** Centred confirmation / action sheet, as in the tvOS pop-up component library. */
 @Composable
@@ -161,6 +162,15 @@ fun DialogHost(spec: DialogSpec?, focus: Int) {
 /** A banner waits at most this long for the picture its frosted glass shows (Android 11 and older). */
 private const val BannerPictureWaitMs = 300L
 
+/**
+ * A banner's tint: Material's, but never so thin that its text has to compete with what's behind it. Clear Liquid
+ * Glass keeps a quarter of a tint, over which the message's grey didn't read on Control Centre's tiles even blurred.
+ */
+internal fun bannerVeil(theme: PrismTheme): Color =
+    theme.bannerFill().let { if (theme.liquid) it.copy(alpha = maxOf(it.alpha, BannerVeilLeast)) else it }
+
+private const val BannerVeilLeast = 0.55f
+
 /** Non-blocking notification banner (top-right). */
 @Composable
 fun BannerHost(spec: BannerSpec?) {
@@ -171,7 +181,7 @@ fun BannerHost(spec: BannerSpec?) {
     val backdrop = LocalBackdrop.current
     // Android 11 and older frost a picture of what's under the banner (BackdropState.snapOf). The banner waits for
     // the first one, a few frames, or it slid in over the wallpaper's picture and then switched.
-    val needsPicture = !SupportsLiveBlur && !theme.liquid && !theme.lite && !theme.reduceTransparency &&
+    val needsPicture = !SupportsLiveBlur && !theme.lite && !theme.reduceTransparency &&
         backdrop.frostsLive(GlassSource.Top)
     var waited by remember { mutableStateOf(false) }
     LaunchedEffect(spec != null) {
@@ -201,8 +211,10 @@ fun BannerHost(spec: BannerSpec?) {
                     translationY = -24.dp.toPx() * (1f - t)
                 }
                 .width(312.dp)
-                // Banners follow Material: Liquid Glass bends what's behind them, Frosted blurs it.
-                .glass(RoundedCornerShape(24.dp), theme.bannerFill(), GlassSource.Top, elevation = 24.dp, rimStrength = 1.1f)
+                // Banners follow Material: Liquid Glass bends what's behind them, Frosted blurs it. Liquid Glass is
+                // blurred inside here, the Clear one too: a banner is text over whatever is on screen, and over Control
+                // Centre its words ran into the tiles' own ("Power", "Ethernet") through the sharp glass.
+                .glass(RoundedCornerShape(24.dp), bannerVeil(theme), GlassSource.Top, elevation = 24.dp, rimStrength = 1.1f, blurredLens = true)
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -219,7 +231,7 @@ fun BannerHost(spec: BannerSpec?) {
                 // Over see-through glass, light text gets a soft shadow so it reads on bright content.
                 val lift = theme.liquid && p.isDark
                 PText(shown.title, 14.sp, FontWeight.SemiBold, p.textPrimary, shadow = lift)
-                PText(shown.message, 12.sp, FontWeight.Normal, p.textSecondary, maxLines = 4, lineHeight = 16.sp, shadow = lift)
+                PText(shown.message, 12.sp, FontWeight.Normal, if (lift) p.textPrimary.copy(alpha = 0.82f) else p.textSecondary, maxLines = 4, lineHeight = 16.sp, shadow = lift)
             }
         }
     }
@@ -280,7 +292,7 @@ fun LaunchOverlay(vm: LauncherViewModel) {
                 .graphicsLayer { alpha = blur }
                 .drawBehind {
                     if (SupportsLiveBlur && !lite) {
-                        drawLayer(backdrop.fullBlur)
+                        drawBlurredBackdrop(backdrop, GlassSource.Full)
                     } else {
                         val img = backdrop.fallbackHeavy
                         if (img != null) {

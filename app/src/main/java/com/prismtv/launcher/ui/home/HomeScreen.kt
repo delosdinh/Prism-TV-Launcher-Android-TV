@@ -136,6 +136,21 @@ internal fun homeLabelColor(gridMode: Boolean, backdropLuma: Float, palette: Pri
     return if (gridMode && bgLuma > 0.55f) Color(0xFF15171E) else Color.White
 }
 
+/** Spotlight shows the wallpaper behind the Top Shelf card; with the Top Shelf off it's the wallpaper too. */
+private fun homeArt(vm: LauncherViewModel): HeroArt? =
+    if (vm.spotlight || !vm.prefs.heroEnabled) vm.wallpaperArt ?: vm.currentArt else vm.currentArt
+
+private fun aerialPlays(vm: LauncherViewModel): Boolean =
+    (vm.spotlight || !vm.prefs.heroEnabled) && vm.wallpaperKey == com.prismtv.launcher.AerialWallpaperKey &&
+        vm.homeVisible && !vm.prefs.liteMode && vm.tvConnected
+
+/**
+ * How bright what's behind Home is. Labels over a playing aerial are white with a shadow, as on tvOS: the footage
+ * changes as it plays, and the picture standing in for it before it starts says nothing about how bright it is.
+ */
+private fun homeLuma(vm: LauncherViewModel, p: PrismPalette): Float =
+    if (aerialPlays(vm)) AerialLuma else homeArt(vm)?.luma ?: if (p.isDark) 0.15f else 0.7f
+
 @Composable
 fun HomeScreen(vm: LauncherViewModel, clock: String) {
     val theme = LocalPrism.current
@@ -160,14 +175,10 @@ fun HomeScreen(vm: LauncherViewModel, clock: String) {
     val rowGap = animateFloatAsState(if (gridMode) HomeLayout.RowGapGrid else HomeLayout.RowGapHero, motion, label = "rowGap")
     val below0 = animateFloatAsState(belowH, motion, label = "belowH")
     val spotlight = vm.spotlight
-    // Spotlight shows the wallpaper behind the Top Shelf card; with the Top Shelf off it's the wallpaper too.
-    val backdropArt = if (spotlight || !heroOn) vm.wallpaperArt ?: vm.currentArt else vm.currentArt
+    val backdropArt = homeArt(vm)
     // Moving aerials behind Home (a still in Lite Mode, while Home is behind an app, and while no TV shows it).
-    val aerial = (spotlight || !heroOn) && vm.wallpaperKey == com.prismtv.launcher.AerialWallpaperKey &&
-        vm.homeVisible && !vm.prefs.liteMode && vm.tvConnected
-    // Labels over a playing aerial are white with a shadow, as on tvOS: the footage changes as it plays,
-    // and the picture standing in for it before it starts says nothing about how bright it is.
-    val luma = if (aerial) AerialLuma else backdropArt?.luma ?: if (p.isDark) 0.15f else 0.7f
+    val aerial = aerialPlays(vm)
+    val luma = homeLuma(vm, p)
 
     Box(Modifier.fillMaxSize()) {
         HomeBackdrop(
@@ -218,7 +229,7 @@ fun HomeScreen(vm: LauncherViewModel, clock: String) {
             backdropLuma = luma,
         )
 
-        MoveHint(visible = vm.movingId != null, modifier = Modifier.align(Alignment.BottomCenter))
+        MoveHint(visible = vm.movingId != null, luma = luma, modifier = Modifier.align(Alignment.BottomCenter))
 
         val pillVisible = !gridMode && vm.overlay != Overlay.ControlCentre && !vm.searchOpen
         val pillAlpha = animateFloatAsState(if (pillVisible) 1f else 0f, tween(300), label = "pill")
@@ -231,6 +242,7 @@ fun HomeScreen(vm: LauncherViewModel, clock: String) {
             notifications = vm.notifications.size,
             unit = vm.prefs.temperatureUnit,
             focus = if (vm.zone == Zone.TopBar && vm.overlay == Overlay.None) vm.topIndex else -1,
+            luma = luma,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 24.dp, end = 27.dp)
@@ -261,6 +273,7 @@ fun TimePillAbove(vm: LauncherViewModel, clock: String) {
             unit = vm.prefs.temperatureUnit,
             // Control Centre opened from the pill hands focus back to it as it closes.
             focus = if (vm.zone == Zone.TopBar && vm.overlay == Overlay.None) vm.topIndex else -1,
+            luma = homeLuma(vm, LocalPrism.current.palette),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 24.dp, end = 27.dp)
@@ -743,7 +756,7 @@ private fun AppGrid(
             Modifier
                 .offset { IntOffset((HomeLayout.left() - HomeLayout.TrayInset).dp.roundToPx(), trayTop.value.dp.roundToPx()) }
                 .size((HomeLayout.GridW + HomeLayout.TrayInset * 2).dp, trayH.dp)
-                .glass(RoundedCornerShape(34.dp), theme.trayFill(), GlassSource.Background, rimStrength = 1.1f)
+                .glass(RoundedCornerShape(34.dp), theme.trayFill(backdropLuma), GlassSource.Background, rimStrength = 1.1f)
         )
 
         items.forEachIndexed { i, item ->
@@ -969,9 +982,8 @@ fun WeatherGlyph(w: Weather, size: Dp, monochrome: Boolean = false, ink: Color =
 // ------------------------------------------------------------------------------------------ move hint
 
 @Composable
-private fun MoveHint(visible: Boolean, modifier: Modifier) {
+private fun MoveHint(visible: Boolean, luma: Float, modifier: Modifier) {
     val theme = LocalPrism.current
-    val p = theme.palette
     val tState = animateFloatAsState(if (visible) 1f else 0f, spring(dampingRatio = 0.8f, stiffness = 300f), label = "moveHint")
     val t by tState
     if (!tState.atLeast(0.01f)) return
@@ -980,11 +992,11 @@ private fun MoveHint(visible: Boolean, modifier: Modifier) {
             .padding(bottom = 22.dp)
             .graphicsLayer { alpha = t; translationY = (1f - t) * 30.dp.toPx() }
             .height(38.dp)
-            .glass(Pill, theme.controlGlass(), GlassSource.Background, elevation = 10.dp)
+            .glass(Pill, if (theme.liquid) theme.controlGlass() else theme.pillFill(luma), GlassSource.Background, elevation = 10.dp)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val fg = if (p.isDark) Color.White else p.textPrimary
+        val fg = theme.pillInk
         PIcon(Icons.Rounded.OpenWith, fg, 18.dp)
         HSpace(10.dp)
         PText("Move with the arrows · Press OK when done", 14.sp, FontWeight.Medium, fg)
@@ -1032,6 +1044,7 @@ private fun TimePill(
     notifications: Int,
     unit: TemperatureUnit,
     focus: Int,
+    luma: Float,
     modifier: Modifier,
 ) {
     val theme = LocalPrism.current
@@ -1041,7 +1054,7 @@ private fun TimePill(
     val surface = if (pillFocused) {
         Modifier.shadow(16.dp, Pill).background(theme.controlFocused(), Pill)
     } else {
-        Modifier.glass(Pill, theme.pillFill(), GlassSource.Background, rimStrength = 0.9f, mixStill = false)
+        Modifier.glass(Pill, theme.pillFill(luma), GlassSource.Background, rimStrength = 0.9f, mixStill = false)
     }
     Row(
         modifier
@@ -1051,7 +1064,7 @@ private fun TimePill(
             .padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val ink = if (pillFocused) p.textFocused else if (p.isDark) Color.White else p.textPrimary
+        val ink = if (pillFocused) p.textFocused else theme.pillInk
         PText(time, 14.sp, FontWeight.SemiBold, ink, raw = true)
         if (weather != null) {
             HSpace(10.dp)

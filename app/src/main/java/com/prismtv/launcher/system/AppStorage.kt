@@ -12,6 +12,7 @@ import android.os.Process
 import android.os.StatFs
 import android.os.storage.StorageManager
 import androidx.compose.runtime.Immutable
+import com.prismtv.launcher.i18n.I18n
 import java.io.File
 
 /**
@@ -305,11 +306,11 @@ object AppStorage {
         return when {
             days <= 0 -> "Today"
             days == 1L -> "Yesterday"
-            days < 7 -> "$days Days Ago"
-            days < 30 -> (days / 7).let { if (it == 1L) "1 Week Ago" else "$it Weeks Ago" }
-            days < 365 -> (days / 30).coerceAtLeast(1).let { if (it == 1L) "1 Month Ago" else "$it Months Ago" }
+            days < 7 -> I18n.f("%d Days Ago", days)
+            days < 30 -> (days / 7).let { if (it == 1L) "1 Week Ago" else I18n.f("%d Weeks Ago", it) }
+            days < 365 -> (days / 30).coerceAtLeast(1).let { if (it == 1L) "1 Month Ago" else I18n.f("%d Months Ago", it) }
             days < 730 -> "Over a Year Ago"
-            else -> "Over ${days / 365} Years Ago"
+            else -> I18n.f("Over %d Years Ago", days / 365)
         }
     }
 

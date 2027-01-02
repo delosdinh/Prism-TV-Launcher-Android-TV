@@ -40,7 +40,7 @@ class ProTest {
     fun paidSettingsGoBackToFree() {
         val free = Pro.freeOnly(paid)
         assertEquals(GlassColour.Automatic, free.glassColour)
-        assertEquals(UiTransparency.High, free.uiTransparency)
+        assertEquals(UiTransparency.Medium, free.uiTransparency)
         assertEquals(TopShelfStyle.FullScreen, free.topShelfStyle)
         assertFalse(free.titleLogos)
         assertEquals(emptyMap<String, WidgetPlace>(), free.widgets)
@@ -74,6 +74,17 @@ class ProTest {
         // No clock stays no clock; the small one stays small.
         assertEquals(ScreensaverClock.Off, Pro.freeOnly(paid.copy(screensaverClock = ScreensaverClock.Off)).screensaverClock)
         assertEquals(ScreensaverClock.Small, Pro.freeOnly(paid.copy(screensaverClock = ScreensaverClock.Small)).screensaverClock)
+    }
+
+    /** Where new installs start, and the free one before December 2026, are both free. */
+    @Test
+    fun blurredAndMoreSeeThroughAreFree() {
+        for (u in UiTransparency.entries) {
+            val free = u == UiTransparency.Medium || u == UiTransparency.High
+            assertEquals(u.name, if (free) u else UiTransparency.Medium, Pro.freeOnly(paid.copy(uiTransparency = u)).uiTransparency)
+        }
+        assertEquals(LauncherPrefs().uiTransparency, Pro.freeOnly(LauncherPrefs()).uiTransparency)
+        assertEquals(LauncherPrefs().materialStyle, Pro.freeOnly(LauncherPrefs()).materialStyle)
     }
 
     /** The black screensaver looks after an OLED TV, so it's free, in both editions. */

@@ -91,6 +91,8 @@ fun PText(
             lineHeight = lineHeight,
             shadow = if (shadow) Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1.5f), 10f) else null,
         ),
+        // Only for a tester's language check (I18n.watching): a text whose layout is listened to is slower.
+        onTextLayout = if (I18n.watching && !raw) { r -> if (r.hasVisualOverflow) I18n.noteCut(r.layoutInput.text.text) } else null,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )

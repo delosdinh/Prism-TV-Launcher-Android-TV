@@ -23,9 +23,10 @@ object SetupTour {
 
     /**
      * What Prism's own services write into prism_prefs without the launcher having been opened:
-     * Power & Home Button notes each TV start, and Shizuku setup notes a debugging yes.
+     * Power & Home Button notes each TV start, Shizuku setup notes a debugging yes, and reading the settings (the
+     * keyboard, the screensaver) notes which starting look this TV has.
      */
-    private val serviceKeys = setOf("startupBootAt", "startupAppBootAt", "adbAuthorized")
+    private val serviceKeys = setOf("startupBootAt", "startupAppBootAt", "adbAuthorized", PrefsStore.LooksKey)
 
     private fun sp(ctx: Context) = ctx.applicationContext.getSharedPreferences(File, Context.MODE_PRIVATE)
 
@@ -33,16 +34,20 @@ object SetupTour {
     fun decide(ctx: Context) {
         val sp = sp(ctx)
         if (sp.contains("state")) return
+        // commit, not apply: this must be on disk before anything else writes Prism's files.
+        sp.edit().putString("state", if (usedBefore(ctx)) Existing else Pending).putInt("decidedBy", BuildConfig.VERSION_CODE).commit()
+    }
+
+    /** Whether Prism TV has been used on this TV before, from what's on disk now ([earlierUse]). */
+    fun usedBefore(ctx: Context): Boolean {
         val app = ctx.applicationContext
         val update = app.getSharedPreferences("prism_update", Context.MODE_PRIVATE)
-        val earlier = earlierUse(
+        return earlierUse(
             lastRunVersion = update.getInt("lastRunVersion", 0),
             lastCheck = update.getLong("lastCheck", 0L),
             prefsKeys = app.getSharedPreferences("prism_prefs", Context.MODE_PRIVATE).all.keys,
             hasLayout = app.getSharedPreferences("prism_layout", Context.MODE_PRIVATE).all.isNotEmpty(),
         )
-        // commit, not apply: this must be on disk before anything else writes Prism's files.
-        sp.edit().putString("state", if (earlier) Existing else Pending).putInt("decidedBy", BuildConfig.VERSION_CODE).commit()
     }
 
     /**

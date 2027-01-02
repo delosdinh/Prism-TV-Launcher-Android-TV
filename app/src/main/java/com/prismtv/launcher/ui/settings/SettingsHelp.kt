@@ -134,8 +134,8 @@ private val Exact: Map<String, String> = mapOf(
     // Appearance
     "colour" to "Light, Balanced or Dark Settings, menus and pop-ups, or Automatic: Light by day, Dark at night.",
     "material" to "From clear Liquid Glass to opaque: what the Home Screen's glass is made of.",
-    "glassColour" to "The Home Screen glass's tint. System follows Colour.",
-    "uiBlur" to "How much of the Home Screen shows through Settings and pop-ups.",
+    "glassColour" to "The Home Screen glass's tint: its own, the same as System Colour, or none.",
+    "uiBlur" to "What's behind Settings: a plain colour, or the Home Screen, blurred. Pop-ups are always blurred.",
     "ui:High" to "Settings and pop-ups show the most of what's behind them.",
     "ui:Medium" to "A balance between seeing through and reading easily.",
     "ui:Low" to "Settings and pop-ups are the most solid and easiest to read.",
@@ -185,7 +185,7 @@ private val Exact: Map<String, String> = mapOf(
 
     // Keyboard
     "kb:system" to "Use Prism Keyboard for typing in every app.",
-    "kbColour" to "The keyboard's colour. Automatic follows Colour Mode; Clear is clear Liquid Glass.",
+    "kbColour" to "The keyboard's colour. Automatic follows System Colour; Clear is clear Liquid Glass.",
     "kbLayout" to "QWERTY, or ABC: A to Z six across like Apple TV, with abc / 123 switches on top and space, delete and clear below.",
     "kbField" to "The colour of the text box above Prism's own keyboard. Other apps draw their own.",
     "kb:autocorrect" to "Fixes common typos as you type.",

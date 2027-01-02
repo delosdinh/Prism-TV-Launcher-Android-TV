@@ -57,9 +57,11 @@ import com.prismtv.launcher.ui.components.lerpF
 import com.prismtv.launcher.ui.glass.GlassSource
 import com.prismtv.launcher.ui.glass.glass
 import com.prismtv.launcher.ui.theme.Appearance
+import com.prismtv.launcher.ui.theme.AppleBlue
 import com.prismtv.launcher.ui.theme.LocalPrism
 import com.prismtv.launcher.ui.theme.Palettes
 import com.prismtv.launcher.data.GlassMaterial
+import com.prismtv.launcher.data.MaterialStyle
 import androidx.compose.runtime.CompositionLocalProvider
 
 /** Key and panel colours for each keyboard look (Balanced is Prism's own indigo variant). */
@@ -75,6 +77,8 @@ data class KeyColours(
     val bar: Color,
     /** Clear Liquid Glass: see-through keys, so labels carry a soft shadow. */
     val clear: Boolean = false,
+    /** The Done key and the like: Apple's blue. */
+    val accent: Color = AppleBlue.Dark,
 )
 
 /** Clear Liquid Glass keys: barely-there glass with white labels. */
@@ -93,6 +97,7 @@ fun keyColoursFor(look: Appearance, clear: Boolean = false): KeyColours = if (cl
         panel = Color(0xFFD3D6DE).copy(alpha = 0.88f), key = Color.White, function = Color(0xFFF3F4F7),
         ink = Color(0xFF0B0C0F), focus = Color(0xFF1C1D22), focusInk = Color.White,
         field = Color.White.copy(alpha = 0.86f), fieldInk = Color(0xFF0B0C0F), bar = Color(0xFFBFC3CE),
+        accent = AppleBlue.Light,
     )
     Appearance.Balanced -> KeyColours(
         panel = Color(0xFF3E4370).copy(alpha = 0.90f), key = Color(0xFF6C71A3), function = Color(0xFF585D8E),
@@ -435,7 +440,7 @@ private fun KeyCap(
     val bg = when {
         focused -> if (bareFocus) c.key else c.focus
         mic -> Color(0xFFFF375F)
-        action -> Color(0xFF0A84FF)
+        action -> c.accent
         selected -> if (bare) c.function else c.key
         bare -> Color.Transparent
         key.kind == KeyKind.Shift && shift -> c.key
@@ -556,7 +561,7 @@ fun KeyboardOverlay(
             // The text field is Liquid Glass in its own colour (or the keyboard's): frosty, lavender, smoked or clear,
             // always bending a softened copy of the screen, as iOS's search field does.
             val base = LocalPrism.current
-            val fieldTheme = base.copy(palette = Palettes.of(fieldLook), material = GlassMaterial.Liquid, clearTint = fieldClear, clearGlass = fieldClear)
+            val fieldTheme = base.copy(palette = Palettes.of(fieldLook), material = GlassMaterial.Liquid, clearTint = fieldClear, step = MaterialStyle.SolidLiquid)
             val fieldInk = if (fieldLook == Appearance.Light && !fieldClear) Color(0xFF111318) else Color.White
             CompositionLocalProvider(LocalPrism provides fieldTheme) {
                 // As wide as the keyboard below it.
@@ -587,13 +592,13 @@ fun KeyboardOverlay(
                             .padding(start = 2.dp)
                             .size(2.dp, 24.dp)
                             .graphicsLayer { alpha = if (blink > 0.5f) 1f else 0f }
-                            .background(Color(0xFF0A84FF), RoundedCornerShape(1.dp))
+                            .background(fieldTheme.palette.accent, RoundedCornerShape(1.dp))
                     )
                 }
             }
             Box(Modifier.height(16.dp))
             // Clear is a clear Liquid Glass lens over the Home Screen; the other colours are frosted.
-            val panelTheme = if (clear) base.copy(palette = Palettes.of(Appearance.Dark), material = GlassMaterial.Liquid, clearTint = true, clearGlass = true) else base.copy(clearGlass = false)
+            val panelTheme = if (clear) base.copy(palette = Palettes.of(Appearance.Dark), material = GlassMaterial.Liquid, clearTint = true, step = MaterialStyle.SolidLiquid) else base
             CompositionLocalProvider(LocalPrism provides panelTheme) {
                 Box(
                     Modifier
@@ -651,11 +656,11 @@ private fun SideKeyboard(
             .fillMaxSize()
             .graphicsLayer { alpha = t }
             // Solid underneath, so no edge of the screen (or a video-layer aerial) shows through the frost.
-            .background(theme.settingsVeil().copy(alpha = 1f))
-            // The Settings backdrop: frosted screen in the Colour Mode's veil, a glow of its accent. It reads
+            .background(theme.popUpVeil().copy(alpha = 1f))
+            // The Settings backdrop: frosted screen in the System Colour's veil, a glow of its accent. It reads
             // the whole screen (Full): the Home-only source sat a few pixels off out here, showing sharp
             // slivers of wallpaper at the left and top edges.
-            .glass(androidx.compose.ui.graphics.RectangleShape, theme.settingsVeil(), GlassSource.Full, rimStrength = 0f, lens = false, frosted = true)
+            .glass(androidx.compose.ui.graphics.RectangleShape, theme.popUpVeil(), GlassSource.Full, rimStrength = 0f, lens = false, frosted = true)
             .drawBehind {
                 drawRect(
                     Brush.radialGradient(
@@ -705,7 +710,7 @@ private fun SideField(vm: LauncherViewModel, req: com.prismtv.launcher.KeyboardR
                 .padding(start = 2.dp)
                 .size(2.dp, 26.dp)
                 .graphicsLayer { alpha = if (blink > 0.5f) 1f else 0f }
-                .background(Color(0xFF0A84FF), RoundedCornerShape(1.dp))
+                .background(LocalPrism.current.palette.accent, RoundedCornerShape(1.dp))
         )
     }
 }
