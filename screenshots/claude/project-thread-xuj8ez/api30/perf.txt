@@ -1,22 +1,22 @@
-apk bytes: 6890155
-apk dex 2056020, images 2383552, audio 275054 (0 compressed), other 2121885
-cold start ms:  3432 3261 3415 2449 2681  (median 3261)
+apk bytes: 7081023
+apk dex 2073188, images 2383552, audio 275054 (0 compressed), other 2280521
+cold start ms:  1814 1878 1563 1944 1730  (median 1814)
 other app: com.google.android.youtube.tv/com.google.android.apps.youtube.tv.activity.ShellActivity
-back to home ms:  235 259 224 223 192  (median 224)
-walk: Total frames rendered: 94
-walk: Janky frames: 94 (100.00%)
-walk: 50th percentile: 250ms
-walk: 90th percentile: 350ms
-walk: 99th percentile: 1200ms
-walk: Number Slow UI thread: 41
-rapid: Total frames rendered: 0
-rapid: Janky frames: 0 (0.00%)
-rapid: 90th percentile: 4950ms
+back to home ms:  162 202 161 145 163  (median 162)
+walk: Total frames rendered: 151
+walk: Janky frames: 137 (90.73%)
+walk: 50th percentile: 150ms
+walk: 90th percentile: 250ms
+walk: 99th percentile: 400ms
+walk: Number Slow UI thread: 60
+rapid: Total frames rendered: 3
+rapid: Janky frames: 3 (100.00%)
+rapid: 90th percentile: 81ms
 rapid: Number Slow UI thread: 0
-memory: Native Heap    46535    46488        0        0    48416    63612    50017     3386
-memory: Java Heap:     8440                          26336
-memory: Native Heap:    46488                          48416
+memory: Native Heap    38459    38412        0        0    40368    55804    42009     3132
+memory: Java Heap:     7204                          25064
+memory: Native Heap:    38412                          40368
 memory: Graphics:        0                              0
-memory: TOTAL PSS:    81851            TOTAL RSS:   202144      TOTAL SWAP (KB):       28
-idle on home, 60 s: 26 ticks
-behind another app, 60 s: 2 ticks
+memory: TOTAL PSS:    72677            TOTAL RSS:   192656      TOTAL SWAP (KB):      888
+idle on home, 60 s: 18 ticks
+behind another app, 60 s: 1 ticks
